@@ -285,17 +285,24 @@ namespace StarCitizenTelemetry
             return p >= 1.0 ? 0.0 : Math.Max(0.001, p);
         }
 
-        /// Quantum fields are cleared when the feed is not connected, so a stopped feed cannot leave
-        /// the drive showing as travelling (SimHub keeps the last value it received).
-        static bool IsQuantum(string path)
+        /// Warnings, hits, force feedback and quantum travel are cleared when the feed is not connected,
+        /// so a stopped feed cannot leave a light, a shaker or the jump running (SimHub keeps the last
+        /// value it received). Levels such as hull, shields and the ship's name keep their last value.
+        static bool ClearedWhenLost(string path)
         {
-            return path.StartsWith("vehicle.state.quantum_travel.", StringComparison.Ordinal);
+            return path.StartsWith("vehicle.state.quantum_travel.", StringComparison.Ordinal)
+                || path.StartsWith("vehicle.state.annunciators.", StringComparison.Ordinal)
+                || path.StartsWith("force_feedback.", StringComparison.Ordinal)
+                || (path.StartsWith("derived.", StringComparison.Ordinal) && !KeptWhenLost.Contains(path));
         }
+
+        /// The derived values that are levels, not warnings.
+        static readonly HashSet<string> KeptWhenLost = new HashSet<string> { "derived.hull_ratio", "derived.shield_level" };
 
         /// A number field. Booleans read 1 or 0; int64 values (sent as JSON strings) are parsed.
         public double Number(string path)
         {
-            if (IsQuantum(path) && !Connected) return 0.0;
+            if (ClearedWhenLost(path) && !Connected) return 0.0;
             object v;
             lock (gate)
             {
@@ -316,8 +323,12 @@ namespace StarCitizenTelemetry
         /// A text field (enum names are sent as text).
         public string Text(string path)
         {
-            if (IsQuantum(path) && !Connected)
+            if (ClearedWhenLost(path) && !Connected)
+            {
+                // A cleared text reads as switched off, never as a missing value.
+                if (path.StartsWith("vehicle.state.annunciators.", StringComparison.Ordinal)) return "ANNUNCIATOR_STATE_OFF";
                 return path.EndsWith(".state", StringComparison.Ordinal) ? "QUANTUM_TRAVEL_STATE_OFF" : "";
+            }
             object v;
             lock (gate)
             {
