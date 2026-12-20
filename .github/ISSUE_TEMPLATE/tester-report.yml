@@ -1,0 +1,81 @@
+name: Tester report
+description: Tell us how SC Telemetry behaved in the game, good or bad.
+title: "[Test] "
+labels: ["testing"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing! One report per flight or per problem is best.
+
+        **Never paste your Game Telemetry Passphrase**, in the text or in a screenshot.
+        It stays on your computer and nobody needs it to help you.
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      description: Shown at the top of the plugin's page in SimHub.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Data source
+      options:
+        - Live game, through the bridge
+        - Built-in demo
+    validations:
+      required: true
+  - type: input
+    id: ship
+    attributes:
+      label: Ship
+      description: The ship as you know it in the game.
+      placeholder: "Drake Cutlass Black"
+  - type: input
+    id: class_name
+    attributes:
+      label: Class name
+      description: |
+        In SimHub, open Available properties and search for `SCTelemetry.vehicle.state.class_name`.
+        Copy its value here. It tells us which drawing and colour the HUD should use.
+      placeholder: "DRAK_Cutlass_Black"
+  - type: checkboxes
+    id: hardware
+    attributes:
+      label: What you used
+      options:
+        - label: HUD (second screen, tablet or phone)
+        - label: Ambient lights
+        - label: Bass shakers
+  - type: input
+    id: hardware_detail
+    attributes:
+      label: Hardware details
+      description: Light brand, shaker and amplifier, screen or phone. Whatever applies.
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      placeholder: "The lights flash red when my hull is hit."
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What you saw or felt
+      placeholder: "Nothing for shield hits; hull hits flash late, about a second after."
+    validations:
+      required: true
+  - type: textarea
+    id: live_status
+    attributes:
+      label: Live status
+      description: From the plugin's Live status tab, during the flight.
+      placeholder: "Connected, about 20 packets a second, 0 unreadable."
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots are welcome. Check that they show no passphrase and nothing private.
