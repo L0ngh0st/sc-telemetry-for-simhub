@@ -1,0 +1,856 @@
+"""Build the SC Telemetry HUD for SimHub Dash Studio (1280x720, five screens = five tabs).
+
+Writes, under profiles/dashboard:
+  SC-Telemetry-dashboard.simhubdash   the package Dash Studio imports
+  SC-Telemetry-dashboard.djson        the same dashboard as readable JSON
+  svg/                                the drawn parts (frames, ticks, ship, alerts)
+The quantum tunnel videos in Videos/ come from tools/render_tunnel.py.
+
+Look: an in-game HUD.
+Only values that exist in the game's schema are shown. Power is on or off there, never a percentage.
+
+Rules learned by testing in SimHub (see agents/simhub-profiles.md):
+  - every formula is Javascript and reads values with $prop('SCTelemetry...');
+  - show and hide with an item's own Visible or Opacity, never with a layer trigger.
+
+Run:  python tools/build_dashboard.py      Ids are fixed, so a rebuild updates the same dashboard.
+"""
+import json
+import math
+import pathlib
+import re
+import uuid
+import zipfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FOLDER = ROOT / "profiles" / "dashboard"
+NS = uuid.UUID("3b9e0c41-5a2d-4f7e-8b16-2c7d9a4e1f03")
+DASH_NAME = "SC Telemetry"
+MODELS = "SimHub.Plugins.OutputPlugins.GraphicalDash.Models."
+
+BG, TEXT, MUTED = "#FF05080C", "#FFE6EDF3", "#FF8B96A5"
+ACCENT, BRIGHT, WARNING, CRITICAL = "#FF2EC4B6", "#FFBFFFF5", "#FFE3A23B", "#FFE5484D"
+OFF, NONE = "#242EC4B6", "#00FFFFFF"  # OFF is the teal at 14%: an unlit block
+T, HI, W, C, TX = "#2EC4B6", "#BFFFF5", "#E3A23B", "#E5484D", "#E6EDF3"  # the same, for SVG
+FONT = "Roboto"  # ships with SimHub; "Roboto Condensed" falls back to a serif in the web view
+FOOTER = "Unofficial. Not made or endorsed by RSI or Cloud Imperium Games."
+
+# Top of the speed arc, in m/s. A guess: the game sends no maximum speed.
+SPEED_MAX = 1200
+CX, CY = 640, 345  # centre of the rings
+
+FLIGHT = "vehicle.state.flight.instruments."
+QUANTUM = "vehicle.state.quantum_travel."
+SHIPS = json.loads((FOLDER / "src" / "ships.json").read_text(encoding="utf-8"))
+SHIPS.pop("_about")
+SHIP_MODELS = json.loads((FOLDER / "src" / "models.json").read_text(encoding="utf-8"))
+SHIP_MODELS.pop("_about")
+SVGS = {}
+TAG = {"tag": ""}
+
+
+# ---------------------------------------------------------------- formulas
+
+def P(path):
+    """A game value inside a Javascript formula."""
+    return f"$prop('SCTelemetry.{path}')"
+
+
+def N(path):
+    """The same, as a number: 0 when the game does not send it."""
+    return f"(Number({P(path)}) || 0)"
+
+
+LIVE = f"({N('Connected')} > 0)"
+HIT = f"({LIVE} && {N('derived.hit_annunciator_active')} > 0)"
+MISSILE = f"({LIVE} && {N('derived.missile_warning_active')} > 0)"
+ALERT = f"({HIT} || {MISSILE})"
+STATE = f"('' + {P(QUANTUM + 'state')})"
+PHASE = f"({LIVE} ? ({STATE}.match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '')"
+HULL, SHIELD, SPOOL = N("derived.hull_ratio"), N("derived.shield_level"), N(QUANTUM + "spool_ratio")
+# Without a signal or a ship there is no reading, which is not the same as a reading of zero.
+# The plugin sends 0 for a missing number, so the ship's name tells whether there is a ship.
+HAS_SHIP = f"({LIVE} && {P('vehicle.state.name')})"
+HULL_COLOR = f"if (!{HAS_SHIP}) return '{MUTED}'; var h = {HULL}; return h < 0.4 ? '{CRITICAL}' : h < 0.7 ? '{WARNING}' : '{TEXT}';"
+SHIELD_COLOR = f"if (!{HAS_SHIP}) return '{MUTED}'; return {SHIELD} < 0.25 ? '{WARNING}' : '{ACCENT}';"
+
+
+# 0 while the hull is fine, 1 at 0% and during the explosion: how red the whole HUD is.
+DAMAGE = (f"{P('Explosion')} > 0 ? 1 : {P('Connected')} && {P('vehicle.state.name')} && {P('derived.hull_ratio')} < .4 ? "
+          f"Math.pow(1 - {P('derived.hull_ratio')} / .4, .7) : 0")
+
+
+def themed(color):
+    """A Javascript expression for one of the teal colours: the same colour in the current theme, which turns
+    red as the hull falls from 40% to 0%. Amber, red and grey never change, so a warning looks the same in
+    every theme."""
+    alpha, rgb = color[1:3], color[3:]
+    def tone(accent):
+        if rgb == ACCENT[3:]:
+            return accent
+        # BRIGHT is the accent mixed with 70% white.
+        return "".join(f"{round(int(accent[i:i + 2], 16) * .3 + 255 * .7):02X}" for i in (0, 2, 4))
+    colors = ",".join(f"{name}:'{tone(ship['accent'][1:])}'" for name, ship in SHIPS.items())
+    # Halfway, the colour passes through a pale tone: a plain mix would be a grey that looks switched off.
+    return (f"(function(f,t){{var k={DAMAGE},o='#{alpha}',i,a;if(!k)return o+f;"
+            f"for(i=0;i<6;i+=2){{a=parseInt(f.substr(i,2),16);"
+            f"o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}}"
+            f"return o}})({{{colors}}}[$prop('SCTelemetry.Theme')] || '{rgb}', '{tone(CRITICAL[3:])}')")
+
+
+def is_teal(color):
+    return isinstance(color, str) and len(color) == 9 and color[3:] in (ACCENT[3:], BRIGHT[3:])
+
+
+def apply_theme(entry):
+    """Make every teal of an item follow the theme: its own colours, those in its formulas, and its drawing."""
+    bindings = entry.setdefault("Bindings", {})
+    for formula in (b["Formula"] for b in bindings.values()):
+        formula["Expression"] = re.sub(r"'(#[0-9A-F]{8})'", lambda m: themed(m[1]) if is_teal(m[1]) else m[0],
+                                       formula["Expression"])
+    for key in ("TextColor", "BackgroundColor", "CircleGaugeColor", "CircleGaugeBackgroundColor", "LineColor"):
+        if is_teal(entry.get(key)) and key not in bindings:
+            bindings.update(js(key, f"return {themed(entry[key])};"))
+    colors = set(re.findall(r"#[0-9A-F]{6}", SVGS.get(entry.get("SVGFile"), "")))
+    if colors in ({T}, {HI}):  # a drawing in one teal: SimHub recolours it and keeps its transparency
+        entry.update(UseFillColor=True, FillMode=0, FillColor="#FF" + colors.copy().pop()[1:])
+        bindings.update(js("FillColor", f"return {themed(entry['FillColor'])};"))
+    if not bindings:
+        del entry["Bindings"]
+    return entry
+
+
+def js(target, script):
+    if "return " not in script:
+        script = f"return {script};"
+    return {target: {"Formula": {"Expression": script, "JSExt": 1, "Interpreter": 1},
+                     "Mode": 2, "TargetPropertyName": target}}
+
+
+def show(condition):
+    return js("Visible", f"return ({condition}) ? 1 : 0;")
+
+
+# ---------------------------------------------------------------- items
+
+def gid(name):
+    return str(uuid.uuid5(NS, TAG["tag"] + name))
+
+
+def screen_id(title):
+    return str(uuid.uuid5(NS, f"{title}:screen:{title}"))
+
+
+def item(kind, name, x, y, w, h, bindings=None, blink=False, **more):
+    out = {"$type": f"{MODELS}{kind}, SimHub.Plugins", "BackgroundColor": NONE, "BorderStyle": {},
+           "Height": float(h), "Width": float(w), "Left": float(x), "Top": float(y), "Visible": True,
+           "Id": gid("item:" + name), "Name": name, "Sid": 0, **more}
+    if blink:
+        out.update(BlinkEnabled=True, BlinkDelay=400.0, BlinkPhasisInverted=False)
+    if bindings:
+        out["Bindings"] = bindings
+    return out
+
+
+def text(name, x, y, w, h, value, size, color=TEXT, align=0, weight="Normal", bindings=None, wrap=False, **more):
+    """align: 0 left, 1 centre, 2 right. One line sits in the middle of its box; wrapped text starts at the top."""
+    return item("TextItem", name, x, y, w, h, bindings, IsTextItem=True, Font=FONT, FontWeight=weight,
+                FontStyle="Normal", FontSize=float(size), Text=value, TextColor=color,
+                HorizontalAlignment=align, VerticalAlignment=0 if wrap else 1,
+                TextWrapping=2 if wrap else 1, UseMonospacedText=False, **more)
+
+
+def rect(name, x, y, w, h, color, bindings=None, **more):
+    return item("RectangleItem", name, x, y, w, h, bindings, IsRectangleItem=True,
+                **{"BackgroundColor": color, **more})
+
+
+def svg(name, file, body, x=0, y=0, w=1280, h=720, bindings=None, **more):
+    """Draw body (SVG shapes in a w by h box) as a file, and place it."""
+    SVGS[file] = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+                  f'viewBox="0 0 {w} {h}">\n{body}\n</svg>\n')
+    return item("SVGItem", name, x, y, w, h, bindings, SVGFile=file, SVGPath="", **more)
+
+
+def arc(name, cx, cy, r, thick, a0, a1, value, color=ACCENT, color_js=None, steps=0, extra=None):
+    """Gauge on a circle. Angles in degrees, 0 at the top, clockwise. value is a 0 to 1 formula.
+    It has no background of its own: SimHub's window draws that as a full circle, whatever the angles, and the
+    web view does not draw it at all. Add the faint track with unlit()."""
+    size = 2 * r + thick
+    body = value if "return " in value else f"return Math.round(Math.min(1, Math.max(0, {value})) * 1000) / 10;"
+    bindings = js("Value", body)
+    if color_js:
+        bindings.update(js("CircleGaugeColor", color_js))
+    bindings.update(extra or {})
+    return item("CircularGaugeItem", name, cx - size / 2, cy - size / 2, size, size, bindings,
+                StrokeThickness=float(thick), Value=0.0, Steps=float(steps), MinValue=0.0, MaxValue=100.0,
+                MinAngle=float(a0), MaxAngle=float(a1), CircleGaugeBackgroundColor=NONE, CircleGaugeColor=color)
+
+
+def column(name, x, y, value, label, n=14):
+    """A leaning stack of blocks that fills from the bottom."""
+    step, w, total = 18, 34, n * 18
+    block = f'<polygon points="4,2 {w},2 {w - 4},{step - 2} 0,{step - 2}" fill="{T}"/>'
+    count = f"Math.round(Math.min(1, Math.max(0, {value})) * {n})"
+    unlit = "\n".join(f'<polygon points="4,{i * step + 2} {w},{i * step + 2} {w - 4},{(i + 1) * step - 2} '
+                      f'0,{(i + 1) * step - 2}" fill="{T}" fill-opacity="0.14"/>' for i in range(n))
+    lit = [svg(f"{name}Lit{i}", "block_v.svg", block, x, y + total - (i + 1) * step, w, step,
+               show(f"{count} > {i}")) for i in range(n)]
+    return [svg(name + "Off", f"column_off_{n}.svg", unlit, x, y, w, total), *lit,
+            text(name + "Value", x - 13, y - 30, 60, 24, "--", 19, ACCENT, 1,
+                 bindings=js("Text", f"'' + Math.round({value} * 100)")),
+            text(name + "Label", x - 13, y + total + 6, 60, 22, label, 16, MUTED, 1)]
+
+
+def number(name, x, y, w, size, value, label, unit="", digits=0, align=1, scale=1, color=TEXT):
+    return [text(name, x, y, w, size * 1.2, "--", size, color, align, "Bold",
+                 js("Text", f"({value} * {scale}).toFixed({digits}) + '{unit}'")),
+            text(name + "Label", x, y + size * 1.15, w, 22, label, 16, MUTED, align)]
+
+
+def chart(name, x, y, w, h, value, low, high, label, digits=1, unit=""):
+    frame = f'<path d="M1,{h + 28} V14 L14,1 H{w}" fill="none" stroke="{T}" stroke-opacity="0.5" stroke-width="1.5"/>'
+    return [svg(name + "Frame", f"chart_{w}x{h}.svg", frame, x, y, w, h + 34),
+            text(name + "Label", x + 18, y + 8, 160, 22, label, 16, MUTED),
+            text(name + "Value", x + w - 130, y + 6, 126, 38, "--", 34, TEXT, 2, "Bold",
+                 js("Text", f"{value}.toFixed({digits}) + '{unit}'")),
+            item("ChartItem", name, x + 8, y + 44, w - 8, h - 14, js("CurrentValue", value),
+                 ChartSuspended=False, ChartEnabled=True, CurrentValue=float(low), Minimum=float(low),
+                 Maximum=float(high), UseMinimum=True, UseMaximum=True, LineColor=ACCENT, LineTickness=2,
+                 PointsCount=160.0, MinimumRefreshIntervalMS=50.0)]
+
+
+def tile(name, x, y, w, label, state_js, size=17, h=34):
+    """Status tile. state_js returns 0 no data, 1 normal or on, 2 off, 3 minor, 4 major.
+    The word changes with the colour, so colour is never the only sign."""
+    def pick(*values):
+        return f"var s = {state_js}; return [{','.join(repr(v) for v in values)}][s];"
+    return text(name, x, y, w, h, label, size, MUTED, 1, bindings={
+        **js("Text", pick(label, label, label + " OFF", label + " !", label + " !!")),
+        **js("TextColor", pick("#FF56606E", ACCENT, MUTED, BG, BG)),
+        **js("BackgroundColor", pick("#0A2EC4B6", OFF, "#0A2EC4B6", WARNING, CRITICAL))})
+
+
+def annunciator(code):
+    s = f"('' + {P('vehicle.state.annunciators.' + code)})"
+    return (f"({s}.indexOf('MAJOR') >= 0 ? 4 : {s}.indexOf('MINOR') >= 0 ? 3 : "
+            f"{s}.indexOf('STATE_OFF') >= 0 ? 2 : {s}.indexOf('NOMINAL') >= 0 ? 1 : 0)")
+
+
+def on_off(path):
+    return f"({LIVE} ? ({N(path)} > 0 ? 1 : 2) : 0)"
+
+
+def heading(name, x, y, w, label):
+    line = f'<path d="M0,13 H{w}" stroke="{T}" stroke-opacity="0.5" stroke-width="1.5"/>'
+    return [text(name, x, y, w, 24, label, 17, MUTED), svg(name + "Line", f"rule_{w}.svg", line, x, y + 16, w, 14)]
+
+
+# ---------------------------------------------------------------- drawings
+
+def polar(cx, cy, r, degrees):
+    a = math.radians(degrees - 90)
+    return cx + r * math.cos(a), cy + r * math.sin(a)
+
+
+def spokes(cx, cy, r, thick, a0, a1, n, share=0.2):
+    """Dark gaps over a smooth gauge: this is what turns it into blocks."""
+    step, out = (a1 - a0) / n, []
+    for i in range(n + 1):
+        (x1, y1), (x2, y2) = (polar(cx, cy, r + d, a0 + i * step) for d in (-thick / 2 - 2, thick / 2 + 2))
+        width = 2 * math.pi * r * abs(step) / 360 * share
+        out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#05080C" '
+                   f'stroke-width="{width:.1f}"/>')
+    return "\n".join(out)
+
+
+def unlit(r, thick, a0, a1):
+    """The faint track under a ring, see arc()."""
+    (x1, y1), (x2, y2) = polar(CX, CY, r, a0), polar(CX, CY, r, a1)
+    return (f'<path d="M{x1:.1f},{y1:.1f} A{r},{r} 0 {int(a1 - a0 > 180)} 1 {x2:.1f},{y2:.1f}" fill="none" '
+            f'stroke="{T}" stroke-opacity="0.14" stroke-width="{thick}"/>')
+
+
+def ship_svg(ship, outline):
+    """One ship from profiles/dashboard/src/ships.json, seen from above. Two drawings of one colour each, so
+    SimHub can recolour them: the body in the theme's colour, the outline in the colour of the hull's state."""
+    if outline:
+        style = {"hull": f'fill="none" stroke="{TX}" stroke-width="2" stroke-linejoin="round"'}
+    else:
+        style = {"hull": f'fill="{T}" fill-opacity="0.12"',
+                 "canopy": f'fill="{T}" fill-opacity="0.45" stroke="{T}" stroke-width="1.2"',
+                 "glow": f'fill="none" stroke="{T}" stroke-width="3" stroke-linecap="round"',
+                 "detail": f'fill="none" stroke="{T}" stroke-opacity="0.45" stroke-width="1.2"'}
+    # A shape that starts on the centre line stays open there, so its two halves show no seam.
+    half = "".join(f'<path d="{d.rstrip("Z") if d.startswith("M0,") else d}" {style[kind]}/>'
+                   for kind, d in ship["half"] if kind in style)
+    whole = "".join(f'<path d="{d}" {style[kind]}/>' for kind, d in ship.get("whole", []) if kind in style)
+    return f'<g transform="translate(80,90)"><g>{half}</g><g transform="scale(-1,1)">{half}</g>{whole}</g>'
+
+
+def ship_file(start, end=""):
+    """Formula for the drawing of the ship being flown: its model, else its maker's ship, else the neutral one.
+    A maker chosen by hand in the plugin shows that maker's ship, whatever is flown."""
+    words = sorted(((w, name) for name, m in SHIP_MODELS.items() for w in m["match"]), key=lambda p: -len(p[0]))
+    makers = {name: ship["prefix"].lower() + "_" for name, ship in SHIPS.items()}
+    return (f"var makers = {json.dumps(makers)}, words = {json.dumps(words)}, "
+            f"theme = $prop('SCTelemetry.Theme'), flown = ('' + ({P('vehicle.state.class_name')} || '')).toLowerCase(); "
+            f"var id = makers[theme] ? theme : 'origin'; "
+            f"if (!makers[theme] || flown.indexOf(makers[theme]) === 0) "
+            f"for (var i = 0; i < words.length; i++) if (flown.indexOf(words[i][0]) >= 0) {{ id = words[i][1]; break; }} "
+            f"return '{start}' + id + '{end}.svg';")
+
+
+def flames_svg(length, ship):
+    out = []
+    for x, y, w in ship["engines"]:
+        size = length if x else length * 0.75
+        for cx in {80 + x, 80 - x}:
+            out.append(f'<path d="M{cx - w},{y + 90} Q{cx},{y + 90 + size * 2:.0f} {cx + w},{y + 90} Z" '
+                       f'fill="{HI}" fill-opacity="0.85"/>')
+    return "\n".join(out)
+
+
+def brackets_svg(color):
+    out = []
+    for x, y, a, b in ((14, 14, 1, 1), (1266, 14, -1, 1), (14, 706, 1, -1), (1266, 706, -1, -1)):
+        d = f"M{x},{y + 110 * b} V{y + 22 * b} L{x + 22 * a},{y} H{x + 190 * a}"
+        out += [f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{w}" stroke-opacity="{o}"/>'
+                for w, o in ((14, .12), (9, .2), (3, 1))]
+    return "\n".join(out)
+
+
+def edges_svg(color, depth=260):
+    """A faint glow along the four edges of the screen. It fades out on a curve, so it has no visible border."""
+    stops = "".join(f'<stop offset="{i / 8}" stop-color="{color}" stop-opacity="{.34 * (1 - i / 8) ** 2.6:.3f}"/>' for i in range(9))
+    sides = (("l", 0, 0, 1, 0, 0, 0, depth, 720), ("r", 1, 0, 0, 0, 1280 - depth, 0, depth, 720),
+             ("t", 0, 0, 0, 1, 0, 0, 1280, depth), ("b", 0, 1, 0, 0, 0, 720 - depth, 1280, depth))
+    return "\n".join(
+        f'<defs><linearGradient id="{i}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">'
+        f'{stops}</linearGradient></defs>'
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#{i})"/>' for i, x1, y1, x2, y2, x, y, w, h in sides)
+
+
+def glow_arc(r, middle, color):
+    """An arc that is brightest in its middle and thins out at both ends. middle None draws the whole circle."""
+    out = []
+    for half, width, opacity in ((44, 5, .35), (36, 12, .3), (27, 22, .3), (17, 12, .6), (12, 5, 1)):
+        if middle is None:
+            out.append(f'<circle cx="320" cy="320" r="{r}" fill="none" stroke="{color}" stroke-width="{width}" '
+                       f'stroke-opacity="{opacity * .6:.2f}"/>')
+            continue
+        (x1, y1), (x2, y2) = polar(320, 320, r, middle - half), polar(320, 320, r, middle + half)
+        out.append(f'<path d="M{x1:.1f},{y1:.1f} A{r},{r} 0 0 1 {x2:.1f},{y2:.1f}" fill="none" stroke="{color}" '
+                   f'stroke-width="{width}" stroke-opacity="{opacity}"/>')
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------- shared parts
+
+def tunnel():
+    """The quantum tunnel, behind everything. Aligning plays the slow loop, travelling the fast one.
+    It follows the spool, and gives way to any alert."""
+    def loop(name, file, rule):
+        return item("VideoItem", name, 0, 0, 1280, 720,
+                    js("Opacity", f"var p = {PHASE}; return (!{ALERT} && {rule}) ? Math.min(60, {SPOOL} * 60) : 0;"),
+                    Opacity=0.0, WebMVideo=file + ".webm", MP4VideoFallback=file + ".mp4", LoopVideo=True)
+    return [loop("TunnelSlow", "tunnel_slow", "(p == 'ALIGNING' || p == 'COOLDOWN')"),
+            loop("TunnelFast", "tunnel_fast", "p == 'TRAVELING'")]
+
+
+def jump_flash():
+    """One white flash, under a second, at the moment the spool ends and the jump starts. Never repeated."""
+    return [rect("JumpFlash", 0, 0, 1280, 720, "#FFFFFFFF", js(
+        "Opacity", f"var t = {N('Jump')}; return t > 0 ? 90 * Math.pow(1 - t, 2.2) : 0;"), Opacity=0.0)]
+
+
+def centred(script, size, opacity):
+    """Bindings for a drawing that grows or shrinks around the centre of the rings."""
+    return {**js("Width", f"{script} return {size};"), **js("Height", f"{script} return {size};"),
+            **js("Left", f"{script} return {CX} - ({size}) / 2;"), **js("Top", f"{script} return {CY} - ({size}) / 2;"),
+            **js("Opacity", f"{script} return Math.max(0, Math.min(100, {opacity}));")}
+
+
+CLOCK = "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI);"  # one soft wave a second
+
+
+def impact():
+    """One hit, 1.2 seconds: the struck side lights up and the light spreads outwards. On the shield it has the
+    theme's colour. On the hull it is red, with a shock ring. Fragments fly off and the ship shakes (see SHAKE)."""
+    h = f"var h = {N('Hit')}, fade = h > 0 ? Math.pow(1 - h, 1.6) : 0, go = 1 - Math.pow(1 - h, 3);"
+    hull, side = f"{N('HitHull')} > 0", f"('' + {P('HitSide')})"
+    out = [svg("ImpactRing", "impact_ring.svg", f'<circle cx="320" cy="320" r="314" fill="none" stroke="{C}" '
+               'stroke-width="5"/>', 320, 25, 640, 640, centred(h, "380 + 560 * go", f"({hull}) ? 90 * fade : 0"), Opacity=0.0)]
+    for name, middle in (("front", 0), ("right", 90), ("back", 180), ("left", 270), ("", None)):
+        for kind, color, rule in (("shield", HI, f"!({hull})"), ("hull", C, hull)):
+            key = f"{name or 'all'}_{kind}"
+            out.append(svg(f"Impact_{key}", f"impact_{key}.svg", glow_arc(187, middle, color), 320, 25, 640, 640,
+                           centred(h, "636 + 50 * go", f"({rule} && {side} == '{name}') ? 150 * fade : 0"), Opacity=0.0))
+    # A burst on the struck side, and fragments thrown off it. Without a side: no burst, fragments all around.
+    h += f" var side = {{front: 0, right: 90, back: 180, left: 270}}[{side}], hull = {hull};"
+    spot = h + " var a = (side || 0) * Math.PI / 180, s = 50 + 190 * go;"
+    for kind, color, rule in (("shield", HI, "!hull"), ("hull", "#FF9A3C", "hull")):
+        stops = "".join(f'<stop offset="{o}" stop-color="{color if o or kind == "shield" else "#FFF3DC"}" stop-opacity="{v}"/>'
+                        for o, v in ((0, 1), (.25, .7), (.55, .22), (1, 0)))
+        ball = (f'<defs><radialGradient id="b" cx="0.5" cy="0.5" r="0.5">{stops}</radialGradient></defs>'
+                '<circle cx="100" cy="100" r="100" fill="url(#b)"/>')
+        out.append(svg(f"Burst_{kind}", f"burst_{kind}.svg", ball, CX - 100, CY - 100, 200, 200, {
+            **js("Width", spot + " return s;"), **js("Height", spot + " return s;"),
+            **js("Left", spot + f" return {CX} + 187 * Math.sin(a) - s / 2;"),
+            **js("Top", spot + f" return {CY} - 187 * Math.cos(a) - s / 2;"),
+            **js("Opacity", spot + f" return (h > 0 && side != null && {rule}) ? 100 * Math.pow(1 - h, 2.4) : 0;")}, Opacity=0.0))
+    for i in range(16):
+        far, size, spread = 70 + i * 83 % 190, 5 + i * 5 % 9, (i * 47 % 17 - 8) * 5.5
+        corners = " ".join(f"{16 + size * (.6 + (i + k) % 3 * .3) * math.cos(k * 1.5 + i):.1f},"
+                           f"{16 + size * (.35 + (i * k) % 3 * .25) * math.sin(k * 1.5 + i):.1f}" for k in range(4))
+        go = (h + f" var a = (side == null ? {i * 22.5} : side + {spread}) * Math.PI / 180, d = 186 + {far} * (hull ? 1 : 0.6) * go;")
+        out.append(svg(f"Chip{i}", f"chip{i}.svg", f'<polygon points="{corners}" fill="#FFFFFF"/>', CX - 16, CY - 16, 32, 32, {
+            **js("Left", go + f" return {CX - 16} + d * Math.sin(a);"),
+            **js("Top", go + f" return {CY - 16} - d * Math.cos(a);"),
+            **js("FillColor", f"return {hull} ? '#FF{'FFB066' if i % 3 else 'FFE9B0'}' : '{BRIGHT}';"),
+            **js("Opacity", go + f" return h > 0 ? 100 * Math.pow(1 - h, {1 + i % 3 * .5}) : 0;")},
+            Opacity=0.0, UseFillColor=True, FillMode=0, FillColor=BRIGHT))
+    return out
+
+
+SHAKE = (f"var h = {N('Hit')}; return {CX - 80} + (h > 0 ? ({N('HitHull')} > 0 ? 12 : 4) "
+         "* Math.pow(1 - h, 2) * Math.sin(h * 45) : 0);")
+
+
+def closing_in():
+    """Missile: two sets of arrowheads close in on the ship, one second each, and the marks around it answer.
+    They come from everywhere at once, because the game does not say where the missile is."""
+    heads, marks = [], []
+    for a in (45, 135, 225, 315):
+        (x, y), (x1, y1), (x2, y2) = polar(320, 320, 268, a), polar(320, 320, 296, a - 5), polar(320, 320, 296, a + 5)
+        heads += [f'<path d="M{x1:.1f},{y1:.1f} L{x:.1f},{y:.1f} L{x2:.1f},{y2:.1f}" fill="none" stroke="{W}" '
+                  f'stroke-width="{w}" stroke-opacity="{o}" stroke-linejoin="round"/>' for w, o in ((14, .25), (5, 1))]
+        (x1, y1), (x2, y2) = polar(320, 320, 203, a - 9), polar(320, 320, 203, a + 9)
+        marks += [f'<path d="M{x1:.1f},{y1:.1f} A203,203 0 0 1 {x2:.1f},{y2:.1f}" fill="none" stroke="{W}" '
+                  f'stroke-width="{w}" stroke-opacity="{o}"/>' for w, o in ((14, .25), (5, 1))]
+    out = [svg("LockMarks", "lock_marks.svg", "\n".join(marks), 320, 25, 640, 640,
+               js("Opacity", f"{CLOCK} return {MISSILE} ? 45 + 55 * wave : 0;"), Opacity=0.0)]
+    for i in (0, 1):
+        go = f"{CLOCK} var u = (t / 2 + {i / 2}) % 1;"
+        out.append(svg(f"Closing{i}", "lock_heads.svg", "\n".join(heads), 320, 25, 640, 640,
+                       centred(go, "790 - 290 * u * u", f"{MISSILE} ? 100 * Math.sin(Math.PI * u) : 0"), Opacity=0.0))
+    return out
+
+
+def alerts(rings):
+    """Edge glow, corner brackets and one banner, all in a soft wave. A hit wins over a missile, and both win
+    over low hull. rings: this tab has the rings, so impacts and the missile lock are drawn around them."""
+    missile = f"({MISSILE} && !{HIT})"
+    punch = f"{CLOCK} var h = {N('Hit')}, fade = h > 0 ? Math.pow(1 - h, 1.6) : 0;"
+    slab = '<polygon points="0,0 328,0 312,40 16,40" fill="{}"/>'
+    low = f"{LIVE} && {N('derived.hull_low')} > 0 && !{ALERT}"
+    outline = f'<polygon points="2,2 326,2 311,38 17,38" fill="#05080C" stroke="{C}" stroke-width="2.5"/>'
+    # The edges swell with a hull impact over a fifth of a second, then breathe while the ship's hit light stays on.
+    flare = f"({N('HitHull')} > 0 ? 100 * fade * Math.min(1, h / 0.17) : 0)"
+    out = [svg("HitEdges", "edges_hit.svg", edges_svg(C), bindings=js(
+               "Opacity", f"{punch} return Math.min(100, Math.max({flare}, {HIT} ? 25 + 20 * wave : 0));"), Opacity=0.0),
+           svg("MissileEdges", "edges_missile.svg", edges_svg(W), bindings=js(
+               "Opacity", f"{CLOCK} return {missile} ? 25 + 45 * wave : 0;"), Opacity=0.0),
+           svg("HitBrackets", "alert_hit.svg", brackets_svg(C), bindings=js(
+               "Opacity", f"{CLOCK} return {HIT} ? 55 + 45 * wave : 0;"), Opacity=0.0),
+           svg("MissileBrackets", "alert_missile.svg", brackets_svg(W), bindings=js(
+               "Opacity", f"{CLOCK} return {missile} ? 45 + 55 * wave : 0;"), Opacity=0.0)]
+    if rings:
+        out += closing_in() + impact()
+        # Hit: three arrowheads on each side of the banner; the light runs inwards.
+        for i in range(3):
+            for flip, x in ((False, 400 + i * 22), (True, 862 - i * 22)):
+                d = "M15,3 L4,20 L15,37" if flip else "M3,3 L14,20 L3,37"
+                run = f"{CLOCK} return {HIT} ? 15 + 85 * Math.pow(Math.max(0, Math.cos((t - {i * .18:.2f}) * 2 * Math.PI)), 2) : 0;"
+                way = "left" if flip else "right"
+                out.append(svg(f"Run_{way}{i}", f"run_{way}.svg", f'<path d="{d}" fill="none" stroke="{C}" '
+                               'stroke-width="5"/>', x, 104, 18, 40, js("Opacity", run), Opacity=0.0))
+    # The ship's light gives no side and no target: those come from the last impact.
+    words = (f"var side = ('' + {P('HitSide')}).toUpperCase(); return {HIT} ? ({N('HitHull')} > 0 ? 'HULL HIT' : 'SHIELD HIT') "
+             f"+ (side ? '  ·  ' + side : '') : '▲  MISSILE WARNING';")
+    return out + [
+        svg("HitBanner", "banner_hit.svg", slab.format(C), 476, 104, 328, 40, show(HIT)),
+        svg("MissileBanner", "banner_missile.svg", slab.format(W), 476, 104, 328, 40, show(missile)),
+        svg("BannerFlash", "banner_flash.svg", slab.format("#FFFFFF"), 476, 104, 328, 40,
+            js("Opacity", f"{punch} return {HIT} ? 85 * fade : 0;"), Opacity=0.0),
+        text("AlertText", 476, 104, 328, 40, "", 25, BG, 1, "Bold", {**js("Text", words), **show(ALERT)}),
+        svg("LowBanner", "banner_low.svg", outline, 476, 104, 328, 40, show(low)),
+        text("LowText", 476, 104, 328, 40, "▲ HULL LOW", 24, CRITICAL, 1, "Bold", show(low)),
+    ]
+
+
+def explosion():
+    """Four seconds when the pilot dies or the hull reaches zero: one flash, a fireball, two shock rings,
+    flying debris, then a dark screen. One flash only, never a strobe. Drawn last, over everything.
+    The plugin's Explosion value runs from 0 to 1 once, and stays 0 the rest of the time."""
+    t = f"var t = {N('Explosion')} * 4; "
+
+    def grow(size, start, opacity):
+        """Grows from the centre, fast then slow. start is in seconds; opacity is a formula of u, 0 to 1."""
+        u = t + f"var u = Math.max(0, Math.min(1, (t - {start}) / 1.8)); var s = 30 + {size} * (1 - Math.pow(1 - u, 3)); "
+        return {**js("Width", u + "return s;"), **js("Height", u + "return s;"),
+                **js("Left", u + f"return {CX} - s / 2;"), **js("Top", u + f"return {CY} - s / 2;"),
+                **js("Opacity", u + f"return t > {start} ? Math.max(0, Math.min(100, {opacity})) : 0;")}
+
+    stops = "".join(f'<stop offset="{o}" stop-color="{c}" stop-opacity="{a}"/>' for o, c, a in (
+        (0, "#FFFFFF", 1), (.18, "#FFE9B0", 1), (.4, "#FF9A3C", .9), (.68, "#E5484D", .5), (1, "#E5484D", 0)))
+    ball = (f'<defs><radialGradient id="f" cx="0.5" cy="0.5" r="0.5">{stops}</radialGradient></defs>'
+            '<circle cx="400" cy="400" r="400" fill="url(#f)"/>')
+    ring = '<circle cx="400" cy="400" r="392" fill="none" stroke="{}" stroke-width="{}"/>'
+    out = [rect("BoomDark", 0, 0, 1280, 720, "#FF05080C", js(
+               "Opacity", t + "return t <= 0 ? 0 : t < 3.4 ? Math.min(94, t * 300) : Math.max(0, 94 * (4 - t) / 0.6);"),
+               Opacity=0.0),
+           svg("BoomBall", "boom_ball.svg", ball, 600, 305, 800, 800, grow(1300, 0, "110 * (1 - u)"), Opacity=0.0),
+           svg("BoomRing1", "boom_ring1.svg", ring.format("#FFE9B0", 8), 600, 305, 800, 800,
+               grow(1500, 0.05, "120 * (1 - u)"), Opacity=0.0),
+           svg("BoomRing2", "boom_ring2.svg", ring.format(C, 4), 600, 305, 800, 800,
+               grow(1100, 0.35, "100 * (1 - u)"), Opacity=0.0)]
+    for i in range(16):
+        a, far, size = math.radians(i * 137.5), 300 + i * 97 % 340, 14 + i * 7 % 22
+        corners = " ".join(f"{20 + size * (.5 + (i + k) % 3 * .25) * math.cos(k * 1.4 + i):.1f},"
+                           f"{20 + size * (.4 + (i * k) % 3 * .2) * math.sin(k * 1.4 + i):.1f}" for k in range(4))
+        shard = f'<polygon points="{corners}" fill="#FF9A3C" fill-opacity="0.35" stroke="#FFE9B0" stroke-width="1.5"/>'
+        go = t + "var d = 1 - Math.pow(1 - Math.min(1, t / 3), 3); "
+        out.append(svg(f"BoomShard{i}", f"boom_shard{i}.svg", shard, CX - 20, CY - 20, 40, 40, {
+            **js("Left", go + f"return {CX - 20} + {math.cos(a) * far:.0f} * d;"),
+            **js("Top", go + f"return {CY - 20} + {math.sin(a) * far * .62:.0f} * d;"),
+            **js("Opacity", go + "return t > 0 ? Math.max(0, 100 * (1 - t / 2.8)) : 0;")}, Opacity=0.0))
+    words = "return t < 1 ? 0 : t < 3.4 ? Math.min(100, (t - 1) * 200) : Math.max(0, 100 * (4 - t) / 0.6);"
+    return out + [
+        rect("BoomFlash", 0, 0, 1280, 720, "#FFFFF3DC", js(
+            "Opacity", t + "return t > 0 && t < 0.6 ? 100 * Math.pow(1 - t / 0.6, 2) : 0;"), Opacity=0.0),
+        text("BoomText", 240, CY - 50, 800, 70, "CONTACT LOST", 58, CRITICAL, 1, "Bold", js("Opacity", t + words),
+             Opacity=0.0),
+        text("BoomSub", 240, CY + 22, 800, 30, "NO SIGNAL FROM THE PILOT", 20, MUTED, 1,
+             bindings=js("Opacity", t + words), Opacity=0.0)]
+
+
+def navigation(active):
+    out = []
+    for i, (title, _) in enumerate(TABS):
+        x, on = 700 + i * 106, i == active
+        out += [text(f"Tab{i}", x, 672, 100, 26, title, 17, BRIGHT if on else MUTED, 1, "Bold" if on else "Normal"),
+                rect(f"TabLine{i}", x + 6, 701, 88, 4 if on else 2, ACCENT if on else OFF)]
+    return out + [text("Footer", 50, 682, 560, 22, FOOTER, 14, MUTED),
+                  text("NoSignal", 50, 24, 330, 30, "NO SIGNAL  ·  start the bridge or the demo", 17, WARNING, 0,
+                       "Bold", show(f"!{LIVE}"))]
+
+
+def tab_buttons():
+    """Invisible touch areas over the tab names. They must be the last items: anything above them,
+    even at zero opacity, takes the touch."""
+    behavior = "SimHub.Plugins.OutputPlugins.GraphicalDash.Behaviors.Buttons.GotoScreenBehavior, SimHub.Plugins"
+    return [item("ButtonItem", f"TabButton{i}", 697 + i * 106, 662, 106, 50, IsEnabled=True, PressedOpacity=100,
+                 TriggerAction="None", ButtonStyle=0, Behavior={"$type": behavior, "Settings": {
+                     "ScreenId": screen_id(title), "DisableButtonIfCurrentScreen": True,
+                     "ClearNavigationHistory": True}})
+            for i, (title, _) in enumerate(TABS)]
+
+
+def phases(y=604):
+    """The three quantum phases as linked arrows; the running one lights up."""
+    out = [text("PhaseTitle", 540, y - 26, 200, 22, "QUANTUM DRIVE", 15, MUTED, 1)]
+    arrow = '<polygon points="0,0 128,0 142,16 128,32 0,32 14,16" fill="{}" fill-opacity="{}"/>'
+    steps = (("ALIGNING", "ALIGN", W), ("TRAVELING", "TRAVEL", T), ("COOLDOWN", "COOL", "#8B96A5"))
+    for i, (state, label, color) in enumerate(steps):
+        x, on = 425 + i * 145, f"{PHASE} == '{state}'"
+        out += [svg(f"Phase{label}Off", "phase_off.svg", arrow.format(T, .14), x, y, 142, 32),
+                svg(f"Phase{label}On", f"phase_{label.lower()}.svg", arrow.format(color, 1), x, y, 142, 32, show(on)),
+                text(f"Phase{label}", x + 14, y, 114, 32, label, 18, MUTED, 1, "Bold",
+                     js("TextColor", f"({on}) ? '{BG}' : '{MUTED}'"))]
+    return out
+
+
+def shield_ring(r=178, thick=16):
+    """One arc per shield side, as the ship reports them: 4 (front, back, left, right), 2 (front, back)
+    or 1 bubble. With no sides sent, every arc shows the overall level."""
+    out = []
+    face = [N(f"vehicle.state.shields.faces.{i}") for i in range(4)]
+    for name, index, start in (("Front", 0, -45), ("Right", 3, 45), ("Back", 1, 135), ("Left", 2, 225)):
+        two = face[index] if index < 2 else f"({face[0]} + {face[1]}) / 2"
+        value = (f"var n = {N('vehicle.state.shields.faces.count')}; "
+                 f"var v = n >= 4 ? {face[index]} : n == 2 ? {two} : {SHIELD}; ")
+        out.append(arc("Shield" + name, CX, CY, r, thick, start, start + 90,
+                       value + "return Math.round(Math.min(1, Math.max(0, v)) * 12) / 12 * 100;",
+                       color_js=value + f"return v < 0.25 ? '{WARNING}' : '{ACCENT}';"))
+    return out
+
+
+# ---------------------------------------------------------------- screens
+
+def main_screen():
+    idle, busy = f"{PHASE} == ''", f"{PHASE} != ''"
+    speed, boost, head = N(FLIGHT + "speed"), N(FLIGHT + "boost.output"), N(FLIGHT + "heading")
+    out = []
+    # Heading tape: the ticks and the 15 degree labels slide past the pointer, and fade at both ends
+    ticks = "\n".join(
+        f'<rect x="{i * 30}" y="{0 if i % 3 == 0 else 8}" width="2" height="{16 if i % 3 == 0 else 8}" '
+        f'fill="{T}" fill-opacity="{max(0, min(1, (9.5 - abs(i - 9)) / 3)):.2f}"/>' for i in range(19))
+    out.append(svg("HeadingTicks", "heading_ticks.svg", ticks, 369, 64, 542, 16,
+                   js("Left", f"369 - ({head} % 15) * 6 + ({head} % 15 > 7.5 ? 90 : 0)")))
+    for i in range(-2, 4):
+        step = f"(Math.floor({head} / 15) + {i})"
+        x = f"({CX} + ({step} * 15 - {head}) * 6)"
+        out.append(text(f"Heading{i + 2}", 600, 34, 60, 26, "", 18, MUTED, 1, bindings={
+            **js("Left", f"{x} - 30"),
+            **js("Text", f"('00' + (({step} * 15 % 360 + 360) % 360)).slice(-3)"),
+            **js("Opacity", f"Math.max(0, Math.min(100, (270 - Math.abs({x} - {CX})) * 1.2))")}))
+    out.append(svg("HeadingPointer", "pointer.svg",
+                   f'<path d="M1,12 L9,1 L17,12" fill="none" stroke="{HI}" stroke-width="2"/>', CX - 9, 84, 18, 13))
+    # Rings, then the dark gaps that cut them into blocks
+    out += shield_ring()
+    out.append(arc("HullRing", CX, CY, 152, 7, 0, 360, HULL, TEXT, HULL_COLOR, 48))
+    out.append(arc("SpeedArc", CX, CY, 262, 22, 230.4, 309.6, f"{speed} / {SPEED_MAX}", steps=26))
+    # Boost fills upwards on the right. The gauge only runs clockwise, so its start angle moves instead.
+    out.append(arc("BoostArc", CX, CY, 262, 22, 129.6, 129.6, "return 100;",
+                   color_js=f"return {boost} > 0.9 ? '{BRIGHT}' : '{ACCENT}';",
+                   extra=js("MinAngle", f"129.6 - 79.2 * Math.round(Math.min(1, Math.max(0, {boost})) * 26) / 26")))
+    out.append(arc("SpoolArc", CX, CY, 118, 12, 225, 495, SPOOL, BRIGHT,
+                   f"return {PHASE} == 'ALIGNING' ? '{WARNING}' : '{BRIGHT}';", 30, extra=show(busy)))
+    out.append(svg("SpoolTrack", "spool_track.svg", unlit(118, 12, 225, 495), bindings=show(busy)))
+    out.append(svg("RingTracks", "ring_tracks.svg", "\n".join([
+        unlit(178, 16, 0, 359.9), unlit(152, 7, 0, 359.9), unlit(262, 22, 230.4, 309.6), unlit(262, 22, 50.4, 129.6)])))
+    gaps = "\n".join([spokes(CX, CY, 178, 16, 0, 360, 48), spokes(CX, CY, 152, 7, 0, 360, 48),
+                      spokes(CX, CY, 262, 22, 230.4, 309.6, 26), spokes(CX, CY, 262, 22, 50.4, 129.6, 26)])
+    out.append(svg("RingGaps", "ring_gaps.svg", gaps))
+    out.append(svg("SpoolGaps", "spool_gaps.svg", spokes(CX, CY, 118, 12, 225, 495, 30), bindings=show(busy)))
+    marks = []
+    for i in range(7):
+        a = 230.4 + 79.2 * i / 6
+        (x1, y1), (x2, y2), (x3, y3) = (polar(CX, CY, r, a) for r in (280, 290, 298))
+        marks.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{T}" stroke-width="1.5"/>')
+        out.append(text(f"SpeedMark{i}", x3 - 50, y3 - 10, 50, 20, str(SPEED_MAX // 6 * i), 15, MUTED, 2))
+    out.append(svg("SpeedMarks", "speed_marks.svg", "\n".join(marks)))
+    # Centre, calm: the ship. Centre, in a jump: the countdown.
+    # One slot per layer: the formula picks the file, so a hundred ships cost no more than one.
+    for name, ship in {**SHIPS, **SHIP_MODELS}.items():
+        for file, shape, h in ((f"ship_{name}", ship_svg(ship, False), 180), (f"ship_{name}_line", ship_svg(ship, True), 180),
+                               (f"flame_idle_{name}", flames_svg(14, ship), 200), (f"flame_boost_{name}", flames_svg(38, ship), 200)):
+            svg(file, file + ".svg", shape, 0, 0, 160, h)
+    def layer(name, start, h, bindings, end="", **more):
+        file = f"{start}origin{end}.svg"
+        return item("SVGItem", name, CX - 80, CY - 106, 160, h, {**js("SVGFile", ship_file(start, end)), **bindings},
+                    SVGFile=file, SVGPath="", **more)
+    out += [layer("Ship", "ship_", 180, {**show(idle), **js("Left", SHAKE)}),
+            layer("ShipLine", "ship_", 180, {**show(idle), **js("FillColor", HULL_COLOR), **js("Left", SHAKE)}, "_line",
+                  UseFillColor=True, FillMode=0, FillColor=TEXT),
+            layer("FlameIdle", "flame_idle_", 200, show(f"{idle} && {LIVE}")),
+            layer("FlameBoost", "flame_boost_", 200, js("Opacity", f"{idle} ? Math.min(100, {boost} * 100) : 0"))]
+    travelling = f"{PHASE} == 'TRAVELING'"
+    out += [
+        text("HullValue", CX - 80, CY + 82, 160, 40, "--", 35, TEXT, 1, "Bold",
+             {**js("Text", f"{HAS_SHIP} ? Math.round({HULL} * 100) + '%' : '--'"), **js("TextColor", HULL_COLOR), **show(idle)}),
+        text("HullLabel", CX - 80, CY + 116, 160, 20, "HULL", 15, MUTED, 1, bindings=show(idle)),
+        text("JumpValue", CX - 100, CY - 42, 200, 74, "", 64, BRIGHT, 1, "Bold",
+             {**js("Text", f"{travelling} ? Math.ceil({N(QUANTUM + 'eta_seconds')}) + 's' : Math.round({SPOOL} * 100) + '%'"),
+              **show(busy)}),
+        text("JumpLabel", CX - 100, CY + 30, 200, 22, "", 16, TEXT, 1,
+             bindings={**js("Text", f"{travelling} ? 'TO ARRIVAL' : 'SPOOL'"), **show(busy)}),
+        text("ShieldValue", CX - 120, CY + 194, 240, 26, "--", 19, ACCENT, 1, "Bold",
+             {**js("Text", f"'SHIELD ' + ({HAS_SHIP} ? Math.round({SHIELD} * 100) + '%' : '--')"), **js("TextColor", SHIELD_COLOR)})]
+    # Sides
+    out += number("Speed", 120, 292, 200, 78, speed, "SPEED  M/S")
+    out += number("Boost", 915, 312, 140, 50, boost, "BOOST", "%", scale=100)
+    out += chart("GForce", 50, 78, 280, 94, N(FLIGHT + "g_meter.current"), 0, 6, "G-FORCE")
+    for i, (path, label) in enumerate((("hydrogen_fuel", "H2"), ("quantum_fuel", "QT"), ("boost.reserves", "BST"))):
+        out += column("Fuel" + label, 1090 + i * 52, 190, N(FLIGHT + path), label)
+    # The ship's own warning panel
+    for i, code in enumerate(("pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox")):
+        out.append(tile("Warn_" + code, 50 + i % 4 * 82, 520 + i // 4 * 42, 76, code.upper(), annunciator(code), 16))
+    return out + phases()
+
+
+def systems_screen():
+    out = heading("PowerHead", 60, 70, 520, "POWER")
+    groups = (("POWER PLANTS", "powerplants"), ("ENGINES", "engines"), ("WEAPONS", "weapons"),
+              ("SHIELD GENERATORS", "shield_generators"), ("SHIELD EMITTERS", "shield_emitters"),
+              ("COOLERS", "coolers"), ("LIFE SUPPORT", "life_support"), ("SENSORS", "sensors"),
+              ("GRAVITY", "gravity_generators"))
+
+    def blocks(opacity):
+        return "".join(f'<polygon points="{4 + b * 19},0 {18 + b * 19},0 {14 + b * 19},20 {b * 19},20" '
+                       f'fill="{T}" fill-opacity="{opacity}"/>' for b in range(10))
+    for i, (label, path) in enumerate(groups):
+        y, on = 116 + i * 56, f"{N('vehicle.state.power.' + path)} > 0"
+        out += [text(f"Pow{i}", 60, y, 250, 34, label, 21),
+                svg(f"PowOff{i}", "switch_off.svg", blocks(.14), 310, y + 7, 190, 20),
+                svg(f"PowOn{i}", "switch_on.svg", blocks(1), 310, y + 7, 190, 20, show(on)),
+                text(f"PowState{i}", 515, y, 65, 34, "OFF", 21, MUTED, 2, "Bold",
+                     {**js("Text", f"({on}) ? 'ON' : 'OFF'"), **js("TextColor", f"({on}) ? '{ACCENT}' : '{MUTED}'")})]
+    out += heading("WarnHead", 680, 70, 540, "WARNING PANEL")
+    panel = (("pwr", "POWER"), ("wpn", "WEAPONS"), ("thr", "THRUSTERS"), ("shld", "SHIELDS"), ("cool", "COOLING"),
+             ("qdrv", "QUANTUM"), ("radr", "RADAR"), ("prox", "PROXIMITY"), ("hit", "HIT"), ("misl", "MISSILE"))
+    for i, (code, label) in enumerate(panel):
+        out.append(tile("Panel_" + code, 680 + i % 2 * 276, 116 + i // 2 * 96, 264, label, annunciator(code), 26, 84))
+    out.append(text("WarnLegend", 680, 604, 540, 24, "!  minor issue     !!  major issue", 17, MUTED))
+    return out
+
+
+def quantum_screen():
+    calibration = N(QUANTUM + "calibration_ratio")
+    out = [arc("QSpool", CX, CY, 178, 20, 225, 495, SPOOL, ACCENT,
+               f"return {PHASE} == 'ALIGNING' ? '{WARNING}' : '{ACCENT}';", 40),
+           arc("QCalibration", CX, CY, 146, 10, 225, 495, calibration, BRIGHT, None, 40),
+           svg("QTracks", "quantum_tracks.svg", unlit(178, 20, 225, 495) + unlit(146, 10, 225, 495)),
+           svg("QGaps", "quantum_gaps.svg", spokes(CX, CY, 178, 20, 225, 495, 40) + spokes(CX, CY, 146, 10, 225, 495, 40)),
+           text("QState", CX - 120, CY - 66, 240, 40, "--", 32, BRIGHT, 1, "Bold",
+                js("Text", f"{LIVE} ? ({STATE}.replace('QUANTUM_TRAVEL_STATE_', '') || '--') : '--'")),
+           text("QSpoolValue", CX - 120, CY - 20, 240, 70, "--", 60, TEXT, 1, "Bold",
+                js("Text", f"Math.round({SPOOL} * 100) + '%'")),
+           text("QSpoolLabel", CX - 120, CY + 46, 240, 22, "SPOOL", 16, MUTED, 1),
+           text("QCalValue", CX - 120, CY + 112, 240, 26, "--", 19, BRIGHT, 1, "Bold",
+                js("Text", f"'CALIBRATION ' + Math.round({calibration} * 100) + '%'"))]
+    out += heading("QDestHead", 60, 190, 320, "DESTINATION")
+    out.append(text("QDest", 60, 222, 340, 50, "--", 32, TEXT, 0, "Bold",
+                    js("Text", f"{LIVE} && {P(QUANTUM + 'destination.display_name')} || '--'")))
+    out += heading("QDistHead", 60, 310, 320, "DISTANCE LEFT")
+    out.append(text("QDist", 60, 342, 340, 56, "--", 46, TEXT, 0, "Bold",
+                    js("Text", f"var m = {N(QUANTUM + 'remaining_distance_m')}; return m <= 0 ? '--' : m > 1e9 ? "
+                       "(m / 1e9).toFixed(2) + ' Gm' : m > 1e6 ? (m / 1e6).toFixed(1) + ' Mm' : "
+                       "(m / 1000).toFixed(0) + ' km';")))
+    out += heading("QEtaHead", 60, 430, 320, "ARRIVAL")
+    out.append(text("QEta", 60, 462, 340, 56, "--", 46, TEXT, 0, "Bold",
+                    js("Text", f"var s = Math.ceil({N(QUANTUM + 'eta_seconds')}); return s <= 0 ? '--' : "
+                       "Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);")))
+    out += column("QFuel", 1010, 190, N(FLIGHT + "quantum_fuel"), "QT")
+    out += column("QH2", 1100, 190, N(FLIGHT + "hydrogen_fuel"), "H2")
+    return out + phases()
+
+
+def flight_screen():
+    g = N(FLIGHT + "g_meter.current")
+    out = [arc("GDial", CX, CY, 178, 20, 225, 495, f"{g} / 10", ACCENT,
+               f"return {g} > 7 ? '{CRITICAL}' : {g} > 5 ? '{WARNING}' : '{ACCENT}';", 40),
+           svg("GTrack", "g_track.svg", unlit(178, 20, 225, 495)),
+           svg("GGaps", "g_gaps.svg", spokes(CX, CY, 178, 20, 225, 495, 40))]
+    out += number("GNow", CX - 110, CY - 70, 220, 84, g, "G-FORCE", digits=1)
+    out.append(text("GPeak", CX - 110, CY + 86, 220, 28, "--", 20, MUTED, 1, "Bold",
+                    js("Text", f"'PEAK ' + {N(FLIGHT + 'g_meter.max')}.toFixed(1) + ' G'")))
+    out += chart("SpeedTrace", 60, 78, 330, 120, N(FLIGHT + "speed"), 0, SPEED_MAX, "SPEED  M/S", 0)
+    out += heading("AltHead", 60, 270, 330, "HEIGHT ABOVE GROUND")
+    out.append(text("Alt", 60, 302, 330, 56, "--", 46, TEXT, 0, "Bold",
+                    js("Text", f"var a = {N(FLIGHT + 'radar_altitude')}; return a <= 0 ? '--' : a > 10000 ? "
+                       "(a / 1000).toFixed(1) + ' km' : a.toFixed(0) + ' m';")))
+    out += heading("VsHead", 60, 384, 330, "CLIMB OR DESCENT")
+    out.append(text("Vs", 60, 416, 330, 56, "--", 46, TEXT, 0, "Bold",
+                    js("Text", f"var v = {N(FLIGHT + 'vertical_speed_indicator')}; return (v > 0.5 ? '▲ ' : "
+                       "v < -0.5 ? '▼ ' : '') + Math.abs(v).toFixed(0) + ' m/s';")))
+    for i, (path, label) in enumerate((("hydrogen_fuel", "H2"), ("boost.output", "BOOST"), ("boost.reserves", "BST"))):
+        out += column("F" + label, 960 + i * 90, 110, N(FLIGHT + path), label)
+    flags = (("COUPLED", "ifcs_coupled"), ("G-SAFE", "ifcs_g_safe"), ("GRAVITY", "ifcs_gravity_compensation"),
+             ("CRUISE", "ifcs_cruise_mode"), ("LIMITER", "ifcs_speed_limiter"), ("PROXIMITY", "ifcs_proximity_assist"),
+             ("STABILITY", "ifcs_stability"), ("ESP", "ifcs_esp"))
+    for i, (label, path) in enumerate(flags):
+        out.append(tile("Flag" + label, 60 + i * 146, 560, 138, label,
+                        on_off(f"vehicle.state.flight.settings.{path}.active"), 18, 40))
+    gear = f"('' + {P('vehicle.state.flight.state.gear')}).replace('VEHICLE_COMPONENT_DEPLOYMENT_STATE_', '')"
+    landed = f"{N('vehicle.state.flight.state.is_landed')} > 0"
+    out.append(text("Gear", 60, 612, 560, 30, "--", 20, MUTED, 0, "Bold",
+                    js("Text", f"!{LIVE} ? '--' : 'GEAR ' + ({gear}.replace('UNSPECIFIED', '').replace('null', '') || '--')"
+                       f" + '     ' + ({landed} ? 'LANDED' : 'IN FLIGHT')")))
+    return out
+
+
+def combat_screen():
+    out = shield_ring(178, 26) + [
+        arc("CHull", CX, CY, 142, 14, 0, 360, HULL, TEXT, HULL_COLOR, 48),
+        svg("CTracks", "combat_tracks.svg", unlit(178, 26, 0, 359.9) + unlit(142, 14, 0, 359.9)),
+        svg("CGaps", "combat_gaps.svg", spokes(CX, CY, 178, 26, 0, 360, 48) + spokes(CX, CY, 142, 14, 0, 360, 48)),
+        text("CHullValue", CX - 110, CY - 56, 220, 84, "--", 72, TEXT, 1, "Bold",
+             {**js("Text", f"{HAS_SHIP} ? Math.round({HULL} * 100) + '%' : '--'"), **js("TextColor", HULL_COLOR)}),
+        text("CHullLabel", CX - 110, CY + 26, 220, 22, "HULL", 16, MUTED, 1),
+        text("CShieldValue", CX - 110, CY + 58, 220, 28, "--", 21, ACCENT, 1, "Bold",
+             {**js("Text", f"'SHIELD ' + ({HAS_SHIP} ? Math.round({SHIELD} * 100) + '%' : '--')"), **js("TextColor", SHIELD_COLOR)})]
+    for label, x, y, align in (("FRONT", CX - 50, CY - 222, 1), ("BACK", CX - 50, CY + 198, 1),
+                               ("LEFT", CX - 302, CY - 12, 2), ("RIGHT", CX + 202, CY - 12, 0)):
+        out.append(text("Side" + label, x, y, 100, 24, label, 16, MUTED, align))
+    out += heading("PresetHead", 60, 110, 300, "WEAPON GROUP")
+    out.append(text("Preset", 60, 142, 290, 46, "--", 30, TEXT, 0, "Bold",
+                    js("Text", f"{LIVE} && {P('weapons.preset_name')} || '--'")))
+    out += number("Weapons", 60, 220, 140, 64, N("weapons.weapons.count"), "WEAPONS", align=0)
+    out += number("Counter", 200, 220, 160, 64, N("weapons.countermeasures.count"), "COUNTERMEASURES", align=0)
+    mode = (f"('' + {P('vehicle.state.master_mode.mode')}).replace('VEHICLE_MASTER_MODE_', '')"
+            ".replace('UNSPECIFIED', '').replace('null', '')")
+    out += heading("ModeHead", 60, 350, 300, "MASTER MODE")
+    out.append(text("Mode", 60, 382, 290, 46, "--", 30, TEXT, 0, "Bold", js("Text", f"{LIVE} && {mode} || '--'")))
+    out += [tile("CHit", 60, 470, 144, "HIT", annunciator("hit"), 22, 60),
+            tile("CMissile", 216, 470, 144, "MISSILE", annunciator("misl"), 22, 60)]
+    task = "actor.state.tracked_contract.details."
+    out += heading("TaskHead", 920, 110, 300, "CONTRACT")
+    out.append(text("Task", 920, 142, 310, 90, "--", 24, TEXT, 0, "Bold",
+                    js("Text", f"{LIVE} && {P(task + 'title')} || '--'"), wrap=True))
+    out += heading("GoalHead", 920, 260, 300, "OBJECTIVE")
+    out.append(text("Goal", 920, 292, 310, 120, "--", 21, TEXT, 0,
+                    bindings=js("Text", f"{LIVE} && {P(task + 'current_objective.text')} || '--'"), wrap=True))
+    out += heading("DoneHead", 920, 440, 300, "PROGRESS")
+    out.append(text("Done", 920, 472, 310, 50, "--", 34, TEXT, 0, "Bold",
+                    js("Text", f"var t = {N(task + 'objectives_total')}; return t > 0 ? "
+                       f"{N(task + 'objectives_completed')} + ' / ' + t : '--';")))
+    return out
+
+
+TABS = [("MAIN", main_screen), ("SYSTEMS", systems_screen), ("QUANTUM", quantum_screen),
+        ("FLIGHT", flight_screen), ("COMBAT", combat_screen)]
+
+
+def screen(index, title, build):
+    TAG["tag"] = title + ":"
+    back = tunnel() if title in ("MAIN", "QUANTUM") else []
+    return {"InGameScreen": True, "IdleScreen": True, "PitScreen": False, "ScreenId": screen_id(title),
+            "ForegroundLayerScreenId": gid("screen:fg:" + title), "BackgroundLayerScreenId": gid("screen:bg:" + title),
+            "IsForegroundLayer": False, "IsBackgroundLayer": False, "BackgroundColor": BG, "IsSelected": index == 0,
+            "Items": [*map(apply_theme, [*back, *build(), *navigation(index), *alerts(title != "SYSTEMS"), *jump_flash(), *explosion(), *tab_buttons()])],
+            "Id": screen_id(title), "Name": title, "Sid": 0}
+
+
+def metadata(count, **more):
+    return {"ScreenCount": float(count), "InGameScreensIndexs": list(range(count)), "IdleScreensIndexs": list(range(count)),
+            "MainPreviewIndex": 0, "IsOverlay": False, "Width": 1280.0, "Height": 720.0, "OverlaySizeWarning": True,
+            "MetadataVersion": 2.0, "EnableOnDashboardMessaging": True, "PitScreensIndexs": [], **more}
+
+
+def main():
+    # The plugin picks the theme by these ids and class name prefixes: both files must agree.
+    known = dict(re.findall(r'new\[\] \{ "(\w+)", "[^"]+", "(\w+)_" \}', (ROOT / "plugin/Themes.cs").read_text("utf-8")))
+    if known != {name: ship["prefix"] for name, ship in SHIPS.items()}:
+        raise SystemExit("ships.json and plugin/Themes.cs do not list the same manufacturers.")
+    words = [w for m in SHIP_MODELS.values() for w in m["match"]]
+    if len(words) != len(set(words)) or set(SHIPS) & set(SHIP_MODELS):
+        raise SystemExit("models.json: a word or an id is used twice.")
+    screens = [screen(i, title, build) for i, (title, build) in enumerate(TABS)]
+    data = {"Version": 2, "Id": str(uuid.uuid5(NS, "dashboard")), "BaseHeight": 720, "BaseWidth": 1280,
+            "BackgroundColor": BG, "Screens": screens, "SnapToGrid": True, "HideLabels": True, "ShowForeground": True,
+            "ForegroundOpacity": 50.0, "ShowBackground": True, "BackgroundOpacity": 50.0,
+            "ShowBoundingRectangles": False, "GridSize": 10, "Images": [],
+            "Metadata": metadata(len(screens), ShowInTaskBar=True), "ShowOnScreenControls": True,
+            "ShowInTaskBar": True, "IsOverlay": False, "EnableClickThroughOverlay": True,
+            "EnableOnDashboardMessaging": True}
+    body = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+    (FOLDER / "SC-Telemetry-dashboard.djson").write_text(body, encoding="utf-8", newline="\n")
+    (FOLDER / "svg").mkdir(parents=True, exist_ok=True)
+    for old in (FOLDER / "svg").glob("*.svg"):
+        if old.name not in SVGS:
+            old.unlink()
+    for name, shape in SVGS.items():
+        (FOLDER / "svg" / name).write_text(shape, encoding="utf-8", newline="\n")
+    videos = sorted((FOLDER / "Videos").glob("tunnel_*.*"))
+    if len(videos) != 4:
+        raise SystemExit("The tunnel videos are missing: run  python tools/render_tunnel.py  first.")
+    # The package is a zip: one folder named after the dashboard, with its json, drawings and videos.
+    with zipfile.ZipFile(FOLDER / "SC-Telemetry-dashboard.simhubdash", "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(f"{DASH_NAME}/{DASH_NAME}.djson", body)
+        z.writestr(f"{DASH_NAME}/{DASH_NAME}.djson.metadata", json.dumps(metadata(
+            len(screens), Category=None, Title=None, Description=None, Author="SC Telemetry (unofficial)"),
+            indent=1) + "\n")
+        for name, shape in SVGS.items():
+            z.writestr(f"{DASH_NAME}/svg/{name}", shape)
+        # SimHub shows these two pictures in its list of dashboards.
+        for end in ("png", "00.png"):
+            z.write(FOLDER / "src" / "preview.png", f"{DASH_NAME}/{DASH_NAME}.djson.{end}")
+        for v in videos:
+            z.write(v, f"{DASH_NAME}/Videos/{v.name}")
+    print(f"dashboard: {len(screens)} tabs, {sum(len(s['Items']) for s in screens)} items, {len(SVGS)} drawings")
+
+
+if __name__ == "__main__":
+    main()

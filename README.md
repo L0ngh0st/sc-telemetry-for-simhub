@@ -1,0 +1,124 @@
+<img src="docs/images/logo.svg" alt="SC Telemetry for SimHub logo" width="140" align="right">
+
+# SC Telemetry for SimHub
+
+See and feel your Star Citizen ship on your own hardware: a HUD on a second screen or phone, LED strips and bass shakers, through [SimHub](https://www.simhubdash.com/).
+
+> **Unofficial community project.** Independent, and not made, endorsed or supported by RSI or Cloud Imperium Games.
+>
+> **Early version (0.1.0).** Everything below works with the built-in demo. It has not been tested with live game data yet.
+
+![The HUD during a quantum jump](docs/images/hud-quantum.jpg)
+
+## Pick a profile
+
+Open a file, then click **Download raw file** (the arrow at the top right of the file).
+
+| Profile | What it does | Import it in SimHub |
+|---|---|---|
+| **[HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash)** | Five tabs for a second screen, tablet or phone. Draws the ship you fly, from 88 models, in its maker's colour. | Dash Studio › Dashboards › **Import dashboard** |
+| **[Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile)** | Red on a hit, amber wave on a missile, teal through a quantum jump, an explosion when you die. Each has its own switch. | Ambient lights › Color effects › **Import profile** |
+| **[Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile)** | 14 effects: movement, combat and ship alerts. All start **off**; switch on one at a time. | ShakeIt Bass Shakers › Profiles manager › **Import profile** |
+
+The profiles need the plugin, so install that first. The [tutorial](docs/TUTORIAL.md) shows each import step with pictures.
+
+## Install the plugin
+
+1. Download the latest zip from [Releases](../../releases) and unpack it.
+2. Close SimHub.
+3. Copy `SCTelemetryUnofficial.dll` into the SimHub folder, usually `C:\Program Files (x86)\SimHub`.
+4. Start SimHub. If it asks about a new plugin, enable it.
+5. Open **Additional plugins**, then the tab **SC Telemetry (unofficial)**.
+
+## Find your way around
+
+### Start here: what is included
+
+![The Start here tab](docs/images/page-start-here.jpg)
+
+The first tab lists the setup steps and the ready-made profiles. It also lets you lock the HUD to one maker's colour.
+
+### Tutorial: the full guide, inside SimHub
+
+The same [tutorial](docs/TUTORIAL.md) as in this repo, with its pictures, one section at a time.
+
+![The Tutorial tab](docs/images/page-tutorial.jpg)
+
+### Demo: try it without the game
+
+Click **Start demo** to play ten ship situations in 65 seconds, or **Try this stage** to repeat one. The running card is outlined and marked **NOW**. Use it to check your profiles before you fly, and keep this page open: the demo stops when you leave it.
+
+![The Demo tab, holding the quantum jump](docs/images/page-demo.jpg)
+
+For lights, first click **Force enable** on SimHub's Ambient lights page. SimHub keeps them off when no game is running.
+
+### Live status: check the connection
+
+![The Live status tab with sample data arriving](docs/images/page-live-status.jpg)
+
+**Connected** and about 20 packets a second means data is arriving. If a profile does nothing, look here first.
+
+### Features: what you can use in your own profiles
+
+![The Features tab](docs/images/page-features.jpg)
+
+The plugin publishes 193 values, named `SCTelemetry.<path>`. The [property list](docs/PROPERTIES.md) has them all. Good ones to start with:
+
+| Value | Meaning |
+|---|---|
+| `SCTelemetry.derived.hull_ratio` | Hull, from 0 to 1 |
+| `SCTelemetry.derived.shield_level` | Shields, from 0 to 1 |
+| `SCTelemetry.derived.missile_warning_active` | 1 while a missile warning is on |
+| `SCTelemetry.vehicle.state.quantum_travel.spool_ratio` | Quantum spool, from 0 to 1 |
+
+### HUD: warnings you cannot miss
+
+![Missile warning, hit, hull failing and ship destroyed](docs/images/hud-warnings.jpg)
+
+A hit lights the side it came from. Below 40% hull, the whole HUD turns red as the ship fails.
+
+### Light effects: switch each warning on or off
+
+![The four light effects, opened to show the name of each one](docs/images/lights-editor.jpg)
+
+On the Ambient lights page, click **Edit profile**. SimHub titles every effect *Scripted content*, so click the arrow on the left to open one: the first line of its script is its name. From top to bottom: **hit warning**, **missile warning**, **quantum drive**, **explosion**. The green switch turns it on or off.
+
+## Connect the game
+
+Live data goes through a small Python program, the bridge. It reads the game's own telemetry service and runs only on your computer.
+
+1. In Star Citizen, open **Options › Comms, FOIP, VR & Head Tracking** and set **Game Telemetry** to **Yes**.
+2. Copy the **Game Telemetry Passphrase** from the same screen.
+3. In PowerShell, from the unpacked folder:
+
+```powershell
+python -m pip install -r bridge/requirements.txt
+$env:SC_TELEMETRY_PASSPHRASE = "your-passphrase"
+python bridge/sc_official_bridge.py
+```
+
+Stop the demo before you start the bridge. The [tutorial](docs/TUTORIAL.md) has every step and a troubleshooting table.
+
+## Privacy
+
+Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. The passphrase is never saved or logged. Questions about privacy: [Issues](../../issues).
+
+## What is in this repo
+
+| Folder | Content |
+|---|---|
+| [`plugin/`](plugin) | The SimHub plugin (C#) |
+| [`bridge/`](bridge) | The link between the game and the plugin (Python) |
+| [`profiles/`](profiles) | Files to import in SimHub, and their sources |
+| [`docs/`](docs) | Tutorial, property list, design notes |
+| [`tools/`](tools) | Scripts that build the profiles and the release |
+| [`agents/`](agents) | Project knowledge for AI coding agents, starting at [`AGENTS.md`](AGENTS.md) |
+
+## Licence and credits
+
+- The project is under [GPL-3.0](LICENSE): use it, change it, fork it and share your own version, as long as that version stays open under GPL-3.0 too.
+- **Extra permission (GPL-3.0, section 7):** if you change this program, or combine it with the Star Citizen SDK files or SimHub's libraries, you may share the result. Those files keep their own licences.
+- The telemetry schema in `bridge/proto` and `bridge/gen` comes from the [Star Citizen SDK](https://github.com/cig-oss/starcitizen-sdk), under [RSI's own licence](bridge/RSI-LICENSE.txt). It allows free, non-commercial Star Citizen projects only.
+- The ship drawings are this project's own, simplified and drawn by hand. They contain no game files. Star Citizen, its ships and their makers' names belong to Cloud Imperium Games and RSI.
+- Thanks to [SC-Motion-Haptic-Bridge](https://github.com/DMUSER15/SC-Motion-Haptic-Bridge), an open Star Citizen project that helped this one start.
+- Bugs and questions: [Issues](../../issues).

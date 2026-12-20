@@ -1,0 +1,53 @@
+{
+ "_about": "Ship drawings seen from above, nose up, centred on 0,0 in a box of 160 by 180. Our own simplified drawings: each recalls the maker's best known ship (named in 'recalls') so a player recognises the kind. They are drawn by hand, not traced, and contain no game file. half = right side, mirrored by the code. Kinds: hull, canopy, glow, detail. engines = x, y, half width. prefix = start of vehicle.state.class_name.",
+ "origin": {"label": "Origin", "recalls": "300i", "prefix": "ORIG", "accent": "#DCE6F2", "half": [
+   ["hull", "M0,72 L12,66 L60,30 V10 L36,-8 L16,-26 L13,6 L46,25 L12,50 L0,56"],
+   ["hull", "M0,-88 C7,-86 13,-70 17,-48 C19,-32 17,-16 12,-4 V34 L8,44 H0 Z"],
+   ["canopy", "M0,-76 C6,-72 9,-60 9,-48 C8,-36 5,-28 0,-26 Z"],
+   ["detail", "M0,-14 H13 M0,16 H12 M20,-12 L54,16"], ["glow", "M54,27 L24,51"]],
+   "engines": [[0, 70, 8]]},
+ "rsi": {"label": "RSI", "recalls": "Constellation", "prefix": "RSI", "accent": "#4C9BFF", "half": [
+   ["hull", "M17,-62 L32,-50 L35,-26 L18,-32 Z"],
+   ["hull", "M18,4 H25 V30 H18 Z"],
+   ["hull", "M27,-18 L38,-14 L42,-4 V46 L38,62 H29 L25,50 V-10 Z"],
+   ["hull", "M42,2 L54,10 L57,18 V44 L53,56 H42 Z"],
+   ["hull", "M0,-87 L8,-85 L15,-70 L18,-32 L9,-24 V-13 L18,-5 V54 L12,64 H0 Z"],
+   ["canopy", "M0,-82 L6,-80 L11,-69 L12,-56 H0 Z"],
+   ["detail", "M0,-69 H11 M0,-40 H16 M0,-24 H9 M0,-13 H9 M0,18 H18 M0,40 H18 M25,24 H42"], ["glow", "M49,18 V44"]],
+   "engines": [[34, 62, 6], [49, 56, 5]]},
+ "aegis": {"label": "Aegis", "recalls": "Gladius", "prefix": "AEGS", "accent": "#A79BFF", "half": [
+   ["hull", "M18,-22 L58,8 H64 V36 H58 L48,32 L30,42 L20,40 Z"],
+   ["hull", "M20,42 L30,44 L38,66 L30,64 L18,54 Z"],
+   ["hull", "M0,-88 L3,-80 L9,-72 L13,-60 L23,-50 L22,-38 L17,-24 L20,0 V44 L12,62 H0 Z"],
+   ["canopy", "M0,-68 L5,-60 L7,-44 L3,-32 H0 Z"],
+   ["detail", "M0,-18 H17 M8,-18 V50 M26,-10 L44,26 M61,-10 V8 M61,36 V46"], ["glow", "M61,12 V32"]],
+   "engines": [[11, 60, 6]]},
+ "anvil": {"label": "Anvil", "recalls": "F7C Hornet", "prefix": "ANVL", "accent": "#9DB8A0", "half": [
+   ["hull", "M20,-22 L52,0 V24 L20,20 Z"], ["hull", "M52,-6 H59 V30 H52 Z"],
+   ["hull", "M9,40 L17,34 L23,72 H15 L9,54 Z"],
+   ["hull", "M0,-88 L4,-82 L8,-58 L12,-46 L20,-32 V26 L14,38 L9,44 H0 Z"],
+   ["canopy", "M0,-66 L5,-58 L7,-44 L5,-34 H0 Z"],
+   ["detail", "M0,-18 A14,14 0 0 1 0,10 M12,-46 V-26 M55.5,-30 V-6 M32,-12 V21 M0,24 H19 M0,60 H12 M0,67 H14"], ["glow", "M55.5,0 V24"]],
+   "engines": [[5, 44, 5]]},
+ "drake": {"label": "Drake", "recalls": "Cutlass Black", "prefix": "DRAK", "accent": "#8BD450", "half": [
+   ["hull", "M10,-62 L43,-70 V-46 L11,-41 Z"],
+   ["hull", "M18,14 H34 V36 H18 Z"],
+   ["hull", "M37,-2 H54 L58,6 V50 L53,58 H38 L34,50 V6 Z"],
+   ["hull", "M0,-88 L5,-86 L9,-70 L11,-42 L25,-22 V8 L18,14 V42 L10,52 L6,66 H0 Z"],
+   ["canopy", "M0,-80 L4,-78 L7,-64 V-50 H0 Z"],
+   ["detail", "M0,-34 L8,-30 L14,-16 V2 L9,8 H0 M43,-88 V-32 M18,-16 H25 M18,-6 H25 M18,4 H25 M0,30 H18 M34,14 H58 M34,44 H58"],
+   ["glow", "M46,18 V40"]], "engines": [[46, 58, 7], [4, 66, 4]]},
+ "crusader": {"label": "Crusader", "recalls": "Mercury Star Runner", "prefix": "CRUS", "accent": "#5CD6F0", "half": [
+   ["hull", "M9,-82 L17,-74 L26,-44 L37,-32 L44,-10 L66,6 L67,16 L54,40 L48,62 H27 L24,16 L14,4 L12,-40 Z"],
+   ["hull", "M0,-78 H6 L10,-42 V4 L20,18 V46 L14,58 H0 Z"],
+   ["canopy", "M0,-74 H5 L7,-56 H0 Z"],
+   ["detail", "M0,-40 H10 M0,-8 H10 M0,22 H20 M27,-28 A8,8 0 1 1 26.9,-28 M26,16 L54,10 M30,44 H53"], ["glow", "M61,14 L50,36"]],
+   "engines": [[37, 62, 8], [8, 58, 6]]},
+ "misc": {"label": "MISC", "recalls": "Freelancer", "prefix": "MISC", "accent": "#3FD9A0", "half": [
+   ["hull", "M43,10 L62,28 V68 H54 V52 L43,44 Z"], ["hull", "M19,4 H25 V22 H21 Z"],
+   ["hull", "M28,-16 H39 L43,-6 V50 L39,58 H29 L25,48 V-6 Z"],
+   ["hull", "M0,-88 C6,-87 11,-81 13,-70 L15,-46 L13,-36 L18,-22 V4 L21,10 V44 L14,62 H0 Z"],
+   ["canopy", "M0,-83 C5,-82 8,-75 9,-66 V-54 H0 Z"],
+   ["detail", "M0,-30 A9,9 0 0 1 0,-12 M14,-38 H21 M21,-50 V-26 M0,4 H18 M0,36 H21 M25,0 H43 M48,22 L57,34"], ["glow", "M34,8 V42"]],
+   "engines": [[34, 58, 6], [7, 62, 6]]}
+}

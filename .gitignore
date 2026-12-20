@@ -1,0 +1,9 @@
+bin/
+obj/
+dist/
+__pycache__/
+*.pyc
+.venv/
+.vs/
+.vscode/
+.env

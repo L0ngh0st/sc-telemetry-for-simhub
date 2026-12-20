@@ -1,0 +1,242 @@
+<img src="images/logo.svg" alt="SC Telemetry for SimHub logo" width="140" align="right">
+
+# SC Telemetry (unofficial): tutorial
+
+SC Telemetry is an unofficial community plugin for SimHub. It reads Star Citizen's telemetry
+service and publishes every field as a SimHub property, named `SCTelemetry.<path>`, for example
+`SCTelemetry.vehicle.state.health`. It is not made or endorsed by RSI or Cloud Imperium Games.
+
+The plugin only publishes values. SimHub profiles decide what uses them.
+
+**On this page:** [1. Open the plugin](#1-open-the-plugins-page) · [2. Demo](#2-try-it-with-the-demo-no-game-needed) ·
+[3. HUD](#3-hud-dash-studio) · [4. Ambient lights](#4-ambient-lights) · [5. Bass shakers](#5-bass-shakers-shakeit) ·
+[6. Connect the game](#6-connect-the-game-live-data) · [7. Your own dashboard](#7-use-a-value-in-your-own-dashboard) ·
+[Troubleshooting](#troubleshooting)
+
+Every picture was taken in SimHub 9.13 with sample data, not in the game.
+
+## What you need
+
+- SimHub, with the plugin installed (`SCTelemetryUnofficial.dll` in the SimHub folder).
+- Star Citizen, with **Game Telemetry** set to **Yes** (Options > Comms, FOIP, VR & Head Tracking).
+- For live data: the bridge (`bridge/sc_official_bridge.py`, needs Python 3) and the passphrase from that screen.
+
+## 1. Open the plugin's page
+
+**Open SC Telemetry in SimHub** — context: SimHub main window, left-hand vertical tab bar.
+
+1. Start SimHub.
+2. In the left-hand vertical tab bar, click **Additional plugins** (the last item in the upper list).
+3. Across the top of that page, click the tab **SC Telemetry (unofficial)**.
+4. The page has five tabs: Start here, Tutorial, Demo, Live status, Features. The Tutorial tab shows this same guide.
+
+![The Start here tab](images/page-start-here.jpg)
+
+If the tab is missing, check that the DLL is in the SimHub folder and that SimHub's log
+(`SimHub folder > Logs > SimHub.txt`) has a line `SC Telemetry 0.1.0: starting`.
+
+## 2. Try it with the demo (no game needed)
+
+**Run the demo** — context: SC Telemetry page, Demo section.
+
+1. Click **Start demo**. The button changes to **Stop demo**.
+2. Read the line under the button:
+   - `Demo running: sample data is reaching SimHub` means the plugin works.
+   - `Demo failed: no sample data arrived` means another program is using port 61710. Stop the demo,
+     close that program, then start the demo again.
+3. Watch the cards. The sequence has ten stages: five seconds each, and twenty for the quantum jump. The running stage is outlined and
+   marked NOW. To repeat one stage, click **Try this stage** on its card.
+4. Click **Stop demo** before you start the bridge: both write to the same port.
+
+![The demo, holding the quantum jump](images/page-demo.jpg)
+
+The demo stops when you leave the SC Telemetry page. Keep that page open while you watch your lights, shakers or HUD.
+
+## 3. HUD (Dash Studio)
+
+A ship HUD for a second screen, a tablet or a phone.
+
+![The HUD, Main tab, in an RSI Constellation](images/hud-main.jpg)
+
+**Import the HUD** — context: SimHub main window, **Dash Studio**, tab **Dashboards**.
+
+1. Click **Import dashboard** and choose `SC-Telemetry-dashboard.simhubdash`.
+2. Find **SC Telemetry** in the list, move the mouse over its picture and click **Start**.
+3. Pick where to show it: **Windowed**, **On specific monitor**, or **On phone or tablet**.
+
+![Import dashboard, and the Start menu](images/hud-import.jpg)
+
+**Try it** — context: the SC Telemetry page, tab **Demo**.
+
+1. Place the HUD window beside SimHub.
+2. Click **Try this stage** on **2. Quantum jump**, **3. Enemy alert**, **5. Hit taken** and **9. Ship destruction**.
+
+**The five tabs.** Click or touch a name at the bottom right. Main is the one to keep on screen.
+
+![Systems, Quantum, Flight and Combat tabs](images/hud-tabs.jpg)
+
+**Quantum jump.** The ring fills while the drive aligns. One white flash marks the start of the jump, then the centre
+counts down to arrival.
+
+![The quantum jump](images/hud-quantum.jpg)
+
+**Warnings.** A missile shows amber brackets that pulse slowly. A hit lights the side it came from. Below 40% hull the
+whole HUD turns red, a little more with each loss. At 0% the ship explodes.
+
+![Missile, hit, hull failing, destroyed](images/hud-warnings.jpg)
+
+**Your ship and its colour.** The HUD draws the ship you fly, from 88 models, in its maker's colour. A ship it does not
+know shows its maker's best known ship. Without a ship name, as in the demo, it stays teal.
+
+![A Drake, an RSI, and the neutral ship](images/hud-ships.jpg)
+
+**Lock one colour** — context: the SC Telemetry page, tab **Start here**, **Dashboard theme**.
+
+1. Open the list and pick a maker, or **Always teal**. The HUD then shows that maker's ship too.
+2. To go back, pick **Automatic: follow the ship I fly**.
+
+![The theme list](images/page-theme.jpg)
+
+## 4. Ambient lights
+
+The profile adds four effects on top of your ambient light. Between effects it is transparent, so
+your normal light shows.
+
+| Row in the editor | Effect | What you see |
+|---|---|---|
+| 1 | Hit | Solid red while the hit warning is on |
+| 2 | Missile | Amber wave, one cycle per second, while a missile warning is on |
+| 3 | Quantum | Teal fades in while aligning, a slow teal wave while travelling, teal fades out while cooling down |
+| 4 | Explosion | One white flash, a fireball that burns down to red, then dark, when you die or the hull reaches zero |
+
+**Import the profile** — context: SimHub main window, **Ambient lights**, tab **Bluetooth/Hue/Govee lights**.
+
+1. If the page is greyed out, click **Force enable** next to *Game is not running*.
+2. Open the **Color effects** tab.
+3. Click **Import profile** and choose `SC-Telemetry-ambient-warnings.ledsprofile`.
+4. Pick **SC Telemetry - ambient warnings** in the **Light effects** list.
+5. Under **Effects position allocation**, turn on **Use effects** for each light and set **Position** to 1.
+
+![Where to import the light profile](images/lights-import.jpg)
+
+**Turn a warning on or off** — context: the same page.
+
+1. Click **Edit profile**.
+2. Click the arrow on the left of an effect to open it. SimHub titles them all *Scripted content*; the first line of the script is the real name.
+3. Use the green switch on the right.
+
+From top to bottom: hit, missile, quantum, explosion.
+
+![The four effects and their switches](images/lights-editor.jpg)
+
+**Test it without the game** — context: the Ambient lights page, then the SC Telemetry page.
+
+1. On the Ambient lights page, click **Force enable**. Without a game, SimHub keeps the lights off until you do.
+2. On the SC Telemetry page, open **Demo** and click **Try this stage** on a card:
+   - **2. Quantum jump**: align (6 s), travel (8 s), cool down (6 s). The card names the phase.
+   - **3. Enemy alert**: the amber wave.
+   - **5. Hit taken**: red for 4 seconds of every 5.
+   - **9. Ship destruction** or **10. Death**: the explosion.
+3. Click **Stop demo**.
+
+The scripts are in `profiles/ambient-lights/src`, one commented file per effect.
+
+## 5. Bass shakers (ShakeIt)
+
+The profile holds fourteen effects in three groups: Movements, Fights feedback, Ship alerts.
+**Every effect starts off, at low gain.** The levels are not yet checked against live flight data.
+
+**Import the profile** — context: SimHub main window, **ShakeIt Bass Shakers**, tab **Effects Profile**.
+
+1. Click **Profiles manager**, then **Import profile**.
+2. Choose `ShakeIt-SC-Telemetry-default.siprofile`.
+3. Select **SC Telemetry - default (all effects off)** and click **Load**.
+
+![Import profile, then Load](images/shakeit-import.jpg)
+
+**Switch effects on** — context: the same tab.
+
+1. Click the arrow on the left of a group to see its effects. SimHub titles them all *Custom Effect*; the real name follows.
+2. Turn your amplifier down, then use the green switch to turn on one effect.
+3. Run the demo on the SC Telemetry page, then adjust the slider. Go on to the next effect.
+
+![The fourteen effects, shown here switched on](images/shakeit-effects.jpg)
+
+## 6. Connect the game (live data)
+
+**Start the bridge** — context: a PowerShell window, opened in the folder that holds `bridge`.
+
+1. Open Star Citizen and turn on **Game Telemetry** (see What you need).
+2. Copy the passphrase from **Game Telemetry Passphrase** in the game options.
+3. In PowerShell, set it for this window only (replace the text with your passphrase):
+   `$env:SC_TELEMETRY_PASSPHRASE = "your-passphrase"`
+4. The first time only, install what the bridge needs: `python -m pip install -r bridge/requirements.txt`
+5. Start the bridge: `python bridge/sc_official_bridge.py`
+6. Open the **Live status** tab: **Connection** should read `Connected`, at about 20 packets a second, once you are in a session.
+
+![The Live status tab](images/page-live-status.jpg)
+
+The bridge stops and says so if the passphrase is wrong (`UNAUTHENTICATED`). Copy the passphrase
+again from the game, since it changes if someone clicks **Regenerate** in the options.
+
+## 7. Use a value in your own dashboard
+
+**Show hull ratio on a dashboard** — context: SimHub Dash Studio (menu names differ by version).
+
+1. Open a dashboard, or create one.
+2. Add a gauge or text element.
+3. Bind it to the property `SCTelemetry.vehicle.state.health` (0.00 to 1.00) or `SCTelemetry.derived.hull_ratio`.
+4. Save, then check the value moves while the demo or the game runs.
+
+Use `SCTelemetry.derived.hull_low` (1 when hull is below the bridge's threshold) for a warning light.
+
+## 8. Motion platforms
+
+Not supported yet. The plugin drives no motion output, and no motion platform profile is included.
+
+## Property reference
+
+The plugin publishes 193 properties: 154 numbers and 39 text. Eleven of the numbers are values the bridge computes.
+The full list is in [PROPERTIES.md](PROPERTIES.md), one row per property, with:
+
+- the **output** property you bind in SimHub (`SCTelemetry.<path>`),
+- its **type** (number, where booleans are 1 or 0, or text),
+- the **input** field in the telemetry schema it comes from.
+
+The plugin adds a few of its own: `SCTelemetry.Connected` (1 while data arrives) and `SCTelemetry.Explosion`, which runs
+once from 0 to 1 in four seconds when the pilot dies or the hull reaches zero. `SCTelemetry.Hit` runs once
+from 0 to 1 in 1.2 seconds for each impact, with `SCTelemetry.HitHull` (1 when it reached the hull) and `SCTelemetry.HitSide`
+(`front`, `back`, `left`, `right`, or empty when the ship does not tell). `SCTelemetry.Jump` goes from 0 to 1 in one second when a quantum
+jump starts. `SCTelemetry.Theme` names the maker of your
+ship (`origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc`) or `default`, unless you lock one on the Start here tab.
+
+Groups, for orientation:
+
+- `SCTelemetry.header.*`: frame counter and game time.
+- `SCTelemetry.vehicle.state.*`: the ship you fly (health, shields, annunciators, flight, and so on).
+- `SCTelemetry.actor.*`: your character (vitals, location, contract, crime stat, and so on).
+- `SCTelemetry.force_feedback.*`: gunfire and stick shaker.
+- `SCTelemetry.events.*`: discrete game events in the last frame.
+- `SCTelemetry.derived.*`: hull ratio, hull low, shield level, hit flags, hit damage, dead, downed.
+
+Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.vehicle.state.shields.faces.0`.
+
+## Documentation
+
+- Star Citizen telemetry service (SDK documentation, the source of the input fields):
+  https://github.com/cig-oss/starcitizen-sdk/blob/main/docs/telemetry-service.md
+- Property list: [PROPERTIES.md](PROPERTIES.md).
+
+## Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| Tab missing | DLL in the SimHub folder; SimHub log line `SC Telemetry 0.1.0: starting` |
+| `listening` line missing | Port 61710 in use by another program |
+| The HUD says NO SIGNAL | Start the demo and stay on its page, or start the bridge |
+| The HUD shows the wrong ship | Its name is not in the list yet: open an issue with the value of `SCTelemetry.vehicle.state.class_name` |
+| Connected stays `no` | Bridge running; game session started; Game Telemetry is Yes |
+| Bridge says UNAUTHENTICATED | Passphrase copied wrongly, or regenerated in the game |
+| Lights stay off in the demo | Click **Force enable** on the Ambient lights page |
+| A warning light stays on after the feed stops | Known issue: the last value is kept. Run the demo once, or restart SimHub |
+| Values stay at 0 | You are not in a vehicle (vehicle fields are only sent in a ship) |

@@ -1,0 +1,45 @@
+# AGENTS.md
+
+Entry point for AI agents working on this repo. `CLAUDE.md` only imports this file.
+
+SC Telemetry is an unofficial SimHub plugin. It turns Star Citizen's telemetry into SimHub properties,
+and ships ready-made profiles that use them. It only reads: nothing is ever sent to the game.
+
+## Read before you change
+
+| You are changing | Read |
+|---|---|
+| Anything, for the first time | [agents/architecture.md](agents/architecture.md) |
+| `plugin/` (C#, the page in SimHub) | [agents/simhub-plugin.md](agents/simhub-plugin.md) |
+| `profiles/` (lights, shakers, dashboard) | [agents/simhub-profiles.md](agents/simhub-profiles.md) |
+| A release, or what may be published | [agents/release-and-licences.md](agents/release-and-licences.md) |
+| Any claim that something works | [agents/status.md](agents/status.md) |
+
+## Commands
+
+Run from the repo root. Python needs `bridge/requirements.txt`.
+
+```powershell
+dotnet build plugin/SCTelemetry.csproj -c Release    # needs SimHub installed
+python bridge/test_bridge.py                        # bridge against a fake game server
+python tools/check_paths.py                         # every bridge value has a SimHub property
+python tools/build_light_profile.py                 # after editing profiles/ambient-lights/src
+python tools/build_profiles.py                      # ShakeIt profile
+python tools/build_dashboard.py                     # dashboard
+python tools/gen_fields.py                          # after a new game schema
+pwsh tools/package.ps1                              # release zip in dist/
+```
+
+## Rules
+
+1. **Never edit generated files.** `plugin/Fields.g.cs`, `docs/PROPERTIES.md`, `bridge/gen/` and the
+   importable profile files come from the scripts above. Edit the source, then rerun.
+2. **Never rename a published property** (`SCTelemetry.*`). Users' own dashboards bind to these names.
+3. **Every ShakeIt effect ships off, at low gain.** It drives physical hardware.
+4. **Never send anything to the game.** The telemetry service has an action call; this project does not use it.
+5. **Never log or store the telemetry passphrase.**
+6. **The demo is not proof of live data.** Say which one you tested with.
+7. **Do not touch the user's SimHub folder** (DLL or settings) without asking. SimHub must be closed, and the
+   file backed up first.
+8. Comment scripts line by line, above the line. Users read and adapt them.
+9. Keep the words "unofficial" and "not made or endorsed by RSI or Cloud Imperium Games" on every user surface.

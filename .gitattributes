@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.jpg binary
+*.simhubdash binary
+*.cs linguist-language=C#
+bridge/gen/** linguist-generated
+plugin/Fields.g.cs linguist-generated

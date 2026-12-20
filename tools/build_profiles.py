@@ -1,0 +1,137 @@
+"""Build the default ShakeIt profile for SC Telemetry (unofficial) v0.1.0.
+
+Writes profiles/shakeit/ShakeIt-SC-Telemetry-default.json: one ShakeIt profile in the same
+shape SimHub saves in ShakeITBassShakersSettingsV2.json (Profiles[] entry).
+
+Every effect ships OFF (IsEnabled=false) at a low gain (rule 3 of AGENTS.md). Effects are centre effects (AggregationMode Mono). The group is written
+into the Description, because ShakeIt has no group object in the saved file.
+
+Run:  python tools/build_profiles.py
+Deterministic: ids are uuid5 from the names, so a re-run gives the same file.
+"""
+import json
+import pathlib
+import uuid
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-default.json"
+IMPORT_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-default.siprofile"
+NS = uuid.UUID("6f1c2a52-7d3e-4b8a-9c41-0a5e2d7b9e10")
+LOW_GAIN = 20.0  # low preset; the spec says every effect starts at low gain
+
+# (group, name, NCalc expression over SCTelemetry.* properties, spec row)
+EFFECTS = [
+    ("Movements", "Speed rumble", "[SCTelemetry.vehicle.state.flight.instruments.speed] / 300 * 100"),
+    ("Movements", "G-load", "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current] / 2.5 * 100"),
+    ("Movements", "Boost push", "[SCTelemetry.vehicle.state.flight.instruments.boost.output] * 100"),
+    ("Movements", "Manoeuvre resistance", "[SCTelemetry.force_feedback.angular.x.resistance] * 100"),
+    ("Fights feedback", "Gunfire", "[SCTelemetry.force_feedback.gunfire] * 100"),
+    ("Fights feedback", "Stick shaker", "[SCTelemetry.force_feedback.stick_shaker] * 100"),
+    ("Fights feedback", "Hull hit", "[SCTelemetry.derived.hit_damage_hull] * 100"),
+    ("Fights feedback", "Shield hit", "[SCTelemetry.derived.hit_damage_shield] * 100"),
+    ("Ship alerts", "Hull low pulse", "[SCTelemetry.derived.hull_low] * 100"),
+    ("Ship alerts", "Shield drop", "(1 - [SCTelemetry.derived.shield_level]) * 100"),
+    ("Ship alerts", "Hit warning", "[SCTelemetry.derived.hit_annunciator_active] * 100"),
+    ("Ship alerts", "Missile warning", "[SCTelemetry.derived.missile_warning_active] * 100"),
+    ("Ship alerts", "Downed", "[SCTelemetry.derived.downed] * 100"),
+    ("Ship alerts", "Dead", "[SCTelemetry.derived.dead] * 100"),
+]
+
+GROUPS = ["Movements", "Fights feedback", "Ship alerts"]
+
+PROFILE_NAME = "SC Telemetry - default (all effects off)"
+
+
+def formula(expr):
+    return {"Expression": expr}
+
+
+def group_container(group, children):
+    # Shape checked on 2026-12-19 from a SimHub export: GroupContainer holds the effects in
+    # EffectsContainers. Group Filter and Output are null.
+    return {
+        "ContainerType": "GroupContainer",
+        "IsEnabled": True,
+        "Gain": 100.0,
+        "Description": group,
+        "EffectsContainers": children,
+        "ContainerId": str(uuid.uuid5(NS, f"group:{group}")),
+        "Filter": None,
+        "Output": None,
+    }
+
+
+def container(group, name, expr):
+    return {
+        "ContainerType": "CustomEffectContainer",
+        "IsEnabled": False,
+        "Gain": LOW_GAIN,
+        "Description": f"{name}, centre",
+        "FrontLeftFormula": formula(expr),
+        "FrontRightFormula": formula(""),
+        "RearLeftFormula": formula(""),
+        "RearRightFormula": formula(""),
+        "ForceFrequencies": False,
+        "FrontLeftFrequencyFormula": formula(""),
+        "FrontRightFrequencyFormula": formula(""),
+        "RearLeftFrequencyFormula": formula(""),
+        "RearRightFrequencyFormula": formula(""),
+        "AlwaysExecute": False,
+        "ContainerId": str(uuid.uuid5(NS, f"container:{group}:{name}")),
+        "AggregationMode": "Mono",
+        "Filter": {
+            "GammaValue": 1.0,
+            "InputGain": 100.0,
+            "MinimumForce": 0,
+            "Threshold": 0,
+            "FilterType": "GammaFilter",
+        },
+        "Output": {
+            "UseHighFrequency": False,
+            "HighFrequency": 50,
+            "WhiteNoise": 10,
+            "UseWhiteNoise": False,
+            "FrequencyBasedOnPreFilter": False,
+            "UsePrehemptiveMode": False,
+            "Frequency": 44,
+            "OutputType": "ToneOutput",
+        },
+    }
+
+
+def build():
+    profile = {
+        "CarChoices": [],
+        "IncludeOutputSettingsInProfile": False,
+        "UnmuteEffectsAfterSimhubRestart": True,
+        "AutoCalibrationRatio2": 100,
+        "OutputMode": 1,
+        "GlobalGain": 50.0,
+        "UseProfileGain": False,
+        "LastLoaded": "0001-01-01T00:00:00",
+        "Name": PROFILE_NAME,
+        "ProfileId": str(uuid.uuid5(NS, "profile:" + PROFILE_NAME)),
+        "GameCode": None,
+        "CarChoice": None,
+        "EffectsContainers": [
+            group_container(group, [container(g, n, e) for g, n, e in EFFECTS if g == group])
+            for group in GROUPS
+        ],
+    }
+    return {"Profiles": [profile]}
+
+
+def main():
+    data = build()
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {OUT} with {len(EFFECTS)} effects, all IsEnabled=false, gain {LOW_GAIN}")
+
+    # Manual import: SimHub's "Import profile" takes a .siprofile, which is one profile
+    # object at the root (the shape of SimHub's own "Export profile" file, checked 2026-12-19).
+    IMPORT_OUT.write_text(json.dumps(data["Profiles"][0], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {IMPORT_OUT} for Profiles manager > Import profile")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,42 @@
+# Architecture
+
+```
+Star Citizen                 bridge/                      plugin/                 profiles/
+telemetry service  --gRPC-->  sc_official_bridge.py  --UDP JSON-->  SimHub plugin  --properties-->  lights, shakers, dashboard
+127.0.0.1:2942                adds the "derived" block   127.0.0.1:61710   SCTelemetry.<path>
+                                                              ^
+                                             Demo tab (DemoSender) sends the same JSON shape
+```
+
+- **Bridge**: one JSON datagram per game frame (about 20 a second). Field names are the schema's own names.
+  Needs `SC_TELEMETRY_PASSPHRASE`. Stops on `UNAUTHENTICATED`, retries on anything else.
+- **Plugin**: one UDP socket, latest frame only, flattened to dotted paths. One SimHub property per path.
+- **Profiles**: plain SimHub files. They only read properties, so they work the same from demo or game.
+
+## Why a separate bridge
+
+The plugin runs inside SimHub (.NET Framework 4.8). The game speaks gRPC. Keeping gRPC outside means no extra
+DLLs in SimHub's folder. It also keeps the code under RSI's licence apart from the GPL plugin.
+
+## The three places that must agree
+
+A path rule changed in one must change in all three. `tools/check_paths.py` checks it.
+
+| Rule | Bridge | Plugin | Generator |
+|---|---|---|---|
+| Nested message | dict | joined with `.` | `gen_fields.py` |
+| List of values | list | `.count`, `.0` to `.7` | `MAX_ITEMS = 8` |
+| List of messages | list | `.count` only | same |
+| `derived` block | `derive()` | nothing special | `DERIVED` list |
+
+To add a derived value: `derive()`, then `DERIVED`, then rerun `gen_fields.py`, then add it to `DemoSender`.
+
+## Values worth knowing
+
+- Missing fields read as 0 or empty text, so "no data" looks like "zero". Check `SCTelemetry.Connected`.
+- `Connected` is 1 when a frame arrived in the last 0.5 s.
+- `hit_hull` and `hit_shield` last one frame. `hit_annunciator_active` is the ship's own warning and stays on longer.
+  Use the first for a jolt and the second for a light.
+- Quantum states: `QUANTUM_TRAVEL_STATE_` + `OFF`, `IDLE`, `ALIGNING`, `TRAVELING`, `COOLDOWN` are the ones the demo sends.
+  The full list is in `bridge/proto`.
+- The plugin holds UDP port 61710 only for its own receiver. The demo and the bridge must not run together.

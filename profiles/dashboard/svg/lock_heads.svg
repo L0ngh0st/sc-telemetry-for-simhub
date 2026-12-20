@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+<path d="M510.3,93.3 L509.5,130.5 L546.7,129.7" fill="none" stroke="#E3A23B" stroke-width="14" stroke-opacity="0.25" stroke-linejoin="round"/>
+<path d="M510.3,93.3 L509.5,130.5 L546.7,129.7" fill="none" stroke="#E3A23B" stroke-width="5" stroke-opacity="1" stroke-linejoin="round"/>
+<path d="M546.7,510.3 L509.5,509.5 L510.3,546.7" fill="none" stroke="#E3A23B" stroke-width="14" stroke-opacity="0.25" stroke-linejoin="round"/>
+<path d="M546.7,510.3 L509.5,509.5 L510.3,546.7" fill="none" stroke="#E3A23B" stroke-width="5" stroke-opacity="1" stroke-linejoin="round"/>
+<path d="M129.7,546.7 L130.5,509.5 L93.3,510.3" fill="none" stroke="#E3A23B" stroke-width="14" stroke-opacity="0.25" stroke-linejoin="round"/>
+<path d="M129.7,546.7 L130.5,509.5 L93.3,510.3" fill="none" stroke="#E3A23B" stroke-width="5" stroke-opacity="1" stroke-linejoin="round"/>
+<path d="M93.3,129.7 L130.5,130.5 L129.7,93.3" fill="none" stroke="#E3A23B" stroke-width="14" stroke-opacity="0.25" stroke-linejoin="round"/>
+<path d="M93.3,129.7 L130.5,130.5 L129.7,93.3" fill="none" stroke="#E3A23B" stroke-width="5" stroke-opacity="1" stroke-linejoin="round"/>
+</svg>

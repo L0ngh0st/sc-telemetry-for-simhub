@@ -1,0 +1,133 @@
+{
+  "CarChoices": [],
+  "UseStrictJSIsolation": false,
+  "EmbeddedJavascript": null,
+  "GlobalBrightness": 100.0,
+  "GlobalBrightnessPreset": {
+    "CurrentMode": 0,
+    "Brightness": 100.0,
+    "BrightnessSettings": {}
+  },
+  "LedContainers": [
+    {
+      "ContentFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "// SC Telemetry - hit warning (one effect, its own switch)\r\n// Output contract: return an array of colours, one per LED. '#00000000' is fully transparent.\r\n\r\n// An explosion has its own effect: step aside while it plays.\r\nif ($prop('SCTelemetry.Explosion') > 0) return ['#00000000'];\r\n\r\n// Hit warning flag: above 0 while a hit is being taken.\r\nvar hit = $prop('SCTelemetry.derived.hit_annunciator_active');\r\n\r\n// Hit warning: solid red.\r\nif (hit > 0) return ['#FFE5484D'];\r\n// No hit: transparent, so the ambient light shows.\r\nreturn ['#00000000'];"
+      },
+      "LedCount": 8,
+      "ContainerType": "ScriptedContent"
+    },
+    {
+      "ContentFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "// SC Telemetry - missile warning (one effect, its own switch)\r\n// Output contract: return an array of colours, one per LED. '#00000000' is fully transparent.\r\n\r\n// Converts a brightness from 0 to 1 into the two hex digits of the alpha channel.\r\nfunction alphaHex(a) {\r\n  // Keep the value inside the range 0 to 1.\r\n  a = Math.max(0, Math.min(1, a));\r\n  // Scale to 0-255, write as hex, and pad to two digits.\r\n  return ('0' + Math.round(a * 255).toString(16)).slice(-2).toUpperCase();\r\n}\r\n\r\n// An explosion has its own effect: step aside while it plays.\r\nif ($prop('SCTelemetry.Explosion') > 0) return ['#00000000'];\r\n\r\n// Missile warning flag: above 0 while a missile lock warning is active.\r\nvar missile = $prop('SCTelemetry.derived.missile_warning_active');\r\n\r\n// Missile warning: amber wave, one full cycle every second.\r\nif (missile > 0) {\r\n  // Sine wave from 0 to 1, with a 1-second period.\r\n  var alarm = 0.5 + 0.5 * Math.sin(2 * Math.PI * Date.now() / 1000);\r\n  // Keep a 15% floor so the amber never disappears completely.\r\n  return ['#' + alphaHex(0.15 + 0.85 * alarm) + 'E3A23B'];\r\n}\r\n// No missile warning: transparent.\r\nreturn ['#00000000'];"
+      },
+      "LedCount": 8,
+      "ContainerType": "ScriptedContent"
+    },
+    {
+      "ContentFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "// SC Telemetry - quantum drive (one effect, one switch)\r\n// Output contract: return an array of colours, one per LED. '#00000000' is fully transparent.\r\n// Phases, first match wins: spooling (aligning), travelling, cooling down, idle.\r\n\r\n// Converts a brightness from 0 to 1 into the two hex digits of the alpha channel.\r\nfunction alphaHex(a) {\r\n  // Keep the value inside the range 0 to 1.\r\n  a = Math.max(0, Math.min(1, a));\r\n  // Scale to 0-255, write as hex, and pad to two digits.\r\n  return ('0' + Math.round(a * 255).toString(16)).slice(-2).toUpperCase();\r\n}\r\n\r\n// An explosion has its own effect: step aside while it plays.\r\nif ($prop('SCTelemetry.Explosion') > 0) return ['#00000000'];\r\n\r\n// Telemetry feed connected: 1 when frames arrive, 0 otherwise.\r\nvar live = $prop('SCTelemetry.Connected') > 0;\r\n// Quantum state as text, e.g. QUANTUM_TRAVEL_STATE_ALIGNING.\r\nvar qs = '' + $prop('SCTelemetry.vehicle.state.quantum_travel.state');\r\n// Spool ratio from 0 to 1: rises while aligning, falls while cooling down.\r\nvar spool = $prop('SCTelemetry.vehicle.state.quantum_travel.spool_ratio');\r\n\r\n// Spooling: teal fades in with the spool ratio, from transparent at 0 to full teal at 1.\r\nif (live && qs.indexOf('ALIGNING') >= 0) return ['#' + alphaHex(spool) + '2EC4B6'];\r\n// Travelling: teal swells and fades in a slow wave, one full cycle every 4 seconds, never fully off.\r\nif (live && qs.indexOf('TRAVELING') >= 0) {\r\n  // Sine wave from 0 to 1, with a 4-second period.\r\n  var wave = 0.5 + 0.5 * Math.sin(2 * Math.PI * Date.now() / 4000);\r\n  // Keep a 15% floor so the teal never disappears completely.\r\n  return ['#' + alphaHex(0.15 + 0.85 * wave) + '2EC4B6'];\r\n}\r\n// Cooling down: teal fades out with the spool ratio, from full teal at 1 to transparent at 0.\r\nif (live && qs.indexOf('COOLDOWN') >= 0) return ['#' + alphaHex(spool) + '2EC4B6'];\r\n// Idle: transparent, so the ambient light shows.\r\nreturn ['#00000000'];"
+      },
+      "LedCount": 8,
+      "ContainerType": "ScriptedContent"
+    },
+    {
+      "ContentFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "// SC Telemetry - explosion (one effect, its own switch)\r\n// Output contract: return an array of colours, one per LED. '#00000000' is fully transparent.\r\n// One white flash, a fireball that burns down to red embers, darkness, then the ambient light returns.\r\n\r\n// Runs once from 0 to 1 in four seconds when the pilot dies or the hull reaches zero. 0 the rest of the time.\r\nvar t = $prop('SCTelemetry.Explosion') * 4;\r\n\r\n// Converts a number from 0 to 255 into two hex digits.\r\nfunction hex(v) {\r\n  return ('0' + Math.round(Math.max(0, Math.min(255, v))).toString(16)).slice(-2).toUpperCase();\r\n}\r\n// Mixes two colours given as [red, green, blue]. k = 0 gives a, k = 1 gives b.\r\nfunction mix(a, b, k) {\r\n  // Build the result one channel at a time, fully opaque.\r\n  return '#FF' + [0, 1, 2].map(function (i) { return hex(a[i] + (b[i] - a[i]) * k); }).join('');\r\n}\r\n\r\n// No explosion: transparent, so the ambient light shows.\r\nif (!(t > 0)) return ['#00000000'];\r\n// Flash: warm white, once. Never a strobe.\r\nif (t < 0.2) return ['#FFFFF3DC'];\r\n// Fireball: warm white burns down to orange.\r\nif (t < 0.8) return [mix([255, 243, 220], [255, 122, 26], (t - 0.2) / 0.6)];\r\n// Embers: orange cools to a deep red.\r\nif (t < 1.8) return [mix([255, 122, 26], [140, 10, 8], (t - 0.8) / 1.0)];\r\n// The red dies out: the light goes dark.\r\nif (t < 3.0) return [mix([140, 10, 8], [0, 0, 0], (t - 1.8) / 1.2)];\r\n// The dark fades away and the ambient light comes back.\r\nreturn ['#' + hex(255 * (4 - t)) + '000000'];"
+      },
+      "LedCount": 8,
+      "ContainerType": "ScriptedContent"
+    }
+  ],
+  "TestLedsGameData": {
+    "CarModel": null,
+    "CarId": null,
+    "CarChoice": {
+      "CarId": null,
+      "CarModel": null,
+      "GameCode": null,
+      "IsSet": false
+    },
+    "GearEx": 0,
+    "FuelMax": 100.0,
+    "RPMSMax": 10000.0,
+    "TurboMax": 3.5,
+    "TurnIndicatorLeftEnabled": false,
+    "TurnIndicatorRightEnabled": false,
+    "SessionBestDeltaEx": 0.0,
+    "AllTimeBestDeltaEx": 0.0,
+    "DRSEnabled": false,
+    "DRSAvailable": false,
+    "MaxRpm": 10000.0,
+    "GameRunning": false,
+    "Brake": 0.0,
+    "GameName": null,
+    "Fuel": 0.0,
+    "RPMPercent": 0.0,
+    "RPMRedlineReached": false,
+    "SpeedKmh": 0.0,
+    "SpeedMph": 0.0,
+    "Turbo": 0.0,
+    "TurboPercent": 0.0,
+    "Gear": "N",
+    "CompletedLaps": 0,
+    "CurrentLapTime": "00:00:00",
+    "LastLapTime": "00:00:00",
+    "BestLapTime": "00:00:00",
+    "LastLapDeltaToSessionBest": null,
+    "LastLapDeltaToAllTimeBest": null,
+    "IsInPitLane": false,
+    "IsInPit": false,
+    "Spectating": false,
+    "GamePaused": false,
+    "SessionTypeName": null,
+    "TrackId": null,
+    "PitLimiterOn": false,
+    "AbsEnabled": false,
+    "AbsActive": false,
+    "TCEnabled": false,
+    "TCActive": false,
+    "LowFuelAlert": false,
+    "SpotterCarLeft": false,
+    "SpotterCarRight": false,
+    "BlackFlag": false,
+    "YellowFlag": false,
+    "RedFlag": false,
+    "DebrisFlag": false,
+    "CheckeredFlag": false,
+    "DisqualifiedFlag": false,
+    "FurledBlackFlag": false,
+    "FullCourseCautionFlag": false,
+    "OneLapToGreenFlag": false,
+    "OrangeFlag": false,
+    "WhiteFlag": false,
+    "BlueFlag": false,
+    "GreenFlag": false,
+    "CarStartedTime": "0001-01-01T00:00:00",
+    "Position": 0,
+    "TotalLaps": 0,
+    "TCLevel": 0,
+    "TCCut": 0,
+    "ABSLevel": 0,
+    "BrakeBias": 0.0,
+    "EngineMap": 0,
+    "FuelMixture": 0,
+    "EngineBrake": 0,
+    "ERSDeployMode": 0,
+    "SessionBestDelta": 0.0,
+    "AllTimeBestDelta": 0.0
+  },
+  "UseProfileBrightness": false,
+  "LastLoaded": "0001-01-01T00:00:00",
+  "Name": "SC Telemetry - ambient warnings",
+  "ProfileId": "31747ea1-9f22-45a0-b49b-df22dcfb3322",
+  "GameCode": null,
+  "CarChoice": null
+}

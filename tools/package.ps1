@@ -1,0 +1,32 @@
+# package.ps1 - builds the plugin and writes the release zip to dist/.
+# Run:  pwsh tools/package.ps1      (SimHub must be installed; it does not need to be closed)
+param([string]$SimHubDir = 'C:\Program Files (x86)\SimHub')
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot -Parent
+
+# The version comes from the plugin source, and the project file must agree.
+$version = [regex]::Match((Get-Content "$root/plugin/SCTelemetry.cs" -Raw), 'Version = "([^"]+)"').Groups[1].Value
+$projectVersion = ([xml](Get-Content "$root/plugin/SCTelemetry.csproj")).Project.PropertyGroup.Version
+if ($version -ne $projectVersion) { throw "Version mismatch: SCTelemetry.cs $version, csproj $projectVersion" }
+
+dotnet build "$root/plugin/SCTelemetry.csproj" -c Release --no-incremental "-p:SimHubDir=$SimHubDir"
+if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+
+# Start from an empty folder so nothing old ends up in the zip.
+$name = "SC-Telemetry-$version"
+$stage = "$root/dist/$name"
+if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+New-Item -ItemType Directory "$stage/profiles", "$stage/bridge" -Force | Out-Null
+
+Copy-Item "$root/plugin/bin/Release/net48/SCTelemetryUnofficial.dll" $stage
+Copy-Item "$root/README.md", "$root/LICENSE" $stage
+Copy-Item "$root/docs" $stage -Recurse
+Copy-Item "$root/profiles/*" "$stage/profiles" -Recurse
+# Of the dashboard, users only need the import file; the rest are its sources.
+Get-ChildItem "$stage/profiles/dashboard" -Exclude '*.simhubdash' | Remove-Item -Recurse -Force
+Copy-Item "$root/bridge/*" "$stage/bridge" -Recurse -Exclude '__pycache__', 'test_bridge.py'
+Get-ChildItem $stage -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
+
+$zip = "$root/dist/$name.zip"
+Compress-Archive -Path $stage -DestinationPath $zip -Force
+Write-Host "Wrote $zip ($([math]::Round((Get-Item $zip).Length / 1KB)) KB)"

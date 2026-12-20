@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Build: dotnet build plugin/SCTelemetry.csproj -c Release
+       SimHub installed somewhere else: add -p:SimHubDir="D:\SimHub" -->
+
+  <PropertyGroup>
+    <AssemblyName>SCTelemetryUnofficial</AssemblyName>
+    <RootNamespace>StarCitizenTelemetry</RootNamespace>
+    <Version>0.1.0</Version>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <SimHubDir Condition="'$(SimHubDir)' == ''">C:\Program Files (x86)\SimHub</SimHubDir>
+    <!-- No debug file: it would write the folder path of the machine that built it into the DLL. -->
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <!-- Libraries that SimHub loads itself: used to build, never copied next to the plugin. -->
+  <ItemGroup>
+    <SimHubLibrary Include="SimHub.Plugins;SimHub.Logging;GameReaderCommon;log4net;Newtonsoft.Json" />
+    <Reference Include="@(SimHubLibrary)" HintPath="$(SimHubDir)\%(Identity).dll" Private="false" />
+  </ItemGroup>
+
+  <!-- The Tutorial tab shows this file and its pictures, so the plugin and the repo share one tutorial. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../docs/TUTORIAL.md" LogicalName="TUTORIAL.md" />
+    <EmbeddedResource Include="../docs/images/*.jpg" LogicalName="images/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Windows' own user interface libraries, for the plugin's page. -->
+  <ItemGroup>
+    <Reference Include="PresentationCore;PresentationFramework;System.Xaml;WindowsBase" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

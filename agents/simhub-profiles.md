@@ -1,0 +1,79 @@
+# SimHub profiles
+
+Checked in SimHub 9.13.13.
+
+| Tool | Source you edit | Build script | File users import |
+|---|---|---|---|
+| Ambient lights | `profiles/ambient-lights/src/*.js` | `build_light_profile.py` | `.ledsprofile` |
+| ShakeIt Bass Shakers | `EFFECTS` in the script | `build_profiles.py` | `.siprofile` |
+| Dash Studio | the script | `build_dashboard.py` | `.simhubdash` (a zip) |
+
+Ids are fixed (uuid5, or the template), so a rebuild updates the same profile instead of making a new one.
+
+## Ambient light scripts
+
+- Return an **array** of colours, even for one: `['#FF2EC4B6']`. A bare string throws `ToColorArray`.
+- Format is `#AARRGGBB`, alpha **first**.
+- Idle returns `['#00000000']` (transparent). Opaque black would switch off the user's own ambient light.
+- Read a value with `$prop('SCTelemetry...')`.
+- No memory between calls that we have verified. Time effects use `Date.now()`.
+- Warnings are waves with a 15% floor, not hard blinks. This was the author's choice after seeing both.
+- One effect per warning, so each gets its own switch. Quantum is **one** effect for all its phases.
+- SimHub titles every row "Scripted content". The **first line of the script is the only name the user sees** when the
+  row is open, so it must be a comment that names the effect. Keep the order: hit, missile, quantum, explosion.
+- In screenshots, show the rows open, so the names are visible.
+
+## Ambient lights page
+
+- With no game running the page is greyed out until **Force enable** is clicked. The demo needs this.
+- Import is on the **Color effects** tab, not on Capture layout.
+- The trash icon of an effect appears only when you hover its header. "Delete selection" in the right-click
+  menu can remove more rows than the one under the pointer.
+
+## Dashboard
+
+`tools/build_dashboard.py` builds it.
+The web view and SimHub's own window draw gauges differently: check both. The window fills a gauge's background as a full circle, so `arc` has none and `unlit` draws the track.
+`src/preview.png` is the picture in SimHub's dashboard list.
+The look is an in-game HUD: rings, arcs, bars and a graph, with the approved tunnel behind the quantum
+jump (`tools/render_tunnel.py`).
+
+Learned by testing:
+
+- A Javascript formula reads a value with `$prop('SCTelemetry...')`. The `[SCTelemetry...]` form is for NCalc only
+  and logs "SCTelemetry is not defined" in Javascript.
+- In the web view, a layer's show/hide trigger was ignored, on nested and top-level layers. Put the rule on each item's `Visible`
+  or `Opacity`.
+- NCalc formulas on the quantum values stayed blank. Use Javascript for those.
+- SimHub counts as idle until it recognises a running game, and then offers only the idle screens. Mark **every** tab
+  as an idle screen, or the user is stuck on the first one.
+- An item at zero opacity still takes the touch. Keep the tab buttons last in the list.
+- Text wraps with `TextWrapping: 2`. 1 means no wrapping.
+- "Roboto Condensed" falls back to a serif in the web view. "Roboto" works in both.
+- The web view does not draw a gauge's own background. The unlit track is part of the drawing under the dark gaps.
+- A gauge only runs clockwise. For the boost arc the start angle moves instead of the value.
+- `Jump` (0 to 1 in one second) is the white flash when travel starts. The teal of the HUD turns red as the hull goes from 40% to 0%: `DAMAGE` and `themed` in the builder.
+- `Hit` (0 to 1 in 1.2 seconds, for each impact), `HitHull` and `HitSide` drive the impact on the dashboard. Steady fire
+  restarts it twice a second at most. Warnings that stay on use one soft wave a second, never a hard blink.
+- The plugin sends 0 for a number the game left out. To know if there is a ship, test `vehicle.state.name`.
+- The web view keeps the old dashboard when only the part after `#` changes: open another page first.
+- `Explosion` (0 to 1 in four seconds) drives the explosion on the dashboard and the lights. One flash, never a strobe.
+- Themes: the plugin publishes `SCTelemetry.Theme` (an id, or `default`). The builder turns every teal into a formula that
+  follows it, so write plain teal and let `apply_theme` do the rest. Amber, red and the quantum tunnel never change.
+- SimHub recolours a drawing with `UseFillColor` and `FillColor` and keeps its transparency. That needs a one-colour
+  drawing, so each ship is two: the body (theme) and the outline (hull state).
+- Ships are in `profiles/dashboard/src/ships.json`, and the same makers in `plugin/Themes.cs`. The builder checks they match. Each recalls the maker's best known ship (`recalls`), drawn by hand and simplified: never trace a game ship, extract one or use a logo.
+- One drawing per ship model is in `profiles/dashboard/src/models.json` (88 of them). The HUD looks for its `match` words in `vehicle.state.class_name`, the longest word wins. A ship that is not listed shows its maker's drawing, then the neutral one. To add a ship, add an entry and run the builder: the plugin does not change.
+- The ship is one slot per layer whose `SVGFile` is a formula. Do not go back to one hidden item per ship. It works in the web view and in SimHub's own window.
+- The words come from known class names and are not all confirmed against the live game.
+- Check `Logs/SimHub.txt` after loading a dashboard: formula errors appear only there.
+
+## Colours
+
+Teal `#2EC4B6` is information, amber `#E3A23B` is warning, red `#E5484D` is critical. The dashboard uses the same three.
+Each has at least 4.5:1 contrast on the dark background, and a warning always has a word or a shape too.
+
+## ShakeIt
+
+- Formulas are NCalc: `[SCTelemetry.path] * 100`. The result is a percentage.
+- `Install-ScProfiles.ps1` writes into SimHub's settings. Use `-DryRun` first; `-SettingsPath` runs it on a copy.

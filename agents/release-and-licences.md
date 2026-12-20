@@ -1,0 +1,34 @@
+# Release and licences
+
+## Make a release
+
+1. Set the version in `plugin/SCTelemetry.cs` (`Version`) and `plugin/SCTelemetry.csproj`. They must match.
+2. Run every command in `AGENTS.md`. `git status` must show no unexpected change in generated files.
+3. `pwsh tools/package.ps1` builds `dist/SC-Telemetry-<version>.zip`.
+4. Update `agents/status.md`.
+5. Publishing a GitHub release is the owner's decision. Ask first.
+
+Keep the zip out of git. It belongs on the Releases page.
+
+## Two licences, kept apart
+
+| Part | Licence | Why |
+|---|---|---|
+| Everything except the line below | GPL-3.0 with an extra permission, see `README.md` | The author's choice: forks stay open. The permission (GPL section 7) lets it be shipped with the RSI files and SimHub's libraries |
+| `bridge/proto`, `bridge/gen` | RSI Developer Terms, `bridge/RSI-LICENSE.txt` | Schema files from the Star Citizen SDK 5.0.4, and code generated from them |
+
+What the RSI terms ask of this repo (read the file itself before relying on this):
+
+- Free only: no fees, adverts, sponsorship or paid bundles.
+- Ship the licence and notice with every copy, and identify changes.
+- Say clearly that the project is independent and not endorsed.
+- No game artwork or logos. This includes images in the README. The ship drawings are our own, made by hand.
+- Telemetry stays on the player's own computer.
+
+## Do not copy GPL code into this repo
+
+Only the copyright owner can give the extra permission above. Code copied from another GPL project would cancel it.
+
+## Screenshots
+
+Check every image before committing. The Ambient lights page shows the user's light names and Hue bridge id.

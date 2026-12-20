@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+canvas{display:block;width:1280px;height:720px}
+</style></head><body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+const c = document.getElementById('c'), x = c.getContext('2d');
+const W = 1280, H = 720, CX = 640, CY = 360, RINGS = 14, ALPHA = 0.75, SCALE = 2;
+const CYCLE = 30000, RING_CYCLES = 3, F = 520, Z_FAR = 1000, TRAIL_BASE = 0.007;
+const TURNS = 3, CORE_P = 0.08, CORE_R = 70;
+const TWO_PI = Math.PI * 2;
+const SHAPE = { seed: 7.3, squash: 0.78 };
+let ROT = 0;
+const rings = Array.from({ length: RINGS }, (_, i) => ({ phase: i / RINGS }));
+const particles = Array.from({ length: 360 }, () => ({
+  phase: Math.random(), a0: Math.random() * TWO_PI, dir: Math.random() < 0.5 ? -1 : 1,
+  n: 2 + Math.floor(Math.random() * 3), size: 0.9 + Math.random() * 1.6, j: 0.9 + Math.random() * 0.1
+}));
+const stars = Array.from({ length: 480 }, () => ({
+  a: Math.random() * TWO_PI, r: Math.random() * 760 + 10, seed: Math.random(), rate: 3 + Math.floor(Math.random() * 5)
+}));
+function starZ(u) { return Z_FAR * Math.pow(1 - u, 1.6) + 4; }
+function turnAngle(tc) {
+  const w = n => TWO_PI * n * tc / CYCLE;
+  return TURNS * TWO_PI * tc / CYCLE + 0.2 * Math.sin(w(1)) + 0.1 * Math.sin(w(3) + 1.7);
+}
+function driftAt(p) { return 0.4 + 2.0 * Math.sin(Math.PI * p) * (1 - 0.7 * p); }
+function wallPoint(s, w, ang, p, j) {
+  const closeness = Math.pow(p, 2);
+  const drift = driftAt(p);
+  const dx = Math.sin(w(1) + SHAPE.seed) * 90 * s * SCALE * drift;
+  const dy = Math.cos(w(2) + SHAPE.seed) * 60 * s * SCALE * drift;
+  const lumpAmt = 1 - closeness * 0.85;
+  const lump = 1 + lumpAmt * (0.14 * Math.sin(ang * 3 + SHAPE.seed) + 0.07 * Math.sin(ang * 5 + 1.3));
+  const squash = SHAPE.squash + (1 - SHAPE.squash) * closeness;
+  const rad = 260 * s * SCALE * lump * j;
+  const ex = Math.cos(ang) * rad, ey = Math.sin(ang) * rad * squash;
+  const cs = Math.cos(ROT), sn = Math.sin(ROT);
+  const px = dx + ex, py = dy + ey;
+  return [CX + px * cs - py * sn, CY + px * sn + py * cs];
+}
+function coreAt(w) {
+  const s0 = 0.03 * Math.pow(45, CORE_P);
+  const drift = driftAt(CORE_P);
+  const dx = Math.sin(w(1) + SHAPE.seed) * 90 * s0 * SCALE * drift;
+  const dy = Math.cos(w(2) + SHAPE.seed) * 60 * s0 * SCALE * drift;
+  const cs = Math.cos(ROT), sn = Math.sin(ROT);
+  return { x: CX + dx * cs - dy * sn, y: CY + dx * sn + dy * cs, r: CORE_R * Math.pow(45, CORE_P - 0.22) };
+}
+function addRingToPath(s, w, p) {
+  for (let k = 0; k <= 180; k++) {
+    const [px, py] = wallPoint(s, w, (k / 180) * TWO_PI, p, 1);
+    k === 0 ? x.moveTo(px, py) : x.lineTo(px, py);
+  }
+  x.closePath();
+}
+// Rendered to video by tools/render_tunnel.py. The loop closes after CYCLE ms of tunnel time.
+let T = 0;
+function frame(now) {
+  T = now;
+  const tc = T % CYCLE;
+  const w = n => TWO_PI * n * tc / CYCLE;
+  ROT = turnAngle(tc);
+  x.clearRect(0, 0, W, H);
+  const breath = 0.85 + 0.15 * Math.sin(w(1));
+  const amb = x.createRadialGradient(CX, CY, 60, CX, CY, 620);
+  amb.addColorStop(0, 'rgba(46,196,182,' + (0.3 * breath).toFixed(3) + ')');
+  amb.addColorStop(0.45, 'rgba(46,196,182,' + (0.2 * breath).toFixed(3) + ')');
+  amb.addColorStop(1, 'rgba(46,196,182,0)');
+  x.fillStyle = amb;
+  x.fillRect(0, 0, W, H);
+  const core = coreAt(w);
+  const shade = x.createRadialGradient(core.x, core.y, core.r * 0.6, core.x, core.y, core.r * 2.2);
+  shade.addColorStop(0, 'rgba(14,17,22,0.7)');
+  shade.addColorStop(0.45, 'rgba(14,17,22,0.5)');
+  shade.addColorStop(1, 'rgba(14,17,22,0)');
+  x.fillStyle = shade;
+  x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'lighter';
+  x.beginPath();
+  x.arc(core.x, core.y, core.r, 0, TWO_PI);
+  x.shadowColor = 'rgba(191,255,245,0.5)';
+  x.shadowBlur = 60;
+  x.fillStyle = 'rgba(191,255,245,0.06)';
+  x.fill();
+  x.shadowBlur = 0;
+  x.globalCompositeOperation = 'source-over';
+  const disc = x.createRadialGradient(core.x, core.y, 0, core.x, core.y, core.r * 1.15);
+  disc.addColorStop(0, 'rgba(14,17,22,0.9)');
+  disc.addColorStop(0.8, 'rgba(14,17,22,0.85)');
+  disc.addColorStop(1, 'rgba(14,17,22,0)');
+  x.fillStyle = disc;
+  x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'lighter';
+  for (const ring of rings) {
+    const p = (ring.phase + RING_CYCLES * tc / CYCLE) % 1;
+    const pIn = p - 1 / RINGS;
+    if (pIn < 0) continue;
+    const s = 0.03 * Math.pow(45, p), sIn = 0.03 * Math.pow(45, pIn);
+    const fade = Math.min(1, p * 4) * (1 - Math.pow(p, 12));
+    const near = 0.35 + 0.65 * p;
+    const far = 1 - p;
+    const size = 1 - 0.25 * p;
+    x.shadowColor = 'rgba(46,196,182,0.9)';
+    x.shadowBlur = 30 + 50 * far;
+    x.beginPath();
+    addRingToPath(s, w, p);
+    addRingToPath(sIn, w, pIn);
+    x.fillStyle = 'rgba(46,196,182,' + (fade * near * (0.16 + 0.1 * far) * ALPHA * size).toFixed(3) + ')';
+    x.fill('evenodd');
+  }
+  x.shadowBlur = 0;
+  for (const ring of rings) {
+    const p = (ring.phase + RING_CYCLES * tc / CYCLE) % 1;
+    const s = 0.03 * Math.pow(45, p);
+    const edge = 1 - Math.pow(p, 12);
+    const size = 1 - 0.25 * p;
+    const strokeAlpha = Math.pow(p, 2.5) * edge * 0.6 * ALPHA * size;
+    if (strokeAlpha < 0.01) continue;
+    x.shadowColor = 'rgba(191,255,245,0.6)';
+    x.shadowBlur = 10;
+    x.strokeStyle = 'rgba(191,255,245,' + strokeAlpha.toFixed(3) + ')';
+    x.lineWidth = 1.2;
+    x.beginPath();
+    addRingToPath(s, w, p);
+    x.stroke();
+  }
+  x.shadowBlur = 0;
+  for (const pt of particles) {
+    const p = (pt.phase + RING_CYCLES * tc / CYCLE) % 1;
+    const s = 0.03 * Math.pow(45, p);
+    const fade = Math.min(1, p * 4) * (1 - Math.pow(p, 12));
+    const near = 0.35 + 0.65 * p;
+    const ang = pt.a0 + pt.dir * w(pt.n);
+    const [px, py] = wallPoint(s, w, ang, p, pt.j);
+    x.fillStyle = 'rgba(230,255,252,' + Math.min(1, fade * near * 1.4 * ALPHA).toFixed(2) + ')';
+    x.beginPath(); x.arc(px, py, Math.max(0.8, pt.size * s * SCALE * 0.5), 0, TWO_PI); x.fill();
+  }
+  for (const st of stars) {
+    const u = (st.seed + st.rate * tc / CYCLE) % 1;
+    const z = starZ(u);
+    if (z < 12) continue;
+    const d = 1 - (z - 4) / Z_FAR;
+    const alpha = Math.min(1, Math.max(0.35, d * 1.2) * ALPHA);
+    const k = F / z, sx = CX + Math.cos(st.a) * st.r * k, sy = CY + Math.sin(st.a) * st.r * k * 0.7;
+    const trailU = TRAIL_BASE * st.rate;
+    x.strokeStyle = 'rgba(255,255,255,' + alpha.toFixed(2) + ')';
+    x.fillStyle = x.strokeStyle;
+    if (u < trailU) {
+      x.beginPath(); x.arc(sx, sy, Math.max(1, d * 2.6 + 1), 0, TWO_PI); x.fill();
+    } else {
+      const zb = starZ(u - trailU);
+      const kb = F / zb, bx = CX + Math.cos(st.a) * st.r * kb, by = CY + Math.sin(st.a) * st.r * kb * 0.7;
+      x.lineWidth = Math.max(0.6, d * 2.6);
+      x.beginPath(); x.moveTo(bx, by); x.lineTo(sx, sy); x.stroke();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>
