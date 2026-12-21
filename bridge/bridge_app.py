@@ -6,7 +6,8 @@ as the player chooses. The bridge itself is sc_official_bridge.run(), in a backg
 
 The passphrase is typed in the window, kept in Windows Credential Manager (passphrase_store.py) and
 never shown, logged or written anywhere else. The window's own settings file holds only the close choice.
-  python bridge/bridge_app.py            open the window
+  python bridge/bridge_app.py            open the window (or the running bridge's window)
+  python bridge/bridge_app.py --tray     start in the tray, as the SimHub plugin does
   python bridge/bridge_app.py --forget   remove the saved passphrase
 """
 import json
@@ -38,7 +39,10 @@ CLOSE_LABELS = {
     CLOSE_TRAY: "Keep running in the tray",
     CLOSE_STOP: "Stop the bridge",
 }
-NO_DATA_AFTER = 2.0  # seconds without a frame before telemetry reads "No data"
+NO_DATA_AFTER = 2.0
+# The name other programs use to find the running bridge. SC_BRIDGE_NAME changes it, so a test copy
+# (or a second bridge on other ports) does not meet the player's own.
+INSTANCE = "SCTelemetryForSimHubBridge" + os.environ.get("SC_BRIDGE_NAME", "")  # seconds without a frame before telemetry reads "No data"
 
 
 def settings_path():
@@ -181,7 +185,8 @@ class Tray:
 
 
 class BridgeWindow:
-    def __init__(self, root, store=passphrase_store, env=None, settings_file=None, runner=None):
+    def __init__(self, root, store=passphrase_store, env=None, settings_file=None, runner=None,
+                 start_hidden=False, signals=None):
         self.root = root
         self.store = store
         self.env = os.environ if env is None else env
@@ -197,8 +202,13 @@ class BridgeWindow:
         self.worker = None
         self.tray = Tray(lambda: self.events.put(("ui", "open")), lambda: self.events.put(("ui", "quit")))
         self.build()
+        self.signals = signals
         self.timer = self.root.after(100, self.pump)
         self.start_or_ask()
+        # Started by SimHub: run out of sight, unless the passphrase is needed or there is no tray.
+        if start_hidden and not self.ask.winfo_manager() and Tray.available():
+            self.root.withdraw()
+            self.tray.show()
 
     # ---- layout ------------------------------------------------------------------------------
     def build(self):
@@ -355,6 +365,8 @@ class BridgeWindow:
     # ---- events from the bridge thread and the tray ---------------------------------------------
     def pump(self):
         now = time.monotonic()
+        for signal in (self.signals.poll() if self.signals else []):
+            self.events.put(("ui", "open" if signal == "show" else signal))
         while True:
             try:
                 kind, value = self.events.get_nowait()
@@ -506,6 +518,41 @@ def dark_title_bar(root):
             break
 
 
+class Signals:
+    """Two named Windows events, so other programs can reach the running bridge: "show" opens its
+    window (a second double-click, or the plugin's button) and "quit" stops it cleanly (SimHub closing)."""
+    NAMES = {"show": "Local\\" + INSTANCE + ".Show", "quit": "Local\\" + INSTANCE + ".Quit"}
+
+    def __init__(self):
+        import ctypes
+        self.kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        self.kernel32.CreateEventW.restype = ctypes.c_void_p
+        self.kernel32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        # Auto-reset: each signal is seen once.
+        self.handles = {key: self.kernel32.CreateEventW(None, False, False, name) for key, name in self.NAMES.items()}
+
+    def poll(self):
+        return [key for key, h in self.handles.items() if h and self.kernel32.WaitForSingleObject(h, 0) == 0]
+
+    @classmethod
+    def send(cls, key):
+        """From another process: True if a running bridge got it."""
+        if sys.platform != "win32":
+            return False
+        import ctypes
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.OpenEventW.restype = ctypes.c_void_p
+        kernel32.SetEvent.argtypes = [ctypes.c_void_p]
+        kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+        handle = kernel32.OpenEventW(0x0002, False, cls.NAMES[key])  # EVENT_MODIFY_STATE
+        if not handle:
+            return False
+        try:
+            return bool(kernel32.SetEvent(handle))
+        finally:
+            kernel32.CloseHandle(handle)
+
+
 def already_running():
     """One bridge at a time: a second copy would send every frame twice. Windows only."""
     if sys.platform != "win32":
@@ -515,7 +562,7 @@ def already_running():
     kernel32.CreateMutexW.restype = ctypes.c_void_p
     # Kept for the life of the process: Windows frees the name when the bridge exits.
     global _MUTEX
-    _MUTEX = kernel32.CreateMutexW(None, False, "Local\\SCTelemetryForSimHubBridge")
+    _MUTEX = kernel32.CreateMutexW(None, False, "Local\\" + INSTANCE)
     return ctypes.get_last_error() == 183  # ERROR_ALREADY_EXISTS
 
 
@@ -530,11 +577,12 @@ def main(argv=None):
         messagebox.showinfo(TITLE, "Saved passphrase removed." if removed else "There was no saved passphrase.")
         return 0
     if already_running():
-        root.withdraw()
-        from tkinter import messagebox
-        messagebox.showinfo(TITLE, "The bridge is already running. Look for its window, or its icon next to the clock.")
+        # Open the running bridge's window instead of starting a second one.
+        root.destroy()
+        Signals.send("show")
         return 0
-    BridgeWindow(root)
+    signals = Signals() if sys.platform == "win32" else None
+    BridgeWindow(root, start_hidden="--tray" in argv, signals=signals)
     root.mainloop()
     return 0
 

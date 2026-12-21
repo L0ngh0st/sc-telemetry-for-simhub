@@ -17,6 +17,13 @@ telemetry service  --gRPC-->  sc_official_bridge.py  --UDP JSON-->  SimHub plugi
   Released as `SC-Telemetry-Bridge.exe` (`tools/build_bridge.ps1`, PyInstaller, one file, no console): two
   processes at run time, so whatever stops it must stop the whole process tree.
   SimHub listening is read from Windows: after a send, a read on the connected UDP socket fails when nobody listens.
+  Two named events reach the running bridge: `...Show` opens its window (a second launch hands over to the first),
+  `...Quit` stops it cleanly. `--tray` starts it hidden unless it needs the passphrase. `SC_BRIDGE_NAME` gives a
+  test copy its own mutex and events.
+- **Bridge launcher** (`plugin/BridgeLauncher.cs`): the plugin starts `SC-Telemetry-Bridge.exe --tray` on `Init`
+  (next to SimHub, or the path chosen on the Live status tab) and, on `End`, stops only a bridge it started: the
+  Quit event first, the whole process tree after three seconds. Setting `Bridge` holds the switch and the path,
+  never the passphrase.
 - **Plugin**: one UDP socket, latest frame only, flattened to dotted paths. One SimHub property per path.
 - **Profiles**: plain SimHub files. They only read properties, so they work the same from demo or game.
 

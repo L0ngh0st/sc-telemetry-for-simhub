@@ -33,6 +33,15 @@ namespace StarCitizenTelemetry
         Feed feed;
 
         ThemeSettings themeSettings = new ThemeSettings();
+        BridgeSettings bridgeSettings = new BridgeSettings();
+        BridgeLauncher bridge;
+
+        /// Starts and stops SC-Telemetry-Bridge.exe with SimHub. Read by the left-menu page.
+        internal BridgeLauncher Bridge { get { return bridge; } }
+        internal BridgeSettings BridgeChoice { get { return bridgeSettings; } }
+
+        /// Saves the bridge settings after the page changed them.
+        internal void SaveBridgeChoice() { this.SaveCommonSettings("Bridge", bridgeSettings); }
 
         /// The dashboard theme chosen on the left-menu page. Setting it saves it.
         internal string ThemeChoice
@@ -60,7 +69,10 @@ namespace StarCitizenTelemetry
         {
             SimHub.Logging.Current.Info("SC Telemetry " + Version + ": starting, UDP 127.0.0.1:" + FeedPort);
             themeSettings = this.ReadCommonSettings("Theme", () => new ThemeSettings()) ?? new ThemeSettings();
+            bridgeSettings = this.ReadCommonSettings("Bridge", () => new BridgeSettings()) ?? new BridgeSettings();
             feed = new Feed(FeedPort);
+            bridge = new BridgeLauncher(bridgeSettings);
+            bridge.StartIfWanted();
             Feed f = feed;
 
             this.AttachDelegate("Version", () => Version);
@@ -97,6 +109,7 @@ namespace StarCitizenTelemetry
 
         public void End(PluginManager pluginManager)
         {
+            bridge?.StopIfOurs();
             feed?.Dispose();
             feed = null;
             SimHub.Logging.Current.Info("SC Telemetry: stopped");

@@ -164,14 +164,16 @@ The profile holds fourteen effects in three groups: Movements, Fights feedback, 
 
 ## 6. Connect the game (live data)
 
-**Start the bridge** — context: the folder you unpacked the release into.
+**Start the bridge** — context: SimHub, with `SC-Telemetry-Bridge.exe` copied next to it (in the SimHub folder).
 
 1. Open Star Citizen and turn on **Game Telemetry** (see What you need).
 2. Copy the passphrase from **Game Telemetry Passphrase** in the game options.
-3. Double-click **`SC-Telemetry-Bridge.exe`**. The bridge window opens.
+3. Start SimHub. It starts the bridge: the window opens the first time, because it needs the passphrase.
+   The bridge somewhere else? Double-click **`SC-Telemetry-Bridge.exe`**, or point the plugin to it (below).
    The first time, Windows may say **Windows protected your PC**: click **More info**, then **Run anyway**.
 4. The first time only, paste the passphrase in the window and click **Save and connect**. It stays hidden.
-   The bridge saves it in Windows Credential Manager, so from then on step 3 is all you need.
+   The bridge saves it in Windows Credential Manager. From then on it starts quietly in the tray with SimHub,
+   and stops when SimHub closes.
 5. Check the four lines. All teal means it works:
 
    | Line | Teal | Amber or red |
@@ -181,7 +183,16 @@ The profile holds fourteen effects in three groups: Movements, Fights feedback, 
    | Telemetry | Frames per second and your ship | No data: in a menu or loading |
    | SimHub | Sending to port 61710 | Not listening: is SimHub running, with the plugin? |
 
-6. Open the **Live status** tab: **Connection** should read `Connected`, at about 20 packets a second, once you are in a session.
+6. Open the **Live status** tab: **Bridge** says whether it runs, and **Connection** should read `Connected`,
+   at about 20 packets a second, once you are in a session.
+
+The **Bridge** card on the **Live status** tab:
+
+- **Start the bridge with SimHub** — on by default. Off, start the bridge yourself.
+- **Open the bridge window** — shows the window of the running bridge, or starts it.
+- **Choose where it is…** — for a bridge kept outside the SimHub folder.
+
+SimHub stops only a bridge it started. One you started yourself keeps running when SimHub closes.
 
 ![The bridge window](images/bridge-window.png)
 
@@ -254,6 +265,7 @@ Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.ve
 |---|---|
 | Tab missing | DLL in the SimHub folder; SimHub log line `SC Telemetry 0.1.0: starting` |
 | `listening` line missing | Port 61710 in use by another program |
+| Live status says **Bridge: Not found** | Copy `SC-Telemetry-Bridge.exe` into the SimHub folder, or use **Choose where it is…** |
 | The HUD says NO SIGNAL | Start the demo and stay on its page, or start the bridge |
 | The HUD shows the wrong ship | Its name is not in the list yet: open an issue with the value of `SCTelemetry.vehicle.state.class_name` |
 | Connected stays `no` | Bridge running; game session started; Game Telemetry is Yes |
