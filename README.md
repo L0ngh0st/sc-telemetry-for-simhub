@@ -6,7 +6,7 @@ See and feel your Star Citizen ship on your own hardware: a HUD on a second scre
 
 > **Unofficial community project.** Independent, and not made, endorsed or supported by RSI or Cloud Imperium Games.
 >
-> **Version 0.2.0, for testers.** Everything below works with the built-in demo, and SimHub runs the bridge for live data.
+> **Version 0.2.1, for testers.** Everything below works with the built-in demo, and SimHub runs the bridge for live data.
 > Live-game testing is under way: [status](agents/status.md). Found something? [Report it](../../issues/new/choose), with a [recorded flight](docs/TUTORIAL.md#6-connect-the-game-live-data) if you can.
 
 ![The HUD during a quantum jump](docs/images/hud-quantum.jpg)

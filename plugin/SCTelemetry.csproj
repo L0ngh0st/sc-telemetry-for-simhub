@@ -6,7 +6,7 @@
   <PropertyGroup>
     <AssemblyName>SCTelemetryUnofficial</AssemblyName>
     <RootNamespace>StarCitizenTelemetry</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>7.3</LangVersion>
     <SimHubDir Condition="'$(SimHubDir)' == ''">C:\Program Files (x86)\SimHub</SimHubDir>

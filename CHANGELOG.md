@@ -5,13 +5,16 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
-## Next (not released yet)
+## 0.2.1 (2026-12-21, pre-release)
+
+A clearer plugin page and four fixes. **No profile changed: nothing to import again.** To update, exit SimHub from
+the tray and replace `SCTelemetryUnofficial.dll`; the bridge is the same as in 0.2.0.
 
 ### Changed
 
 - **Clearer for newcomers to SimHub.** The README starts with how the parts fit together, which profile suits
   your hardware, and a first 5 minutes with the demo. The tutorial gets an install section: exit SimHub from the
-  tray before copying the files.
+  tray before copying the files. ([#22](../../pull/22))
 - **The dashboard theme sits with the dashboard.** On Start here, the theme list is now inside the Dashboard row of
   Ready-made profiles, instead of alone between two sections.
 - **The Features tab is now Build your own.** It was a list of the plugin's internals. It now speaks to people making
@@ -32,6 +35,8 @@ import that profile again from the new zip.
   reach the same port. The Demo tab says so, and its old advice to stop the demo before starting the bridge is gone.
 - **The page header no longer says "Demo running" when the demo failed.**
 - **A link in the Tutorial tab can no longer close SimHub** when Windows cannot open the browser.
+
+All of the plugin page changes and fixes above: [#23](../../pull/23).
 
 ## 0.2.0 (2026-12-21, pre-release)
 
