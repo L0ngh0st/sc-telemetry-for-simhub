@@ -329,7 +329,9 @@ namespace StarCitizenTelemetry
             if (v is bool) return (bool)v ? 1.0 : 0.0;
             string s = v as string;
             double parsed;
-            if (s != null && double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed)) return parsed;
+            // Text such as "NaN" or "Infinity" parses too: it reads as 0, like a non-finite number.
+            if (s != null && double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed))
+                return double.IsNaN(parsed) || double.IsInfinity(parsed) ? 0.0 : parsed;
             return 0.0;
         }
 

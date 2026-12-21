@@ -23,6 +23,7 @@ Settings (environment):
                            a placeholder to tune in game, not a validated value).
 """
 import json
+import math
 import os
 import socket
 import sys
@@ -78,10 +79,18 @@ def _get(d, *path):
     return cur
 
 
+def _level(d, *path):
+    """A number at that path, or None. protobuf's JSON writes NaN and infinities as text: those read as None."""
+    value = _get(d, *path)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return value
+
+
 def derive(cur, prev, hull_low_threshold):
     """Add the effect-facing values under 'derived'. prev is the previous frame dict or None."""
-    hull = _get(cur, "vehicle", "state", "health")
-    shield = _get(cur, "vehicle", "state", "shields", "level")
+    hull = _level(cur, "vehicle", "state", "health")
+    shield = _level(cur, "vehicle", "state", "shields", "level")
     hit_state = _get(cur, "vehicle", "state", "annunciators", "hit")
     misl_state = _get(cur, "vehicle", "state", "annunciators", "misl")
     events = [e.get("type") for e in _get(cur, "events", "events") or []]
@@ -89,8 +98,8 @@ def derive(cur, prev, hull_low_threshold):
     hull_drop = 0.0
     shield_drop = 0.0
     if prev is not None:
-        p_hull = _get(prev, "vehicle", "state", "health")
-        p_shield = _get(prev, "vehicle", "state", "shields", "level")
+        p_hull = _level(prev, "vehicle", "state", "health")
+        p_shield = _level(prev, "vehicle", "state", "shields", "level")
         if hull is not None and p_hull is not None:
             hull_drop = max(0.0, p_hull - hull)
         if shield is not None and p_shield is not None:

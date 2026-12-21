@@ -317,6 +317,42 @@ class CountedStop:
         self.waits.append(seconds)
 
 
+class ScriptedGame(api_pb2_grpc.GameTelemetryServiceServicer):
+    """A game that sends the frames it is given, then ends the stream."""
+    def __init__(self, frames):
+        self.frames = frames
+
+    def TelemetryStream(self, request, context):
+        for frame in self.frames:
+            yield frame
+
+
+class OddValueTests(unittest.TestCase):
+    """Values the schema allows but the effects cannot use."""
+
+    def test_a_nan_hull_does_not_stop_the_bridge(self):
+        odd, calm = api_pb2.TelemetryStreamResponse(), api_pb2.TelemetryStreamResponse()
+        odd.vehicle.state.health = float("nan")
+        odd.vehicle.state.shields.level = float("inf")
+        calm.vehicle.state.health = 0.5
+        calm.vehicle.state.shields.level = 1.0
+        server = grpc.server(futures.ThreadPoolExecutor(max_workers=2))
+        api_pb2_grpc.add_GameTelemetryServiceServicer_to_server(ScriptedGame([odd, calm]), server)
+        port = server.add_insecure_port("127.0.0.1:0")
+        server.start()
+        rx, udp_port = free_udp_socket()
+        try:
+            code = bridge.run(PASS, port, udp_port, 0.40, log=lambda s: None, max_frames=2)
+            frames = [json.loads(rx.recvfrom(65535)[0]) for _ in range(2)]
+        finally:
+            rx.close()
+            server.stop(0)
+        self.assertEqual(code, 0)
+        self.assertIsNone(frames[0]["derived"]["hull_ratio"])
+        self.assertEqual(frames[1]["derived"]["hull_ratio"], 0.5)
+        self.assertFalse(frames[1]["derived"]["hit_hull"])
+
+
 class RetryTests(unittest.TestCase):
     """How long the bridge waits between two tries."""
 
