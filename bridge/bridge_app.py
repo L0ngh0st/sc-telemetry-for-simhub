@@ -201,6 +201,7 @@ class BridgeWindow:
         self.events = queue.Queue()
         self.control = None
         self.worker = None
+        self.passphrase_saved = False
         self.tray = Tray(lambda: self.events.put(("ui", "open")), lambda: self.events.put(("ui", "quit")))
         self.build()
         self.signals = signals
@@ -310,7 +311,8 @@ class BridgeWindow:
         given = self.env.get("SC_TELEMETRY_PASSPHRASE", "").strip()
         if given:
             self.status.passphrase = "given"
-            self.start(given)
+            # Valid for this run only: a refusal must not touch the saved one.
+            self.start(given, saved=False)
             return
         try:
             saved = self.store.read()
@@ -322,8 +324,10 @@ class BridgeWindow:
         else:
             self.show_ask()
 
-    def start(self, passphrase):
+    def start(self, passphrase, saved=True):
+        """saved: the passphrase is the one in Credential Manager, so a refusal deletes it."""
         self.hide_ask()
+        self.passphrase_saved = saved
         self.control = bridge.Control()
         self.control.recorder = self.recorder  # writes only while recording
         control = self.control
@@ -396,18 +400,7 @@ class BridgeWindow:
             elif kind == "status":
                 self.status.report(value[0], value[1], now)
             elif kind == "ended":
-                control, code = value
-                if control is self.control:
-                    self.control = self.worker = None
-                    self.status.report("game", "stopped", now)
-                    if code == 2:
-                        try:
-                            self.store.delete()
-                        except OSError:
-                            pass
-                        self.status.passphrase = "refused"
-                        self.show_window()
-                        self.show_ask("The game refused the saved passphrase. Copy the current one from the game.")
+                self.bridge_ended(value[0], value[1], now)
             elif kind == "ui" and value == "open":
                 self.show_window()
             elif kind == "ui" and value == "quit":
@@ -422,6 +415,26 @@ class BridgeWindow:
         if self.recorder.recording:
             self.show_recording()
         self.timer = self.root.after(100, self.pump)
+
+    def bridge_ended(self, control, code, now):
+        """The bridge thread stopped. A late end from an older bridge is ignored."""
+        if control is not self.control:
+            return
+        self.control = self.worker = None
+        self.status.report("game", "stopped", now)
+        if code == 2:
+            if self.passphrase_saved:
+                # Most likely Regenerate was clicked in the game: the saved one is useless now.
+                try:
+                    self.store.delete()
+                except OSError:
+                    pass
+                message = "The game refused the saved passphrase. Copy the current one from the game."
+            else:
+                message = "The game refused the passphrase. Copy the current one from the game."
+            self.status.passphrase = "refused"
+            self.show_window()
+            self.show_ask(message)
 
     def refresh(self, now=None):
         for (dot, name, val), (label, text, colour) in zip(self.rows, self.status.lines(now or time.monotonic())):

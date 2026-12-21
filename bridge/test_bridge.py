@@ -430,6 +430,36 @@ class FailureTests(unittest.TestCase):
         self.assertNotIn(PASS, repr(events), "the error message is never logged")
 
 
+class WindowRefusalTests(unittest.TestCase):
+    """What the window forgets when the game refuses a passphrase, without opening a window."""
+
+    def refuse(self, store, env):
+        asked = []
+        window = types.SimpleNamespace(
+            events=queue.Queue(), runner=lambda *a, **k: 2, recorder=None, grpc_port=1, udp_port=1, hull_low=0.4,
+            env=env, store=store, status=bridge_app.Status(61710), control=None, worker=None,
+            hide_ask=lambda: None, show_window=lambda: None, show_ask=lambda message=None: asked.append(message))
+        window.start = lambda *a, **k: bridge_app.BridgeWindow.start(window, *a, **k)
+        bridge_app.BridgeWindow.start_or_ask(window)
+        window.worker.join(5)
+        while not window.events.empty():
+            kind, value = window.events.get()
+            if kind == "ended":
+                bridge_app.BridgeWindow.bridge_ended(window, value[0], value[1], 0)
+        return asked
+
+    def test_refused_environment_passphrase_keeps_the_saved_one(self):
+        store = FakeStore("good")
+        asked = self.refuse(store, {"SC_TELEMETRY_PASSPHRASE": "bad"})
+        self.assertEqual(store.saved, "good")
+        self.assertNotIn("saved", asked[0])
+
+    def test_refused_saved_passphrase_is_forgotten(self):
+        store = FakeStore("good")
+        self.refuse(store, {})
+        self.assertIsNone(store.saved)
+
+
 class CredentialManagerTests(unittest.TestCase):
     """The real Windows store, under a test name so a saved passphrase is never touched."""
     TARGET = "SC Telemetry for SimHub/test entry, safe to delete"
