@@ -19,7 +19,7 @@ Every picture was taken in SimHub 9.13 with sample data, not in the game.
 
 - SimHub, with the plugin installed (`SCTelemetryUnofficial.dll` in the SimHub folder).
 - Star Citizen, with **Game Telemetry** set to **Yes** (Options > Comms, FOIP, VR & Head Tracking).
-- For live data: the bridge (`bridge/sc_official_bridge.py`, needs Python 3) and the passphrase from that screen.
+- For live data: the bridge (`SC-Telemetry-Bridge.exe` in the release folder, nothing to install) and the passphrase from that screen.
 
 ## 1. Open the plugin's page
 
@@ -164,22 +164,28 @@ The profile holds fourteen effects in three groups: Movements, Fights feedback, 
 
 ## 6. Connect the game (live data)
 
-**Start the bridge** — context: a PowerShell window, opened in the folder that holds `bridge`.
+**Start the bridge** — context: the folder you unpacked the release into.
 
 1. Open Star Citizen and turn on **Game Telemetry** (see What you need).
 2. Copy the passphrase from **Game Telemetry Passphrase** in the game options.
-3. The first time only, install what the bridge needs: `python -m pip install -r bridge/requirements.txt`
-4. Start the bridge: `python bridge/sc_official_bridge.py`
-5. The first time only, the bridge asks for the passphrase: paste it and press Enter. It does not show while
-   you paste. The bridge saves it in Windows Credential Manager, so from then on step 4 is all you need.
+3. Double-click **`SC-Telemetry-Bridge.exe`**. A window titled **SC Telemetry bridge** opens.
+   The first time, Windows may say **Windows protected your PC**: click **More info**, then **Run anyway**.
+4. The first time only, the bridge asks for the passphrase: paste it and press Enter. It does not show while
+   you paste. The bridge saves it in Windows Credential Manager, so from then on step 3 is all you need.
+5. Leave the window open while you play. Close it to stop the bridge.
 6. Open the **Live status** tab: **Connection** should read `Connected`, at about 20 packets a second, once you are in a session.
 
 ![The Live status tab](images/page-live-status.jpg)
 
 If the game refuses the passphrase (`UNAUTHENTICATED`), usually because **Regenerate** was clicked in the
 options, the bridge forgets the saved one and asks for the new one. To remove it yourself, run
-`python bridge/sc_official_bridge.py --forget`, or delete **SC Telemetry for SimHub/game telemetry passphrase**
+`SC-Telemetry-Bridge.exe --forget` in PowerShell, or delete **SC Telemetry for SimHub/game telemetry passphrase**
 in Windows' **Credential Manager**, under **Windows Credentials**.
+
+If the bridge stops by itself, its window stays open and says why. Press Enter to close it.
+
+With Python instead of the `.exe`, run `python -m pip install -r bridge/requirements.txt` once, then
+`python bridge/sc_official_bridge.py`. It works the same way.
 
 ## 7. Use a value in your own dashboard
 

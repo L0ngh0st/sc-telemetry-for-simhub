@@ -4,7 +4,9 @@
 
 1. Set the version in `plugin/SCTelemetry.cs` (`Version`) and `plugin/SCTelemetry.csproj`. They must match.
 2. Run every command in `AGENTS.md`. `git status` must show no unexpected change in generated files.
-3. `pwsh tools/package.ps1` builds `dist/SC-Telemetry-<version>.zip`.
+3. `pwsh tools/package.ps1 -Python <python.exe>` builds `dist/SC-Telemetry-<version>.zip`. That Python needs
+   `bridge/requirements.txt` and `pyinstaller`: it builds `SC-Telemetry-Bridge.exe` and its `THIRD-PARTY-NOTICES.txt`.
+   Windows Defender may slow the build; it retries by itself.
 4. Update `agents/status.md`.
 5. Publishing a GitHub release is the owner's decision. Ask first.
 
@@ -16,6 +18,7 @@ Keep the zip out of git. It belongs on the Releases page.
 |---|---|---|
 | Everything except the line below | GPL-3.0 with an extra permission, see `README.md` | The author's choice: forks stay open. The permission (GPL section 7) lets it be shipped with the RSI files and SimHub's libraries |
 | `bridge/proto`, `bridge/gen` | RSI Developer Terms, `bridge/RSI-LICENSE.txt` | Schema files from the Star Citizen SDK 5.0.4, and code generated from them |
+| What `SC-Telemetry-Bridge.exe` carries inside it | Python, grpcio, protobuf, PyInstaller's bootloader, each its own | `tools/bridge_notices.py` writes their texts to `THIRD-PARTY-NOTICES.txt`, shipped next to the `.exe` |
 
 What the RSI terms ask of this repo (read the file itself before relying on this):
 
