@@ -26,7 +26,8 @@ The profiles need the plugin, so install that first. The [tutorial](docs/TUTORIA
 
 1. Download the latest zip from [Releases](../../releases) and unpack it.
 2. Close SimHub.
-3. Copy `SCTelemetryUnofficial.dll` into the SimHub folder, usually `C:\Program Files (x86)\SimHub`.
+3. Copy `SCTelemetryUnofficial.dll` and `SC-Telemetry-Bridge.exe` into the SimHub folder, usually `C:\Program Files (x86)\SimHub`.
+   With the bridge next to SimHub, SimHub starts it in the tray and stops it when SimHub closes.
 4. Start SimHub. If it asks about a new plugin, enable it.
 5. Open **Additional plugins**, then the tab **SC Telemetry (unofficial)**.
 
@@ -86,11 +87,12 @@ On the Ambient lights page, click **Edit profile**. SimHub titles every effect *
 ## Connect the game
 
 Live data goes through a small program, the bridge. It reads the game's own telemetry service and runs only on your computer.
-Nothing to install: it is one file, `SC-Telemetry-Bridge.exe`, in the unpacked folder.
+It is one file, `SC-Telemetry-Bridge.exe`. Copied next to SimHub (step 3 above), it starts and stops with SimHub.
 
 1. In Star Citizen, open **Options › Comms, FOIP, VR & Head Tracking** and set **Game Telemetry** to **Yes**.
 2. Copy the **Game Telemetry Passphrase** from the same screen.
-3. Double-click **`SC-Telemetry-Bridge.exe`**. The bridge window opens.
+3. Start SimHub. The bridge starts with it: its window opens the first time, its tray icon after that.
+   Not next to SimHub? Double-click **`SC-Telemetry-Bridge.exe`** wherever it is.
 4. The first time, paste the passphrase in the window and click **Save and connect**. It stays hidden.
    The bridge keeps it in Windows Credential Manager, so next time it connects by itself.
 5. When all four lights are teal, telemetry reaches SimHub. **Show log** shows what the bridge is doing.
@@ -98,7 +100,8 @@ Nothing to install: it is one file, `SC-Telemetry-Bridge.exe`, in the unpacked f
 ![The bridge window](docs/images/bridge-window.png)
 
 Closing the window asks whether to stop the bridge or keep it running in the tray, next to the clock.
-Tick **Remember my choice**, or change it later under **Closing the window**.
+Tick **Remember my choice**, or change it later under **Closing the window**. To open the window again, click the
+tray icon, double-click the `.exe`, or use **Open the bridge window** on the plugin's **Live status** tab.
 
 The first time, Windows may say **Windows protected your PC**, because the program is new and not signed by a
 company. Click **More info**, then **Run anyway**. If you prefer Python, `python bridge/bridge_app.py` opens the

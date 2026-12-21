@@ -35,6 +35,7 @@ namespace StarCitizenTelemetry
         TextBlock banner;
         TextBlock headerStatus;
         TextBlock tileConn, tilePps, tileHull, tileShield;
+        TextBlock bridgeStatus, bridgeMessage;
         ComboBox demoPick;
         long demoBase;
         DateTime demoStart;
@@ -56,7 +57,7 @@ namespace StarCitizenTelemetry
             steps.Children.Add(new TextBlock { Text = "1. In Star Citizen: Options > Comms, FOIP, VR & Head Tracking > Game Telemetry = Yes.", Margin = new Thickness(0, 6, 0, 2), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White });
             steps.Children.Add(new TextBlock { Text = "2. Try it without the game: open the Demo tab and press Start demo. Each stage card shows what should happen.", Margin = new Thickness(0, 2, 0, 2), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White });
             steps.Children.Add(new TextBlock { Text = "3. Import a ready-made profile (listed below), then run the demo again to see or feel it.", Margin = new Thickness(0, 2, 0, 2), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White });
-            steps.Children.Add(new TextBlock { Text = "4. For live data, start the bridge (bridge folder) and check the Live status tab.", Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White });
+            steps.Children.Add(new TextBlock { Text = "4. For live data: put " + BridgeLauncher.ExeName + " next to SimHub. It starts with SimHub, in the tray. Check the Live status tab.", Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White });
             foreach (var child in steps.Children)
             {
                 var tb = child as TextBlock;
@@ -232,6 +233,7 @@ namespace StarCitizenTelemetry
 
             page = livePage;
             page.Children.Add(Heading("Live status"));
+            page.Children.Add(BridgeCard());
             var tiles = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
             tileConn = Tile(tiles, "Connection");
             tilePps = Tile(tiles, "Packets/s");
@@ -352,6 +354,77 @@ namespace StarCitizenTelemetry
             row.Children.Add(new TextBlock { Text = label, FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
             row.Children.Add(new TextBlock { Text = text, FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0), Foreground = new SolidColorBrush(Color.FromRgb(0xB8, 0xBE, 0xC6)) });
             into.Children.Add(row);
+        }
+
+        /// The bridge: whether it runs, starting it with SimHub, opening its window, choosing where it is.
+        Border BridgeCard()
+        {
+            var stack = new StackPanel();
+            var line = new StackPanel { Orientation = Orientation.Horizontal };
+            line.Children.Add(new TextBlock { Text = "Bridge: ", FontSize = 14, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
+            bridgeStatus = new TextBlock { FontSize = 14, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap };
+            line.Children.Add(bridgeStatus);
+            stack.Children.Add(line);
+
+            var auto = new CheckBox
+            {
+                Content = "Start the bridge with SimHub, in the tray, and stop it when SimHub closes",
+                IsChecked = plugin.BridgeChoice.StartWithSimHub,
+                Foreground = Brushes.White,
+                Margin = new Thickness(0, 8, 0, 0)
+            };
+            auto.Click += (s, e) =>
+            {
+                plugin.BridgeChoice.StartWithSimHub = auto.IsChecked == true;
+                plugin.SaveBridgeChoice();
+            };
+            stack.Children.Add(auto);
+
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+            var open = SmallButton("Open the bridge window", PillSelected);
+            open.Click += (s, e) =>
+            {
+                if (plugin.Bridge == null) return;
+                bridgeMessage.Text = plugin.Bridge.Start(false) ?? "";
+            };
+            buttons.Children.Add(open);
+            var choose = SmallButton("Choose where it is\u2026", PillIdle);
+            choose.Click += (s, e) =>
+            {
+                var pick = new Microsoft.Win32.OpenFileDialog
+                {
+                    Title = "Where is " + BridgeLauncher.ExeName + "?",
+                    Filter = "SC Telemetry bridge|" + BridgeLauncher.ExeName,
+                    FileName = BridgeLauncher.ExeName
+                };
+                if (pick.ShowDialog() == true)
+                {
+                    plugin.BridgeChoice.Path = pick.FileName;
+                    plugin.SaveBridgeChoice();
+                    bridgeMessage.Text = "Saved. The bridge is taken from " + pick.FileName;
+                }
+            };
+            buttons.Children.Add(choose);
+            stack.Children.Add(buttons);
+            bridgeMessage = new TextBlock { FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0x9A, 0xA0, 0xA8)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+            stack.Children.Add(bridgeMessage);
+            var card = Card(stack);
+            card.Margin = new Thickness(0, 6, 0, 10);
+            return card;
+        }
+
+        static Button SmallButton(string text, Brush background)
+        {
+            return new Button
+            {
+                Content = text,
+                Padding = new Thickness(12, 4, 12, 4),
+                Margin = new Thickness(0, 0, 8, 0),
+                Background = background,
+                Foreground = Brushes.White,
+                BorderThickness = new Thickness(0),
+                Cursor = System.Windows.Input.Cursors.Hand
+            };
         }
 
         /// A small value tile for the Live status tab; returns the TextBlock that shows the value.
@@ -515,6 +588,7 @@ namespace StarCitizenTelemetry
             try
             {
                 ShowDemo(feed);
+                bridgeStatus.Text = plugin.Bridge == null ? "The plugin is stopped" : plugin.Bridge.Status();
                 ShowTiles(feed);
                 ShowDetails(feed);
             }

@@ -1,11 +1,12 @@
 # build_bridge.ps1 - builds the bridge as one program, dist/bridge/SC-Telemetry-Bridge.exe.
 # Players then need no Python: they double-click the .exe.
-# Run:  pwsh tools/build_bridge.ps1 -Python <path to python.exe>
+# Run:  pwsh tools/build_bridge.ps1 -Python <path to python.exe> [-Out <folder>]
+# -Out builds somewhere else, for example while the last build is running and its file is locked.
 # That Python needs: pip install -r bridge/requirements.txt pyinstaller
-param([string]$Python = 'python')
+param([string]$Python = 'python', [string]$Out = '')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$out = "$root/dist/bridge"
+$out = if ($Out) { $Out } else { "$root/dist/bridge" }
 $work = "$root/dist/bridge-build"
 
 # --onefile:   one .exe that carries Python, grpc, protobuf and the tray icon library inside it.
