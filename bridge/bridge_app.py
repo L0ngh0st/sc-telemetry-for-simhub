@@ -329,11 +329,18 @@ class BridgeWindow:
         control = self.control
 
         def work():
-            code = self.runner(passphrase, self.grpc_port, self.udp_port, self.hull_low,
-                               log=lambda line: self.events.put(("log", line)),
-                               status=lambda name, value: self.events.put(("status", (name, value))),
-                               control=control)
-            self.events.put(("ended", (control, code)))
+            code = 1
+            try:
+                code = self.runner(passphrase, self.grpc_port, self.udp_port, self.hull_low,
+                                   log=lambda line: self.events.put(("log", line)),
+                                   status=lambda name, value: self.events.put(("status", (name, value))),
+                                   control=control)
+            except Exception as problem:
+                # Only the kind of error: its message could carry the passphrase.
+                self.events.put(("log", "bridge: stopped by an unexpected error (%s)." % type(problem).__name__))
+            finally:
+                # Always said, so the window never shows a bridge that is no longer running.
+                self.events.put(("ended", (control, code)))
 
         self.worker = threading.Thread(target=work, daemon=True)
         self.worker.start()
@@ -407,6 +414,11 @@ class BridgeWindow:
                 self.quit()
                 return
         self.refresh(now)
+        error = self.recorder.take_error()
+        if error:
+            # The recording ended on its own: say why once, and give the button back.
+            self.add_log(error)
+            self.show_recording()
         if self.recorder.recording:
             self.show_recording()
         self.timer = self.root.after(100, self.pump)
@@ -430,6 +442,12 @@ class BridgeWindow:
     def toggle_record(self):
         if self.recorder.recording:
             path, frames = self.recorder.stop()
+            error = self.recorder.take_error()
+            if error:
+                # Not announced as saved: the file may be incomplete.
+                self.add_log(error)
+                self.show_recording()
+                return
             self.add_log("Recording saved: %d frames, %s" % (frames, path))
             self.saved_text.configure(text="Saved %s, %d frames." % (os.path.basename(path), frames))
             self.saved_frame.pack(fill="x", pady=(0, 8), after=self.record_button.master)

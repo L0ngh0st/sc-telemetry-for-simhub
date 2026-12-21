@@ -11,6 +11,8 @@ import that profile again from the new zip.
 
 - **Speed rumble, G-load and Boost push stop when the feed stops.** They could keep shaking at the last value
   after the bridge or the demo stopped. Import the ShakeIt profile (`.siprofile`) again.
+- **A full disk during a recording no longer stops the bridge.** The recording ends and the log says why; telemetry
+  keeps reaching SimHub. Any other unexpected error now shows in the log and the window stops saying Connected.
 
 ## 0.2.1 (2026-12-21, pre-release)
 

@@ -7,10 +7,12 @@ import contextlib
 import io
 import json
 import os
+import queue
 import socket
 import sys
 import tempfile
 import threading
+import types
 import time
 import unittest
 from concurrent import futures
@@ -367,6 +369,65 @@ class RecordingTests(unittest.TestCase):
 
     def test_stop_without_recording(self):
         self.assertEqual(recording.Recorder(self.folder).stop(), (None, 0))
+
+
+class BrokenFile:
+    """A recording file on a disk that fails: every write and close raises."""
+    def write(self, text):
+        raise OSError(28, "No space left on device")
+
+    def close(self):
+        raise OSError(5, "Input/output error")
+
+
+class FailureTests(unittest.TestCase):
+    """An error outside gRPC must not silently stop the bridge or the window."""
+
+    def setUp(self):
+        self.server, self.grpc_port = start_fake_game()
+        self.folder = tempfile.mkdtemp()
+
+    def tearDown(self):
+        self.server.stop(0)
+
+    def test_a_failing_recording_does_not_stop_the_frames(self):
+        rx, udp_port = free_udp_socket()
+        recorder = recording.Recorder(self.folder)
+        recorder.start()
+        recorder.file.close()
+        recorder.file = BrokenFile()
+        control = bridge.Control()
+        control.recorder = recorder
+        code = bridge.run(PASS, self.grpc_port, udp_port, 0.40, log=lambda s: None, max_frames=3, control=control)
+        received = [rx.recvfrom(65535) for _ in range(3)]
+        rx.close()
+        self.assertEqual((code, len(received)), (0, 3))
+        self.assertFalse(recorder.recording)
+        self.assertIn("Recording stopped", recorder.take_error())
+        self.assertIsNone(recorder.take_error(), "the error is told once")
+
+    def test_stop_never_raises_when_close_fails(self):
+        recorder = recording.Recorder(self.folder)
+        recorder.start()
+        recorder.file.close()
+        recorder.file = BrokenFile()
+        path, frames = recorder.stop()
+        self.assertFalse(recorder.recording)
+        self.assertIsNotNone(recorder.take_error())
+
+    def test_a_runner_that_raises_still_ends(self):
+        def runner(*args, **kwargs):
+            raise ValueError("Bearer " + PASS)
+
+        window = types.SimpleNamespace(events=queue.Queue(), runner=runner, recorder=None, grpc_port=1,
+                                       udp_port=1, hull_low=0.4, hide_ask=lambda: None)
+        bridge_app.BridgeWindow.start(window, PASS)
+        window.worker.join(5)
+        events = []
+        while not window.events.empty():
+            events.append(window.events.get())
+        self.assertEqual(events[-1], ("ended", (window.control, 1)))
+        self.assertNotIn(PASS, repr(events), "the error message is never logged")
 
 
 class CredentialManagerTests(unittest.TestCase):

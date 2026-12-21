@@ -45,6 +45,8 @@ class Recorder:
         self.path = None
         self.frames = 0
         self.started = 0.0
+        # Why the last recording ended on its own (the disk is full, the folder went away), or None.
+        self.error = None
 
     @property
     def recording(self):
@@ -60,6 +62,7 @@ class Recorder:
             self.file = gzip.open(self.path, "wt", encoding="utf-8")
             self.frames = 0
             self.started = self.clock()
+            self.error = None
             return self.path
 
     def write(self, frame):
@@ -67,19 +70,40 @@ class Recorder:
             if self.file is None:
                 return
             line = {"t": round(self.clock() - self.started, 3), "frame": scrub(frame)}
-            self.file.write(json.dumps(line, separators=(",", ":")) + "\n")
+            try:
+                self.file.write(json.dumps(line, separators=(",", ":")) + "\n")
+            except OSError as problem:
+                # The bridge must keep sending to SimHub: give up the recording, not the frame.
+                self.error = "Recording stopped: could not write %s (%s)." % (self.path, problem.strerror or problem)
+                self._close()
+                return
             self.frames += 1
+
+    def take_error(self):
+        """The error that ended the last recording, once: the next call returns None."""
+        with self.lock:
+            error, self.error = self.error, None
+            return error
+
+    def _close(self):
+        """Forgets the file first, so a close that fails still leaves the recorder stopped. Under the lock."""
+        file, self.file = self.file, None
+        try:
+            file.close()
+        except OSError as problem:
+            self.error = self.error or "Recording may be incomplete: could not close %s (%s)." % (
+                self.path, problem.strerror or problem)
 
     def elapsed(self):
         return self.clock() - self.started if self.file is not None else 0.0
 
     def stop(self):
-        """Closes the file. Returns (path, frames), or (None, 0) when not recording."""
+        """Closes the file. Returns (path, frames), or (None, 0) when not recording. Never raises:
+        a close that fails is kept in error."""
         with self.lock:
             if self.file is None:
                 return None, 0
-            self.file.close()
-            self.file = None
+            self._close()
             return self.path, self.frames
 
 
