@@ -238,5 +238,4 @@ Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.ve
 | Connected stays `no` | Bridge running; game session started; Game Telemetry is Yes |
 | Bridge says UNAUTHENTICATED | Passphrase copied wrongly, or regenerated in the game |
 | Lights stay off in the demo | Click **Force enable** on the Ambient lights page |
-| A warning light stays on after the feed stops | Known issue: the last value is kept. Run the demo once, or restart SimHub |
 | Values stay at 0 | You are not in a vehicle (vehicle fields are only sent in a ship) |
