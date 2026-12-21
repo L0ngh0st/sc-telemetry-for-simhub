@@ -126,6 +126,8 @@ Telemetry stays on your computer, between the game, the bridge and SimHub. Nothi
 | [`tools/`](tools) | Scripts that build the profiles and the release |
 | [`agents/`](agents) | Project knowledge for AI coding agents, starting at [`AGENTS.md`](AGENTS.md) |
 
+What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+
 ## Licence and credits
 
 - The project is under [GPL-3.0](LICENSE): use it, change it, fork it and share your own version, as long as that version stays open under GPL-3.0 too.

@@ -14,6 +14,7 @@ and ships ready-made profiles that use them. It only reads: nothing is ever sent
 | `profiles/` (lights, shakers, dashboard) | [agents/simhub-profiles.md](agents/simhub-profiles.md) |
 | A release, or what may be published | [agents/release-and-licences.md](agents/release-and-licences.md) |
 | Any claim that something works | [agents/status.md](agents/status.md) |
+| Anything a player will notice | [CHANGELOG.md](CHANGELOG.md): add a line under the next version |
 
 ## Commands
 
