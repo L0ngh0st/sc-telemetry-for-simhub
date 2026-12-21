@@ -70,7 +70,7 @@ namespace StarCitizenTelemetry
                 "output is driven here: a SimHub profile decides what uses these properties."));
             page.Children.Add(Body(
                 "Not made or endorsed by RSI or Cloud Imperium Games. Requires the game's Game Telemetry option " +
-                "(Options > Comms, FOIP, VR & Head Tracking) and the bridge (bridge folder) for live data."));
+                "(Options > Comms, FOIP, VR & Head Tracking) and SC-Telemetry-Bridge.exe next to SimHub for live data."));
 
             page.Children.Add(Heading("Ready-made profiles"));
             var profileRows = new StackPanel();

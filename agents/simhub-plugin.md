@@ -18,7 +18,7 @@
 ## Install a build
 
 1. Ask the user. 2. SimHub closed (it locks the DLL). 3. Back up the DLL. 4. Copy to `C:\Program Files (x86)\SimHub`.
-5. Compare hashes. 6. Start SimHub and look for `SC Telemetry 0.1.0: starting` in `Logs\SimHub.txt`.
+5. Compare hashes. 6. Start SimHub and look for `SC Telemetry 0.2.0: starting` in `Logs\SimHub.txt`.
 
 ## The page
 

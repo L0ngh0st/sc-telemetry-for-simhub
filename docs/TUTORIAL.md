@@ -17,9 +17,9 @@ Every picture was taken in SimHub 9.13 with sample data, not in the game.
 
 ## What you need
 
-- SimHub, with the plugin installed (`SCTelemetryUnofficial.dll` in the SimHub folder).
+- SimHub, with the plugin installed: `SCTelemetryUnofficial.dll` and `SC-Telemetry-Bridge.exe` in the SimHub folder.
 - Star Citizen, with **Game Telemetry** set to **Yes** (Options > Comms, FOIP, VR & Head Tracking).
-- For live data: the bridge (`SC-Telemetry-Bridge.exe` in the release folder, nothing to install) and the passphrase from that screen.
+- For live data: the passphrase from that screen. SimHub starts the bridge for you; nothing else to install.
 
 ## 1. Open the plugin's page
 
@@ -33,7 +33,7 @@ Every picture was taken in SimHub 9.13 with sample data, not in the game.
 ![The Start here tab](images/page-start-here.jpg)
 
 If the tab is missing, check that the DLL is in the SimHub folder and that SimHub's log
-(`SimHub folder > Logs > SimHub.txt`) has a line `SC Telemetry 0.1.0: starting`.
+(`SimHub folder > Logs > SimHub.txt`) has a line `SC Telemetry 0.2.0: starting`.
 
 ## 2. Try it with the demo (no game needed)
 
@@ -212,8 +212,7 @@ options, the bridge forgets the saved one, opens its window and asks for the new
 replaces it at any time. To remove it, run `SC-Telemetry-Bridge.exe --forget`, or delete **SC Telemetry for SimHub/game telemetry passphrase**
 in Windows' **Credential Manager**, under **Windows Credentials**.
 
-With Python instead of the `.exe`, run `python -m pip install -r bridge/requirements.txt` once, then
-`python bridge/bridge_app.py` for the window, or `python bridge/sc_official_bridge.py` for a console version.
+Developers can run the bridge from source instead of the `.exe`: see the `bridge` folder of the repo.
 
 ## 7. Use a value in your own dashboard
 
@@ -267,7 +266,7 @@ Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.ve
 
 | Symptom | Check |
 |---|---|
-| Tab missing | DLL in the SimHub folder; SimHub log line `SC Telemetry 0.1.0: starting` |
+| Tab missing | DLL in the SimHub folder; SimHub log line `SC Telemetry 0.2.0: starting` |
 | `listening` line missing | Port 61710 in use by another program |
 | Live status says **Bridge: Not found** | Copy `SC-Telemetry-Bridge.exe` into the SimHub folder, or use **Choose where it is…** |
 | The HUD says NO SIGNAL | Start the demo and stay on its page, or start the bridge |
