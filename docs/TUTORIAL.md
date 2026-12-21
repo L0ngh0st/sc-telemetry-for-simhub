@@ -196,7 +196,7 @@ Not supported yet. The plugin drives no motion output, and no motion platform pr
 
 ## Property reference
 
-The plugin publishes 193 properties: 154 numbers and 39 text. Eleven of the numbers are values the bridge computes.
+The plugin publishes 194 properties: 155 numbers and 39 text. Twelve of the numbers are values the bridge computes.
 The full list is in [PROPERTIES.md](PROPERTIES.md), one row per property, with:
 
 - the **output** property you bind in SimHub (`SCTelemetry.<path>`),
@@ -217,7 +217,7 @@ Groups, for orientation:
 - `SCTelemetry.actor.*`: your character (vitals, location, contract, crime stat, and so on).
 - `SCTelemetry.force_feedback.*`: gunfire and stick shaker.
 - `SCTelemetry.events.*`: discrete game events in the last frame.
-- `SCTelemetry.derived.*`: hull ratio, hull low, shield level, hit flags, hit damage, dead, downed.
+- `SCTelemetry.derived.*`: hull ratio, hull low, shield level, has shields, hit flags, hit damage, dead, downed.
 
 Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.vehicle.state.shields.faces.0`.
 

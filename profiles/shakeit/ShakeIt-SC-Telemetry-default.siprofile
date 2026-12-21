@@ -505,7 +505,7 @@
           "Gain": 20.0,
           "Description": "Shield drop, centre",
           "FrontLeftFormula": {
-            "Expression": "(1 - [SCTelemetry.derived.shield_level]) * 100"
+            "Expression": "[SCTelemetry.derived.has_shields] * (1 - [SCTelemetry.derived.shield_level]) * 100"
           },
           "FrontRightFormula": {
             "Expression": ""

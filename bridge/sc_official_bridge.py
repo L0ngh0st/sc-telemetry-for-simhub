@@ -90,6 +90,8 @@ def derive(cur, prev, hull_low_threshold):
         "hull_ratio": hull,
         "hull_low": hull is not None and hull < hull_low_threshold,
         "shield_level": shield,
+        # False when the ship has no shields, or no ship: a missing level is not an empty shield.
+        "has_shields": shield is not None,
         "hit_shield": shield_drop > DROP_EPS,
         "hit_hull": hull_drop > DROP_EPS,
         "hit_damage_shield": round(shield_drop, 5),

@@ -265,7 +265,7 @@ namespace StarCitizenTelemetry
             // Each feature as a labelled row, not one bulleted block.
             var featureRows = new StackPanel();
             AddFeatureRow(featureRows, "Schema", "Every field of the official schema (sc.game.telemetry.v1), refreshed about 20 times a second.");
-            AddFeatureRow(featureRows, "Derived values", "SCTelemetry.derived.hull_ratio, hull_low, hit_shield, hit_hull, hit_damage_shield, hit_damage_hull, hit_annunciator_active, missile_warning_active, dead, downed.");
+            AddFeatureRow(featureRows, "Derived values", "SCTelemetry.derived.hull_ratio, hull_low, shield_level, has_shields, hit_shield, hit_hull, hit_damage_shield, hit_damage_hull, hit_annunciator_active, missile_warning_active, dead, downed.");
             AddFeatureRow(featureRows, "Value types", "Numbers and booleans (1 or 0) as numeric properties; enums and text as text properties.");
             AddFeatureRow(featureRows, "Repeated values", "Repeated values as .count and .0 to .7 (for example SCTelemetry.vehicle.state.shields.faces.0).");
             AddFeatureRow(featureRows, "Live status", "Connection, packets per second and unreadable packets, on the Live status tab.");
@@ -800,7 +800,7 @@ namespace StarCitizenTelemetry
                 + "\"gunfire\":" + N(gunfire) + ",\"stick_shaker\":" + N(shaker) + "},"
                 + "\"derived\":{\"hull_ratio\":" + N(hull)
                 + ",\"hull_low\":" + B(hullLow)
-                + ",\"shield_level\":" + N(shield)
+                + ",\"shield_level\":" + N(shield) + ",\"has_shields\":true"
                 + ",\"hit_shield\":" + B(hit)
                 + ",\"hit_hull\":" + B(hitHull > 0)
                 + ",\"hit_damage_shield\":" + N(hitShield)
