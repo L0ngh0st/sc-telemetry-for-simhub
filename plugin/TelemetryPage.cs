@@ -199,21 +199,30 @@ namespace StarCitizenTelemetry
                     Foreground = new SolidColorBrush(Color.FromRgb(0xB8, 0xBE, 0xC6)),
                     Margin = new Thickness(0, 4, 0, 4)
                 });
-                // The exact values are for profile makers: folded away by default.
-                stack.Children.Add(new Expander
+                // The exact values are for profile makers: hidden behind a small link. SimHub's own Expander style is a
+                // full-width teal bar, too loud to repeat on ten cards.
+                var values = new TextBlock
                 {
-                    Header = "Values sent",
+                    Text = DemoSender.StageExpected(i),
+                    FontFamily = new FontFamily("Consolas, Courier New, monospace"),
+                    FontSize = 12,
                     Foreground = new SolidColorBrush(Color.FromRgb(0x8E, 0x95, 0x9E)),
-                    Content = new TextBlock
-                    {
-                        Text = DemoSender.StageExpected(i),
-                        FontFamily = new FontFamily("Consolas, Courier New, monospace"),
-                        FontSize = 12,
-                        Foreground = new SolidColorBrush(Color.FromRgb(0x8E, 0x95, 0x9E)),
-                        TextWrapping = TextWrapping.Wrap,
-                        Margin = new Thickness(0, 2, 0, 0)
-                    }
-                });
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, 2, 0, 0),
+                    Visibility = Visibility.Collapsed
+                };
+                var toggleText = new Run("Show the values sent");
+                var toggle = new Hyperlink(toggleText) { Foreground = PillSelected };
+                toggle.Click += (s, e) =>
+                {
+                    bool show = values.Visibility != Visibility.Visible;
+                    values.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+                    toggleText.Text = show ? "Hide the values sent" : "Show the values sent";
+                };
+                var toggleLine = new TextBlock { FontSize = 12 };
+                toggleLine.Inlines.Add(toggle);
+                stack.Children.Add(toggleLine);
+                stack.Children.Add(values);
                 var tryButton = new Button
                 {
                     Content = "Try this stage",
