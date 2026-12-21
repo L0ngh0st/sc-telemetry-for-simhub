@@ -107,6 +107,8 @@ The first time, Windows may say **Windows protected your PC**, because the progr
 company. Click **More info**, then **Run anyway**. If you prefer Python, `python bridge/bridge_app.py` opens the
 same window, after `python -m pip install -r bridge/requirements.txt`.
 
+**Record** saves a flight to `Documents\SC Telemetry recordings`, without your in-game name, to attach to a tester report.
+
 Stop the demo before you start the bridge. The [tutorial](docs/TUTORIAL.md) has every step and a troubleshooting table.
 
 ## Privacy

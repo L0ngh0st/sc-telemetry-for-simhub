@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.join(HERE, "gen"))
 import sc_official_bridge as bridge  # noqa: E402
 import passphrase_store  # noqa: E402
 import bridge_app  # noqa: E402
+import recording  # noqa: E402
 from sc.game.telemetry.v1 import api_pb2, api_pb2_grpc, types_pb2  # noqa: E402
 
 PASS = "test-passphrase"
@@ -327,6 +328,47 @@ class WindowLogicTests(unittest.TestCase):
 
 
 @unittest.skipUnless(passphrase_store.available(), "Windows Credential Manager is Windows only")
+class RecordingTests(unittest.TestCase):
+    """A flight saved to a file the demo can replay, without what names the player."""
+
+    def setUp(self):
+        self.server, self.grpc_port = start_fake_game()
+        self.folder = tempfile.mkdtemp()
+
+    def tearDown(self):
+        self.server.stop(0)
+
+    def test_scrub_leaves_out_the_player_and_server(self):
+        frame = {"actor": {"state": {"player_name": "Someone", "seat_name": "Pilot"}},
+                 "game": {"debug": {"shard_id": "x"}, "version": "4"}}
+        clean = recording.scrub(frame)
+        self.assertEqual(clean, {"actor": {"state": {"seat_name": "Pilot"}}, "game": {"version": "4"}})
+        self.assertEqual(frame["actor"]["state"]["player_name"], "Someone", "the frame sent to SimHub is untouched")
+
+    def test_bridge_frames_are_recorded_and_read_back(self):
+        rx, udp_port = free_udp_socket()
+        recorder = recording.Recorder(self.folder)
+        control = bridge.Control()
+        control.recorder = recorder
+        bridge.run(PASS, self.grpc_port, udp_port, 0.40, log=lambda s: None, max_frames=2, control=control)
+        path = recorder.start()
+        bridge.run(PASS, self.grpc_port, udp_port, 0.40, log=lambda s: None, max_frames=3, control=control)
+        saved, frames = recorder.stop()
+        rx.close()
+        self.assertEqual(saved, path)
+        self.assertTrue(path.endswith(".jsonl.gz"))
+        self.assertEqual(frames, 3, "only frames sent while recording")
+        replay = list(recording.read(path))
+        self.assertEqual(len(replay), 3)
+        times = [t for t, _ in replay]
+        self.assertEqual(times, sorted(times))
+        self.assertEqual(replay[0][1]["vehicle"]["state"]["name"], "RSI Aurora Mk I MR")
+        self.assertNotIn("player_name", replay[0][1].get("actor", {}).get("state", {}))
+
+    def test_stop_without_recording(self):
+        self.assertEqual(recording.Recorder(self.folder).stop(), (None, 0))
+
+
 class CredentialManagerTests(unittest.TestCase):
     """The real Windows store, under a test name so a saved passphrase is never touched."""
     TARGET = "SC Telemetry for SimHub/test entry, safe to delete"
