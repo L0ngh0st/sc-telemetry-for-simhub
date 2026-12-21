@@ -24,7 +24,7 @@
           "Gain": 20.0,
           "Description": "Speed rumble, centre",
           "FrontLeftFormula": {
-            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.speed] / 300 * 100"
+            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.speed] / 300 * 100 * [SCTelemetry.Connected]"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -75,7 +75,7 @@
           "Gain": 20.0,
           "Description": "G-load, centre",
           "FrontLeftFormula": {
-            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current] / 2.5 * 100"
+            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current] / 2.5 * 100 * [SCTelemetry.Connected]"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -126,7 +126,7 @@
           "Gain": 20.0,
           "Description": "Boost push, centre",
           "FrontLeftFormula": {
-            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.boost.output] * 100"
+            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.boost.output] * 100 * [SCTelemetry.Connected]"
           },
           "FrontRightFormula": {
             "Expression": ""

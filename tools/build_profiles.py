@@ -20,10 +20,12 @@ NS = uuid.UUID("6f1c2a52-7d3e-4b8a-9c41-0a5e2d7b9e10")
 LOW_GAIN = 20.0  # low preset; the spec says every effect starts at low gain
 
 # (group, name, NCalc expression over SCTelemetry.* properties, spec row)
+# The flight instruments keep their last value when the feed stops, so the movement effects
+# that read them are multiplied by SCTelemetry.Connected (1 while frames arrive, else 0).
 EFFECTS = [
-    ("Movements", "Speed rumble", "[SCTelemetry.vehicle.state.flight.instruments.speed] / 300 * 100"),
-    ("Movements", "G-load", "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current] / 2.5 * 100"),
-    ("Movements", "Boost push", "[SCTelemetry.vehicle.state.flight.instruments.boost.output] * 100"),
+    ("Movements", "Speed rumble", "[SCTelemetry.vehicle.state.flight.instruments.speed] / 300 * 100 * [SCTelemetry.Connected]"),
+    ("Movements", "G-load", "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current] / 2.5 * 100 * [SCTelemetry.Connected]"),
+    ("Movements", "Boost push", "[SCTelemetry.vehicle.state.flight.instruments.boost.output] * 100 * [SCTelemetry.Connected]"),
     ("Movements", "Manoeuvre resistance", "[SCTelemetry.force_feedback.angular.x.resistance] * 100"),
     ("Fights feedback", "Gunfire", "[SCTelemetry.force_feedback.gunfire] * 100"),
     ("Fights feedback", "Stick shaker", "[SCTelemetry.force_feedback.stick_shaker] * 100"),

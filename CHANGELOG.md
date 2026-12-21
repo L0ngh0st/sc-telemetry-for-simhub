@@ -5,6 +5,13 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
+## Next version (unreleased)
+
+### Fixed
+
+- **Speed rumble, G-load and Boost push stop when the feed stops.** They could keep shaking at the last value
+  after the bridge or the demo stopped. Import the ShakeIt profile (`.siprofile`) again.
+
 ## 0.2.1 (2026-12-21, pre-release)
 
 A clearer plugin page and four fixes. **No profile changed: nothing to import again.** To update, exit SimHub from
