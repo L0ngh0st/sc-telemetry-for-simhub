@@ -3,6 +3,8 @@
 Run:  python bridge/test_bridge.py
 No game, no SimHub, no motion hardware: a scripted gRPC server stands in for the game.
 """
+import contextlib
+import io
 import json
 import os
 import socket
@@ -18,6 +20,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "gen"))
 
 import sc_official_bridge as bridge  # noqa: E402
+import passphrase_store  # noqa: E402
 from sc.game.telemetry.v1 import api_pb2, api_pb2_grpc, types_pb2  # noqa: E402
 
 PASS = "test-passphrase"
@@ -156,6 +159,102 @@ class BridgeTests(unittest.TestCase):
         rx.close()
         self.assertFalse(t.is_alive(), "bridge should stop on UNAUTHENTICATED, not retry")
         self.assertEqual(result.get("code"), 2)
+
+
+class FakeStore:
+    """Stands in for Windows Credential Manager."""
+    def __init__(self, saved=None):
+        self.saved = saved
+        self.writes = 0
+
+    def read(self):
+        return self.saved
+
+    def write(self, value):
+        self.saved = value
+        self.writes += 1
+
+    def delete(self):
+        had = self.saved is not None
+        self.saved = None
+        return had
+
+
+class PassphraseTests(unittest.TestCase):
+    """How the bridge gets the passphrase. The game is replaced by a function that accepts only PASS."""
+
+    def start(self, store, answers, interactive=True, env=None):
+        asked = []
+        used = []
+
+        def ask():
+            asked.append(1)
+            return answers.pop(0) if answers else ""
+
+        def runner(passphrase, *args, **kwargs):
+            used.append(passphrase)
+            return 0 if passphrase == PASS else 2
+
+        quiet = io.StringIO()
+        with contextlib.redirect_stdout(quiet):
+            code = bridge.main([], env=env or {}, store=store, ask=ask, runner=runner, interactive=interactive)
+        self.assertNotIn(PASS, quiet.getvalue(), "the passphrase must never be printed")
+        return code, len(asked), used
+
+    def test_first_start_asks_once_and_saves(self):
+        store = FakeStore()
+        code, asked, used = self.start(store, [PASS])
+        self.assertEqual((code, asked, used, store.saved), (0, 1, [PASS], PASS))
+
+    def test_next_start_does_not_ask(self):
+        store = FakeStore(PASS)
+        code, asked, used = self.start(store, [])
+        self.assertEqual((code, asked, store.writes), (0, 0, 0))
+
+    def test_regenerated_passphrase_asks_again_and_replaces_it(self):
+        store = FakeStore("old-one")
+        code, asked, used = self.start(store, [PASS])
+        self.assertEqual((code, asked, used, store.saved), (0, 1, ["old-one", PASS], PASS))
+
+    def test_refused_without_a_window_stops_and_forgets(self):
+        store = FakeStore("old-one")
+        code, asked, used = self.start(store, [], interactive=False)
+        self.assertEqual((code, asked, store.saved), (2, 0, None))
+
+    def test_environment_wins_and_saves_nothing(self):
+        store = FakeStore()
+        code, asked, used = self.start(store, [], env={"SC_TELEMETRY_PASSPHRASE": PASS})
+        self.assertEqual((code, asked, store.saved), (0, 0, None))
+
+    def test_empty_answer_stops(self):
+        store = FakeStore()
+        code, asked, used = self.start(store, [""])
+        self.assertEqual((code, used, store.saved), (1, [], None))
+
+    def test_forget(self):
+        store = FakeStore(PASS)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(bridge.main(["--forget"], env={}, store=store), 0)
+        self.assertIsNone(store.saved)
+
+
+@unittest.skipUnless(passphrase_store.available(), "Windows Credential Manager is Windows only")
+class CredentialManagerTests(unittest.TestCase):
+    """The real Windows store, under a test name so a saved passphrase is never touched."""
+    TARGET = "SC Telemetry for SimHub/test entry, safe to delete"
+
+    def tearDown(self):
+        passphrase_store.delete(self.TARGET)
+
+    def test_save_read_replace_delete(self):
+        self.assertIsNone(passphrase_store.read(self.TARGET))
+        passphrase_store.write("first-value", self.TARGET)
+        self.assertEqual(passphrase_store.read(self.TARGET), "first-value")
+        passphrase_store.write("second-value-é", self.TARGET)
+        self.assertEqual(passphrase_store.read(self.TARGET), "second-value-é")
+        self.assertTrue(passphrase_store.delete(self.TARGET))
+        self.assertIsNone(passphrase_store.read(self.TARGET))
+        self.assertFalse(passphrase_store.delete(self.TARGET))
 
 
 if __name__ == "__main__":

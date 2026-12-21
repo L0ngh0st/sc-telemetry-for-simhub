@@ -168,16 +168,18 @@ The profile holds fourteen effects in three groups: Movements, Fights feedback, 
 
 1. Open Star Citizen and turn on **Game Telemetry** (see What you need).
 2. Copy the passphrase from **Game Telemetry Passphrase** in the game options.
-3. In PowerShell, set it for this window only (replace the text with your passphrase):
-   `$env:SC_TELEMETRY_PASSPHRASE = "your-passphrase"`
-4. The first time only, install what the bridge needs: `python -m pip install -r bridge/requirements.txt`
-5. Start the bridge: `python bridge/sc_official_bridge.py`
+3. The first time only, install what the bridge needs: `python -m pip install -r bridge/requirements.txt`
+4. Start the bridge: `python bridge/sc_official_bridge.py`
+5. The first time only, the bridge asks for the passphrase: paste it and press Enter. It does not show while
+   you paste. The bridge saves it in Windows Credential Manager, so from then on step 4 is all you need.
 6. Open the **Live status** tab: **Connection** should read `Connected`, at about 20 packets a second, once you are in a session.
 
 ![The Live status tab](images/page-live-status.jpg)
 
-The bridge stops and says so if the passphrase is wrong (`UNAUTHENTICATED`). Copy the passphrase
-again from the game, since it changes if someone clicks **Regenerate** in the options.
+If the game refuses the passphrase (`UNAUTHENTICATED`), usually because **Regenerate** was clicked in the
+options, the bridge forgets the saved one and asks for the new one. To remove it yourself, run
+`python bridge/sc_official_bridge.py --forget`, or delete **SC Telemetry for SimHub/game telemetry passphrase**
+in Windows' **Credential Manager**, under **Windows Credentials**.
 
 ## 7. Use a value in your own dashboard
 
@@ -236,6 +238,6 @@ Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.ve
 | The HUD says NO SIGNAL | Start the demo and stay on its page, or start the bridge |
 | The HUD shows the wrong ship | Its name is not in the list yet: open an issue with the value of `SCTelemetry.vehicle.state.class_name` |
 | Connected stays `no` | Bridge running; game session started; Game Telemetry is Yes |
-| Bridge says UNAUTHENTICATED | Passphrase copied wrongly, or regenerated in the game |
+| Bridge says UNAUTHENTICATED | Passphrase copied wrongly, or regenerated in the game. Paste the current one when the bridge asks |
 | Lights stay off in the demo | Click **Force enable** on the Ambient lights page |
 | Values stay at 0 | You are not in a vehicle (vehicle fields are only sent in a ship) |

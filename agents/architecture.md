@@ -9,7 +9,8 @@ telemetry service  --gRPC-->  sc_official_bridge.py  --UDP JSON-->  SimHub plugi
 ```
 
 - **Bridge**: one JSON datagram per game frame (about 20 a second). Field names are the schema's own names.
-  Needs `SC_TELEMETRY_PASSPHRASE`. Stops on `UNAUTHENTICATED`, retries on anything else.
+  Reads the passphrase from Windows Credential Manager, asks once if there is none, and asks again when the game
+  refuses it (`UNAUTHENTICATED`). `SC_TELEMETRY_PASSPHRASE` overrides it for one run. Retries on any other error.
 - **Plugin**: one UDP socket, latest frame only, flattened to dotted paths. One SimHub property per path.
 - **Profiles**: plain SimHub files. They only read properties, so they work the same from demo or game.
 

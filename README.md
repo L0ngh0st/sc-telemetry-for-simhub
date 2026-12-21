@@ -93,15 +93,17 @@ Live data goes through a small Python program, the bridge. It reads the game's o
 
 ```powershell
 python -m pip install -r bridge/requirements.txt
-$env:SC_TELEMETRY_PASSPHRASE = "your-passphrase"
 python bridge/sc_official_bridge.py
 ```
+
+4. The first time, the bridge asks for the passphrase: paste it and press Enter. It does not show while you paste.
+   The bridge keeps it in Windows Credential Manager, so next time it starts without asking.
 
 Stop the demo before you start the bridge. The [tutorial](docs/TUTORIAL.md) has every step and a troubleshooting table.
 
 ## Privacy
 
-Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. The passphrase is never saved or logged. Questions about privacy: [Issues](../../issues).
+Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. The passphrase is never logged. It is saved only in Windows Credential Manager, encrypted for your Windows account; `python bridge/sc_official_bridge.py --forget` removes it. Questions about privacy: [Issues](../../issues).
 
 ## What is in this repo
 
