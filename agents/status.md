@@ -1,6 +1,6 @@
 # Status
 
-What is proven, and how. Update the row when you test something. As of 2026-12-21, version 0.2.0.
+What is proven, and how. Update the row when you test something. As of 2026-12-21, version 0.2.1.
 
 | Item | State | Evidence |
 |---|---|---|
@@ -10,7 +10,7 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | `Explosion` value | Works in SimHub: one death frame plays the whole HUD explosion once | Web view, 2026-12-20 |
 | Dashboard, HUD | Shipped. All five tabs, tab clicks, quantum jump, missile, hit, red shift and explosion seen in SimHub's own window, with the real demo and sample flights | Not checked: importing the package through SimHub's button, a phone, the jump flash in motion |
 | HUD hit and missile warnings | Work in SimHub with the installed plugin and the demo | 2026-12-20 |
-| Manufacturer themes | All seen in the web view. In SimHub the theme follows the ship's class name (tried with Drake and RSI) | The selector on the Start here page and its saving are not seen. Class name prefixes are not checked against the live game |
+| Manufacturer themes | All seen in the web view. In SimHub the theme follows the ship's class name (tried with Drake and RSI) | The selector is seen in SimHub in the Dashboard row of Start here (0.2.1); its saving is not checked. Class name prefixes are not checked against the live game |
 | Ship drawings, 88 models | All drawn and looked at on a sheet. Thirteen seen on the HUD in the web view, with 25 class names checked against the choosing rule | Not checked: the real class names of every ship. Meteor, Clipper, Ironclad, Wolf and Paladin are drawn from angled pictures, so they are looser. Ground vehicles and ships not in the list show their maker's ship |
 | Built-in demo with the HUD | Works in SimHub. The demo stops when its page is left | 2026-12-20 |
 | ShakeIt profile | Imports. Effects not felt yet | In SimHub's profile list |
