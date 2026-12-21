@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import passphrase_store  # noqa: E402
+import recording  # noqa: E402
 import sc_official_bridge as bridge  # noqa: E402
 
 TITLE = "SC Telemetry bridge"
@@ -203,6 +204,7 @@ class BridgeWindow:
         self.tray = Tray(lambda: self.events.put(("ui", "open")), lambda: self.events.put(("ui", "quit")))
         self.build()
         self.signals = signals
+        self.recorder = recording.Recorder(self.env.get("SC_RECORDINGS_DIR") or None)
         self.timer = self.root.after(100, self.pump)
         self.start_or_ask()
         # Started by SimHub: run out of sight, unless the passphrase is needed or there is no tray.
@@ -265,7 +267,16 @@ class BridgeWindow:
         bar.pack(fill="x", pady=(0, 8))
         self.log_button = self.button(bar, "Show log", self.toggle_log, accent=True)
         self.log_button.pack(side="left")
+        self.record_button = self.button(bar, "Record", self.toggle_record)
+        self.record_button.pack(side="left", padx=(8, 0))
         self.button(bar, "Change passphrase", self.change_passphrase).pack(side="left", padx=(8, 0))
+
+        self.saved_frame = tk.Frame(r, bg=PLATE, padx=14)
+        self.saved_text = tk.Label(self.saved_frame, font=small, fg=MUTED, bg=PLATE, text="")
+        self.saved_text.pack(side="left")
+        opener = tk.Label(self.saved_frame, font=small, fg=TEAL, bg=PLATE, text="Open folder", cursor="hand2")
+        opener.bind("<Button-1>", lambda e: self.open_recordings())
+        opener.pack(side="left", padx=(8, 0))
 
         closing = tk.Frame(r, bg=PLATE, padx=14)
         closing.pack(fill="x", pady=(0, 10))
@@ -314,6 +325,7 @@ class BridgeWindow:
     def start(self, passphrase):
         self.hide_ask()
         self.control = bridge.Control()
+        self.control.recorder = self.recorder  # writes only while recording
         control = self.control
 
         def work():
@@ -395,6 +407,8 @@ class BridgeWindow:
                 self.quit()
                 return
         self.refresh(now)
+        if self.recorder.recording:
+            self.show_recording()
         self.timer = self.root.after(100, self.pump)
 
     def refresh(self, now=None):
@@ -411,6 +425,38 @@ class BridgeWindow:
             self.log.delete("1.0", "%d.0" % (lines - 500))
         self.log.see("end")
         self.log.configure(state="disabled")
+
+    # ---- recording -----------------------------------------------------------------------------
+    def toggle_record(self):
+        if self.recorder.recording:
+            path, frames = self.recorder.stop()
+            self.add_log("Recording saved: %d frames, %s" % (frames, path))
+            self.saved_text.configure(text="Saved %s, %d frames." % (os.path.basename(path), frames))
+            self.saved_frame.pack(fill="x", pady=(0, 8), after=self.record_button.master)
+            self.show_recording()
+            return
+        try:
+            path = self.recorder.start()
+        except OSError as problem:
+            self.add_log("Could not start recording: %s" % problem)
+            return
+        self.add_log("Recording to " + path)
+        self.saved_frame.pack_forget()
+        self.show_recording()
+
+    def show_recording(self):
+        if self.recorder.recording:
+            seconds = int(self.recorder.elapsed())
+            self.record_button.configure(fg=RED, activeforeground=RED, highlightbackground=RED,
+                                         text="\u25A0 Stop recording  %d:%02d, %d frames"
+                                              % (seconds // 60, seconds % 60, self.recorder.frames))
+        else:
+            self.record_button.configure(fg=WHITE, activeforeground=WHITE, highlightbackground=LINE, text="Record")
+
+    def open_recordings(self):
+        folder = self.recorder.folder
+        if sys.platform == "win32" and os.path.isdir(folder):
+            os.startfile(folder)
 
     def toggle_log(self):
         if self.log_frame.winfo_manager():
@@ -489,6 +535,7 @@ class BridgeWindow:
         self.root.lift()
 
     def quit(self):
+        self.recorder.stop()  # a recording in progress is kept, not lost
         self.tray.hide()
         self.stop(wait=2.0)
         self.root.after_cancel(self.timer)

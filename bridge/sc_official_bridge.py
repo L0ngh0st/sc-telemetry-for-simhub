@@ -120,6 +120,8 @@ class Control:
     def __init__(self):
         self.stop = threading.Event()
         self.stream = None
+        # Something with write(frame), given every frame sent: the window's flight recorder.
+        self.recorder = None
 
     def cancel(self):
         self.stop.set()
@@ -182,6 +184,9 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
                         udp.send(json.dumps(cur).encode("utf-8"))
                     except OSError:
                         pass  # nobody listening yet; the check below says so
+                    recorder = control.recorder
+                    if recorder is not None:
+                        recorder.write(cur)
                     prev = cur
                     sent += 1
                     status("frame", ((cur.get("vehicle") or {}).get("state") or {}).get("name") or "")

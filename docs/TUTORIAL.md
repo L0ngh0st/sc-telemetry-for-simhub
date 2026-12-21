@@ -203,6 +203,10 @@ Tick **Remember my choice**, or change it under **Closing the window**. In the t
 window, or right-click it and choose **Stop the bridge**. **Show log** opens a live log of what the bridge does;
 it never shows the passphrase.
 
+**Record** saves your flight to `Documents\SC Telemetry recordings`, one `flight-<date>-<time>.jsonl.gz` file per
+recording, until you click **Stop recording**. Testers: attach the file to your report, it turns your flight into a
+repeatable test. A recording leaves out your in-game name and the server you played on.
+
 If the game refuses the passphrase (`UNAUTHENTICATED`), usually because **Regenerate** was clicked in the
 options, the bridge forgets the saved one, opens its window and asks for the new one. **Change passphrase**
 replaces it at any time. To remove it, run `SC-Telemetry-Bridge.exe --forget`, or delete **SC Telemetry for SimHub/game telemetry passphrase**
