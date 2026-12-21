@@ -5,6 +5,14 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
+## Next (not released yet)
+
+### Changed
+
+- **Clearer for newcomers to SimHub.** The README starts with how the parts fit together, which profile suits
+  your hardware, and a first 5 minutes with the demo. The tutorial gets an install section: exit SimHub from the
+  tray before copying the files.
+
 ## 0.2.0 (2026-12-21, pre-release)
 
 Goal: everything that works with the demo is proven with the live game.

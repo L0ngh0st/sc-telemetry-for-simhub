@@ -8,7 +8,10 @@ service and publishes every field as a SimHub property, named `SCTelemetry.<path
 
 The plugin only publishes values. SimHub profiles decide what uses them.
 
-**On this page:** [1. Open the plugin](#1-open-the-plugins-page) · [2. Demo](#2-try-it-with-the-demo-no-game-needed) ·
+New to SimHub? The README explains [how the parts fit together](https://github.com/L0ngh0st/sc-telemetry-for-simhub#how-it-fits-together) and
+[which profile suits your hardware](https://github.com/L0ngh0st/sc-telemetry-for-simhub#what-do-you-own).
+
+**On this page:** [Install](#install-the-plugin) · [1. Open the plugin](#1-open-the-plugins-page) · [2. Demo](#2-try-it-with-the-demo-no-game-needed) ·
 [3. HUD](#3-hud-dash-studio) · [4. Ambient lights](#4-ambient-lights) · [5. Bass shakers](#5-bass-shakers-shakeit) ·
 [6. Connect the game](#6-connect-the-game-live-data) · [7. Your own dashboard](#7-use-a-value-in-your-own-dashboard) ·
 [Troubleshooting](#troubleshooting)
@@ -17,9 +20,22 @@ Every picture was taken in SimHub 9.13 with sample data, not in the game.
 
 ## What you need
 
-- SimHub, with the plugin installed: `SCTelemetryUnofficial.dll` and `SC-Telemetry-Bridge.exe` in the SimHub folder.
-- Star Citizen, with **Game Telemetry** set to **Yes** (Options > Comms, FOIP, VR & Head Tracking).
-- For live data: the passphrase from that screen. SimHub starts the bridge for you; nothing else to install.
+- [SimHub](https://www.simhubdash.com/), installed on Windows. These pages were made with SimHub 9.13.
+- The zip `SC-Telemetry-<version>.zip` from the project's [Releases](https://github.com/L0ngh0st/sc-telemetry-for-simhub/releases), unpacked.
+- For live data only: Star Citizen, with **Game Telemetry** set to **Yes** (Options > Comms, FOIP, VR & Head Tracking),
+  and the passphrase from that screen. SimHub starts the bridge for you; nothing else to install.
+
+## Install the plugin
+
+**Install** — context: Windows, the unpacked zip and the SimHub folder.
+
+1. Exit SimHub: right-click its icon in the tray (next to the Windows clock), then **Exit**. Its window's close
+   button only hides it, and Windows cannot replace a plugin SimHub is using.
+2. Copy `SCTelemetryUnofficial.dll` and `SC-Telemetry-Bridge.exe` from the zip into the SimHub folder, usually
+   `C:\Program Files (x86)\SimHub`. Windows asks for administrator permission for this folder: click **Continue**.
+3. Start SimHub. If it asks about a new plugin, enable it.
+
+To update to a new version, do the same: exit SimHub from the tray, then copy both files again.
 
 ## 1. Open the plugin's page
 
