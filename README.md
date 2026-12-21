@@ -7,111 +7,105 @@ See and feel your Star Citizen ship on your own hardware: a HUD on a second scre
 > **Unofficial community project.** Independent, and not made, endorsed or supported by RSI or Cloud Imperium Games.
 >
 > **Version 0.2.0, for testers.** Everything below works with the built-in demo, and SimHub runs the bridge for live data.
-> Live-game testing is under way: [status](agents/status.md). Found something? [Report it](../../issues/new/choose), with a [recorded flight](#connect-the-game) if you can.
+> Live-game testing is under way: [status](agents/status.md). Found something? [Report it](../../issues/new/choose), with a [recorded flight](docs/TUTORIAL.md#6-connect-the-game-live-data) if you can.
 
 ![The HUD during a quantum jump](docs/images/hud-quantum.jpg)
 
-## Pick a profile
+## How it fits together
 
-Open a file, then click **Download raw file** (the arrow at the top right of the file).
+```
+Star Citizen  →  bridge  →  SimHub + this plugin  →  profiles  →  your screen, lights, shakers
+```
 
-| Profile | What it does | Import it in SimHub |
+- **SimHub** is a free Windows program that drives sim-racing and flight hardware: dashboards, lights, bass shakers. [Download it](https://www.simhubdash.com/) first if you do not have it.
+- **Telemetry** is the live data the game sends about your ship: hull, shields, quantum drive, hits and more.
+- **The bridge**, `SC-Telemetry-Bridge.exe`, reads that data from the game and passes it to SimHub. SimHub starts it for you.
+- **The plugin**, `SCTelemetryUnofficial.dll`, turns the data into SimHub values.
+- **A profile** is a file you import in SimHub. It decides what your hardware does with those values.
+- **The tray** is the row of small icons next to the Windows clock. SimHub and the bridge keep running there when their window is closed.
+
+## What do you own?
+
+You need none of this hardware to start: the HUD runs in a window on your own screen.
+
+| You have | Use | Profile |
 |---|---|---|
-| **[HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash)** | Five tabs for a second screen, tablet or phone. Draws the ship you fly, from 88 models, in its maker's colour. | Dash Studio › Dashboards › **Import dashboard** |
-| **[Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile)** | Red on a hit, amber wave on a missile, teal through a quantum jump, an explosion when you die. Each has its own switch. | Ambient lights › Color effects › **Import profile** |
-| **[Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile)** | 14 effects: movement, combat and ship alerts. All start **off**; switch on one at a time. | ShakeIt Bass Shakers › Profiles manager › **Import profile** |
+| A second screen, a tablet or a phone | The HUD: hull, shields, quantum, warnings, the ship you fly | [HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash) |
+| Philips Hue, Govee or other lights SimHub supports | Ambient lights: red on a hit, amber on a missile, teal through a jump | [Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile) |
+| Bass shakers on your seat or desk, with an amplifier | 14 effects: movement, combat and ship alerts | [Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile) |
+| A motion platform | Not supported yet | |
 
-The profiles need the plugin, so install that first. The [tutorial](docs/TUTORIAL.md) shows each import step with pictures.
+## Your first 5 minutes
 
-## Install the plugin
+No game, no passphrase and no extra hardware needed.
 
-1. Download the latest zip from [Releases](../../releases) and unpack it.
-2. Close SimHub.
+1. [Install the plugin](#1-install-the-plugin).
+2. [Start the demo](#2-try-the-demo): ten ship situations in 65 seconds.
+3. [Import the HUD](#3-pick-a-profile) and open it on your phone or a second window. Watch it react to the demo.
+
+Then connect the game when you are ready.
+
+## 1. Install the plugin
+
+1. Download `SC-Telemetry-<version>.zip` from [Releases](../../releases) and unpack it.
+2. Exit SimHub: right-click its icon in the tray, then **Exit**. Its window's close button only hides it, and Windows
+   cannot replace a plugin SimHub is using.
 3. Copy `SCTelemetryUnofficial.dll` and `SC-Telemetry-Bridge.exe` into the SimHub folder, usually `C:\Program Files (x86)\SimHub`.
-   With the bridge next to SimHub, SimHub starts it in the tray and stops it when SimHub closes.
+   Windows asks for administrator permission for this folder: click **Continue**.
 4. Start SimHub. If it asks about a new plugin, enable it.
-5. Open **Additional plugins**, then the tab **SC Telemetry (unofficial)**.
-
-## Find your way around
-
-### Start here: what is included
+5. Open **Additional plugins** (the last item of the list on the left), then the tab **SC Telemetry (unofficial)**.
 
 ![The Start here tab](docs/images/page-start-here.jpg)
 
-The first tab lists the setup steps and the ready-made profiles. It also lets you lock the HUD to one maker's colour.
+The plugin's page has five tabs: **Start here** lists the steps and profiles, **Tutorial** is the [full guide](docs/TUTORIAL.md)
+with pictures, **Demo** plays sample data, **Live status** checks the connection, **Features** lists what you can use.
 
-### Tutorial: the full guide, inside SimHub
+## 2. Try the demo
 
-The same [tutorial](docs/TUTORIAL.md) as in this repo, with its pictures, one section at a time.
-
-![The Tutorial tab](docs/images/page-tutorial.jpg)
-
-### Demo: try it without the game
-
-Click **Start demo** to play ten ship situations in 65 seconds, or **Try this stage** to repeat one. The running card is outlined and marked **NOW**. Use it to check your profiles before you fly, and keep this page open: the demo stops when you leave it.
+On the plugin's **Demo** tab, click **Start demo**, or **Try this stage** to repeat one situation. The running card is
+outlined and marked **NOW**. Keep the page open: the demo stops when you leave it.
 
 ![The Demo tab, holding the quantum jump](docs/images/page-demo.jpg)
 
-For lights, first click **Force enable** on SimHub's Ambient lights page. SimHub keeps them off when no game is running.
+## 3. Pick a profile
 
-### Live status: check the connection
+Open a profile's file below, then click **Download raw file** (the arrow at the top right of the file). Import it in SimHub:
 
-![The Live status tab with sample data arriving](docs/images/page-live-status.jpg)
+| Profile | Import it in SimHub | Step by step |
+|---|---|---|
+| **[HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash)** | Dash Studio › Dashboards › **Import dashboard** | [Tutorial 3](docs/TUTORIAL.md#3-hud-dash-studio) |
+| **[Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile)** | Ambient lights › Color effects › **Import profile** | [Tutorial 4](docs/TUTORIAL.md#4-ambient-lights) |
+| **[Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile)** | ShakeIt Bass Shakers › Profiles manager › **Import profile** | [Tutorial 5](docs/TUTORIAL.md#5-bass-shakers-shakeit) |
 
-**Connected** and about 20 packets a second means data is arriving. If a profile does nothing, look here first.
-
-### Features: what you can use in your own profiles
-
-![The Features tab](docs/images/page-features.jpg)
-
-The plugin publishes 194 values, named `SCTelemetry.<path>`. The [property list](docs/PROPERTIES.md) has them all. Good ones to start with:
-
-| Value | Meaning |
-|---|---|
-| `SCTelemetry.derived.hull_ratio` | Hull, from 0 to 1 |
-| `SCTelemetry.derived.shield_level` | Shields, from 0 to 1 |
-| `SCTelemetry.derived.missile_warning_active` | 1 while a missile warning is on |
-| `SCTelemetry.vehicle.state.quantum_travel.spool_ratio` | Quantum spool, from 0 to 1 |
-
-### HUD: warnings you cannot miss
+The same files are in the zip, under `profiles`. Every shaker effect starts **off**: switch them on one at a time.
+Lights stay off without a game until you click **Force enable** on SimHub's Ambient lights page.
 
 ![Missile warning, hit, hull failing and ship destroyed](docs/images/hud-warnings.jpg)
 
-A hit lights the side it came from. Below 40% hull, the whole HUD turns red as the ship fails.
+## 4. Connect the game
 
-### Light effects: switch each warning on or off
-
-![The four light effects, opened to show the name of each one](docs/images/lights-editor.jpg)
-
-On the Ambient lights page, click **Edit profile**. SimHub titles every effect *Scripted content*, so click the arrow on the left to open one: the first line of its script is its name. From top to bottom: **hit warning**, **missile warning**, **quantum drive**, **explosion**. The green switch turns it on or off.
-
-## Connect the game
-
-Live data goes through a small program, the bridge. It reads the game's own telemetry service and runs only on your computer.
-It is one file, `SC-Telemetry-Bridge.exe`. Copied next to SimHub (step 3 above), it starts and stops with SimHub.
-
-1. In Star Citizen, open **Options › Comms, FOIP, VR & Head Tracking** and set **Game Telemetry** to **Yes**.
-2. Copy the **Game Telemetry Passphrase** from the same screen.
-3. Start SimHub. The bridge starts with it: its window opens the first time, its tray icon after that.
-   Not next to SimHub? Double-click **`SC-Telemetry-Bridge.exe`** wherever it is.
-4. The first time, paste the passphrase in the window and click **Save and connect**. It stays hidden.
-   The bridge keeps it in Windows Credential Manager, so next time it connects by itself.
-5. When all four lights are teal, telemetry reaches SimHub. **Show log** shows what the bridge is doing.
+1. In Star Citizen, open **Options › Comms, FOIP, VR & Head Tracking**, set **Game Telemetry** to **Yes**, and copy the
+   **Game Telemetry Passphrase**.
+2. Stop the demo, if it runs.
+3. Start SimHub. The first time, the bridge opens its window: paste the passphrase and click **Save and connect**.
+   After that it starts by itself, in the tray.
+4. The bridge window lists four checks. It works when they read **Accepted**, **Connected**, your ship's data and
+   **Sending to port 61710**. The plugin's **Live status** tab then reads **Connected**.
 
 ![The bridge window](docs/images/bridge-window.png)
 
-Closing the window asks whether to stop the bridge or keep it running in the tray, next to the clock.
-Tick **Remember my choice**, or change it later under **Closing the window**. To open the window again, click the
-tray icon, double-click the `.exe`, or use **Open the bridge window** on the plugin's **Live status** tab.
+The first time, Windows may say **Windows protected your PC**, because the bridge is new and not signed by a company.
+Click **More info**, then **Run anyway**.
 
-The first time, Windows may say **Windows protected your PC**, because the program is new and not signed by a
-company. Click **More info**, then **Run anyway**.
+The [tutorial](docs/TUTORIAL.md#6-connect-the-game-live-data) explains the bridge window, the tray, **Record** and
+what to do when something stays amber, and ends with a [troubleshooting table](docs/TUTORIAL.md#troubleshooting).
 
-Developers can run the bridge from source instead: see [the bridge's folder](bridge).
+## Build your own
 
-**Record** saves a flight to `Documents\SC Telemetry recordings`, without your in-game name, to attach to a tester report.
+The plugin publishes 194 values, named `SCTelemetry.<path>`, to use in your own dashboards and effects. The
+[property list](docs/PROPERTIES.md) has them all, and the plugin's **Features** tab shows the main ones.
 
-Stop the demo before you start the bridge. The [tutorial](docs/TUTORIAL.md) has every step and a troubleshooting table.
+![The Features tab](docs/images/page-features.jpg)
 
 ## Privacy
 
@@ -122,7 +116,7 @@ Telemetry stays on your computer, between the game, the bridge and SimHub. Nothi
 | Folder | Content |
 |---|---|
 | [`plugin/`](plugin) | The SimHub plugin (C#) |
-| [`bridge/`](bridge) | The link between the game and the plugin (Python), built into `SC-Telemetry-Bridge.exe` for releases |
+| [`bridge/`](bridge) | The link between the game and the plugin (Python), built into `SC-Telemetry-Bridge.exe` for releases. Developers can run it from source: see its README. |
 | [`profiles/`](profiles) | Files to import in SimHub, and their sources |
 | [`docs/`](docs) | Tutorial, property list, design notes |
 | [`tools/`](tools) | Scripts that build the profiles and the release |
