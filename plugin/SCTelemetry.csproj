@@ -6,7 +6,7 @@
   <PropertyGroup>
     <AssemblyName>SCTelemetryUnofficial</AssemblyName>
     <RootNamespace>StarCitizenTelemetry</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>7.3</LangVersion>
     <SimHubDir Condition="'$(SimHubDir)' == ''">C:\Program Files (x86)\SimHub</SimHubDir>
@@ -23,7 +23,7 @@
   <!-- The Tutorial tab shows this file and its pictures, so the plugin and the repo share one tutorial. -->
   <ItemGroup>
     <EmbeddedResource Include="../docs/TUTORIAL.md" LogicalName="TUTORIAL.md" />
-    <EmbeddedResource Include="../docs/images/*.jpg" LogicalName="images/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../docs/images/*.jpg;../docs/images/*.png" LogicalName="images/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Windows' own user interface libraries, for the plugin's page. -->

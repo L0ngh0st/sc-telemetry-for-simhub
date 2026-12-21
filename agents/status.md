@@ -1,6 +1,6 @@
 # Status
 
-What is proven, and how. Update the row when you test something. As of 2026-12-20.
+What is proven, and how. Update the row when you test something. As of 2026-12-21, version 0.2.0.
 
 | Item | State | Evidence |
 |---|---|---|
@@ -14,7 +14,12 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | Ship drawings, 88 models | All drawn and looked at on a sheet. Thirteen seen on the HUD in the web view, with 25 class names checked against the choosing rule | Not checked: the real class names of every ship. Meteor, Clipper, Ironclad, Wolf and Paladin are drawn from angled pictures, so they are looser. Ground vehicles and ships not in the list show their maker's ship |
 | Built-in demo with the HUD | Works in SimHub. The demo stops when its page is left | 2026-12-20 |
 | ShakeIt profile | Imports. Effects not felt yet | In SimHub's profile list |
-| Bridge | Passes against a fake game server | `bridge/test_bridge.py` |
+| Bridge | Passes against a fake game server: frames, derived values, passphrase refused, recording | `bridge/test_bridge.py`, 20 tests |
+| Bridge as `.exe` | Starts, connects, sends; one copy at a time; a second start opens the running one's window | Against a stand-in game, 2026-12-21 |
+| Bridge window and tray | Status lines, passphrase box, log, close choice, tray | Stand-in game; owner tried the window and tray, 2026-12-21 |
+| Passphrase in Credential Manager | Saved, read, replaced, removed | Real Credential Manager, 2026-12-21 |
+| SimHub starts and stops the bridge | Starts in the tray with SimHub; the Live status card shows it; its button opens the window; SimHub's Exit stops it cleanly | Inside SimHub 9.13.13; Exit checked by the owner, 2026-12-21 |
+| Record | Saves frames in time order, without the player's name or server | Stand-in game, 2026-12-21. Not yet a real flight |
 | **Live data from the game** | **Not tested** | None |
 | Receiver and frame reader | Works in SimHub with the demo: 20 packets a second, none unreadable. Broken packets are refused and counted | SimHub and a test outside it, 2026-12-20 |
 | Tutorial tab and logo | All 13 sections open. Introduction and Ambient lights seen in SimHub | The Copy links and the menu icon are not checked |
@@ -27,6 +32,7 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 
 ## Next
 
-1. Record one real flight through the bridge.
-2. Set thresholds and gains from that recording.
-3. Motion platforms: field candidates are in `docs/design/MOTION_SOURCES.md`.
+1. Record one real flight with **Record** ([#1](../../../issues/1)).
+2. Set the hull-low limit from that recording ([#3](../../../issues/3)), and mark what works live ([#2](../../../issues/2)).
+3. Replay a recording in the demo ([#21](../../../issues/21), 0.3).
+4. Motion platforms: field candidates are in `docs/design/MOTION_SOURCES.md`.

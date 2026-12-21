@@ -1,0 +1,71 @@
+# Changelog
+
+What changed in each version, in plain words. The newest version is at the top.
+
+Profiles do not update when the plugin does. When a version changes a profile, it says so here:
+import that profile again from the new zip.
+
+## 0.2.0 (2026-12-21, pre-release)
+
+Goal: everything that works with the demo is proven with the live game.
+Progress: [milestone 0.2](../../milestone/1).
+
+### Fixed
+
+- **Warnings no longer stay on when the data stops.** Half a second after the last frame, hits, missile
+  and hull warnings, the ship's warning lights and every shaker signal switch off. Hull, shields and the
+  ship's name keep their last value, so the HUD still shows the ship. ([#11](../../pull/11))
+- **"Shield drop" no longer shakes when there are no shields.** A ship without shields, or no data, gave
+  the effect at full strength. ([#13](../../pull/13))
+
+### Added
+
+- **No more Python: the bridge is one program, `SC-Telemetry-Bridge.exe`.** ([#17](../../pull/17))
+- **SimHub starts the bridge and stops it.** Copy the `.exe` next to SimHub: it starts in the tray with SimHub
+  and stops when SimHub exits. The **Live status** tab shows whether it runs, and can open its window.
+  ([#19](../../pull/19))
+- **The bridge has a window.** Four lines say whether the passphrase is accepted, the game connected,
+  telemetry flowing and SimHub listening. A log on demand, and a choice for closing: stop, or keep running
+  in the tray. ([#18](../../pull/18))
+- **The passphrase is asked once.** The bridge keeps it in Windows Credential Manager, never in a file,
+  and asks again only when the game refuses it, for example after **Regenerate**. ([#16](../../pull/16))
+- **Record a flight.** The **Record** button saves your flight to `Documents\SC Telemetry recordings`,
+  without your in-game name or server, to attach to a tester report. ([#20](../../pull/20))
+- A tester report form, under [Issues › New issue](../../issues/new/choose). ([#14](../../pull/14))
+- `SCTelemetry.derived.has_shields`: 1 when the ship has shields, 0 when it has none or there is no ship.
+  The plugin now publishes 194 values. ([#13](../../pull/13))
+
+### Install again
+
+- Copy **both** `SCTelemetryUnofficial.dll` and `SC-Telemetry-Bridge.exe` into the SimHub folder.
+- Python is no longer needed. If you used `sc_official_bridge.py` with `SC_TELEMETRY_PASSPHRASE`, the
+  window replaces it: paste the passphrase once.
+
+### Import again
+
+- **Bass shakers:** import `ShakeIt-SC-Telemetry-default.siprofile` again to get the fixed "Shield drop".
+  The imported profile starts with every effect off.
+
+### Test again
+
+- Stop the bridge or the demo during a warning: the HUD, lights and shakers should all go quiet.
+- Fly a ship without shields with "Shield drop" switched on: it should stay still.
+- Start SimHub: the bridge should start in the tray, and stop when you exit SimHub.
+- Fly with **Record** on, and attach the file to your [tester report](../../issues/new/choose).
+
+### Known issues
+
+- The hull-low limit (40%) is still a guess, to be set from a recorded flight. ([#3](../../issues/3))
+- Windows may say **Windows protected your PC** the first time the bridge starts: it is not signed by a
+  company. Click **More info**, then **Run anyway**.
+- Replaying a recording in the demo comes in 0.3. ([#21](../../issues/21))
+
+## 0.1.0 (2026-12-20, pre-release)
+
+First version, tested with the built-in demo only.
+
+- Plugin: Star Citizen telemetry as 193 SimHub values, a demo of ten ship situations, and the tutorial inside SimHub.
+- HUD: five tabs for a second screen, tablet or phone, drawing the ship you fly from 88 models.
+- Ambient lights: hit, missile, quantum jump and explosion, each with its own switch.
+- Bass shakers: 14 effects, all off until you switch them on.
+- Bridge: the Python program that connects the game to the plugin.
