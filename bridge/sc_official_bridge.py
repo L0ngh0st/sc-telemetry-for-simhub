@@ -152,6 +152,26 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
         backoff = min(backoff * 2, 10.0)
 
 
+def has_console():
+    """True when a person can type into this window.
+
+    isatty() alone is not enough on Windows: it is also true for the null device, and the bridge
+    would then wait for a paste that can never come. A real console answers GetConsoleMode.
+    """
+    if not sys.stdin or not sys.stdin.isatty():
+        return False
+    if sys.platform != "win32":
+        return True
+    import ctypes
+    import msvcrt
+    try:
+        handle = msvcrt.get_osfhandle(sys.stdin.fileno())
+    except OSError:
+        return False
+    mode = ctypes.c_ulong()
+    return bool(ctypes.windll.kernel32.GetConsoleMode(handle, ctypes.byref(mode)))
+
+
 def ask_passphrase():
     """Ask for the passphrase without showing it. Empty when the player gives none."""
     print("Paste the Game Telemetry Passphrase from Star Citizen (Options > Comms, FOIP, VR & Head Tracking).")
@@ -164,7 +184,7 @@ def main(argv=None, env=None, store=passphrase_store, ask=ask_passphrase, runner
     argv = sys.argv[1:] if argv is None else argv
     env = os.environ if env is None else env
     runner = run if runner is None else runner
-    interactive = sys.stdin.isatty() if interactive is None else interactive
+    interactive = has_console() if interactive is None else interactive
     out = lambda s: print(s, flush=True)
 
     if "--forget" in argv:
