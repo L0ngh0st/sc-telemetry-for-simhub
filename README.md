@@ -58,7 +58,7 @@ Then connect the game when you are ready.
 ![The Start here tab](docs/images/page-start-here.jpg)
 
 The plugin's page has five tabs: **Start here** lists the steps and profiles, **Tutorial** is the [full guide](docs/TUTORIAL.md)
-with pictures, **Demo** plays sample data, **Live status** checks the connection, **Features** lists what you can use.
+with pictures, **Demo** plays sample data, **Live status** checks the connection, **Build your own** lists the values for your own profiles.
 
 ## 2. Try the demo
 
@@ -103,9 +103,9 @@ what to do when something stays amber, and ends with a [troubleshooting table](d
 ## Build your own
 
 The plugin publishes 194 values, named `SCTelemetry.<path>`, to use in your own dashboards and effects. The
-[property list](docs/PROPERTIES.md) has them all, and the plugin's **Features** tab shows the main ones.
+[property list](docs/PROPERTIES.md) has them all, and the plugin's **Build your own** tab explains the main families.
 
-![The Features tab](docs/images/page-features.jpg)
+![The Build your own tab](docs/images/page-features.jpg)
 
 ## Privacy
 

@@ -12,6 +12,26 @@ import that profile again from the new zip.
 - **Clearer for newcomers to SimHub.** The README starts with how the parts fit together, which profile suits
   your hardware, and a first 5 minutes with the demo. The tutorial gets an install section: exit SimHub from the
   tray before copying the files.
+- **The dashboard theme sits with the dashboard.** On Start here, the theme list is now inside the Dashboard row of
+  Ready-made profiles, instead of alone between two sections.
+- **The Features tab is now Build your own.** It was a list of the plugin's internals. It now speaks to people making
+  their own profiles: the families of values, from ready-made warnings to every game field, and what each is for.
+- **The Demo cards say what to watch.** Each stage names what the HUD, the lights and the shakers do, using the
+  ShakeIt effect names. The old advice to bind a motion device is gone: motion is not supported. The exact values
+  sent sit behind a small **Show the values sent** link.
+- **Live status in plain words.** Hull and shield in percent, yes or no for warnings, the quantum drive state in
+  words, and **Demo** in the Connection tile while the demo runs. The SimHub check moves to Build your own.
+- **Start here is shorter.** One disclaimer line instead of two paragraphs, a **How to import it** link under each
+  profile that opens the right tutorial section, and the SDK link moves to Build your own.
+- **The plugin's own properties are listed.** `docs/PROPERTIES.md` and the Build your own tab now name `Explosion`, `Hit`,
+  `HitHull`, `HitSide`, `Jump` and `Theme`.
+
+### Fixed
+
+- **The demo warns when live game data mixes with it.** The bridge now starts with SimHub, so with the game running both
+  reach the same port. The Demo tab says so, and its old advice to stop the demo before starting the bridge is gone.
+- **The page header no longer says "Demo running" when the demo failed.**
+- **A link in the Tutorial tab can no longer close SimHub** when Windows cannot open the browser.
 
 ## 0.2.0 (2026-12-21, pre-release)
 
