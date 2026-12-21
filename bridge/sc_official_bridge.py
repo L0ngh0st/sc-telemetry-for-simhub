@@ -228,5 +228,27 @@ def main(argv=None, env=None, store=passphrase_store, ask=ask_passphrase, runner
         out("bridge: the saved passphrase no longer works. Copy the current one from the game.")
 
 
+def main_from_double_click():
+    """Run main(), and keep the window open at the end so the player can read why it stopped.
+
+    Started by a double-click, the window belongs to the bridge and closes the moment it exits.
+    Started from a PowerShell window, it is the player's window, and nothing changes.
+    """
+    if sys.platform == "win32":
+        import ctypes
+        ctypes.windll.kernel32.SetConsoleTitleW("SC Telemetry bridge")
+    try:
+        code = main()
+    except KeyboardInterrupt:
+        print("bridge: stopped.", flush=True)
+        code = 0
+    if getattr(sys, "frozen", False) and has_console() and code != 0:
+        try:
+            input("Press Enter to close this window.")
+        except (EOFError, KeyboardInterrupt):
+            pass
+    return code
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main_from_double_click())

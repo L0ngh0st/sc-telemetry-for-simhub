@@ -1,6 +1,8 @@
 # package.ps1 - builds the plugin and writes the release zip to dist/.
-# Run:  pwsh tools/package.ps1      (SimHub must be installed; it does not need to be closed)
-param([string]$SimHubDir = 'C:\Program Files (x86)\SimHub')
+# Run:  pwsh tools/package.ps1 -Python <path to python.exe>
+#       (SimHub must be installed; it does not need to be closed. That Python builds the bridge .exe:
+#        it needs  pip install -r bridge/requirements.txt pyinstaller)
+param([string]$SimHubDir = 'C:\Program Files (x86)\SimHub', [string]$Python = 'python')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 
@@ -11,6 +13,7 @@ if ($version -ne $projectVersion) { throw "Version mismatch: SCTelemetry.cs $ver
 
 dotnet build "$root/plugin/SCTelemetry.csproj" -c Release --no-incremental "-p:SimHubDir=$SimHubDir"
 if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+& "$PSScriptRoot/build_bridge.ps1" -Python $Python
 
 # Start from an empty folder so nothing old ends up in the zip.
 $name = "SC-Telemetry-$version"
@@ -24,7 +27,9 @@ Copy-Item "$root/docs" $stage -Recurse
 Copy-Item "$root/profiles/*" "$stage/profiles" -Recurse
 # Of the dashboard, users only need the import file; the rest are its sources.
 Get-ChildItem "$stage/profiles/dashboard" -Exclude '*.simhubdash' | Remove-Item -Recurse -Force
-Copy-Item "$root/bridge/*" "$stage/bridge" -Recurse -Exclude '__pycache__', 'test_bridge.py'
+# The bridge as one program for players, and its Python sources for anyone who prefers them.
+Copy-Item "$root/dist/bridge/SC-Telemetry-Bridge.exe", "$root/dist/bridge/THIRD-PARTY-NOTICES.txt" $stage
+Copy-Item "$root/bridge/*" "$stage/bridge" -Recurse -Exclude '__pycache__', 'test_bridge.py', '*.ico'
 Get-ChildItem $stage -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
 
 $zip = "$root/dist/$name.zip"

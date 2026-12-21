@@ -85,32 +85,32 @@ On the Ambient lights page, click **Edit profile**. SimHub titles every effect *
 
 ## Connect the game
 
-Live data goes through a small Python program, the bridge. It reads the game's own telemetry service and runs only on your computer.
+Live data goes through a small program, the bridge. It reads the game's own telemetry service and runs only on your computer.
+Nothing to install: it is one file, `SC-Telemetry-Bridge.exe`, in the unpacked folder.
 
 1. In Star Citizen, open **Options › Comms, FOIP, VR & Head Tracking** and set **Game Telemetry** to **Yes**.
 2. Copy the **Game Telemetry Passphrase** from the same screen.
-3. In PowerShell, from the unpacked folder:
-
-```powershell
-python -m pip install -r bridge/requirements.txt
-python bridge/sc_official_bridge.py
-```
-
+3. Double-click **`SC-Telemetry-Bridge.exe`**. A window titled **SC Telemetry bridge** opens.
 4. The first time, the bridge asks for the passphrase: paste it and press Enter. It does not show while you paste.
    The bridge keeps it in Windows Credential Manager, so next time it starts without asking.
+5. Leave the window open while you play. Close it to stop the bridge.
+
+The first time, Windows may say **Windows protected your PC**, because the program is new and not signed by a
+company. Click **More info**, then **Run anyway**. If you prefer Python, `python bridge/sc_official_bridge.py`
+does the same, after `python -m pip install -r bridge/requirements.txt`.
 
 Stop the demo before you start the bridge. The [tutorial](docs/TUTORIAL.md) has every step and a troubleshooting table.
 
 ## Privacy
 
-Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. The passphrase is never logged. It is saved only in Windows Credential Manager, encrypted for your Windows account; `python bridge/sc_official_bridge.py --forget` removes it. Questions about privacy: [Issues](../../issues).
+Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. The passphrase is never logged. It is saved only in Windows Credential Manager, encrypted for your Windows account; `SC-Telemetry-Bridge.exe --forget` removes it. Questions about privacy: [Issues](../../issues).
 
 ## What is in this repo
 
 | Folder | Content |
 |---|---|
 | [`plugin/`](plugin) | The SimHub plugin (C#) |
-| [`bridge/`](bridge) | The link between the game and the plugin (Python) |
+| [`bridge/`](bridge) | The link between the game and the plugin (Python), built into `SC-Telemetry-Bridge.exe` for releases |
 | [`profiles/`](profiles) | Files to import in SimHub, and their sources |
 | [`docs/`](docs) | Tutorial, property list, design notes |
 | [`tools/`](tools) | Scripts that build the profiles and the release |
