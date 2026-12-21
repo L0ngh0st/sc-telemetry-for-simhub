@@ -37,7 +37,8 @@ pwsh tools/package.ps1                              # release zip in dist/
 2. **Never rename a published property** (`SCTelemetry.*`). Users' own dashboards bind to these names.
 3. **Every ShakeIt effect ships off, at low gain.** It drives physical hardware.
 4. **Never send anything to the game.** The telemetry service has an action call; this project does not use it.
-5. **Never log or store the telemetry passphrase.**
+5. **Never log the telemetry passphrase, and keep it only in Windows Credential Manager** (`bridge/passphrase_store.py`).
+   Never in a file, a setting, the registry or an environment variable that outlives the window.
 6. **The demo is not proof of live data.** Say which one you tested with.
 7. **Do not touch the user's SimHub folder** (DLL or settings) without asking. SimHub must be closed, and the
    file backed up first.
