@@ -1,5 +1,5 @@
 // TelemetryPage - the plugin's own page in SimHub's left-hand menu (the vertical tab bar).
-// Five tabs: Start here, Tutorial (TutorialPage.cs), Demo, Live status, Features. Refreshes 4 times a second while open.
+// Five tabs: Start here, Tutorial (TutorialPage.cs), Demo, Live status, Build your own. Refreshes 4 times a second while open.
 //
 // Demo: a built-in sample feed sent to our own UDP port, so the SCTelemetry.* properties move without the
 // game. It drives no motion output and sends nothing to the game.
@@ -269,21 +269,33 @@ namespace StarCitizenTelemetry
             }
 
             page = featuresPage;
-            page.Children.Add(Heading("Features"));
-            // Each feature as a labelled row, not one bulleted block.
+            page.Children.Add(Heading("Build your own"));
+            page.Children.Add(Body(
+                "For making your own dashboard, lights or shaker effects from Star Citizen data. Each value below is a SimHub " +
+                "property: type SCTelemetry in any SimHub property picker to find it. The ready-made profiles on Start here use the same values."));
+            // One row per family of values, from the most used to the most technical.
             var featureRows = new StackPanel();
-            AddFeatureRow(featureRows, "Schema", "Every field of the official schema (sc.game.telemetry.v1), refreshed about 20 times a second.");
-            AddFeatureRow(featureRows, "Derived values", "SCTelemetry.derived.hull_ratio, hull_low, shield_level, has_shields, hit_shield, hit_hull, hit_damage_shield, hit_damage_hull, hit_annunciator_active, missile_warning_active, dead, downed.");
-            AddFeatureRow(featureRows, "Effect values", "SCTelemetry.Explosion, Hit, HitHull, HitSide, Jump: timed effects that outlast one frame. SCTelemetry.Theme: the dashboard theme. Listed in docs\\PROPERTIES.md.");
-            AddFeatureRow(featureRows, "Value types", "Numbers and booleans (1 or 0) as numeric properties; enums and text as text properties.");
-            AddFeatureRow(featureRows, "Repeated values", "Repeated values as .count and .0 to .7 (for example SCTelemetry.vehicle.state.shields.faces.0).");
-            AddFeatureRow(featureRows, "Live status", "Connection, packets per second and unreadable packets, on the Live status tab.");
+            AddFeatureRow(featureRows, "Ready-made warnings",
+                "SCTelemetry.derived.*: hull_ratio, hull_low, shield_level, has_shields, hit_shield, hit_hull, hit_damage_shield, " +
+                "hit_damage_hull, hit_annunciator_active, missile_warning_active, dead, downed. Worked out by the bridge, ready to bind.");
+            AddFeatureRow(featureRows, "Timed effects",
+                "SCTelemetry.Explosion, Hit, Jump run once from 0 to 1 (4 s, 1.2 s, 1 s), so an effect lasts longer than the one frame " +
+                "that started it. HitHull says the hit reached the hull; HitSide says front, back, left or right.");
+            AddFeatureRow(featureRows, "Dashboard theme",
+                "SCTelemetry.Theme: origin, rsi, aegis, anvil, drake, crusader, misc or default. Follows the ship, or the theme picked on Start here.");
+            AddFeatureRow(featureRows, "Every game value",
+                "SCTelemetry.<path> for every field the game sends, about 20 times a second, for example SCTelemetry.vehicle.state.health. " +
+                "Yes or no values read 1 or 0; names, such as a quantum drive state, are text. A list gives .count and its first items .0 to .7.");
+            AddFeatureRow(featureRows, "Connection",
+                "SCTelemetry.Connected is 1 while data arrives. Use it to dim a dashboard when the game is not sending.");
             page.Children.Add(Card(featureRows));
+            page.Children.Add(Body(
+                "Test without the game: the Demo tab moves all of these values. Every name, with its type, is in docs\\PROPERTIES.md of the download."));
 
             // Rounded pill buttons in the style of ATSR-Hub's sub-tabs, one page shown at a time.
             var tutorial = new TutorialPage();
             var views = new FrameworkElement[] { startPage, tutorial, demoPage, livePage, featuresPage };
-            var names = new[] { "\u2302  Start here", "\u2630  Tutorial", "\u25B6  Demo", "\u25C9  Live status", "\u2605  Features" };
+            var names = new[] { "\u2302  Start here", "\u2630  Tutorial", "\u25B6  Demo", "\u25C9  Live status", "\u2692  Build your own" };
             var pills = new Border[views.Length];
             var scrolls = new ScrollViewer[views.Length];
             var body = new Grid();

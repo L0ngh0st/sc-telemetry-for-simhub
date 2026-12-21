@@ -14,7 +14,9 @@ import that profile again from the new zip.
   tray before copying the files.
 - **The dashboard theme sits with the dashboard.** On Start here, the theme list is now inside the Dashboard row of
   Ready-made profiles, instead of alone between two sections.
-- **The plugin's own properties are listed.** `docs/PROPERTIES.md` and the Features tab now name `Explosion`, `Hit`,
+- **The Features tab is now Build your own.** It was a list of the plugin's internals. It now speaks to people making
+  their own profiles: the families of values, from ready-made warnings to every game field, and what each is for.
+- **The plugin's own properties are listed.** `docs/PROPERTIES.md` and the Build your own tab now name `Explosion`, `Hit`,
   `HitHull`, `HitSide`, `Jump` and `Theme`.
 
 ### Fixed

@@ -44,7 +44,7 @@ To update to a new version, do the same: exit SimHub from the tray, then copy bo
 1. Start SimHub.
 2. In the left-hand vertical tab bar, click **Additional plugins** (the last item in the upper list).
 3. Across the top of that page, click the tab **SC Telemetry (unofficial)**.
-4. The page has five tabs: Start here, Tutorial, Demo, Live status, Features. The Tutorial tab shows this same guide.
+4. The page has five tabs: Start here, Tutorial, Demo, Live status, Build your own. The Tutorial tab shows this same guide.
 
 ![The Start here tab](images/page-start-here.jpg)
 
