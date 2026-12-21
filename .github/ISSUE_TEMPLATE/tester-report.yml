@@ -10,12 +10,18 @@ body:
 
         **Never paste your Game Telemetry Passphrase**, in the text or in a screenshot.
         It stays on your computer and nobody needs it to help you.
-  - type: input
+
+        **New in 0.2, worth checking:** warnings, ship lights and shakers switch off when the data stops,
+        and "Shield drop" stays still on a ship without shields.
+  - type: dropdown
     id: version
     attributes:
       label: Plugin version
-      description: Shown at the top of the plugin's page in SimHub.
-      placeholder: "0.1.0"
+      description: Shown at the top of the plugin's page in SimHub. For another version, say which in "Anything else".
+      options:
+        - "0.2.0"
+        - "0.1.0"
+        - Other
     validations:
       required: true
   - type: dropdown
@@ -49,6 +55,15 @@ body:
         - label: HUD (second screen, tablet or phone)
         - label: Ambient lights
         - label: Bass shakers
+  - type: checkboxes
+    id: profiles
+    attributes:
+      label: Profiles
+      description: |
+        Profiles do not update themselves. After a new version, import them again from its zip,
+        or you keep the old effects (in 0.2, the fixed "Shield drop" needs the new shaker profile).
+      options:
+        - label: I imported the profiles from the same version as the plugin
   - type: input
     id: hardware_detail
     attributes:
