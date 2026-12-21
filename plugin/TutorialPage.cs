@@ -248,7 +248,12 @@ namespace StarCitizenTelemetry
             Action open;
             int index = target[0] == '#' ? sections.FindIndex(section => Anchor(section.Title) == target.Substring(1)) : -1;
             if (index >= 0) open = () => Open(index);
-            else if (target.StartsWith("https://", StringComparison.Ordinal)) open = () => Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+            else if (target.StartsWith("https://", StringComparison.Ordinal)) open = () =>
+            {
+                // This runs on SimHub's own window thread: an error let through here would close SimHub.
+                try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }
+                catch (Exception) { }
+            };
             else return new Run(text);
             var link = new Hyperlink(new Run(text)) { Foreground = LinkColour };
             link.Click += (s, e) => open();

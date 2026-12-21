@@ -62,7 +62,8 @@ If the tab is missing, check that the DLL is in the SimHub folder and that SimHu
      close that program, then start the demo again.
 3. Watch the cards. The sequence has ten stages: five seconds each, and twenty for the quantum jump. The running stage is outlined and
    marked NOW. To repeat one stage, click **Try this stage** on its card.
-4. Click **Stop demo** before you start the bridge: both write to the same port.
+4. Use the demo with the game closed. Live game data arrives on the same port and mixes with it; the demo line warns you
+   when that happens. Click **Stop demo** to end it.
 
 ![The demo, holding the quantum jump](images/page-demo.jpg)
 
@@ -106,7 +107,7 @@ know shows its maker's best known ship. Without a ship name, as in the demo, it 
 
 ![A Drake, an RSI, and the neutral ship](images/hud-ships.jpg)
 
-**Lock one colour** — context: the SC Telemetry page, tab **Start here**, **Dashboard theme**.
+**Lock one colour** — context: the SC Telemetry page, tab **Start here**, the **Dashboard** row of **Ready-made profiles**.
 
 1. Open the list and pick a maker, or **Always teal**. The HUD then shows that maker's ship too.
 2. To go back, pick **Automatic: follow the ship I fly**.

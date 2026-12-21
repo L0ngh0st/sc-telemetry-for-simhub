@@ -85,15 +85,17 @@ namespace StarCitizenTelemetry
             AddFeatureRow(profileRows, "Dashboard: SC Telemetry",
                 "A ship HUD with five tabs: Main, Systems, Quantum, Flight, Combat. It draws the ship you fly (88 models) in its maker's colour, " +
                 "warns of missiles, shows which side was hit, and turns red as the hull fails. Open it in SimHub, on a second screen or on a phone.");
-            page.Children.Add(Card(profileRows));
-            page.Children.Add(Body(
-                "The profile files are in the profiles folder of the download. The Tutorial tab shows how to import each one."));
-
-            page.Children.Add(Heading("Dashboard theme"));
-            page.Children.Add(Body(
-                "Sets the main colour and the ship drawing of the SC Telemetry dashboard. Amber and red warnings look the same in every theme."));
+            // The dashboard's one setting sits under the dashboard it changes.
+            profileRows.Children.Add(new TextBlock
+            {
+                Text = "Theme: the main colour and the ship drawing. Amber and red warnings look the same in every theme.",
+                FontSize = 13,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 4),
+                Foreground = new SolidColorBrush(Color.FromRgb(0xB8, 0xBE, 0xC6))
+            });
             string[][] themes = Themes.Choices();
-            var themePick = new ComboBox { Width = 320, MinHeight = 32, Margin = new Thickness(0, 2, 0, 8), HorizontalAlignment = HorizontalAlignment.Left };
+            var themePick = new ComboBox { Width = 320, MinHeight = 32, Margin = new Thickness(0, 2, 0, 4), HorizontalAlignment = HorizontalAlignment.Left };
             System.Windows.Automation.AutomationProperties.SetName(themePick, "Dashboard theme");
             for (int i = 0; i < themes.Length; i++)
             {
@@ -105,7 +107,10 @@ namespace StarCitizenTelemetry
             {
                 if (themePick.SelectedIndex >= 0) plugin.ThemeChoice = themes[themePick.SelectedIndex][0];
             };
-            page.Children.Add(themePick);
+            profileRows.Children.Add(themePick);
+            page.Children.Add(Card(profileRows));
+            page.Children.Add(Body(
+                "The profile files are in the profiles folder of the download. The Tutorial tab shows how to import each one."));
 
             page.Children.Add(Heading("Motion platforms"));
             page.Children.Add(Body(
@@ -123,7 +128,8 @@ namespace StarCitizenTelemetry
                 "Sends a built-in sample feed to 127.0.0.1:" + SCTelemetry.FeedPort + " so the properties move " +
                 "without the game. It runs ten stages one after another, " + DemoSender.SequenceSeconds + " seconds in all, so you can " +
                 "bind a motion device and feel each effect: take-off, quantum jump, enemy alert, flight moves, " +
-                "hit taken, hit given, low shield, low hull, ship destruction, death. Stop it before you start the bridge."));
+                "hit taken, hit given, low shield, low hull, ship destruction, death. Use it with the game closed: live game data " +
+                "and the demo arrive on the same port and mix."));
             demoButton = new Button
             {
                 Content = "Start demo",
@@ -268,6 +274,7 @@ namespace StarCitizenTelemetry
             var featureRows = new StackPanel();
             AddFeatureRow(featureRows, "Schema", "Every field of the official schema (sc.game.telemetry.v1), refreshed about 20 times a second.");
             AddFeatureRow(featureRows, "Derived values", "SCTelemetry.derived.hull_ratio, hull_low, shield_level, has_shields, hit_shield, hit_hull, hit_damage_shield, hit_damage_hull, hit_annunciator_active, missile_warning_active, dead, downed.");
+            AddFeatureRow(featureRows, "Effect values", "SCTelemetry.Explosion, Hit, HitHull, HitSide, Jump: timed effects that outlast one frame. SCTelemetry.Theme: the dashboard theme. Listed in docs\\PROPERTIES.md.");
             AddFeatureRow(featureRows, "Value types", "Numbers and booleans (1 or 0) as numeric properties; enums and text as text properties.");
             AddFeatureRow(featureRows, "Repeated values", "Repeated values as .count and .0 to .7 (for example SCTelemetry.vehicle.state.shields.faces.0).");
             AddFeatureRow(featureRows, "Live status", "Connection, packets per second and unreadable packets, on the Live status tab.");
@@ -486,7 +493,10 @@ namespace StarCitizenTelemetry
             demoStatus.Text = "Demo: starting, checking that sample data arrives...";
         }
 
-        static readonly Brush PillSelected = Frozen(Color.FromRgb(0x1F, 0xA8, 0x9E));
+        /// Frames per second above which the demo (20 a second) is not alone on the port.
+        const double LiveMixRate = 30;
+
+        static readonly Brush PillSelected =Frozen(Color.FromRgb(0x1F, 0xA8, 0x9E));
         static readonly Brush PillIdle = Frozen(Color.FromRgb(0x3A, 0x3D, 0x42));
 
         static Brush Frozen(Color c)
@@ -607,6 +617,9 @@ namespace StarCitizenTelemetry
                 int st = demo.Stage;
                 string mode = demo.Hold >= 0 ? "Holding stage " + (st + 1) + " on repeat (test only). " : "Now stage " + (st + 1) + " of " + DemoSender.StageCount + ". ";
                 demoStatus.Text = "Demo running: sample data is reaching SimHub. " + mode + DemoSender.StageName(st) + ".";
+                // The demo sends 20 frames a second; more means the game's live data arrives too, through the bridge.
+                if (feed.PacketsPerSec > LiveMixRate)
+                    demoStatus.Text += "\nLive game data is arriving too, and it mixes with the demo. Stop the demo while you play.";
                 UpdateStageCards(st);
             }
             else if ((DateTime.UtcNow - demoStart).TotalSeconds > 3)
@@ -624,7 +637,11 @@ namespace StarCitizenTelemetry
             tilePps.Text = rate;
             tileHull.Text = feed == null ? "-" : Show(feed.Number("derived.hull_ratio"), "0.00");
             tileShield.Text = feed == null ? "-" : Show(feed.Number("derived.shield_level"), "0.00");
-            headerStatus.Text = demo != null ? "Demo running, stage " + (demo.Stage + 1) + " of " + DemoSender.StageCount
+            // The demo only counts as running once its data arrives, as on the Demo tab.
+            bool demoArrives = demo != null && feed != null && feed.PacketsTotal - demoBase >= 10;
+            headerStatus.Text = demoArrives ? "Demo running, stage " + (demo.Stage + 1) + " of " + DemoSender.StageCount
+                : demo != null && (DateTime.UtcNow - demoStart).TotalSeconds > 3 ? "Demo failed: no sample data"
+                : demo != null ? "Demo starting"
                 : connected ? "Connected  " + rate + " packets/s" : "No data";
         }
 

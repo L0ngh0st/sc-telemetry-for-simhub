@@ -12,6 +12,17 @@ import that profile again from the new zip.
 - **Clearer for newcomers to SimHub.** The README starts with how the parts fit together, which profile suits
   your hardware, and a first 5 minutes with the demo. The tutorial gets an install section: exit SimHub from the
   tray before copying the files.
+- **The dashboard theme sits with the dashboard.** On Start here, the theme list is now inside the Dashboard row of
+  Ready-made profiles, instead of alone between two sections.
+- **The plugin's own properties are listed.** `docs/PROPERTIES.md` and the Features tab now name `Explosion`, `Hit`,
+  `HitHull`, `HitSide`, `Jump` and `Theme`.
+
+### Fixed
+
+- **The demo warns when live game data mixes with it.** The bridge now starts with SimHub, so with the game running both
+  reach the same port. The Demo tab says so, and its old advice to stop the demo before starting the bridge is gone.
+- **The page header no longer says "Demo running" when the demo failed.**
+- **A link in the Tutorial tab can no longer close SimHub** when Windows cannot open the browser.
 
 ## 0.2.0 (2026-12-21, pre-release)
 

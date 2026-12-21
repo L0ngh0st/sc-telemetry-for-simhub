@@ -130,6 +130,28 @@ def write_property_doc(fields):
     lines.append("")
     lines.append("Repeated values: `.count` is the number of items; `.0` to `.%d` are the first items (scalar lists)." % (MAX_ITEMS - 1))
     lines.append("")
+    # The plugin's own properties (plugin/SCTelemetry.cs, Init): they are not in the schema, so they are listed by hand.
+    lines += [
+        "## The plugin's own properties",
+        "",
+        "Computed by the plugin itself, for effects that last longer than one frame.",
+        "",
+        "| Output (SimHub property) | Type | What it gives |",
+        "|---|---|---|",
+        "| `SCTelemetry.Connected` | number | 1 while frames arrive, 0 after half a second without one |",
+        "| `SCTelemetry.Status` | text | What the receiver is doing, in one line |",
+        "| `SCTelemetry.PacketsPerSec` | number | Frames received during the last second |",
+        "| `SCTelemetry.PacketsTotal` | number | Frames received since SimHub started |",
+        "| `SCTelemetry.ParseErrors` | number | Packets that were not a telemetry frame |",
+        "| `SCTelemetry.Version` | text | The plugin's version |",
+        "| `SCTelemetry.Explosion` | number | 0 to 1 over four seconds, once, when the pilot dies or the hull reaches zero; 0 otherwise |",
+        "| `SCTelemetry.Hit` | number | 0 to 1 over 1.2 seconds for each impact; 0 otherwise |",
+        "| `SCTelemetry.HitHull` | number | 1 when the last impact reached the hull, not only the shield |",
+        "| `SCTelemetry.HitSide` | text | `front`, `back`, `left`, `right`, or empty when the ship does not tell |",
+        "| `SCTelemetry.Jump` | number | 0 to 1 over one second when a quantum jump starts; 0 otherwise |",
+        "| `SCTelemetry.Theme` | text | The dashboard theme: `origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc` or `default` |",
+        "",
+    ]
     doc = os.path.normpath(os.path.join(HERE, "..", "docs", "PROPERTIES.md"))
     with open(doc, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
