@@ -5,7 +5,7 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
-## 0.2.0 (not released yet)
+## 0.2.0 (2026-12-21, pre-release)
 
 Goal: everything that works with the demo is proven with the live game.
 Progress: [milestone 0.2](../../milestone/1).
@@ -31,7 +31,7 @@ Progress: [milestone 0.2](../../milestone/1).
   and asks again only when the game refuses it, for example after **Regenerate**. ([#16](../../pull/16))
 - **Record a flight.** The **Record** button saves your flight to `Documents\SC Telemetry recordings`,
   without your in-game name or server, to attach to a tester report. ([#20](../../pull/20))
-- A tester report form, under [Issues › New issue](../../issues/new/choose).
+- A tester report form, under [Issues › New issue](../../issues/new/choose). ([#14](../../pull/14))
 - `SCTelemetry.derived.has_shields`: 1 when the ship has shields, 0 when it has none or there is no ship.
   The plugin now publishes 194 values. ([#13](../../pull/13))
 
