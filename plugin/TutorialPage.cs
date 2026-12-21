@@ -102,6 +102,13 @@ namespace StarCitizenTelemetry
             return next;
         }
 
+        /// Opens the section whose GitHub anchor is given, such as 4-ambient-lights. Does nothing for an unknown one.
+        public void OpenAnchor(string anchor)
+        {
+            int index = sections.FindIndex(section => Anchor(section.Title) == anchor);
+            if (index >= 0) Open(index);
+        }
+
         void Open(int index)
         {
             menu.SelectedIndex = index;

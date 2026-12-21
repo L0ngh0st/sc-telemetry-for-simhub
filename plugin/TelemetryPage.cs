@@ -39,6 +39,8 @@ namespace StarCitizenTelemetry
         ComboBox demoPick;
         long demoBase;
         DateTime demoStart;
+        /// Opens the Tutorial tab at a section, by its anchor. Set once the tabs exist.
+        Action<string> openTutorial;
 
         public TelemetryPage(SCTelemetry plugin, PluginManager pm)
         {
@@ -57,7 +59,7 @@ namespace StarCitizenTelemetry
             steps.Children.Add(new TextBlock { Text = "1. In Star Citizen: Options > Comms, FOIP, VR & Head Tracking > Game Telemetry = Yes.", Margin = new Thickness(0, 6, 0, 2), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White });
             steps.Children.Add(new TextBlock { Text = "2. Try it without the game: open the Demo tab and press Start demo. Each stage card shows what should happen.", Margin = new Thickness(0, 2, 0, 2), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White });
             steps.Children.Add(new TextBlock { Text = "3. Import a ready-made profile (listed below), then run the demo again to see or feel it.", Margin = new Thickness(0, 2, 0, 2), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White });
-            steps.Children.Add(new TextBlock { Text = "4. For live data: put " + BridgeLauncher.ExeName + " next to SimHub. It starts with SimHub, in the tray. Check the Live status tab.", Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White });
+            steps.Children.Add(new TextBlock { Text = "4. For live data: the bridge (" + BridgeLauncher.ExeName + ", in the SimHub folder) starts with SimHub, in the tray. Check the Live status tab.", Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White });
             foreach (var child in steps.Children)
             {
                 var tb = child as TextBlock;
@@ -65,12 +67,7 @@ namespace StarCitizenTelemetry
             }
             page.Children.Add(Card(steps));
             page.Children.Add(Body(
-                "This plugin reads Star Citizen's telemetry service and turns every field into a SimHub property " +
-                "named SCTelemetry.<path>, for example SCTelemetry.vehicle.state.health. Nothing is sent to the game and no motion " +
-                "output is driven here: a SimHub profile decides what uses these properties."));
-            page.Children.Add(Body(
-                "Not made or endorsed by RSI or Cloud Imperium Games. Requires the game's Game Telemetry option " +
-                "(Options > Comms, FOIP, VR & Head Tracking) and SC-Telemetry-Bridge.exe next to SimHub for live data."));
+                "Unofficial: not made or endorsed by RSI or Cloud Imperium Games. It only reads the game's telemetry; nothing is sent to the game."));
 
             page.Children.Add(Heading("Ready-made profiles"));
             var profileRows = new StackPanel();
@@ -79,12 +76,15 @@ namespace StarCitizenTelemetry
                 "Missile: amber wave, one cycle per second. Quantum: teal fades in while the drive aligns, a slow teal wave while " +
                 "it travels, teal fades out as it cools down. Explosion: one white flash, then a fireball that dies to dark, when you die " +
                 "or the hull reaches zero. The strip keeps its ambient light the rest of the time.");
+            profileRows.Children.Add(TutorialLink("How to import it: Tutorial, 4. Ambient lights", "4-ambient-lights"));
             AddFeatureRow(profileRows, "ShakeIt Bass Shakers: SC Telemetry - default (all effects off)",
                 "Fourteen effects in three groups: Movements, Fights feedback, Ship alerts. Every effect starts off and at low gain. " +
                 "Switch on one at a time. The levels are not yet checked against live flight data.");
+            profileRows.Children.Add(TutorialLink("How to import it: Tutorial, 5. Bass shakers", "5-bass-shakers-shakeit"));
             AddFeatureRow(profileRows, "Dashboard: SC Telemetry",
                 "A ship HUD with five tabs: Main, Systems, Quantum, Flight, Combat. It draws the ship you fly (88 models) in its maker's colour, " +
                 "warns of missiles, shows which side was hit, and turns red as the hull fails. Open it in SimHub, on a second screen or on a phone.");
+            profileRows.Children.Add(TutorialLink("How to import it: Tutorial, 3. HUD", "3-hud-dash-studio"));
             // The dashboard's one setting sits under the dashboard it changes.
             profileRows.Children.Add(new TextBlock
             {
@@ -109,27 +109,18 @@ namespace StarCitizenTelemetry
             };
             profileRows.Children.Add(themePick);
             page.Children.Add(Card(profileRows));
-            page.Children.Add(Body(
-                "The profile files are in the profiles folder of the download. The Tutorial tab shows how to import each one."));
+            page.Children.Add(Body("The profile files are in the profiles folder of the download."));
 
             page.Children.Add(Heading("Motion platforms"));
             page.Children.Add(Body(
                 "Not supported yet. The plugin drives no motion output, and no motion platform profile is included."));
 
-            page.Children.Add(Heading("Documentation"));
-            page.Children.Add(Link("Star Citizen telemetry service (SDK documentation)",
-                "https://github.com/cig-oss/starcitizen-sdk/blob/main/docs/telemetry-service.md"));
-            page.Children.Add(Body(
-                "The Tutorial tab goes step by step, with pictures. In the download, docs\\PROPERTIES.md lists every property."));
-
             page = demoPage;
             page.Children.Add(Heading("Demo"));
             page.Children.Add(Body(
-                "Sends a built-in sample feed to 127.0.0.1:" + SCTelemetry.FeedPort + " so the properties move " +
-                "without the game. It runs ten stages one after another, " + DemoSender.SequenceSeconds + " seconds in all, so you can " +
-                "bind a motion device and feel each effect: take-off, quantum jump, enemy alert, flight moves, " +
-                "hit taken, hit given, low shield, low hull, ship destruction, death. Use it with the game closed: live game data " +
-                "and the demo arrive on the same port and mix."));
+                "Plays a sample flight in ten stages, " + DemoSender.SequenceSeconds + " seconds in all, so you can watch the HUD, " +
+                "the lights and the shakers react without the game. Each card says what to watch. Use it with the game closed: live game " +
+                "data and the demo arrive on the same port, " + SCTelemetry.FeedPort + ", and mix."));
             demoButton = new Button
             {
                 Content = "Start demo",
@@ -208,13 +199,20 @@ namespace StarCitizenTelemetry
                     Foreground = new SolidColorBrush(Color.FromRgb(0xB8, 0xBE, 0xC6)),
                     Margin = new Thickness(0, 4, 0, 4)
                 });
-                stack.Children.Add(new TextBlock
+                // The exact values are for profile makers: folded away by default.
+                stack.Children.Add(new Expander
                 {
-                    Text = "Expected: " + DemoSender.StageExpected(i),
-                    FontFamily = new FontFamily("Consolas, Courier New, monospace"),
-                    FontSize = 12,
+                    Header = "Values sent",
                     Foreground = new SolidColorBrush(Color.FromRgb(0x8E, 0x95, 0x9E)),
-                    TextWrapping = TextWrapping.Wrap
+                    Content = new TextBlock
+                    {
+                        Text = DemoSender.StageExpected(i),
+                        FontFamily = new FontFamily("Consolas, Courier New, monospace"),
+                        FontSize = 12,
+                        Foreground = new SolidColorBrush(Color.FromRgb(0x8E, 0x95, 0x9E)),
+                        TextWrapping = TextWrapping.Wrap,
+                        Margin = new Thickness(0, 2, 0, 0)
+                    }
                 });
                 var tryButton = new Button
                 {
@@ -242,13 +240,14 @@ namespace StarCitizenTelemetry
             page.Children.Add(BridgeCard());
             var tiles = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
             tileConn = Tile(tiles, "Connection");
-            tilePps = Tile(tiles, "Packets/s");
-            tileHull = Tile(tiles, "Hull ratio");
-            tileShield = Tile(tiles, "Shield level");
+            tilePps = Tile(tiles, "Frames a second");
+            tileHull = Tile(tiles, "Hull");
+            tileShield = Tile(tiles, "Shield");
             page.Children.Add(tiles);
-            // One collapsible category per block; the first three start open, the property check starts closed.
-            string[] liveTitles = { "Connection and packets", "Hull and shields", "Quantum travel", "SimHub property check" };
+            // One collapsible category per block. The last one, SimHub's own reading, sits on the Build your own tab.
+            string[] liveTitles = { "Connection", "Hull and shields", "Quantum drive", "Check what SimHub sees" };
             bool[] liveOpen = { true, true, true, false };
+            Expander simHubCheck = null;
             for (int i = 0; i < liveSections.Length; i++)
             {
                 liveSections[i] = new TextBlock
@@ -258,14 +257,15 @@ namespace StarCitizenTelemetry
                     TextWrapping = TextWrapping.NoWrap,
                     Margin = new Thickness(0, 4, 0, 0)
                 };
-                page.Children.Add(new Expander
+                var panel = new Expander
                 {
                     Header = liveTitles[i],
                     IsExpanded = liveOpen[i],
                     Foreground = Brushes.White,
                     Margin = new Thickness(0, 8, 0, 0),
                     Content = Card(liveSections[i])
-                });
+                };
+                if (i == 3) simHubCheck = panel; else page.Children.Add(panel);
             }
 
             page = featuresPage;
@@ -291,6 +291,9 @@ namespace StarCitizenTelemetry
             page.Children.Add(Card(featureRows));
             page.Children.Add(Body(
                 "Test without the game: the Demo tab moves all of these values. Every name, with its type, is in docs\\PROPERTIES.md of the download."));
+            page.Children.Add(Link("Where the values come from: Star Citizen telemetry service (SDK documentation)",
+                "https://github.com/cig-oss/starcitizen-sdk/blob/main/docs/telemetry-service.md"));
+            page.Children.Add(simHubCheck);
 
             // Rounded pill buttons in the style of ATSR-Hub's sub-tabs, one page shown at a time.
             var tutorial = new TutorialPage();
@@ -326,6 +329,11 @@ namespace StarCitizenTelemetry
                 body.Children.Add(scrolls[i]);
             }
             select(0);
+            openTutorial = anchor =>
+            {
+                select(Array.IndexOf(views, tutorial));
+                tutorial.OpenAnchor(anchor);
+            };
             var title = new TextBlock
             {
                 FontSize = 16,
@@ -430,6 +438,16 @@ namespace StarCitizenTelemetry
             var card = Card(stack);
             card.Margin = new Thickness(0, 6, 0, 10);
             return card;
+        }
+
+        /// A link that opens one section of the Tutorial tab.
+        TextBlock TutorialLink(string text, string anchor)
+        {
+            var tb = new TextBlock { FontSize = 13, Margin = new Thickness(0, 0, 0, 10) };
+            var link = new Hyperlink(new Run(text)) { Foreground = PillSelected };
+            link.Click += (s, e) => { if (openTutorial != null) openTutorial(anchor); };
+            tb.Inlines.Add(link);
+            return tb;
         }
 
         static Button SmallButton(string text, Brush background)
@@ -588,6 +606,9 @@ namespace StarCitizenTelemetry
             return value.ToString(format, CultureInfo.InvariantCulture);
         }
 
+        static string Percent(double ratio) { return Show(ratio * 100.0, "0") + " %"; }
+        static string YesNo(double flag) { return flag > 0.5 ? "yes" : "no"; }
+
         /// Lines up labels and values: label, value, label, value...
         static string Table(params string[] cells)
         {
@@ -645,19 +666,20 @@ namespace StarCitizenTelemetry
         {
             bool connected = feed != null && feed.Connected;
             string rate = feed == null ? "0" : Show(feed.PacketsPerSec, "0");
-            tileConn.Text = feed == null ? "Off" : connected ? "Connected" : "Waiting";
-            tilePps.Text = rate;
-            tileHull.Text = feed == null ? "-" : Show(feed.Number("derived.hull_ratio"), "0.00");
-            tileShield.Text = feed == null ? "-" : Show(feed.Number("derived.shield_level"), "0.00");
             // The demo only counts as running once its data arrives, as on the Demo tab.
             bool demoArrives = demo != null && feed != null && feed.PacketsTotal - demoBase >= 10;
+            // While the demo runs, the values here are its samples, not the game's: say so.
+            tileConn.Text = feed == null ? "Off" : demoArrives ? "Demo" : connected ? "Connected" : "Waiting";
+            tilePps.Text = rate;
+            tileHull.Text = feed == null ? "-" : Percent(feed.Number("derived.hull_ratio"));
+            tileShield.Text = feed == null ? "-" : Percent(feed.Number("derived.shield_level"));
             headerStatus.Text = demoArrives ? "Demo running, stage " + (demo.Stage + 1) + " of " + DemoSender.StageCount
                 : demo != null && (DateTime.UtcNow - demoStart).TotalSeconds > 3 ? "Demo failed: no sample data"
                 : demo != null ? "Demo starting"
                 : connected ? "Connected  " + rate + " packets/s" : "No data";
         }
 
-        /// Fills the four panels of the Live status tab: connection, health, quantum drive, SimHub's own values.
+        /// Fills the panels: connection, health and quantum drive on Live status; SimHub's own reading on Build your own.
         void ShowDetails(Feed feed)
         {
             liveSections[3].Text = Table(
@@ -672,22 +694,22 @@ namespace StarCitizenTelemetry
             const string drive = "vehicle.state.quantum_travel.";
             liveSections[0].Text = Table(
                 "Receiver", feed.Status,
-                "Packets received", Show(feed.PacketsTotal, "0"),
-                "Unreadable packets", Show(feed.ParseErrors, "0"),
-                "Frame number", Show(feed.Number("header.sequence"), "0"));
+                "Frames received", Show(feed.PacketsTotal, "0"),
+                "Frames it could not read", Show(feed.ParseErrors, "0"));
             liveSections[1].Text = Table(
-                "Hull", Show(feed.Number("derived.hull_ratio"), "0.00"),
-                "Hull low", Show(feed.Number("derived.hull_low"), "0"),
-                "Shield", Show(feed.Number("derived.shield_level"), "0.00"),
-                "Shield hit", Show(feed.Number("derived.hit_shield"), "0"),
-                "Hull hit", Show(feed.Number("derived.hit_hull"), "0"),
-                "Downed", Show(feed.Number("derived.downed"), "0"));
+                "Hull", Percent(feed.Number("derived.hull_ratio")),
+                "Hull low", YesNo(feed.Number("derived.hull_low")),
+                "Shield", Percent(feed.Number("derived.shield_level")),
+                "Shield hit", YesNo(feed.Number("derived.hit_shield")),
+                "Hull hit", YesNo(feed.Number("derived.hit_hull")),
+                "Downed", YesNo(feed.Number("derived.downed")));
+            string state = feed.Text(drive + "state").Replace("QUANTUM_TRAVEL_STATE_", "").Replace('_', ' ').ToLowerInvariant();
             liveSections[2].Text = Table(
-                "State", feed.Text(drive + "state"),
-                "Spool", Show(feed.Number(drive + "spool_ratio"), "0.00"),
-                "Calibration", Show(feed.Number(drive + "calibration_ratio"), "0.00"),
-                "Seconds to arrival", Show(feed.Number(drive + "eta_seconds"), "0.0"),
-                "Metres to go", Show(feed.Number(drive + "remaining_distance_m"), "0"));
+                "State", state.Length == 0 ? "-" : state,
+                "Spool", Percent(feed.Number(drive + "spool_ratio")),
+                "Calibration", Percent(feed.Number(drive + "calibration_ratio")),
+                "Seconds to arrival", Show(feed.Number(drive + "eta_seconds"), "0"),
+                "Distance to go", Show(feed.Number(drive + "remaining_distance_m") / 1000.0, "#,0") + " km");
         }
     }
 
@@ -740,18 +762,21 @@ namespace StarCitizenTelemetry
             "Low shield", "Low hull", "Ship destruction", "Death"
         };
 
+        // What to watch with the ready-made profiles. Shaker effects are named as in the ShakeIt profile; all start off.
         static readonly string[] Hints =
         {
-            "Bind your motion device to the speed rumble and the G-load. Feel the ship spool up from rest.",
-            "Quantum jump in three named phases: Align (6 s, spool rises), Travel (8 s, boost full, eta counts down), Cool down (6 s, spool falls to 0). This card names the phase as it happens.",
-            "Missile warning on. Bind it to a short alert pulse so an enemy lock is felt.",
-            "Stick resistance swings left and right. Bind it per side to feel the flight-control load.",
-            "A hit from the front reaches the hull, then one on the left shield. Bind the hit jolt to the hull and shield hit effects.",
-            "Your gun fires in short bursts. Bind the gunfire pulse here.",
-            "Shields fall to 15 percent. Bind the shield drop effect; it should grow as shields fall.",
-            "Hull drops to 30 percent. The low-hull pulse should start here, steady not sharp.",
-            "The ship breaks up. Stick shaker goes full, hull reaches zero, the hull hit is long.",
-            "Downed, then dead. Bind the long end-state pulse to the death event."
+            "HUD: the speed climbs from rest. Shakers: Speed rumble and G-load grow. The lights keep your ambient colour.",
+            "Align (6 s): the HUD ring fills, the strip fades in teal. Travel (8 s): one white flash on the HUD, the centre counts " +
+                "down, a slow teal wave on the strip, Boost push on the shakers. Cool down (6 s): the teal fades out.",
+            "HUD: amber brackets pulse. Strip: an amber wave, one per second. Shakers: Missile warning.",
+            "Shakers: Manoeuvre resistance and G-load swing back and forth. The HUD's G-load moves with them.",
+            "HUD: the front lights up, then the left. Strip: solid red while the hit warning lasts, 4 s. " +
+                "Shakers: Hull hit, then Shield hit, and Hit warning.",
+            "Shakers: Gunfire, in short bursts.",
+            "HUD: the shield falls to 15 percent. Shakers: Shield drop grows as the shield falls.",
+            "HUD: hull at 30 percent, and the whole HUD turns red. Shakers: Hull low pulse, steady.",
+            "HUD: the hull runs to 0, then the ship explodes. Strip: one white flash, a fireball, then dark. Shakers: Stick shaker at full.",
+            "Downed for 2.5 s, then dead. Shakers: Downed, then Dead."
         };
 
         public static string StageName(int i) { return i >= 0 && i < StageCount ? Names[i] : "Starting"; }

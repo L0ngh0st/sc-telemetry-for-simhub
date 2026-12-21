@@ -16,6 +16,13 @@ import that profile again from the new zip.
   Ready-made profiles, instead of alone between two sections.
 - **The Features tab is now Build your own.** It was a list of the plugin's internals. It now speaks to people making
   their own profiles: the families of values, from ready-made warnings to every game field, and what each is for.
+- **The Demo cards say what to watch.** Each stage names what the HUD, the lights and the shakers do, using the
+  ShakeIt effect names. The old advice to bind a motion device is gone: motion is not supported. The exact values
+  sent fold away under **Values sent**.
+- **Live status in plain words.** Hull and shield in percent, yes or no for warnings, the quantum drive state in
+  words, and **Demo** in the Connection tile while the demo runs. The SimHub check moves to Build your own.
+- **Start here is shorter.** One disclaimer line instead of two paragraphs, a **How to import it** link under each
+  profile that opens the right tutorial section, and the SDK link moves to Build your own.
 - **The plugin's own properties are listed.** `docs/PROPERTIES.md` and the Build your own tab now name `Explosion`, `Hit`,
   `HitHull`, `HitSide`, `Jump` and `Theme`.
 
