@@ -8,15 +8,17 @@ $root = Split-Path $PSScriptRoot -Parent
 $out = "$root/dist/bridge"
 $work = "$root/dist/bridge-build"
 
-# --onefile:  one .exe that carries Python, grpc and protobuf inside it.
-# --console:  the bridge needs a window, to ask for the passphrase and to show what it is doing.
+# --onefile:   one .exe that carries Python, grpc, protobuf and the tray icon library inside it.
+# --windowed:  the bridge has its own window (bridge_app.py), so no console window.
+# --add-data:  the icon, for the window and the tray.
 # --paths:    where the code generated from the game's schema lives.
 # --icon:     the plugin's logo (tools/make_icon.ps1 draws it), on the file and on the bridge's window.
-& $Python -m PyInstaller "$root/bridge/sc_official_bridge.py" `
+& $Python -m PyInstaller "$root/bridge/bridge_app.py" `
     --name SC-Telemetry-Bridge `
-    --onefile --console --noconfirm --clean `
+    --onefile --windowed --noconfirm --clean `
     --paths "$root/bridge" --paths "$root/bridge/gen" `
-    --hidden-import passphrase_store `
+    --hidden-import passphrase_store --hidden-import sc_official_bridge --hidden-import pystray._win32 `
+    --add-data "$root/bridge/SC-Telemetry-Bridge.ico;." `
     --icon "$root/bridge/SC-Telemetry-Bridge.ico" `
     --distpath $out --workpath $work --specpath $work
 if ($LASTEXITCODE -ne 0) { throw 'Bridge build failed.' }
