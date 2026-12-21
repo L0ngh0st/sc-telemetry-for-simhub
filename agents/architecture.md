@@ -11,8 +11,12 @@ telemetry service  --gRPC-->  sc_official_bridge.py  --UDP JSON-->  SimHub plugi
 - **Bridge**: one JSON datagram per game frame (about 20 a second). Field names are the schema's own names.
   Reads the passphrase from Windows Credential Manager, asks once if there is none, and asks again when the game
   refuses it (`UNAUTHENTICATED`). `SC_TELEMETRY_PASSPHRASE` overrides it for one run. Retries on any other error.
-  Released as `SC-Telemetry-Bridge.exe` (`tools/build_bridge.ps1`, PyInstaller, one file): two processes at run
-  time, so whatever stops it must stop the whole process tree.
+  `run()` reports status (`passphrase`, `game`, `frame`, `simhub`) and stops on `Control.cancel()`.
+- **Bridge window** (`bridge/bridge_app.py`, Tk): four status lines, the passphrase box, a log on demand, the
+  close choice (stop or tray, `pystray`), one copy at a time (a named mutex). Settings hold only the close choice.
+  Released as `SC-Telemetry-Bridge.exe` (`tools/build_bridge.ps1`, PyInstaller, one file, no console): two
+  processes at run time, so whatever stops it must stop the whole process tree.
+  SimHub listening is read from Windows: after a send, a read on the connected UDP socket fails when nobody listens.
 - **Plugin**: one UDP socket, latest frame only, flattened to dotted paths. One SimHub property per path.
 - **Profiles**: plain SimHub files. They only read properties, so they work the same from demo or game.
 

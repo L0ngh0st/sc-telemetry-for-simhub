@@ -9,7 +9,9 @@ import json
 import os
 import socket
 import sys
+import tempfile
 import threading
+import time
 import unittest
 from concurrent import futures
 
@@ -21,6 +23,7 @@ sys.path.insert(0, os.path.join(HERE, "gen"))
 
 import sc_official_bridge as bridge  # noqa: E402
 import passphrase_store  # noqa: E402
+import bridge_app  # noqa: E402
 from sc.game.telemetry.v1 import api_pb2, api_pb2_grpc, types_pb2  # noqa: E402
 
 PASS = "test-passphrase"
@@ -236,6 +239,91 @@ class PassphraseTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(bridge.main(["--forget"], env={}, store=store), 0)
         self.assertIsNone(store.saved)
+
+
+class StatusTests(unittest.TestCase):
+    """What the bridge reports while it runs, for the window."""
+
+    def setUp(self):
+        self.server, self.grpc_port = start_fake_game()
+
+    def tearDown(self):
+        self.server.stop(0)
+
+    def test_reports_passphrase_game_frames_and_simhub(self):
+        rx, udp_port = free_udp_socket()
+        seen = []
+        code = bridge.run(PASS, self.grpc_port, udp_port, 0.40, log=lambda s: None, max_frames=3,
+                          status=lambda name, value: seen.append((name, value)))
+        rx.close()
+        self.assertEqual(code, 0)
+        self.assertIn(("passphrase", "accepted"), seen)
+        self.assertIn(("game", "connected"), seen)
+        self.assertIn(("frame", "RSI Aurora Mk I MR"), seen)
+        self.assertIn(("simhub", True), seen)
+
+    def test_simhub_not_listening(self):
+        rx, udp_port = free_udp_socket()
+        rx.close()  # nobody on the port
+        seen = []
+        bridge.run(PASS, self.grpc_port, udp_port, 0.40, log=lambda s: None, max_frames=3,
+                   status=lambda name, value: seen.append((name, value)))
+        self.assertIn(("simhub", False), seen)
+
+    def test_refused_is_reported(self):
+        rx, udp_port = free_udp_socket()
+        seen = []
+        code = bridge.run("wrong", self.grpc_port, udp_port, 0.40, log=lambda s: None, max_frames=3,
+                          status=lambda name, value: seen.append((name, value)))
+        rx.close()
+        self.assertEqual(code, 2)
+        self.assertIn(("passphrase", "refused"), seen)
+
+    def test_cancel_stops_a_waiting_bridge(self):
+        # No game on this port: the bridge waits and retries until it is told to stop.
+        rx, udp_port = free_udp_socket()
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            dead_port = s.getsockname()[1]
+        control = bridge.Control()
+        result = {}
+        t = threading.Thread(target=lambda: result.update(code=bridge.run(
+            PASS, dead_port, udp_port, 0.40, log=lambda s: None, control=control)), daemon=True)
+        t.start()
+        time.sleep(0.5)
+        control.cancel()
+        t.join(5)
+        rx.close()
+        self.assertFalse(t.is_alive(), "the bridge should stop when cancelled")
+        self.assertEqual(result.get("code"), 0)
+
+
+class WindowLogicTests(unittest.TestCase):
+    """The window's four lines and its settings file, without opening a window."""
+
+    def test_lines_follow_the_reports(self):
+        s = bridge_app.Status(61710)
+        self.assertEqual(s.lines(0)[0][1], "Not set: paste it below")
+        s.passphrase = "saved"
+        s.report("game", "connected", 0)
+        s.report("passphrase", "accepted", 0)
+        for i in range(20):
+            s.report("frame", "Drake Cutlass Black", 1 + i * 0.05)
+        s.report("simhub", False, 2)
+        lines = dict((label, text) for label, text, _ in s.lines(2))
+        self.assertEqual(lines["Passphrase"], "Accepted by the game")
+        self.assertEqual(lines["Game"], "Connected")
+        self.assertEqual(lines["Telemetry"], "20 per second · Drake Cutlass Black")
+        self.assertEqual(lines["SimHub"], "Not listening: is SimHub running?")
+        self.assertEqual(dict((l, t) for l, t, _ in s.lines(10))["Telemetry"], "No data: in a menu or loading?")
+
+    def test_settings_keep_only_the_close_choice(self):
+        path = os.path.join(tempfile.mkdtemp(), "sub", "bridge-settings.json")
+        self.assertEqual(bridge_app.load_settings(path)["close"], "ask")
+        bridge_app.save_settings({"close": "tray", "passphrase": "never"}, path)
+        with open(path, encoding="utf-8") as f:
+            self.assertEqual(json.load(f), {"close": "tray"})
+        self.assertEqual(bridge_app.load_settings(path)["close"], "tray")
 
 
 @unittest.skipUnless(passphrase_store.available(), "Windows Credential Manager is Windows only")

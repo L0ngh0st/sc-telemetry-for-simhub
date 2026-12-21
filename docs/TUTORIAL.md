@@ -168,24 +168,37 @@ The profile holds fourteen effects in three groups: Movements, Fights feedback, 
 
 1. Open Star Citizen and turn on **Game Telemetry** (see What you need).
 2. Copy the passphrase from **Game Telemetry Passphrase** in the game options.
-3. Double-click **`SC-Telemetry-Bridge.exe`**. A window titled **SC Telemetry bridge** opens.
+3. Double-click **`SC-Telemetry-Bridge.exe`**. The bridge window opens.
    The first time, Windows may say **Windows protected your PC**: click **More info**, then **Run anyway**.
-4. The first time only, the bridge asks for the passphrase: paste it and press Enter. It does not show while
-   you paste. The bridge saves it in Windows Credential Manager, so from then on step 3 is all you need.
-5. Leave the window open while you play. Close it to stop the bridge.
+4. The first time only, paste the passphrase in the window and click **Save and connect**. It stays hidden.
+   The bridge saves it in Windows Credential Manager, so from then on step 3 is all you need.
+5. Check the four lines. All teal means it works:
+
+   | Line | Teal | Amber or red |
+   |---|---|---|
+   | Passphrase | Accepted by the game | Not set, or refused: paste the current one |
+   | Game | Connected | Waiting for the game: is it running, with Game Telemetry on? |
+   | Telemetry | Frames per second and your ship | No data: in a menu or loading |
+   | SimHub | Sending to port 61710 | Not listening: is SimHub running, with the plugin? |
+
 6. Open the **Live status** tab: **Connection** should read `Connected`, at about 20 packets a second, once you are in a session.
+
+![The bridge window](images/bridge-window.png)
 
 ![The Live status tab](images/page-live-status.jpg)
 
+**Closing the window** asks whether to stop the bridge or keep it running in the tray, next to the clock.
+Tick **Remember my choice**, or change it under **Closing the window**. In the tray, click the icon to open the
+window, or right-click it and choose **Stop the bridge**. **Show log** opens a live log of what the bridge does;
+it never shows the passphrase.
+
 If the game refuses the passphrase (`UNAUTHENTICATED`), usually because **Regenerate** was clicked in the
-options, the bridge forgets the saved one and asks for the new one. To remove it yourself, run
-`SC-Telemetry-Bridge.exe --forget` in PowerShell, or delete **SC Telemetry for SimHub/game telemetry passphrase**
+options, the bridge forgets the saved one, opens its window and asks for the new one. **Change passphrase**
+replaces it at any time. To remove it, run `SC-Telemetry-Bridge.exe --forget`, or delete **SC Telemetry for SimHub/game telemetry passphrase**
 in Windows' **Credential Manager**, under **Windows Credentials**.
 
-If the bridge stops by itself, its window stays open and says why. Press Enter to close it.
-
 With Python instead of the `.exe`, run `python -m pip install -r bridge/requirements.txt` once, then
-`python bridge/sc_official_bridge.py`. It works the same way.
+`python bridge/bridge_app.py` for the window, or `python bridge/sc_official_bridge.py` for a console version.
 
 ## 7. Use a value in your own dashboard
 
@@ -244,6 +257,6 @@ Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.ve
 | The HUD says NO SIGNAL | Start the demo and stay on its page, or start the bridge |
 | The HUD shows the wrong ship | Its name is not in the list yet: open an issue with the value of `SCTelemetry.vehicle.state.class_name` |
 | Connected stays `no` | Bridge running; game session started; Game Telemetry is Yes |
-| Bridge says UNAUTHENTICATED | Passphrase copied wrongly, or regenerated in the game. Paste the current one when the bridge asks |
+| Bridge says the passphrase was refused | Copied wrongly, or regenerated in the game. Paste the current one in the bridge window |
 | Lights stay off in the demo | Click **Force enable** on the Ambient lights page |
 | Values stay at 0 | You are not in a vehicle (vehicle fields are only sent in a ship) |

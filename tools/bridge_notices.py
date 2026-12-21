@@ -8,7 +8,7 @@ import importlib.metadata as md
 import os
 import sys
 
-PACKAGES = ["grpcio", "protobuf", "pyinstaller"]
+PACKAGES = ["grpcio", "protobuf", "pystray", "pillow", "pyinstaller"]
 PYINSTALLER_NOTE = (
     "Only PyInstaller's small start-up program (the bootloader) is inside the .exe. Its licence lets it be\n"
     "used to build and share programs under any licence: see the bootloader exception in the text below.\n"

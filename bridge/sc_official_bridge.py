@@ -26,6 +26,7 @@ import json
 import os
 import socket
 import sys
+import threading
 import time
 
 import getpass
@@ -113,43 +114,105 @@ def derive(cur, prev, hull_low_threshold):
     return cur
 
 
-def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_frames=None):
-    """Stream frames and forward them. max_frames stops after that many frames (for tests)."""
+class Control:
+    """Lets another thread stop a running bridge: the window uses it to quit or change passphrase."""
+
+    def __init__(self):
+        self.stop = threading.Event()
+        self.stream = None
+
+    def cancel(self):
+        self.stop.set()
+        stream = self.stream
+        if stream is not None:
+            stream.cancel()
+
+
+def simhub_listening(udp):
+    """After a send, Windows answers a closed local port on the next read. None when unsure."""
+    try:
+        udp.recv(64)
+    except BlockingIOError:
+        return True
+    except ConnectionResetError:
+        return False
+    except OSError:
+        return None
+    return True
+
+
+def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_frames=None,
+        status=None, control=None):
+    """Stream frames and forward them. max_frames stops after that many frames (for tests).
+
+    status(name, value) reports what a window shows: ("game", "waiting" | "connected"),
+    ("passphrase", "accepted" | "refused"), ("frame", ship name) on every frame and
+    ("simhub", True | False) about once a second. control.cancel() stops it from another thread.
+    """
+    status = status or (lambda name, value: None)
+    control = control or Control()
     target = "127.0.0.1:%d" % grpc_port
     udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    udp_target = ("127.0.0.1", udp_port)
+    udp.connect(("127.0.0.1", udp_port))
+    udp.setblocking(False)
     metadata = [("authorization", "Bearer " + passphrase)]
     prev = None
     sent = 0
     backoff = 1.0
-    log("bridge: telemetry %s -> UDP %s:%d (hull low < %.2f)" % (target, udp_target[0], udp_target[1], hull_low_threshold))
-    while True:
-        channel = grpc.insecure_channel(target)
-        stub = api_pb2_grpc.GameTelemetryServiceStub(channel)
-        try:
-            stream = stub.TelemetryStream(api_pb2.TelemetryStreamRequest(), metadata=metadata)
-            log("bridge: stream open")
-            backoff = 1.0
-            for response in stream:
-                cur = derive(frame_to_dict(response), prev, hull_low_threshold)
-                udp.sendto(json.dumps(cur).encode("utf-8"), udp_target)
-                prev = cur
-                sent += 1
-                if max_frames is not None and sent >= max_frames:
-                    udp.close()
-                    return 0
-        except grpc.RpcError as e:
-            code = e.code()
-            if code == grpc.StatusCode.UNAUTHENTICATED:
-                # Wrong or regenerated passphrase: retrying cannot help. Say so and stop.
-                log("bridge: UNAUTHENTICATED. The game refused the passphrase.")
-                return 2
-            log("bridge: stream ended (%s), retrying in %.0f s" % (code.name, backoff))
-        finally:
-            channel.close()
-        prev = None
-        time.sleep(backoff)
-        backoff = min(backoff * 2, 10.0)
+    last_check = 0.0
+    log("bridge: telemetry %s -> UDP 127.0.0.1:%d (hull low < %.2f)" % (target, udp_port, hull_low_threshold))
+    try:
+        while not control.stop.is_set():
+            status("game", "waiting")
+            channel = grpc.insecure_channel(target)
+            stub = api_pb2_grpc.GameTelemetryServiceStub(channel)
+            try:
+                stream = stub.TelemetryStream(api_pb2.TelemetryStreamRequest(), metadata=metadata)
+                control.stream = stream
+                backoff = 1.0
+                first = True
+                for response in stream:
+                    if first:
+                        log("bridge: stream open")
+                        status("passphrase", "accepted")
+                        status("game", "connected")
+                        first = False
+                    cur = derive(frame_to_dict(response), prev, hull_low_threshold)
+                    try:
+                        udp.send(json.dumps(cur).encode("utf-8"))
+                    except OSError:
+                        pass  # nobody listening yet; the check below says so
+                    prev = cur
+                    sent += 1
+                    status("frame", ((cur.get("vehicle") or {}).get("state") or {}).get("name") or "")
+                    now = time.monotonic()
+                    if now - last_check >= 1.0:
+                        last_check = now
+                        listening = simhub_listening(udp)
+                        if listening is not None:
+                            status("simhub", listening)
+                    if max_frames is not None and sent >= max_frames:
+                        return 0
+            except grpc.RpcError as e:
+                code = e.code()
+                if code == grpc.StatusCode.UNAUTHENTICATED:
+                    # Wrong or regenerated passphrase: retrying cannot help. Say so and stop.
+                    log("bridge: UNAUTHENTICATED. The game refused the passphrase.")
+                    status("passphrase", "refused")
+                    return 2
+                if control.stop.is_set():
+                    break
+                log("bridge: stream ended (%s), retrying in %.0f s" % (code.name, backoff))
+            finally:
+                control.stream = None
+                channel.close()
+            prev = None
+            control.stop.wait(backoff)
+            backoff = min(backoff * 2, 10.0)
+        log("bridge: stopped.")
+        return 0
+    finally:
+        udp.close()
 
 
 def has_console():
@@ -229,11 +292,7 @@ def main(argv=None, env=None, store=passphrase_store, ask=ask_passphrase, runner
 
 
 def main_from_double_click():
-    """Run main(), and keep the window open at the end so the player can read why it stopped.
-
-    Started by a double-click, the window belongs to the bridge and closes the moment it exits.
-    Started from a PowerShell window, it is the player's window, and nothing changes.
-    """
+    """Run main() in a console, titled, and stop quietly on Ctrl+C. The .exe uses bridge_app.py instead."""
     if sys.platform == "win32":
         import ctypes
         ctypes.windll.kernel32.SetConsoleTitleW("SC Telemetry bridge")
@@ -242,11 +301,6 @@ def main_from_double_click():
     except KeyboardInterrupt:
         print("bridge: stopped.", flush=True)
         code = 0
-    if getattr(sys, "frozen", False) and has_console() and code != 0:
-        try:
-            input("Press Enter to close this window.")
-        except (EOFError, KeyboardInterrupt):
-            pass
     return code
 
 
