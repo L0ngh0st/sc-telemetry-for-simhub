@@ -185,6 +185,9 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
             try:
                 stream = stub.TelemetryStream(api_pb2.TelemetryStreamRequest(), metadata=metadata)
                 control.stream = stream
+                # A cancel() that came before the line above saw no stream: either it sees it, or this does.
+                if control.stop.is_set():
+                    stream.cancel()
                 first = True
                 for response in stream:
                     if first:

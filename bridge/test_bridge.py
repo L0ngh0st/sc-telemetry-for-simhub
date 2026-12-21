@@ -363,6 +363,50 @@ class UnusablePassphraseTests(unittest.TestCase):
             self.assertFalse([line for line in lines if value in line], "the value is never logged")
 
 
+class CancelledError(grpc.RpcError):
+    def code(self):
+        return grpc.StatusCode.CANCELLED
+
+
+class OpeningStream:
+    """A stream that is still opening: it ends with CANCELLED only if cancelled, else it gives nothing."""
+    def __init__(self):
+        self.cancelled = False
+
+    def cancel(self):
+        self.cancelled = True
+
+    def __iter__(self):
+        if self.cancelled:
+            raise CancelledError()
+        return iter([])
+
+
+class CancelRaceTests(unittest.TestCase):
+    def test_cancel_while_the_stream_opens_still_cancels_it(self):
+        control = bridge.Control()
+        stream = OpeningStream()
+
+        class Stub:
+            def __init__(self, channel):
+                pass
+
+            def TelemetryStream(self, request, metadata=None):
+                control.cancel()  # the window stops the bridge right now, before control.stream is set
+                return stream
+
+        real = bridge.api_pb2_grpc.GameTelemetryServiceStub
+        bridge.api_pb2_grpc.GameTelemetryServiceStub = Stub
+        rx, udp_port = free_udp_socket()
+        try:
+            code = bridge.run(PASS, 1, udp_port, 0.40, log=lambda s: None, control=control)
+        finally:
+            bridge.api_pb2_grpc.GameTelemetryServiceStub = real
+            rx.close()
+        self.assertTrue(stream.cancelled)
+        self.assertEqual(code, 0)
+
+
 class RetryTests(unittest.TestCase):
     """How long the bridge waits between two tries."""
 
