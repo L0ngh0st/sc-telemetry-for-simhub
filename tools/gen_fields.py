@@ -30,6 +30,7 @@ DERIVED = [
     ("derived.hull_ratio", "number"),
     ("derived.hull_low", "number"),
     ("derived.shield_level", "number"),
+    ("derived.has_shields", "number"),
     ("derived.hit_shield", "number"),
     ("derived.hit_hull", "number"),
     ("derived.hit_damage_shield", "number"),

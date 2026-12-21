@@ -116,6 +116,7 @@ class BridgeTests(unittest.TestCase):
         self.assertFalse(d1["hull_low"])
         self.assertFalse(d1["hit_hull"])
         self.assertFalse(d1["hit_shield"])
+        self.assertTrue(d1["has_shields"])
 
         # Hull hit below the low threshold, with a shield hit and an active hit annunciator.
         d2 = frames[1]["derived"]
@@ -129,6 +130,19 @@ class BridgeTests(unittest.TestCase):
         # Downed event reaches the derived block.
         self.assertTrue(frames[2]["derived"]["downed"])
         self.assertFalse(frames[2]["derived"]["hit_hull"])
+
+    def test_no_shields_is_not_an_empty_shield(self):
+        # A ship without shields, then one whose shields are down: only the second has shields.
+        f = api_pb2.TelemetryStreamResponse()
+        f.vehicle.state.name = "Greycat ROC"
+        f.vehicle.state.health = 1.0
+        bare = bridge.derive(bridge.frame_to_dict(f), None, 0.40)["derived"]
+        self.assertFalse(bare["has_shields"])
+        self.assertIsNone(bare["shield_level"])
+        f.vehicle.state.shields.level = 0.0
+        empty = bridge.derive(bridge.frame_to_dict(f), None, 0.40)["derived"]
+        self.assertTrue(empty["has_shields"])
+        self.assertEqual(empty["shield_level"], 0.0)
 
     def test_wrong_passphrase_stops_with_code_2(self):
         rx, udp_port = free_udp_socket()

@@ -30,7 +30,7 @@ EFFECTS = [
     ("Fights feedback", "Hull hit", "[SCTelemetry.derived.hit_damage_hull] * 100"),
     ("Fights feedback", "Shield hit", "[SCTelemetry.derived.hit_damage_shield] * 100"),
     ("Ship alerts", "Hull low pulse", "[SCTelemetry.derived.hull_low] * 100"),
-    ("Ship alerts", "Shield drop", "(1 - [SCTelemetry.derived.shield_level]) * 100"),
+    ("Ship alerts", "Shield drop", "[SCTelemetry.derived.has_shields] * (1 - [SCTelemetry.derived.shield_level]) * 100"),
     ("Ship alerts", "Hit warning", "[SCTelemetry.derived.hit_annunciator_active] * 100"),
     ("Ship alerts", "Missile warning", "[SCTelemetry.derived.missile_warning_active] * 100"),
     ("Ship alerts", "Downed", "[SCTelemetry.derived.downed] * 100"),

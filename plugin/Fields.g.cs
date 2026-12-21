@@ -153,6 +153,7 @@ namespace StarCitizenTelemetry
         "derived.hull_ratio",
         "derived.hull_low",
         "derived.shield_level",
+        "derived.has_shields",
         "derived.hit_shield",
         "derived.hit_hull",
         "derived.hit_damage_shield",

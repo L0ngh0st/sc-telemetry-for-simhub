@@ -62,7 +62,7 @@ For lights, first click **Force enable** on SimHub's Ambient lights page. SimHub
 
 ![The Features tab](docs/images/page-features.jpg)
 
-The plugin publishes 193 values, named `SCTelemetry.<path>`. The [property list](docs/PROPERTIES.md) has them all. Good ones to start with:
+The plugin publishes 194 values, named `SCTelemetry.<path>`. The [property list](docs/PROPERTIES.md) has them all. Good ones to start with:
 
 | Value | Meaning |
 |---|---|
