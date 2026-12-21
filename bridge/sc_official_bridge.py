@@ -180,7 +180,8 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
     try:
         while not control.stop.is_set():
             status("game", "waiting")
-            channel = grpc.insecure_channel(target)
+            # Local only: never through an http_proxy / https_proxy from the environment.
+            channel = grpc.insecure_channel(target, options=[("grpc.enable_http_proxy", 0)])
             stub = api_pb2_grpc.GameTelemetryServiceStub(channel)
             try:
                 stream = stub.TelemetryStream(api_pb2.TelemetryStreamRequest(), metadata=metadata)
