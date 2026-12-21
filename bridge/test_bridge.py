@@ -353,6 +353,16 @@ class OddValueTests(unittest.TestCase):
         self.assertFalse(frames[1]["derived"]["hit_hull"])
 
 
+class UnusablePassphraseTests(unittest.TestCase):
+    def test_non_ascii_or_control_character_is_refused_quietly(self):
+        for value in ("p\u00e9", "line\nbreak"):
+            lines, seen = [], []
+            code = bridge.run(value, 1, 1, 0.40, log=lines.append, status=lambda n, v: seen.append((n, v)))
+            self.assertEqual(code, 2)
+            self.assertIn(("passphrase", "refused"), seen)
+            self.assertFalse([line for line in lines if value in line], "the value is never logged")
+
+
 class RetryTests(unittest.TestCase):
     """How long the bridge waits between two tries."""
 

@@ -16,6 +16,8 @@ import that profile again from the new zip.
 - **A wrong `SC_TELEMETRY_PASSPHRASE` no longer deletes your saved passphrase.** The variable is for one run only.
 - **The bridge waits longer between tries while the game is closed**, up to 10 s, instead of retrying every second.
   Its log keeps what matters instead of filling with retries. It may take up to 10 s to see the game start.
+- **A pasted passphrase with an accent or a line break is refused and asked again**, instead of stopping the
+  bridge in silence.
 
 ## 0.2.1 (2026-12-21, pre-release)
 

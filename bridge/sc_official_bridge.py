@@ -162,6 +162,11 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
     """
     status = status or (lambda name, value: None)
     control = control or Control()
+    if not (passphrase.isascii() and passphrase.isprintable()):
+        # gRPC would refuse it with an error that quotes it. Never show the value itself.
+        log("bridge: the passphrase has a character the game cannot accept (an accent or a line break?).")
+        status("passphrase", "refused")
+        return 2
     target = "127.0.0.1:%d" % grpc_port
     udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     udp.connect(("127.0.0.1", udp_port))
