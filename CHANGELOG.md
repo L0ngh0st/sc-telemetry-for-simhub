@@ -14,6 +14,8 @@ import that profile again from the new zip.
 - **A full disk during a recording no longer stops the bridge.** The recording ends and the log says why; telemetry
   keeps reaching SimHub. Any other unexpected error now shows in the log and the window stops saying Connected.
 - **A wrong `SC_TELEMETRY_PASSPHRASE` no longer deletes your saved passphrase.** The variable is for one run only.
+- **The bridge waits longer between tries while the game is closed**, up to 10 s, instead of retrying every second.
+  Its log keeps what matters instead of filling with retries. It may take up to 10 s to see the game start.
 
 ## 0.2.1 (2026-12-21, pre-release)
 

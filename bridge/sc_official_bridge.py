@@ -171,7 +171,6 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
             try:
                 stream = stub.TelemetryStream(api_pb2.TelemetryStreamRequest(), metadata=metadata)
                 control.stream = stream
-                backoff = 1.0
                 first = True
                 for response in stream:
                     if first:
@@ -179,6 +178,8 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
                         status("passphrase", "accepted")
                         status("game", "connected")
                         first = False
+                        # Reset only now: opening the stream succeeds even when nothing listens.
+                        backoff = 1.0
                     cur = derive(frame_to_dict(response), prev, hull_low_threshold)
                     try:
                         udp.send(json.dumps(cur).encode("utf-8"))

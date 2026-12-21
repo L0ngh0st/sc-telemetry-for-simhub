@@ -301,6 +301,47 @@ class StatusTests(unittest.TestCase):
         self.assertEqual(result.get("code"), 0)
 
 
+class CountedStop:
+    """Stands in for Control.stop: records each wait, and says stop after a number of them."""
+    def __init__(self, waits_before_stop):
+        self.limit = waits_before_stop
+        self.waits = []
+
+    def is_set(self):
+        return len(self.waits) >= self.limit
+
+    def set(self):
+        self.limit = 0
+
+    def wait(self, seconds):
+        self.waits.append(seconds)
+
+
+class RetryTests(unittest.TestCase):
+    """How long the bridge waits between two tries."""
+
+    def run_with(self, grpc_port, waits):
+        rx, udp_port = free_udp_socket()
+        control = bridge.Control()
+        control.stop = CountedStop(waits)
+        bridge.run(PASS, grpc_port, udp_port, 0.40, log=lambda s: None, control=control)
+        rx.close()
+        return control.stop.waits
+
+    def test_waits_grow_while_the_game_is_away(self):
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            dead_port = s.getsockname()[1]
+        self.assertEqual(self.run_with(dead_port, 5), [1.0, 2.0, 4.0, 8.0, 10.0])
+
+    def test_a_stream_that_delivers_frames_waits_one_second(self):
+        server, port = start_fake_game()
+        try:
+            self.assertEqual(self.run_with(port, 3), [1.0, 1.0, 1.0])
+        finally:
+            server.stop(0)
+
+
 class WindowLogicTests(unittest.TestCase):
     """The window's four lines and its settings file, without opening a window."""
 
