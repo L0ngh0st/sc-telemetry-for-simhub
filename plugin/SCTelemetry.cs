@@ -135,7 +135,7 @@ namespace StarCitizenTelemetry
         readonly Queue<double> arrivals = new Queue<double>();    // when each packet of the last second came in
         Dictionary<string, object> snapshot = new Dictionary<string, object>();
         long packets, unreadable;
-        double lastPacket = double.NegativeInfinity;
+        double lastFrame = double.NegativeInfinity;   // last readable frame: what Connected means
         double explodedAt = -1.0;
         bool wasDead;
         double lastHealth;
@@ -163,7 +163,6 @@ namespace StarCitizenTelemetry
             {
                 double now = Now;
                 packets++;
-                lastPacket = now;
                 arrivals.Enqueue(now);
                 ForgetOldArrivals(now);
                 if (frame == null)
@@ -171,6 +170,7 @@ namespace StarCitizenTelemetry
                     unreadable++;
                     return;
                 }
+                lastFrame = now;
                 snapshot = frame;
                 WatchExplosion(frame, now);
                 WatchHit(frame, now);
@@ -257,10 +257,10 @@ namespace StarCitizenTelemetry
         /// What the receiver is doing, in one line.
         public string Status => receiver.State;
 
-        /// Frames are arriving now.
+        /// Readable frames are arriving now. Unreadable packets do not count.
         public bool Connected
         {
-            get { lock (gate) return Now - lastPacket < ConnectedWindow; }
+            get { lock (gate) return Now - lastFrame < ConnectedWindow; }
         }
 
         /// Packets that came in during the last second.

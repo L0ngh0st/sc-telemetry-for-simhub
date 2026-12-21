@@ -18,6 +18,8 @@ import that profile again from the new zip.
   Its log keeps what matters instead of filling with retries. It may take up to 10 s to see the game start.
 - **A pasted passphrase with an accent or a line break is refused and asked again**, instead of stopping the
   bridge in silence.
+- **Unreadable packets no longer count as a connection.** If another program sends garbage to port 61710,
+  `Connected` drops to 0 and warnings switch off, as when the feed stops. Replace the plugin DLL.
 
 ## 0.2.1 (2026-12-21, pre-release)
 
