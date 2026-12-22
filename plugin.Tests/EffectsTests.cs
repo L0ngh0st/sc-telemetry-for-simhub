@@ -1,0 +1,115 @@
+// The effects that outlast a frame, fed with frames as the bridge sends them and a time chosen by the test.
+using System.Collections.Generic;
+using System.Text;
+using Xunit;
+
+namespace StarCitizenTelemetry.Tests
+{
+    public class EffectsTests
+    {
+        /// A frame as the plugin reads it from the bridge's JSON.
+        static Dictionary<string, object> F(string json)
+        {
+            return Frame.Read(Encoding.UTF8.GetBytes(json));
+        }
+
+        [Fact]
+        public void A_one_frame_death_plays_the_explosion()
+        {
+            var e = new Effects();
+            e.Update(F("{\"derived\":{\"dead\":true}}"), 10.0);
+            e.Update(F("{\"derived\":{\"dead\":false}}"), 10.05);
+            Assert.InRange(e.Explosion(12.0), 0.49, 0.51);   // halfway through its 4 s
+            Assert.Equal(0.0, e.Explosion(14.1));            // over
+        }
+
+        [Fact]
+        public void A_death_during_an_explosion_is_folded_into_it_but_one_after_plays_again()
+        {
+            // The demo's Ship destruction then Death: hull at zero at 4 s, death 4.5 s later (DeadAt = 3.5).
+            var e = new Effects();
+            e.Update(F("{\"vehicle\":{\"state\":{\"health\":0.1}}}"), 3.95);
+            e.Update(F("{\"vehicle\":{\"state\":{\"health\":0.0}}}"), 4.0);
+            e.Update(F("{\"vehicle\":{\"state\":{\"health\":0.0}},\"derived\":{\"dead\":true}}"), 7.5);
+            Assert.InRange(e.Explosion(7.6), 0.89, 0.91);   // still the first one: a death at 2.5 s was lost
+            e.Update(F("{\"vehicle\":{\"state\":{\"health\":0.0}}}"), 7.55);
+            e.Update(F("{\"vehicle\":{\"state\":{\"health\":0.0}},\"derived\":{\"dead\":true}}"), 8.5);
+            Assert.InRange(e.Explosion(8.6), 0.02, 0.03);   // a new one
+        }
+
+        [Fact]
+        public void Leaving_the_ship_is_not_an_explosion()
+        {
+            var e = new Effects();
+            e.Update(F("{\"vehicle\":{\"state\":{\"health\":0.5}}}"), 1.0);
+            e.Update(F("{\"vehicle\":{\"state\":{}}}"), 1.05);   // the hull is gone from the frame
+            Assert.Equal(0.0, e.Explosion(1.5));
+        }
+
+        [Fact]
+        public void The_hull_reaching_zero_plays_the_explosion()
+        {
+            var e = new Effects();
+            e.Update(F("{\"vehicle\":{\"state\":{\"health\":0.2}}}"), 1.0);
+            e.Update(F("{\"vehicle\":{\"state\":{\"health\":0.0}}}"), 1.05);
+            Assert.True(e.Explosion(1.1) > 0);
+        }
+
+        [Fact]
+        public void Two_impacts_within_half_a_second_are_one_impact()
+        {
+            var e = new Effects();
+            e.Update(F("{\"derived\":{\"hit_shield\":true}}"), 5.0);
+            e.Update(F("{\"derived\":{\"hit_hull\":true}}"), 5.3);
+            // Still the first impact, 0.4 s into its 1.2 s, and it now reached the hull.
+            Assert.InRange(e.Hit(5.4), 0.32, 0.35);
+            Assert.True(e.HitHull);
+        }
+
+        [Fact]
+        public void Impacts_further_apart_are_two_impacts()
+        {
+            var e = new Effects();
+            e.Update(F("{\"derived\":{\"hit_hull\":true}}"), 5.0);
+            e.Update(F("{\"derived\":{\"hit_shield\":true}}"), 5.6);
+            Assert.InRange(e.Hit(5.7), 0.07, 0.10);
+            Assert.False(e.HitHull);
+        }
+
+        [Fact]
+        public void Idle_to_travelling_starts_the_jump()
+        {
+            var e = new Effects();
+            e.Update(F("{\"vehicle\":{\"state\":{\"quantum_travel\":{\"state\":\"QUANTUM_TRAVEL_STATE_IDLE\"}}}}"), 1.0);
+            e.Update(F("{\"vehicle\":{\"state\":{\"quantum_travel\":{\"state\":\"QUANTUM_TRAVEL_STATE_TRAVELING\"}}}}"), 1.05);
+            Assert.True(e.Jump(1.5) > 0);
+        }
+
+        [Fact]
+        public void A_feed_that_starts_mid_jump_gives_no_flash()
+        {
+            var e = new Effects();
+            e.Update(F("{\"vehicle\":{\"state\":{\"quantum_travel\":{\"state\":\"QUANTUM_TRAVEL_STATE_TRAVELING\"}}}}"), 1.0);
+            Assert.Equal(0.0, e.Jump(1.5));
+        }
+    }
+
+    public class FrameTests
+    {
+        [Fact]
+        public void A_cut_short_packet_is_not_a_frame()
+        {
+            Assert.Null(Frame.Read(Encoding.UTF8.GetBytes("{\"vehicle\":{\"state\":{\"health\":0.5")));
+        }
+
+        [Fact]
+        public void Nested_values_become_dotted_paths_and_lists_keep_eight()
+        {
+            var f = Frame.Read(Encoding.UTF8.GetBytes("{\"a\":{\"b\":1,\"c\":[1,2,3,4,5,6,7,8,9]}}"));
+            Assert.Equal(1.0, f["a.b"]);
+            Assert.Equal(9.0, f["a.c.count"]);
+            Assert.True(f.ContainsKey("a.c.7"));
+            Assert.False(f.ContainsKey("a.c.8"));
+        }
+    }
+}

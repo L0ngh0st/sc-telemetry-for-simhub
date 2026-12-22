@@ -2,11 +2,15 @@
 
 | File | Holds |
 |---|---|
-| `SCTelemetry.cs` | Plugin entry, latest values and effect timing (`Feed`), property getters |
-| `Receiver.cs` | UDP receiver (`Receiver`) and frame reader (`Frame`). Reads JSON with the Newtonsoft.Json that SimHub ships |
+| `SCTelemetry.cs` | Plugin entry, latest values (`Feed`), property getters |
+| `Effects.cs` | Effect timing: explosion, impact, jump. No lock, no clock, no SimHub: tested in `plugin.Tests` |
+| `Receiver.cs` | UDP receiver (`Receiver`) |
+| `Frame.cs` | Frame reader (`Frame`). Reads JSON with the Newtonsoft.Json that SimHub ships. Tested in `plugin.Tests` |
+| `PageStyle.cs` | The two pages' shared greys (`Soft`, `Muted`, `Panel`), frozen brushes, and `OpenInBrowser`, which never lets an error close SimHub |
 | `TutorialPage.cs` | The Tutorial tab: shows `docs/TUTORIAL.md`, built into the DLL with its pictures. Edit the Markdown, then rebuild. The header of the file lists the Markdown it understands |
 | `Logo.cs` | The logo, same shapes as `docs/images/logo.svg` |
-| `TelemetryPage.cs` | The page in SimHub, and the demo (`DemoSender`) |
+| `TelemetryPage.cs` | The page in SimHub |
+| `Demo.cs` | The demo: the scenario (`DemoStages.At`), one frame and its JSON (`DemoFrame`), the 20 Hz sender (`DemoSender`). No SimHub: tested in `plugin.Tests` |
 | `Fields.g.cs` | Generated property list |
 
 ## Build
@@ -18,7 +22,7 @@
 ## Install a build
 
 1. Ask the user. 2. SimHub closed (it locks the DLL). 3. Back up the DLL. 4. Copy to `C:\Program Files (x86)\SimHub`.
-5. Compare hashes. 6. Start SimHub and look for `SC Telemetry 0.2.1: starting` in `Logs\SimHub.txt`.
+5. Compare hashes. 6. Start SimHub and look for `SC Telemetry <version>: starting` in `Logs\SimHub.txt`.
 
 ## The page
 
@@ -30,10 +34,10 @@
 ## The demo
 
 Ten stages of 5 s, 20 s for the quantum jump, sent at 20 Hz. Adding or changing a stage means updating `Names`, `Hints`, `Expected` and the
-`switch` in `Send()` together.
+`switch` in `DemoStages.At()` together.
 
 | Stage | Drives |
 |---|---|
 | 2 Quantum jump | Align 0 to 6 s, Travel 6 to 14 s, Cool down 14 to 20 s |
 | 3 Enemy alert | `missile_warning_active` on |
-| 5 Hit taken | hit flags for 0.1 s, `hit_annunciator_active` for 4 s |
+| 5 Hit taken | hit flags for one frame each (0 s and 2 s), `hit_annunciator_active` for 4 s |

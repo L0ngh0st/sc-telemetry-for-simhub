@@ -3,7 +3,7 @@
 Writes, under profiles/dashboard:
   SC-Telemetry-dashboard.simhubdash   the package Dash Studio imports
   SC-Telemetry-dashboard.djson        the same dashboard as readable JSON
-  svg/                                the drawn parts (frames, ticks, ship, alerts)
+The drawn parts (frames, ticks, ship, alerts) go only into the package, under svg/.
 The quantum tunnel videos in Videos/ come from tools/render_tunnel.py.
 
 Look: an in-game HUD.
@@ -71,13 +71,18 @@ HULL, SHIELD, SPOOL = N("derived.hull_ratio"), N("derived.shield_level"), N(QUAN
 # Without a signal or a ship there is no reading, which is not the same as a reading of zero.
 # The plugin sends 0 for a missing number, so the ship's name tells whether there is a ship.
 HAS_SHIP = f"({LIVE} && {P('vehicle.state.name')})"
-HULL_COLOR = f"if (!{HAS_SHIP}) return '{MUTED}'; var h = {HULL}; return h < 0.4 ? '{CRITICAL}' : h < 0.7 ? '{WARNING}' : '{TEXT}';"
+# The bridge's default hull-low limit. The HUD turns red with derived.hull_low, so it follows SC_HULL_LOW too;
+# this value only scales how red. Read from the bridge, the one place it is set.
+HULL_LOW = float(re.search(r"^HULL_LOW = ([0-9.]+)", (ROOT / "bridge/sc_official_bridge.py").read_text("utf-8"), re.M).group(1))
+HULL_COLOR = (f"if (!{HAS_SHIP}) return '{MUTED}'; var h = {HULL}; "
+              f"return {N('derived.hull_low')} > 0 ? '{CRITICAL}' : h < 0.7 ? '{WARNING}' : '{TEXT}';")
 SHIELD_COLOR = f"if (!{HAS_SHIP}) return '{MUTED}'; return {SHIELD} < 0.25 ? '{WARNING}' : '{ACCENT}';"
 
 
-# 0 while the hull is fine, 1 at 0% and during the explosion: how red the whole HUD is.
-DAMAGE = (f"{P('Explosion')} > 0 ? 1 : {P('Connected')} && {P('vehicle.state.name')} && {P('derived.hull_ratio')} < .4 ? "
-          f"Math.pow(1 - {P('derived.hull_ratio')} / .4, .7) : 0")
+# 0 while the hull is fine, 1 at 0% and during the explosion: how red the whole HUD is. Never under a visible tint
+# while hull_low is on, so a limit set above the default (SC_HULL_LOW) turns the HUD red with the banner.
+DAMAGE = (f"{P('Explosion')} > 0 ? 1 : {P('Connected')} && {P('vehicle.state.name')} && {N('derived.hull_low')} > 0 ? "
+          f"Math.pow(Math.max(0.05, 1 - {P('derived.hull_ratio')} / {HULL_LOW:g}), .7) : 0")
 
 
 def themed(color):
@@ -165,10 +170,19 @@ def rect(name, x, y, w, h, color, bindings=None, **more):
                 **{"BackgroundColor": color, **more})
 
 
+def draw(file, body, w, h):
+    """Keep body (SVG shapes in a w by h box) as a drawing of the package. A name is one drawing: reusing it for
+    another shape would silently change every place that shows it, so that stops the build."""
+    shape = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+             f'viewBox="0 0 {w} {h}">\n{body}\n</svg>\n')
+    if SVGS.get(file, shape) != shape:
+        raise SystemExit(f"Two different drawings are named {file}: give one another name.")
+    SVGS[file] = shape
+
+
 def svg(name, file, body, x=0, y=0, w=1280, h=720, bindings=None, **more):
     """Draw body (SVG shapes in a w by h box) as a file, and place it."""
-    SVGS[file] = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
-                  f'viewBox="0 0 {w} {h}">\n{body}\n</svg>\n')
+    draw(file, body, w, h)
     return item("SVGItem", name, x, y, w, h, bindings, SVGFile=file, SVGPath="", **more)
 
 
@@ -232,9 +246,11 @@ def tile(name, x, y, w, label, state_js, size=17, h=34):
 
 
 def annunciator(code):
+    # Without a signal the plugin reports STATE_OFF, which the schema means as "powered off": state 0 (no data)
+    # instead, as on_off() does, so the panel never shows OFF for a ship nobody reported.
     s = f"('' + {P('vehicle.state.annunciators.' + code)})"
-    return (f"({s}.indexOf('MAJOR') >= 0 ? 4 : {s}.indexOf('MINOR') >= 0 ? 3 : "
-            f"{s}.indexOf('STATE_OFF') >= 0 ? 2 : {s}.indexOf('NOMINAL') >= 0 ? 1 : 0)")
+    return (f"({LIVE} ? ({s}.indexOf('MAJOR') >= 0 ? 4 : {s}.indexOf('MINOR') >= 0 ? 3 : "
+            f"{s}.indexOf('STATE_OFF') >= 0 ? 2 : {s}.indexOf('NOMINAL') >= 0 ? 1 : 0) : 0)")
 
 
 def on_off(path):
@@ -626,7 +642,7 @@ def main_screen():
     for name, ship in {**SHIPS, **SHIP_MODELS}.items():
         for file, shape, h in ((f"ship_{name}", ship_svg(ship, False), 180), (f"ship_{name}_line", ship_svg(ship, True), 180),
                                (f"flame_idle_{name}", flames_svg(14, ship), 200), (f"flame_boost_{name}", flames_svg(38, ship), 200)):
-            svg(file, file + ".svg", shape, 0, 0, 160, h)
+            draw(file + ".svg", shape, 160, h)
     def layer(name, start, h, bindings, end="", **more):
         file = f"{start}origin{end}.svg"
         return item("SVGItem", name, CX - 80, CY - 106, 160, h, {**js("SVGFile", ship_file(start, end)), **bindings},
@@ -671,12 +687,13 @@ def systems_screen():
         return "".join(f'<polygon points="{4 + b * 19},0 {18 + b * 19},0 {14 + b * 19},20 {b * 19},20" '
                        f'fill="{T}" fill-opacity="{opacity}"/>' for b in range(10))
     for i, (label, path) in enumerate(groups):
-        y, on = 116 + i * 56, f"{N('vehicle.state.power.' + path)} > 0"
+        # With no signal a row says "--": the last value, or none at all, is not a system switched off.
+        y, on = 116 + i * 56, f"{LIVE} && {N('vehicle.state.power.' + path)} > 0"
         out += [text(f"Pow{i}", 60, y, 250, 34, label, 21),
                 svg(f"PowOff{i}", "switch_off.svg", blocks(.14), 310, y + 7, 190, 20),
                 svg(f"PowOn{i}", "switch_on.svg", blocks(1), 310, y + 7, 190, 20, show(on)),
-                text(f"PowState{i}", 515, y, 65, 34, "OFF", 21, MUTED, 2, "Bold",
-                     {**js("Text", f"({on}) ? 'ON' : 'OFF'"), **js("TextColor", f"({on}) ? '{ACCENT}' : '{MUTED}'")})]
+                text(f"PowState{i}", 515, y, 65, 34, "--", 21, MUTED, 2, "Bold",
+                     {**js("Text", f"!{LIVE} ? '--' : ({on}) ? 'ON' : 'OFF'"), **js("TextColor", f"({on}) ? '{ACCENT}' : '{MUTED}'")})]
     out += heading("WarnHead", 680, 70, 540, "WARNING PANEL")
     panel = (("pwr", "POWER"), ("wpn", "WEAPONS"), ("thr", "THRUSTERS"), ("shld", "SHIELDS"), ("cool", "COOLING"),
              ("qdrv", "QUANTUM"), ("radr", "RADAR"), ("prox", "PROXIMITY"), ("hit", "HIT"), ("misl", "MISSILE"))
@@ -817,6 +834,10 @@ def main():
     words = [w for m in SHIP_MODELS.values() for w in m["match"]]
     if len(words) != len(set(words)) or set(SHIPS) & set(SHIP_MODELS):
         raise SystemExit("models.json: a word or an id is used twice.")
+    # Every check comes before the first file is written, so a failed build leaves the folder as it was.
+    videos = sorted((FOLDER / "Videos").glob("tunnel_*.*"))
+    if len(videos) != 4:
+        raise SystemExit("The tunnel videos are missing: run  python tools/render_tunnel.py  first.")
     screens = [screen(i, title, build) for i, (title, build) in enumerate(TABS)]
     data = {"Version": 2, "Id": str(uuid.uuid5(NS, "dashboard")), "BaseHeight": 720, "BaseWidth": 1280,
             "BackgroundColor": BG, "Screens": screens, "SnapToGrid": True, "HideLabels": True, "ShowForeground": True,
@@ -827,29 +848,29 @@ def main():
             "EnableOnDashboardMessaging": True}
     body = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
     (FOLDER / "SC-Telemetry-dashboard.djson").write_text(body, encoding="utf-8", newline="\n")
-    (FOLDER / "svg").mkdir(parents=True, exist_ok=True)
-    for old in (FOLDER / "svg").glob("*.svg"):
-        if old.name not in SVGS:
-            old.unlink()
-    for name, shape in SVGS.items():
-        (FOLDER / "svg" / name).write_text(shape, encoding="utf-8", newline="\n")
-    videos = sorted((FOLDER / "Videos").glob("tunnel_*.*"))
-    if len(videos) != 4:
-        raise SystemExit("The tunnel videos are missing: run  python tools/render_tunnel.py  first.")
     # The package is a zip: one folder named after the dashboard, with its json, drawings and videos.
     with zipfile.ZipFile(FOLDER / "SC-Telemetry-dashboard.simhubdash", "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr(f"{DASH_NAME}/{DASH_NAME}.djson", body)
-        z.writestr(f"{DASH_NAME}/{DASH_NAME}.djson.metadata", json.dumps(metadata(
+        add(z, f"{DASH_NAME}/{DASH_NAME}.djson", body)
+        add(z, f"{DASH_NAME}/{DASH_NAME}.djson.metadata", json.dumps(metadata(
             len(screens), Category=None, Title=None, Description=None, Author="SC Telemetry (unofficial)"),
             indent=1) + "\n")
         for name, shape in SVGS.items():
-            z.writestr(f"{DASH_NAME}/svg/{name}", shape)
+            add(z, f"{DASH_NAME}/svg/{name}", shape)
         # SimHub shows these two pictures in its list of dashboards.
+        preview = (FOLDER / "src" / "preview.png").read_bytes()
         for end in ("png", "00.png"):
-            z.write(FOLDER / "src" / "preview.png", f"{DASH_NAME}/{DASH_NAME}.djson.{end}")
+            add(z, f"{DASH_NAME}/{DASH_NAME}.djson.{end}", preview)
         for v in videos:
-            z.write(v, f"{DASH_NAME}/Videos/{v.name}")
+            add(z, f"{DASH_NAME}/Videos/{v.name}", v.read_bytes())
     print(f"dashboard: {len(screens)} tabs, {sum(len(s['Items']) for s in screens)} items, {len(SVGS)} drawings")
+
+
+def add(z, name, data):
+    """One zip entry with a fixed date, so the same sources always give the same package, byte for byte."""
+    info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.external_attr = 0o600 << 16  # what writestr gives a file by default
+    z.writestr(info, data)
 
 
 if __name__ == "__main__":

@@ -29,6 +29,12 @@ Every picture was taken in SimHub 9.13 with sample data, not in the game.
 
 **Install** — context: Windows, the unpacked zip and the SimHub folder.
 
+Download it only from this project's Releases page. To check it is the genuine file, open PowerShell, run
+`Get-FileHash` followed by the zip's path, and compare it with the `sha256` GitHub shows beside the zip (capitals do not matter).
+If they differ, do not run anything from it.
+Windows will warn you the first time the bridge runs, because it is not signed by a company: this check is what tells
+you the file is the one published here.
+
 1. Exit SimHub: right-click its icon in the tray (next to the Windows clock), then **Exit**. Its window's close
    button only hides it, and Windows cannot replace a plugin SimHub is using.
 2. Copy `SCTelemetryUnofficial.dll` and `SC-Telemetry-Bridge.exe` from the zip into the SimHub folder, usually
@@ -49,7 +55,8 @@ To update to a new version, do the same: exit SimHub from the tray, then copy bo
 ![The Start here tab](images/page-start-here.jpg)
 
 If the tab is missing, check that the DLL is in the SimHub folder and that SimHub's log
-(`SimHub folder > Logs > SimHub.txt`) has a line `SC Telemetry 0.2.1: starting`.
+(`SimHub folder > Logs > SimHub.txt`) has a line `SC Telemetry <version>: starting`, where the version is the one in the name
+of the zip you installed.
 
 ## 2. Try it with the demo (no game needed)
 
@@ -58,8 +65,8 @@ If the tab is missing, check that the DLL is in the SimHub folder and that SimHu
 1. Click **Start demo**. The button changes to **Stop demo**.
 2. Read the line under the button:
    - `Demo running: sample data is reaching SimHub` means the plugin works.
-   - `Demo failed: no sample data arrived` means another program is using port 61710. Stop the demo,
-     close that program, then start the demo again.
+   - `Demo failed: no sample data arrived` means another program may use port 61710. Stop the demo, close that
+     program, then start the demo again, or check the SimHub log.
 3. Watch the cards. The sequence has ten stages: five seconds each, and twenty for the quantum jump. The running stage is outlined and
    marked NOW. To repeat one stage, click **Try this stage** on its card.
 4. Use the demo with the game closed. Live game data arrives on the same port and mixes with it; the demo line warns you
@@ -160,6 +167,10 @@ The scripts are in `profiles/ambient-lights/src`, one commented file per effect.
 
 ## 5. Bass shakers (ShakeIt)
 
+**The bass shakers do not play yet, in the demo or in the game.** SimHub plays bass shaker effects only while it sees
+a game running, and it does not know Star Citizen: the bottom of its window stays on *Waiting for data*. SimHub has no
+switch for this on bass shakers. A later version is meant to fix it. You can import the profile now; it stays silent.
+
 The profile holds fourteen effects in three groups: Movements, Fights feedback, Ship alerts.
 **Every effect starts off, at low gain.** The levels are not yet checked against live flight data.
 
@@ -196,9 +207,11 @@ The profile holds fourteen effects in three groups: Movements, Fights feedback, 
    | Line | Teal | Amber or red |
    |---|---|---|
    | Passphrase | Accepted by the game | Not set, or refused: paste the current one |
-   | Game | Connected | Waiting for the game: is it running, with Game Telemetry on? |
+   | Game | Connected | Waiting for the game |
    | Telemetry | Frames per second and your ship | No data: in a menu or loading |
-   | SimHub | Sending to port 61710 | Not listening: is SimHub running, with the plugin? |
+   | SimHub | Sending to port 61710 | Not listening: is SimHub running? |
+
+   Amber Game: is the game running, with Game Telemetry on? Amber SimHub: is SimHub running, with the plugin?
 
 6. Open the **Live status** tab: **Bridge** says whether it runs, and **Connection** should read `Connected`,
    at about 20 packets a second, once you are in a session.
@@ -222,7 +235,8 @@ it never shows the passphrase.
 
 **Record** saves your flight to `Documents\SC Telemetry recordings`, one `flight-<date>-<time>.jsonl.gz` file per
 recording, until you click **Stop recording**. Testers: attach the file to your report, it turns your flight into a
-repeatable test. A recording leaves out your in-game name and the server you played on.
+repeatable test. A recording leaves out your in-game name, the server you played on, your aUEC balance, crime stat, location, quantum destination,
+tracked contract and the game's clock. It keeps your ship, its systems and what happened to it.
 
 If the game refuses the passphrase (`UNAUTHENTICATED`), usually because **Regenerate** was clicked in the
 options, the bridge forgets the saved one, opens its window and asks for the new one. **Change passphrase**
@@ -248,7 +262,8 @@ Not supported yet. The plugin drives no motion output, and no motion platform pr
 
 ## Property reference
 
-The plugin publishes 194 properties: 155 numbers and 39 text. Twelve of the numbers are values the bridge computes.
+The plugin publishes 206 properties: 194 from the game and the bridge (155 numbers, 39 text), and 12 of its own.
+Twelve of the numbers are values the bridge computes.
 The full list is in [PROPERTIES.md](PROPERTIES.md), one row per property, with:
 
 - the **output** property you bind in SimHub (`SCTelemetry.<path>`),
@@ -283,7 +298,7 @@ Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.ve
 
 | Symptom | Check |
 |---|---|
-| Tab missing | DLL in the SimHub folder; SimHub log line `SC Telemetry 0.2.1: starting` |
+| Tab missing | DLL in the SimHub folder; SimHub log line `SC Telemetry <version>: starting` |
 | `listening` line missing | Port 61710 in use by another program |
 | Live status says **Bridge: Not found** | Copy `SC-Telemetry-Bridge.exe` into the SimHub folder, or use **Choose where it is…** |
 | The HUD says NO SIGNAL | Start the demo and stay on its page, or start the bridge |

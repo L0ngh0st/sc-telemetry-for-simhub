@@ -1,7 +1,7 @@
 # package.ps1 - builds the plugin and writes the release zip to dist/.
 # Run:  pwsh tools/package.ps1 -Python <path to python.exe>
 #       (SimHub must be installed; it does not need to be closed. That Python builds the bridge .exe:
-#        it needs  pip install -r bridge/requirements.txt pyinstaller)
+#        a fresh venv with  pip install --require-hashes -r bridge/requirements-build.txt)
 param([string]$SimHubDir = 'C:\Program Files (x86)\SimHub', [string]$Python = 'python')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -10,6 +10,15 @@ $root = Split-Path $PSScriptRoot -Parent
 $version = [regex]::Match((Get-Content "$root/plugin/SCTelemetry.cs" -Raw), 'Version = "([^"]+)"').Groups[1].Value
 $projectVersion = ([xml](Get-Content "$root/plugin/SCTelemetry.csproj")).Project.PropertyGroup.Version
 if ($version -ne $projectVersion) { throw "Version mismatch: SCTelemetry.cs $version, csproj $projectVersion" }
+# The README's banner and the tester form's version list carry the number too: stop if either lacks it.
+foreach ($file in 'README.md', '.github/ISSUE_TEMPLATE/tester-report.yml') {
+    if (-not (Get-Content "$root/$file" -Raw).Contains($version)) { throw "$file does not mention version $version." }
+}
+
+# The zip copies docs, profiles and bridge whole: stop if they hold a file git does not track (a .env, a test
+# recording), so nothing private is published by mistake. Python's caches are removed from the zip below.
+$stray = git -C $root status --porcelain --ignored -- docs profiles bridge | Where-Object { $_ -notmatch '__pycache__' }
+if ($stray) { throw "Files git does not track would go into the zip. Remove or commit them first:`n$($stray -join "`n")" }
 
 dotnet build "$root/plugin/SCTelemetry.csproj" -c Release --no-incremental "-p:SimHubDir=$SimHubDir"
 if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
@@ -35,3 +44,7 @@ Get-ChildItem $stage -Recurse -Directory -Filter '__pycache__' | Remove-Item -Re
 $zip = "$root/dist/$name.zip"
 Compress-Archive -Path $stage -DestinationPath $zip -Force
 Write-Host "Wrote $zip ($([math]::Round((Get-Item $zip).Length / 1KB)) KB)"
+# The fingerprint players compare before they run the bridge: put it in the release notes.
+# It must equal the SHA-256 GitHub shows for the uploaded file.
+$hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+Write-Host "SHA-256 $hash"

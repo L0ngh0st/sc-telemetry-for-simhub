@@ -1,6 +1,7 @@
 # The bridge
 
-Reads Star Citizen's telemetry service and sends each frame to the SimHub plugin on `127.0.0.1:61710`.
+Reads Star Citizen's telemetry service and sends each frame to the SimHub plugin on 127.0.0.1 (port 61710 by default,
+see Settings).
 Players use the released `SC-Telemetry-Bridge.exe`, which SimHub starts and stops. This folder is its source.
 
 ## Run it from source
@@ -9,7 +10,7 @@ Players use the released `SC-Telemetry-Bridge.exe`, which SimHub starts and stop
 
 1. `python -m pip install -r bridge/requirements.txt`
 2. `python bridge/bridge_app.py` opens the window. Add `--tray` to start in the tray, as SimHub does.
-3. Or `python bridge/sc_official_bridge.py` for a console version.
+3. `python bridge/bridge_app.py --forget` removes the saved passphrase.
 
 Only one bridge runs at a time: a second start opens the window of the one running.
 
@@ -18,7 +19,8 @@ Only one bridge runs at a time: a second start opens the window of the one runni
 | File | What it does |
 |---|---|
 | `bridge_app.py` | The window: status lines, passphrase box, log, Record, tray |
-| `sc_official_bridge.py` | Connects to the game, derives hull and shield values, sends frames |
+| `bridge_session.py` | What the window decides, without Tk: which passphrase, the bridge thread, the four lines |
+| `sc_official_bridge.py` | Connects to the game, derives hull and shield values, sends frames: `run()`, started by the window |
 | `passphrase_store.py` | Keeps the passphrase in Windows Credential Manager |
 | `recording.py` | Saves a flight to a file, without the player's name or server |
 | `test_bridge.py` | Tests against a stand-in game: `python bridge/test_bridge.py` |

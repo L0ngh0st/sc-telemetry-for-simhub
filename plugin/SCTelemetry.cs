@@ -116,16 +116,10 @@ namespace StarCitizenTelemetry
         }
     }
 
-    /// Keeps the latest frame for the property getters, and times the effects that outlast a single frame.
+    /// Keeps the latest frame for the property getters. The effects that outlast a single frame are timed by Effects.
     sealed class Feed : IDisposable
     {
         const double ConnectedWindow = 0.5;   // seconds without a frame -> not connected
-        const double JumpSeconds = 1.0;       // length of the flash when a quantum jump starts
-        double jumpAt = -1.0;
-        string lastQuantum = "";
-        const double ExplosionSeconds = 4.0;  // length of the explosion effect
-        const double HitSeconds = 1.2;        // length of the impact effect
-        const double HitGap = 0.5;            // steady fire restarts the effect twice a second at most, never a strobe
 
         readonly Stopwatch clock = Stopwatch.StartNew();
         readonly Receiver receiver;
@@ -135,14 +129,8 @@ namespace StarCitizenTelemetry
         readonly Queue<double> arrivals = new Queue<double>();    // when each packet of the last second came in
         Dictionary<string, object> snapshot = new Dictionary<string, object>();
         long packets, unreadable;
-        double lastPacket = double.NegativeInfinity;
-        double explodedAt = -1.0;
-        bool wasDead;
-        double lastHealth;
-        double hitAt = -1.0;
-        bool hitHull, wasHitLight;
-        string hitSide = "";
-        double[] lastFaces = new double[0];
+        double lastFrame = double.NegativeInfinity;   // last readable frame: what Connected means
+        readonly Effects effects = new Effects();
 
         public Feed(int port)
         {
@@ -163,7 +151,6 @@ namespace StarCitizenTelemetry
             {
                 double now = Now;
                 packets++;
-                lastPacket = now;
                 arrivals.Enqueue(now);
                 ForgetOldArrivals(now);
                 if (frame == null)
@@ -171,10 +158,9 @@ namespace StarCitizenTelemetry
                     unreadable++;
                     return;
                 }
+                lastFrame = now;
                 snapshot = frame;
-                WatchExplosion(frame, now);
-                WatchHit(frame, now);
-                WatchJump(frame, now);
+                effects.Update(frame, now);
             }
         }
 
@@ -183,84 +169,13 @@ namespace StarCitizenTelemetry
             while (arrivals.Count > 0 && now - arrivals.Peek() > 1.0) arrivals.Dequeue();
         }
 
-        /// Starts the explosion when the pilot dies, or when the hull falls to zero. The death flag lasts a
-        /// single frame, so it is remembered here. The hull must be present in the frame: leaving the ship
-        /// also makes it disappear, and that is not an explosion. Called under the lock.
-        void WatchExplosion(Dictionary<string, object> flat, double now)
-        {
-            object v;
-            bool dead = IsTrue(flat, "derived.dead");
-            double health = flat.TryGetValue("vehicle.state.health", out v) && v is double ? (double)v : -1.0;
-            bool start = (dead && !wasDead) || (health >= 0 && health <= 0.001 && lastHealth > 0.001);
-            wasDead = dead;
-            lastHealth = health;
-            bool running = explodedAt >= 0 && now - explodedAt < ExplosionSeconds;
-            if (start && !running) explodedAt = now;
-        }
-
-        /// Starts the jump flash when the drive goes from spooling to travelling. A feed that begins in the
-        /// middle of a jump gives no flash. Called under the lock.
-        void WatchJump(Dictionary<string, object> flat, double now)
-        {
-            object v;
-            string state = flat.TryGetValue("vehicle.state.quantum_travel.state", out v) ? v as string ?? "" : "";
-            bool travelling = state.EndsWith("TRAVELING", StringComparison.Ordinal);
-            if (travelling && lastQuantum.Length > 0 && !lastQuantum.EndsWith("TRAVELING", StringComparison.Ordinal)) jumpAt = now;
-            lastQuantum = state;
-        }
-
-        /// Starts the impact effect when shield or hull drops, or when the ship's hit light comes on.
-        /// Damage that follows within the gap completes the same impact instead of starting another. Under the lock.
-        void WatchHit(Dictionary<string, object> flat, double now)
-        {
-            string side = StruckSide(flat);
-            bool hull = IsTrue(flat, "derived.hit_hull"), light = IsTrue(flat, "derived.hit_annunciator_active");
-            bool damage = hull || IsTrue(flat, "derived.hit_shield");
-            bool start = damage || (light && !wasHitLight);
-            wasHitLight = light;
-            if (!start) return;
-            if (hitAt >= 0 && now - hitAt < HitGap)
-            {
-                hitHull |= hull;
-                if (hitSide.Length == 0) hitSide = side;
-                return;
-            }
-            hitAt = now;
-            hitHull = hull;
-            hitSide = side;
-        }
-
-        /// The shield side that lost the most since the last frame. Empty when the ship does not report sides,
-        /// or when no side lost anything. Sides are sent as front, back, left, right, or as front, back.
-        string StruckSide(Dictionary<string, object> flat)
-        {
-            object v;
-            int count = flat.TryGetValue("vehicle.state.shields.faces.count", out v) && v is double ? (int)(double)v : 0;
-            string[] names = { "front", "back", "left", "right" };
-            var faces = new double[count == 2 || count == 4 ? count : 0];
-            for (int i = 0; i < faces.Length; i++)
-                faces[i] = flat.TryGetValue("vehicle.state.shields.faces." + i, out v) && v is double ? (double)v : 0.0;
-            string side = "";
-            double most = 0.0005;
-            for (int i = 0; i < faces.Length && faces.Length == lastFaces.Length; i++)
-                if (lastFaces[i] - faces[i] > most) { most = lastFaces[i] - faces[i]; side = names[i]; }
-            lastFaces = faces;
-            return side;
-        }
-
-        static bool IsTrue(Dictionary<string, object> flat, string path)
-        {
-            object v;
-            return flat.TryGetValue(path, out v) && v is bool && (bool)v;
-        }
-
         /// What the receiver is doing, in one line.
         public string Status => receiver.State;
 
-        /// Frames are arriving now.
+        /// Readable frames are arriving now. Unreadable packets do not count.
         public bool Connected
         {
-            get { lock (gate) return Now - lastPacket < ConnectedWindow; }
+            get { lock (gate) return Now - lastFrame < ConnectedWindow; }
         }
 
         /// Packets that came in during the last second.
@@ -282,21 +197,15 @@ namespace StarCitizenTelemetry
         public long ParseErrors { get { lock (gate) return unreadable; } }
 
         /// 0 to 1 over four seconds, once per explosion. 0 when there is none.
-        public double Explosion { get { lock (gate) return Progress(explodedAt, ExplosionSeconds); } }
+        public double Explosion { get { lock (gate) return effects.Explosion(Now); } }
         /// 0 to 1 over one second when a quantum jump starts. 0 the rest of the time.
-        public double Jump { get { lock (gate) return Progress(jumpAt, JumpSeconds); } }
+        public double Jump { get { lock (gate) return effects.Jump(Now); } }
         /// 0 to 1 over 1.2 seconds for each impact. 0 when there is none.
-        public double Hit { get { lock (gate) return Progress(hitAt, HitSeconds); } }
+        public double Hit { get { lock (gate) return effects.Hit(Now); } }
         /// The last impact reached the hull, not only the shield.
-        public bool HitHull { get { lock (gate) return hitHull; } }
+        public bool HitHull { get { lock (gate) return effects.HitHull; } }
         /// front, back, left, right, or empty when the ship does not tell.
-        public string HitSide { get { lock (gate) return hitSide; } }
-
-        double Progress(double startedAt, double seconds)
-        {
-            double p = startedAt < 0 ? 1.0 : (Now - startedAt) / seconds;
-            return p >= 1.0 ? 0.0 : Math.Max(0.001, p);
-        }
+        public string HitSide { get { lock (gate) return effects.HitSide; } }
 
         /// Warnings, hits, force feedback and quantum travel are cleared when the feed is not connected,
         /// so a stopped feed cannot leave a light, a shaker or the jump running (SimHub keeps the last
@@ -329,7 +238,9 @@ namespace StarCitizenTelemetry
             if (v is bool) return (bool)v ? 1.0 : 0.0;
             string s = v as string;
             double parsed;
-            if (s != null && double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed)) return parsed;
+            // Text such as "NaN" or "Infinity" parses too: it reads as 0, like a non-finite number.
+            if (s != null && double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed))
+                return double.IsNaN(parsed) || double.IsInfinity(parsed) ? 0.0 : parsed;
             return 0.0;
         }
 

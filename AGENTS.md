@@ -23,6 +23,7 @@ Run from the repo root. Python needs `bridge/requirements.txt`.
 ```powershell
 dotnet build plugin/SCTelemetry.csproj -c Release    # needs SimHub installed
 python bridge/test_bridge.py                        # bridge against a fake game server
+dotnet test plugin.Tests                            # plugin's frame reader and effects, no SimHub needed
 python tools/check_paths.py                         # every bridge value has a SimHub property
 python tools/build_light_profile.py                 # after editing profiles/ambient-lights/src
 python tools/build_profiles.py                      # ShakeIt profile
@@ -30,6 +31,9 @@ python tools/build_dashboard.py                     # dashboard
 python tools/gen_fields.py                          # after a new game schema
 pwsh tools/package.ps1                              # release zip in dist/
 ```
+
+On every pull request, `.github/workflows/checks.yml` runs `test_bridge.py`, `check_paths.py` and
+`plugin.Tests` on Windows.
 
 ## Rules
 

@@ -1,4 +1,5 @@
-// The project's logo, drawn from the same shapes as docs/images/logo.svg. Change both together.
+// The project's logo. The same shapes are drawn in docs/images/logo.svg, tools/make_icon.ps1 and bridge/bridge_app.py
+// (draw_logo): change all four together.
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;

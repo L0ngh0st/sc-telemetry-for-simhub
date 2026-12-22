@@ -28,7 +28,8 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 ## Known issues
 
 - **The hull-low limit (0.40) is a guess**, set by `SC_HULL_LOW` in the bridge.
-- **`dead` and `downed` last one frame** from the bridge, but 2.5 s in the demo. Effects will feel different in game.
+- **`downed` lasts one frame**, in the demo as from the bridge: the Downed shaker is a short jolt. Hull hit, Shield hit and
+  Dead ride the plugin's timed `Hit` and `Explosion` instead; Dead also plays when the hull reaches zero. Not felt yet.
 
 ## Next
 

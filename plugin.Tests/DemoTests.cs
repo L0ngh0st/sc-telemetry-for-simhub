@@ -1,0 +1,60 @@
+// The demo's frames, without a timer or a socket: every stage reads as a frame, with real property paths only.
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using Xunit;
+
+namespace StarCitizenTelemetry.Tests
+{
+    public class DemoTests
+    {
+        [Fact]
+        public void Every_stage_sends_a_readable_frame_with_known_paths_only()
+        {
+            var known = new HashSet<string>(Fields.Numbers.Concat(Fields.Strings));
+            for (int stage = 0; stage < DemoStages.StageCount; stage++)
+            {
+                // The start of the stage, its middle and its last frame.
+                double length = DemoStages.Length(stage);
+                foreach (double u in new[] { 0.0, length / 2, length - 0.05 })
+                {
+                    var frame = Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(stage, u, 10.0, -1.0).ToJson(1)));
+                    Assert.NotNull(frame);
+                    foreach (string path in frame.Keys)
+                        Assert.True(known.Contains(path), "stage " + (stage + 1) + " sends " + path + ", which no property has");
+                }
+            }
+        }
+
+        [Fact]
+        public void A_hit_is_sent_on_one_frame_only()
+        {
+            Assert.True(DemoStages.At(4, 0.0, 0, -1.0).Hit);      // the first frame of the stage
+            Assert.False(DemoStages.At(4, 0.05, 0, 0.0).Hit);     // the next one
+            Assert.True(DemoStages.At(4, 2.02, 0, 1.97).Hit);     // the frame that reaches 2 s
+        }
+
+        [Fact]
+        public void Ship_destruction_turns_the_hit_warning_on_like_the_bridge()
+        {
+            var f = DemoStages.At(8, 1.0, 0, 0.95);
+            Assert.Contains("_MAJOR_", f.Annunciator);
+            Assert.True(f.HitActive);
+        }
+
+        [Fact]
+        public void Ship_destruction_is_a_hull_hit_never_a_shield_hit()
+        {
+            var effects = new Effects();
+            double before = -1.0;
+            for (double u = 0.01; u < DemoStages.StageSeconds; u += 0.05)
+            {
+                var frame = DemoStages.At(8, u, u, before);
+                effects.Update(Frame.Read(Encoding.UTF8.GetBytes(frame.ToJson(1))), u);
+                if (effects.Hit(u) > 0) Assert.True(effects.HitHull, "a shield hit at " + u + " s");
+                if (before >= 4.0) Assert.Equal(0.0, frame.HitHull);   // nothing left to lose
+                before = u;
+            }
+        }
+    }
+}

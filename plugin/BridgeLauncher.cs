@@ -116,7 +116,9 @@ namespace StarCitizenTelemetry
                     }
                 }
                 // A one-file .exe runs as two processes: end the whole tree.
-                var kill = new ProcessStartInfo("taskkill", "/PID " + started.Id + " /T /F")
+                // Full path: a bare name is looked for in SimHub's folder and the current folder before System32.
+                string taskkill = System.IO.Path.Combine(Environment.SystemDirectory, "taskkill.exe");
+                var kill = new ProcessStartInfo(taskkill, "/PID " + started.Id + " /T /F")
                 {
                     UseShellExecute = false,
                     CreateNoWindow = true

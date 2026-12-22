@@ -24,7 +24,7 @@
           "Gain": 20.0,
           "Description": "Speed rumble, centre",
           "FrontLeftFormula": {
-            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.speed] / 300 * 100"
+            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.speed] / 300 * 100 * [SCTelemetry.Connected]"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -75,7 +75,7 @@
           "Gain": 20.0,
           "Description": "G-load, centre",
           "FrontLeftFormula": {
-            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current] / 2.5 * 100"
+            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current] / 2.5 * 100 * [SCTelemetry.Connected]"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -126,7 +126,7 @@
           "Gain": 20.0,
           "Description": "Boost push, centre",
           "FrontLeftFormula": {
-            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.boost.output] * 100"
+            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.boost.output] * 100 * [SCTelemetry.Connected]"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -341,7 +341,7 @@
           "Gain": 20.0,
           "Description": "Hull hit, centre",
           "FrontLeftFormula": {
-            "Expression": "[SCTelemetry.derived.hit_damage_hull] * 100"
+            "Expression": "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] > 0, (1 - [SCTelemetry.Hit]) * 100, 0)"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -392,7 +392,7 @@
           "Gain": 20.0,
           "Description": "Shield hit, centre",
           "FrontLeftFormula": {
-            "Expression": "[SCTelemetry.derived.hit_damage_shield] * 100"
+            "Expression": "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] == 0, (1 - [SCTelemetry.Hit]) * 100, 0)"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -709,7 +709,7 @@
           "Gain": 20.0,
           "Description": "Dead, centre",
           "FrontLeftFormula": {
-            "Expression": "[SCTelemetry.derived.dead] * 100"
+            "Expression": "if([SCTelemetry.Explosion] > 0, (1 - [SCTelemetry.Explosion]) * 100, 0)"
           },
           "FrontRightFormula": {
             "Expression": ""

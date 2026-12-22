@@ -5,6 +5,62 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
+## Next version (unreleased)
+
+**To update from 0.2.1:** exit SimHub from the tray, then replace both `SCTelemetryUnofficial.dll` and
+`SC-Telemetry-Bridge.exe`: many fixes below are in the bridge. If the bridge still runs, quit it first. Then import
+the HUD (`.simhubdash`) and the ShakeIt profile (`.siprofile`) again. The lights profile did not change.
+Importing the ShakeIt profile again sets every effect back to off: note your switches and levels first.
+
+### Known limit
+
+- **The bass shakers do not play yet, in the demo or in the game.** SimHub plays them only while it sees a game running,
+  and it does not know Star Citizen. The shaker changes below are in the profile, but stay silent until that is solved.
+
+### Removed
+
+- **The ShakeIt installer script (`Install-ScProfiles.cmd`) is gone.** It could garble accented profile names in
+  SimHub's settings. Use SimHub's own Profiles manager > Import profile with the `.siprofile`, as the tutorial shows.
+
+### Changed
+
+- **Each release publishes the zip's SHA-256 fingerprint.** The README and tutorial show how to check your download
+  with `Get-FileHash` before Windows asks you to run the bridge anyway.
+- **Recordings keep less about you.** Besides your in-game name and server, they now leave out your aUEC balance,
+  crime stat, location, quantum destination, tracked contract and the game's clock, so you can attach them to a public report.
+
+- **Hull hit, Shield hit and Dead last long enough to feel.** In the game an impact or a death lasts one frame, too
+  short for a shaker. They now fade over 1.2 s (hits) and 4 s (Dead), whatever the damage size. Dead also plays when
+  the ship explodes. The demo now sends hits, downed and dead on one frame, like the game. Import the ShakeIt
+  profile (`.siprofile`) again.
+- **The demo's Ship destruction stage turns on the hit warning, as the game would.** The HIT tiles, the hit light, the
+  HUD alert and the Hit warning shaker now agree, and the falling hull plays Hull hit.
+  The demo also fills `SCTelemetry.header.game_time_unix_ms`.
+
+- **The HUD turns red exactly when HULL LOW shows.** Both follow the bridge's hull-low limit, `SC_HULL_LOW` included.
+  Import the HUD (`.simhubdash`) again.
+
+- **The bridge window's amber is the HUD's amber** (`#E3A23B`), for the same warnings.
+
+### Fixed
+
+- **With no signal, the HUD's Systems tab no longer shows every system OFF.** The labels stay grey, and the power list
+  shows `--`, until the game reports. Import the HUD (`.simhubdash`) again.
+- **In the full demo, the Death stage plays its explosion.** The death came while the Ship destruction explosion was
+  still running, so nothing happened; it now comes at 3.5 s. Replace the plugin DLL.
+- **Speed rumble, G-load and Boost push stop when the feed stops.** They could keep shaking at the last value
+  after the bridge or the demo stopped. Import the ShakeIt profile (`.siprofile`) again.
+- **A full disk during a recording no longer stops the bridge.** The recording ends and the log says why; telemetry
+  keeps reaching SimHub. Any other unexpected error now shows in the log and the window stops saying Connected.
+- **A wrong `SC_TELEMETRY_PASSPHRASE` no longer deletes your saved passphrase.** The variable is for one run only.
+- **A passphrase the bridge could not save no longer deletes the one already saved** when the game refuses it.
+- **The bridge waits longer between tries while the game is closed**, up to 10 s, instead of retrying every second.
+  Its log keeps what matters instead of filling with retries. It may take up to 10 s to see the game start.
+- **A pasted passphrase with an accent or a line break is refused and asked again**, instead of stopping the
+  bridge in silence. The saved passphrase stays.
+- **Unreadable packets no longer count as a connection.** If another program sends garbage to port 61710,
+  `Connected` drops to 0 and warnings switch off, as when the feed stops. Replace the plugin DLL.
+
 ## 0.2.1 (2026-12-21, pre-release)
 
 A clearer plugin page and four fixes. **No profile changed: nothing to import again.** To update, exit SimHub from

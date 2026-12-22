@@ -32,7 +32,7 @@ You need none of this hardware to start: the HUD runs in a window on your own sc
 |---|---|---|
 | A second screen, a tablet or a phone | The HUD: hull, shields, quantum, warnings, the ship you fly | [HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash) |
 | Philips Hue, Govee or other lights SimHub supports | Ambient lights: red on a hit, amber on a missile, teal through a jump | [Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile) |
-| Bass shakers on your seat or desk, with an amplifier | 14 effects: movement, combat and ship alerts | [Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile) |
+| Bass shakers on your seat or desk, with an amplifier | 14 effects: movement, combat and ship alerts. **[They do not play yet](docs/TUTORIAL.md#5-bass-shakers-shakeit)** | [Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile) |
 | A motion platform | Not supported yet | |
 
 ## Your first 5 minutes
@@ -48,6 +48,9 @@ Then connect the game when you are ready.
 ## 1. Install the plugin
 
 1. Download `SC-Telemetry-<version>.zip` from [Releases](../../releases) and unpack it.
+   Download it only from this project's Releases page. To check it is the genuine file, open PowerShell, run
+   `Get-FileHash` followed by the zip's path, and compare it with the `sha256` GitHub shows beside the zip (capitals do not matter).
+   If they differ, do not run anything from it.
 2. Exit SimHub: right-click its icon in the tray, then **Exit**. Its window's close button only hides it, and Windows
    cannot replace a plugin SimHub is using.
 3. Copy `SCTelemetryUnofficial.dll` and `SC-Telemetry-Bridge.exe` into the SimHub folder, usually `C:\Program Files (x86)\SimHub`.
@@ -77,7 +80,8 @@ Open a profile's file below, then click **Download raw file** (the arrow at the 
 | **[Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile)** | Ambient lights › Color effects › **Import profile** | [Tutorial 4](docs/TUTORIAL.md#4-ambient-lights) |
 | **[Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile)** | ShakeIt Bass Shakers › Profiles manager › **Import profile** | [Tutorial 5](docs/TUTORIAL.md#5-bass-shakers-shakeit) |
 
-The same files are in the zip, under `profiles`. Every shaker effect starts **off**: switch them on one at a time.
+The same files are in the zip, under `profiles`. Every shaker effect starts **off**.
+**The bass shakers do not play yet**: SimHub plays them only while it sees a game running, and it does not know Star Citizen.
 Lights stay off without a game until you click **Force enable** on SimHub's Ambient lights page.
 
 ![Missile warning, hit, hull failing and ship destroyed](docs/images/hud-warnings.jpg)
@@ -102,14 +106,15 @@ what to do when something stays amber, and ends with a [troubleshooting table](d
 
 ## Build your own
 
-The plugin publishes 194 values, named `SCTelemetry.<path>`, to use in your own dashboards and effects. The
+The plugin publishes 206 values, named `SCTelemetry.<path>`: 194 from the game and the bridge, and 12 of its own,
+to use in your own dashboards and effects. The
 [property list](docs/PROPERTIES.md) has them all, and the plugin's **Build your own** tab explains the main families.
 
 ![The Build your own tab](docs/images/page-features.jpg)
 
 ## Privacy
 
-Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. A recording stays in your Documents folder until you share it, and leaves out your in-game name and server. The passphrase is never logged. It is saved only in Windows Credential Manager, encrypted for your Windows account; **Change passphrase** replaces it, and `SC-Telemetry-Bridge.exe --forget` removes it. The window's own settings file, `%APPDATA%\SC Telemetry for SimHub\bridge-settings.json`, holds only the close choice. Questions about privacy: [Issues](../../issues).
+Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. A recording stays in your Documents folder until you share it, and leaves out your in-game name, server, aUEC balance, crime stat, location, quantum destination, tracked contract and the game's clock. The passphrase is never logged. The bridge presents it to whatever program listens on the game's telemetry port (127.0.0.1:2942), as the game's own service expects; it cannot check that this program is the game. It is saved only in Windows Credential Manager, encrypted for your Windows account; **Change passphrase** replaces it, and `SC-Telemetry-Bridge.exe --forget` removes it. The window's own settings file, `%APPDATA%\SC Telemetry for SimHub\bridge-settings.json`, holds only the close choice. Questions about privacy: [Issues](../../issues).
 
 ## What is in this repo
 

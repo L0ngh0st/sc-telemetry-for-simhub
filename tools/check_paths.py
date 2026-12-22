@@ -1,7 +1,9 @@
 """check_paths.py - checks that every path the bridge sends has a SimHub property in Fields.g.cs.
 
-Flattens the bridge's JSON exactly as the plugin does (Frame in Receiver.cs) and reports any path
-with no matching property, and any generated property the sample frames never fill.
+Flattens the bridge's JSON exactly as the plugin does (Frame in Frame.cs) and reports any path
+with no matching property, and any generated property the sample frames never fill. Also checks that every
+key in the demo's hand-written JSON (DemoFrame in Demo.cs) is a segment of a real property path, that
+derive() makes exactly the values in gen_fields.DERIVED, and that the plugin's MaxItems (Frame.cs) equals gen_fields.MAX_ITEMS.
 Uses the scripted frames from bridge/test_bridge.py, so no game is needed.
 
 Run:  python tools/check_paths.py
@@ -18,9 +20,18 @@ sys.path.insert(0, os.path.join(ROOT, "bridge", "gen"))
 
 import sc_official_bridge as bridge  # noqa: E402
 from test_bridge import scripted_frames  # noqa: E402
+from gen_fields import DERIVED, MAX_ITEMS  # noqa: E402
 
-MAX_ITEMS = 8
+FRAME_CS = os.path.join(HERE, "..", "plugin", "Frame.cs")
 FIELDS_CS = os.path.join(HERE, "..", "plugin", "Fields.g.cs")
+DEMO_CS = os.path.join(HERE, "..", "plugin", "Demo.cs")
+
+
+def demo_keys():
+    """The keys of the demo's JSON: written as \\"name\\": between 'string json =' and 'return json;' in Demo.cs."""
+    text = open(DEMO_CS, encoding="utf-8").read()
+    block = text.split("string json =")[1].split("return json;")[0]
+    return set(re.findall(r'\\"([A-Za-z_][A-Za-z0-9_]*)\\":', block))
 
 
 def load_fields():
@@ -33,7 +44,7 @@ def load_fields():
 
 
 def flatten(prefix, value, into):
-    """Same rules as Frame in plugin/Receiver.cs."""
+    """Same rules as Frame in plugin/Frame.cs."""
     if isinstance(value, dict):
         for k, v in value.items():
             flatten(k if prefix == "" else prefix + "." + k, v, into)
@@ -61,12 +72,37 @@ def main():
             seen.add(path)
             if path not in generated:
                 problems.append(path)
-    # Derived block is added by the bridge, not by the proto; it is in the generator too.
+    # The derived block: the keys derive() makes must be the generator's DERIVED list, both ways.
+    made = set(bridge.derive(bridge.frame_to_dict(scripted_frames()[0]), None, 0.40)["derived"])
+    listed = {name[len("derived."):] for name, _ in DERIVED}
+    if made != listed:
+        print("derive() and gen_fields.DERIVED differ: only in derive(): %s; only in DERIVED: %s"
+              % (sorted(made - listed) or "none", sorted(listed - made) or "none"))
+        return 1
+    print("derive() makes exactly the DERIVED values: OK")
+    # The plugin keeps as many list items as the generator lists properties for.
+    found = re.search(r"MaxItems = (\d+)", open(FRAME_CS, encoding="utf-8").read())
+    if not found or int(found.group(1)) != MAX_ITEMS:
+        print("Frame.cs MaxItems is %s, gen_fields.MAX_ITEMS is %d" % (found and found.group(1), MAX_ITEMS))
+        return 1
+    print("Frame.cs MaxItems = gen_fields.MAX_ITEMS = %d: OK" % MAX_ITEMS)
+    # The demo's hull-low limit is the bridge's default.
+    found = re.search(r"const double HullLow = ([0-9.]+);", open(DEMO_CS, encoding="utf-8").read())
+    if not found or float(found.group(1)) != bridge.HULL_LOW:
+        print("Demo.cs HullLow is %s, sc_official_bridge.HULL_LOW is %s" % (found and found.group(1), bridge.HULL_LOW))
+        return 1
+    print("demo HullLow = bridge HULL_LOW = %s: OK" % bridge.HULL_LOW)
     print("generated properties: %d (numbers %d, strings %d)" % (len(generated), len(numbers), len(strings)))
     print("paths sent by the bridge in the sample frames: %d" % len(seen))
     if problems:
         print("MISSING properties for: " + ", ".join(sorted(set(problems))))
         return 1
+    segments = {part for path in generated for part in path.split(".")}
+    unknown = sorted(demo_keys() - segments)
+    if unknown:
+        print("the demo sends keys no property has: " + ", ".join(unknown))
+        return 1
+    print("every key the demo sends is part of a property path: OK")
     print("every path the bridge sent has a property: OK")
     unfilled = sorted(generated - seen)
     print("generated but not filled by the sample frames: %d (mostly sub-frames the samples do not carry)" % len(unfilled))

@@ -4,6 +4,7 @@ dist/
 __pycache__/
 *.pyc
 .venv/
+.venv-build/
 .vs/
 .vscode/
 .env

@@ -3,8 +3,6 @@
 Run:  python bridge/test_bridge.py
 No game, no SimHub, no motion hardware: a scripted gRPC server stands in for the game.
 """
-import contextlib
-import io
 import json
 import os
 import socket
@@ -24,6 +22,7 @@ sys.path.insert(0, os.path.join(HERE, "gen"))
 import sc_official_bridge as bridge  # noqa: E402
 import passphrase_store  # noqa: E402
 import bridge_app  # noqa: E402
+import bridge_session  # noqa: E402
 import recording  # noqa: E402
 from sc.game.telemetry.v1 import api_pb2, api_pb2_grpc, types_pb2  # noqa: E402
 
@@ -166,7 +165,7 @@ class BridgeTests(unittest.TestCase):
 
 
 class FakeStore:
-    """Stands in for Windows Credential Manager."""
+    """Stands in for Windows Credential Manager (the window's refusal tests use it)."""
     def __init__(self, saved=None):
         self.saved = saved
         self.writes = 0
@@ -182,64 +181,6 @@ class FakeStore:
         had = self.saved is not None
         self.saved = None
         return had
-
-
-class PassphraseTests(unittest.TestCase):
-    """How the bridge gets the passphrase. The game is replaced by a function that accepts only PASS."""
-
-    def start(self, store, answers, interactive=True, env=None):
-        asked = []
-        used = []
-
-        def ask():
-            asked.append(1)
-            return answers.pop(0) if answers else ""
-
-        def runner(passphrase, *args, **kwargs):
-            used.append(passphrase)
-            return 0 if passphrase == PASS else 2
-
-        quiet = io.StringIO()
-        with contextlib.redirect_stdout(quiet):
-            code = bridge.main([], env=env or {}, store=store, ask=ask, runner=runner, interactive=interactive)
-        self.assertNotIn(PASS, quiet.getvalue(), "the passphrase must never be printed")
-        return code, len(asked), used
-
-    def test_first_start_asks_once_and_saves(self):
-        store = FakeStore()
-        code, asked, used = self.start(store, [PASS])
-        self.assertEqual((code, asked, used, store.saved), (0, 1, [PASS], PASS))
-
-    def test_next_start_does_not_ask(self):
-        store = FakeStore(PASS)
-        code, asked, used = self.start(store, [])
-        self.assertEqual((code, asked, store.writes), (0, 0, 0))
-
-    def test_regenerated_passphrase_asks_again_and_replaces_it(self):
-        store = FakeStore("old-one")
-        code, asked, used = self.start(store, [PASS])
-        self.assertEqual((code, asked, used, store.saved), (0, 1, ["old-one", PASS], PASS))
-
-    def test_refused_without_a_window_stops_and_forgets(self):
-        store = FakeStore("old-one")
-        code, asked, used = self.start(store, [], interactive=False)
-        self.assertEqual((code, asked, store.saved), (2, 0, None))
-
-    def test_environment_wins_and_saves_nothing(self):
-        store = FakeStore()
-        code, asked, used = self.start(store, [], env={"SC_TELEMETRY_PASSPHRASE": PASS})
-        self.assertEqual((code, asked, store.saved), (0, 0, None))
-
-    def test_empty_answer_stops(self):
-        store = FakeStore()
-        code, asked, used = self.start(store, [""])
-        self.assertEqual((code, used, store.saved), (1, [], None))
-
-    def test_forget(self):
-        store = FakeStore(PASS)
-        with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(bridge.main(["--forget"], env={}, store=store), 0)
-        self.assertIsNone(store.saved)
 
 
 class StatusTests(unittest.TestCase):
@@ -299,11 +240,142 @@ class StatusTests(unittest.TestCase):
         self.assertEqual(result.get("code"), 0)
 
 
+class CountedStop:
+    """Stands in for Control.stop: records each wait, and says stop after a number of them."""
+    def __init__(self, waits_before_stop):
+        self.limit = waits_before_stop
+        self.waits = []
+
+    def is_set(self):
+        return len(self.waits) >= self.limit
+
+    def set(self):
+        self.limit = 0
+
+    def wait(self, seconds):
+        self.waits.append(seconds)
+
+
+class ScriptedGame(api_pb2_grpc.GameTelemetryServiceServicer):
+    """A game that sends the frames it is given, then ends the stream."""
+    def __init__(self, frames):
+        self.frames = frames
+
+    def TelemetryStream(self, request, context):
+        for frame in self.frames:
+            yield frame
+
+
+class OddValueTests(unittest.TestCase):
+    """Values the schema allows but the effects cannot use."""
+
+    def test_a_nan_hull_does_not_stop_the_bridge(self):
+        odd, calm = api_pb2.TelemetryStreamResponse(), api_pb2.TelemetryStreamResponse()
+        odd.vehicle.state.health = float("nan")
+        odd.vehicle.state.shields.level = float("inf")
+        calm.vehicle.state.health = 0.5
+        calm.vehicle.state.shields.level = 1.0
+        server = grpc.server(futures.ThreadPoolExecutor(max_workers=2))
+        api_pb2_grpc.add_GameTelemetryServiceServicer_to_server(ScriptedGame([odd, calm]), server)
+        port = server.add_insecure_port("127.0.0.1:0")
+        server.start()
+        rx, udp_port = free_udp_socket()
+        try:
+            code = bridge.run(PASS, port, udp_port, 0.40, log=lambda s: None, max_frames=2)
+            frames = [json.loads(rx.recvfrom(65535)[0]) for _ in range(2)]
+        finally:
+            rx.close()
+            server.stop(0)
+        self.assertEqual(code, 0)
+        self.assertIsNone(frames[0]["derived"]["hull_ratio"])
+        self.assertEqual(frames[1]["derived"]["hull_ratio"], 0.5)
+        self.assertFalse(frames[1]["derived"]["hit_hull"])
+
+
+class UnusablePassphraseTests(unittest.TestCase):
+    def test_non_ascii_or_control_character_is_refused_quietly(self):
+        for value in ("p\u00e9", "line\nbreak"):
+            lines, seen = [], []
+            code = bridge.run(value, 1, 1, 0.40, log=lines.append, status=lambda n, v: seen.append((n, v)))
+            self.assertEqual(code, 2)
+            self.assertIn(("passphrase", "refused"), seen)
+            self.assertFalse([line for line in lines if value in line], "the value is never logged")
+
+
+class CancelledError(grpc.RpcError):
+    def code(self):
+        return grpc.StatusCode.CANCELLED
+
+
+class OpeningStream:
+    """A stream that is still opening: it ends with CANCELLED only if cancelled, else it gives nothing."""
+    def __init__(self):
+        self.cancelled = False
+
+    def cancel(self):
+        self.cancelled = True
+
+    def __iter__(self):
+        if self.cancelled:
+            raise CancelledError()
+        return iter([])
+
+
+class CancelRaceTests(unittest.TestCase):
+    def test_cancel_while_the_stream_opens_still_cancels_it(self):
+        control = bridge.Control()
+        stream = OpeningStream()
+
+        class Stub:
+            def __init__(self, channel):
+                pass
+
+            def TelemetryStream(self, request, metadata=None):
+                control.cancel()  # the window stops the bridge right now, before control.stream is set
+                return stream
+
+        real = bridge.api_pb2_grpc.GameTelemetryServiceStub
+        bridge.api_pb2_grpc.GameTelemetryServiceStub = Stub
+        rx, udp_port = free_udp_socket()
+        try:
+            code = bridge.run(PASS, 1, udp_port, 0.40, log=lambda s: None, control=control)
+        finally:
+            bridge.api_pb2_grpc.GameTelemetryServiceStub = real
+            rx.close()
+        self.assertTrue(stream.cancelled)
+        self.assertEqual(code, 0)
+
+
+class RetryTests(unittest.TestCase):
+    """How long the bridge waits between two tries."""
+
+    def run_with(self, grpc_port, waits):
+        rx, udp_port = free_udp_socket()
+        control = bridge.Control()
+        control.stop = CountedStop(waits)
+        bridge.run(PASS, grpc_port, udp_port, 0.40, log=lambda s: None, control=control)
+        rx.close()
+        return control.stop.waits
+
+    def test_waits_grow_while_the_game_is_away(self):
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            dead_port = s.getsockname()[1]
+        self.assertEqual(self.run_with(dead_port, 5), [1.0, 2.0, 4.0, 8.0, 10.0])
+
+    def test_a_stream_that_delivers_frames_waits_one_second(self):
+        server, port = start_fake_game()
+        try:
+            self.assertEqual(self.run_with(port, 3), [1.0, 1.0, 1.0])
+        finally:
+            server.stop(0)
+
+
 class WindowLogicTests(unittest.TestCase):
     """The window's four lines and its settings file, without opening a window."""
 
     def test_lines_follow_the_reports(self):
-        s = bridge_app.Status(61710)
+        s = bridge_session.Status(61710)
         self.assertEqual(s.lines(0)[0][1], "Not set: paste it below")
         s.passphrase = "saved"
         s.report("game", "connected", 0)
@@ -327,7 +399,6 @@ class WindowLogicTests(unittest.TestCase):
         self.assertEqual(bridge_app.load_settings(path)["close"], "tray")
 
 
-@unittest.skipUnless(passphrase_store.available(), "Windows Credential Manager is Windows only")
 class RecordingTests(unittest.TestCase):
     """A flight saved to a file the demo can replay, without what names the player."""
 
@@ -339,11 +410,19 @@ class RecordingTests(unittest.TestCase):
         self.server.stop(0)
 
     def test_scrub_leaves_out_the_player_and_server(self):
-        frame = {"actor": {"state": {"player_name": "Someone", "seat_name": "Pilot"}},
-                 "game": {"debug": {"shard_id": "x"}, "version": "4"}}
+        frame = {"actor": {"state": {"player_name": "Someone", "seat_name": "Pilot", "uec_balance": "123456",
+                                     "crime_stat": 2, "location": {"jurisdiction": {"display_name": "Stanton"}},
+                                     "tracked_contract": {"details": {"title": "Deliver"}}}},
+                 "vehicle": {"state": {"quantum_travel": {"state": "QUANTUM_TRAVEL_STATE_TRAVELING", "destination": {
+                     "id": "x", "display_name": "Orison"}}}},
+                 "game": {"debug": {"shard_id": "x"}, "version": "4"},
+                 "header": {"sequence": "7", "game_time_unix_ms": "1766000000000"}}
+        before = json.dumps(frame, sort_keys=True)
         clean = recording.scrub(frame)
-        self.assertEqual(clean, {"actor": {"state": {"seat_name": "Pilot"}}, "game": {"version": "4"}})
-        self.assertEqual(frame["actor"]["state"]["player_name"], "Someone", "the frame sent to SimHub is untouched")
+        self.assertEqual(clean, {"actor": {"state": {"seat_name": "Pilot"}}, "game": {"version": "4"},
+                                 "vehicle": {"state": {"quantum_travel": {"state": "QUANTUM_TRAVEL_STATE_TRAVELING"}}},
+                                 "header": {"sequence": "7"}})
+        self.assertEqual(json.dumps(frame, sort_keys=True), before, "the frame sent to SimHub is untouched")
 
     def test_bridge_frames_are_recorded_and_read_back(self):
         rx, udp_port = free_udp_socket()
@@ -369,6 +448,148 @@ class RecordingTests(unittest.TestCase):
         self.assertEqual(recording.Recorder(self.folder).stop(), (None, 0))
 
 
+class BrokenFile:
+    """A recording file on a disk that fails: every write and close raises."""
+    def write(self, text):
+        raise OSError(28, "No space left on device")
+
+    def close(self):
+        raise OSError(5, "Input/output error")
+
+
+class FailureTests(unittest.TestCase):
+    """An error outside gRPC must not silently stop the bridge or the window."""
+
+    def setUp(self):
+        self.server, self.grpc_port = start_fake_game()
+        self.folder = tempfile.mkdtemp()
+
+    def tearDown(self):
+        self.server.stop(0)
+
+    def test_a_failing_recording_does_not_stop_the_frames(self):
+        rx, udp_port = free_udp_socket()
+        recorder = recording.Recorder(self.folder)
+        recorder.start()
+        recorder.file.close()
+        recorder.file = BrokenFile()
+        control = bridge.Control()
+        control.recorder = recorder
+        code = bridge.run(PASS, self.grpc_port, udp_port, 0.40, log=lambda s: None, max_frames=3, control=control)
+        received = [rx.recvfrom(65535) for _ in range(3)]
+        rx.close()
+        self.assertEqual((code, len(received)), (0, 3))
+        self.assertFalse(recorder.recording)
+        self.assertIn("Recording stopped", recorder.take_error())
+        self.assertIsNone(recorder.take_error(), "the error is told once")
+
+    def test_stop_never_raises_when_close_fails(self):
+        recorder = recording.Recorder(self.folder)
+        recorder.start()
+        recorder.file.close()
+        recorder.file = BrokenFile()
+        path, frames = recorder.stop()
+        self.assertFalse(recorder.recording)
+        self.assertIsNotNone(recorder.take_error())
+
+    def test_a_runner_that_raises_still_ends(self):
+        def runner(*args, **kwargs):
+            raise ValueError("Bearer " + PASS)
+
+        session = bridge_session.BridgeSession(FakeStore(PASS), {}, runner)
+        session.begin()
+        session.worker.join(5)
+        events = drain(session)
+        self.assertEqual(events[-1], ("ended", (session.control, 1)))
+        self.assertNotIn(PASS, repr(events), "the error message is never logged")
+
+
+def drain(session):
+    """Everything the bridge thread reported, in order."""
+    events = []
+    while not session.events.empty():
+        events.append(session.events.get())
+    return events
+
+
+class BridgeSessionTests(unittest.TestCase):
+    """What the window decides, without a window: which passphrase, and what a refusal forgets."""
+
+    def refuse(self, store, env):
+        """Runs a bridge the game refuses; returns what the window is asked to show."""
+        session = bridge_session.BridgeSession(store, env, lambda *a, **k: 2)
+        self.assertFalse(session.begin())
+        session.worker.join(5)
+        messages = [session.handle(kind, value, 0) for kind, value in drain(session)]
+        return [m for m in messages if m]
+
+    def test_refused_environment_passphrase_keeps_the_saved_one(self):
+        store = FakeStore("good")
+        asked = self.refuse(store, {"SC_TELEMETRY_PASSPHRASE": "bad"})
+        self.assertEqual(store.saved, "good")
+        self.assertNotIn("saved", asked[0])
+
+    def test_refused_saved_passphrase_is_forgotten(self):
+        store = FakeStore("good")
+        asked = self.refuse(store, {})
+        self.assertIsNone(store.saved)
+        self.assertIn("saved", asked[0])
+
+    def test_no_passphrase_asks(self):
+        session = bridge_session.BridgeSession(FakeStore(None), {}, lambda *a, **k: 0)
+        self.assertTrue(session.begin())
+        self.assertIsNone(session.worker)
+
+    def test_a_typed_passphrase_is_saved_then_used(self):
+        used = []
+        store = FakeStore(None)
+        session = bridge_session.BridgeSession(store, {}, lambda passphrase, *a, **k: used.append(passphrase) or 0)
+        self.assertEqual(session.use_passphrase("  "), "Paste the passphrase first.")
+        self.assertIsNone(session.use_passphrase(" typed "))
+        session.worker.join(5)
+        self.assertEqual((store.saved, used, session.status.passphrase), ("typed", ["typed"], "saved"))
+
+    def test_a_typed_passphrase_that_could_not_be_saved_keeps_the_older_one(self):
+        store = FakeStore("good")
+
+        def full(value):
+            raise OSError("no room")
+        store.write = full
+        session = bridge_session.BridgeSession(store, {}, lambda *a, **k: 2)
+        session.use_passphrase("typed")
+        self.assertEqual(session.status.passphrase, "given")
+        session.worker.join(5)
+        messages = [m for m in (session.handle(kind, value, 0) for kind, value in drain(session)) if m]
+        self.assertEqual(store.saved, "good")
+        self.assertNotIn("saved", messages[0])
+
+    def test_an_unusable_paste_replaces_nothing(self):
+        store = FakeStore("good")
+        session = bridge_session.BridgeSession(store, {}, lambda *a, **k: 0)
+        for value in ("p\u00e9", "line\nbreak"):
+            message = session.use_passphrase(value)
+            self.assertIn("accent", message)
+            self.assertNotIn(value, message)
+        self.assertEqual((store.saved, session.worker), ("good", None))
+
+    def test_a_late_end_from_an_older_bridge_is_ignored(self):
+        session = bridge_session.BridgeSession(FakeStore("good"), {}, lambda *a, **k: 2)
+        session.begin()
+        session.worker.join(5)
+        old = drain(session)[-1][1][0]
+        session.control = object()   # a newer bridge
+        self.assertIsNone(session.handle("ended", (old, 2), 0))
+        self.assertEqual(session.status.passphrase, "saved")
+
+    def test_the_session_needs_no_window(self):
+        # A fresh Python: importing the session must not load tkinter.
+        import subprocess
+        check = "import sys; sys.path.insert(0, %r); import bridge_session; print('tkinter' in sys.modules)" % HERE
+        self.assertEqual(subprocess.run([sys.executable, "-c", check], capture_output=True, text=True).stdout.strip(),
+                         "False")
+
+
+@unittest.skipUnless(passphrase_store.available(), "Windows Credential Manager is Windows only")
 class CredentialManagerTests(unittest.TestCase):
     """The real Windows store, under a test name so a saved passphrase is never touched."""
     TARGET = "SC Telemetry for SimHub/test entry, safe to delete"
