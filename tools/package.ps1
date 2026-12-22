@@ -11,6 +11,11 @@ $version = [regex]::Match((Get-Content "$root/plugin/SCTelemetry.cs" -Raw), 'Ver
 $projectVersion = ([xml](Get-Content "$root/plugin/SCTelemetry.csproj")).Project.PropertyGroup.Version
 if ($version -ne $projectVersion) { throw "Version mismatch: SCTelemetry.cs $version, csproj $projectVersion" }
 
+# The zip copies docs, profiles and bridge whole: stop if they hold a file git does not track (a .env, a test
+# recording), so nothing private is published by mistake. Python's caches are removed from the zip below.
+$stray = git -C $root status --porcelain --ignored -- docs profiles bridge | Where-Object { $_ -notmatch '__pycache__' }
+if ($stray) { throw "Files git does not track would go into the zip. Remove or commit them first:`n$($stray -join "`n")" }
+
 dotnet build "$root/plugin/SCTelemetry.csproj" -c Release --no-incremental "-p:SimHubDir=$SimHubDir"
 if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
 & "$PSScriptRoot/build_bridge.ps1" -Python $Python
