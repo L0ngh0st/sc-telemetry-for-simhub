@@ -12,6 +12,11 @@ import that profile again from the new zip.
 the HUD (`.simhubdash`) and the ShakeIt profile (`.siprofile`) again. The lights profile did not change.
 Importing the ShakeIt profile again sets every effect back to off: note your switches and levels first.
 
+### Known limit
+
+- **The bass shakers do not play yet, in the demo or in the game.** SimHub plays them only while it sees a game running,
+  and it does not know Star Citizen. The shaker changes below are in the profile, but stay silent until that is solved.
+
 ### Removed
 
 - **The ShakeIt installer script (`Install-ScProfiles.cmd`) is gone.** It could garble accented profile names in

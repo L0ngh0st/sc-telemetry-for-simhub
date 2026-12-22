@@ -167,6 +167,10 @@ The scripts are in `profiles/ambient-lights/src`, one commented file per effect.
 
 ## 5. Bass shakers (ShakeIt)
 
+**The bass shakers do not play yet, in the demo or in the game.** SimHub plays bass shaker effects only while it sees
+a game running, and it does not know Star Citizen: the bottom of its window stays on *Waiting for data*. SimHub has no
+switch for this on bass shakers. A later version is meant to fix it. You can import the profile now; it stays silent.
+
 The profile holds fourteen effects in three groups: Movements, Fights feedback, Ship alerts.
 **Every effect starts off, at low gain.** The levels are not yet checked against live flight data.
 
