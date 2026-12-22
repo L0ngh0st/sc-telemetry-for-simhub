@@ -1,6 +1,6 @@
 # Motion sources: every telemetry field that could drive motion
 
-Source: the SDK 5.0.4 schema (`sc/game/telemetry/v1/types.proto`) and `docs/PROPERTIES.md`. Every field below is already published by the plugin as `SCTelemetry.<path>`, so none needs new code. Status is what is known **today**: nothing is verified against live flight data yet.
+Source: the SDK 5.0.4 schema (`sc/game/telemetry/v1/types.proto`) and `docs/PROPERTIES.md`. Every field below is already published by the plugin as `SCTelemetry.<path>`, so none needs new code, except the one row marked **not published**. Status is what is known **today**: nothing is verified against live flight data yet.
 
 Kinds:
 - **Continuous**: a level that changes smoothly (for example speed). Good for "more = stronger".
@@ -61,7 +61,7 @@ Kinds:
 | Property | Kind | Motion idea |
 |---|---|---|
 | `weapons.*` (ready to fire, powered) | State | Ready cue, not a motion source by itself |
-| `weapons.countermeasures.amount` | Continuous | Countermeasure use, cue only |
+| `weapons.countermeasures.amount` | Continuous | Countermeasure use, cue only. **Not published**: countermeasures is a list of messages, so only `weapons.countermeasures.count` (how many kinds, not how many left) reaches SimHub |
 | `turret.*` | State | Gunner or turret cue, to test |
 
 ## 5. The player character (on foot or in an EVA suit)
