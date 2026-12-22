@@ -472,11 +472,16 @@ class RecordingTests(unittest.TestCase):
         self.server.stop(0)
 
     def test_scrub_leaves_out_the_player_and_server(self):
-        frame = {"actor": {"state": {"player_name": "Someone", "seat_name": "Pilot"}},
-                 "game": {"debug": {"shard_id": "x"}, "version": "4"}}
+        frame = {"actor": {"state": {"player_name": "Someone", "seat_name": "Pilot", "uec_balance": "123456",
+                                     "crime_stat": 2, "location": {"jurisdiction": {"display_name": "Stanton"}},
+                                     "tracked_contract": {"details": {"title": "Deliver"}}}},
+                 "game": {"debug": {"shard_id": "x"}, "version": "4"},
+                 "header": {"sequence": "7", "game_time_unix_ms": "1766000000000"}}
+        before = json.dumps(frame, sort_keys=True)
         clean = recording.scrub(frame)
-        self.assertEqual(clean, {"actor": {"state": {"seat_name": "Pilot"}}, "game": {"version": "4"}})
-        self.assertEqual(frame["actor"]["state"]["player_name"], "Someone", "the frame sent to SimHub is untouched")
+        self.assertEqual(clean, {"actor": {"state": {"seat_name": "Pilot"}}, "game": {"version": "4"},
+                                 "header": {"sequence": "7"}})
+        self.assertEqual(json.dumps(frame, sort_keys=True), before, "the frame sent to SimHub is untouched")
 
     def test_bridge_frames_are_recorded_and_read_back(self):
         rx, udp_port = free_udp_socket()

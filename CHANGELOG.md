@@ -12,6 +12,11 @@ import that profile again from the new zip.
 - **The ShakeIt installer script (`Install-ScProfiles.cmd`) is gone.** It could garble accented profile names in
   SimHub's settings. Use SimHub's own Profiles manager > Import profile with the `.siprofile`, as the tutorial shows.
 
+### Changed
+
+- **Recordings keep less about you.** Besides your in-game name and server, they now leave out your aUEC balance,
+  crime stat, location, tracked contract and the game's clock, so you can attach them to a public report.
+
 ### Fixed
 
 - **Speed rumble, G-load and Boost push stop when the feed stops.** They could keep shaking at the last value

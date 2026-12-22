@@ -2,7 +2,7 @@
 
 One file per recording, in Documents/SC Telemetry recordings, named flight-<date>-<time>.jsonl.gz.
 Each line is one frame: {"t": seconds since the recording started, "frame": the JSON sent to SimHub}.
-Recordings are made to be shared by testers, so what names the player or their server is left out.
+Recordings are made to be shared by testers, so what says who the player is, where, and how rich is left out.
 """
 import copy
 import datetime
@@ -12,8 +12,18 @@ import os
 import threading
 import time
 
-# Left out of every recording: the player's in-game name and the server they played on.
-LEFT_OUT = (("actor", "state", "player_name"), ("game", "debug"))
+# Left out of every recording, because testers attach it to public issues: the player's in-game name, the server
+# they played on, their money, crime stat, location, tracked contract, and the game's clock (each line has its own
+# time in "t"). A replay therefore shows no contract on the HUD.
+LEFT_OUT = (
+    ("actor", "state", "player_name"),
+    ("actor", "state", "uec_balance"),
+    ("actor", "state", "crime_stat"),
+    ("actor", "state", "location"),
+    ("actor", "state", "tracked_contract"),
+    ("game", "debug"),
+    ("header", "game_time_unix_ms"),
+)
 
 
 def default_folder():
@@ -21,7 +31,7 @@ def default_folder():
 
 
 def scrub(frame):
-    """A copy of the frame without what names the player or their server."""
+    """A copy of the frame without the fields in LEFT_OUT. The frame itself is not changed."""
     clean = copy.deepcopy(frame)
     for path in LEFT_OUT:
         node = clean

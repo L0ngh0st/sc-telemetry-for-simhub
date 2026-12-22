@@ -21,8 +21,9 @@ telemetry service  --gRPC-->  sc_official_bridge.py  --UDP JSON-->  SimHub plugi
   `...Quit` stops it cleanly. `--tray` starts it hidden unless it needs the passphrase. `SC_BRIDGE_NAME` gives a
   test copy its own mutex and events.
 - **Recording** (`bridge/recording.py`): the window's **Record** button hands `Control.recorder` every frame sent,
-  written as gzip JSON Lines, `{"t": seconds, "frame": ...}`, with `actor.state.player_name` and `game.debug` left
-  out so testers can share the file. `SC_RECORDINGS_DIR` moves the folder (tests). Replay in the demo is next (#1).
+  written as gzip JSON Lines, `{"t": seconds, "frame": ...}`. `recording.LEFT_OUT` drops the player's name, server,
+  aUEC balance, crime stat, location, tracked contract and `header.game_time_unix_ms`, so testers can share the file;
+  a replay shows no contract on the HUD. `SC_RECORDINGS_DIR` moves the folder (tests). Replay in the demo is next (#1).
 - **Bridge launcher** (`plugin/BridgeLauncher.cs`): the plugin starts `SC-Telemetry-Bridge.exe --tray` on `Init`
   (next to SimHub, or the path chosen on the Live status tab) and, on `End`, stops only a bridge it started: the
   Quit event first, the whole process tree after three seconds. Setting `Bridge` holds the switch and the path,

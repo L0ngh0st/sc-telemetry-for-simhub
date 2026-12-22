@@ -222,7 +222,8 @@ it never shows the passphrase.
 
 **Record** saves your flight to `Documents\SC Telemetry recordings`, one `flight-<date>-<time>.jsonl.gz` file per
 recording, until you click **Stop recording**. Testers: attach the file to your report, it turns your flight into a
-repeatable test. A recording leaves out your in-game name and the server you played on.
+repeatable test. A recording leaves out your in-game name, the server you played on, your aUEC balance, crime stat, location,
+tracked contract and the game's clock. It keeps your ship, its systems and what happened to it.
 
 If the game refuses the passphrase (`UNAUTHENTICATED`), usually because **Regenerate** was clicked in the
 options, the bridge forgets the saved one, opens its window and asks for the new one. **Change passphrase**

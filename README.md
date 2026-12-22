@@ -109,7 +109,7 @@ The plugin publishes 194 values, named `SCTelemetry.<path>`, to use in your own 
 
 ## Privacy
 
-Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. A recording stays in your Documents folder until you share it, and leaves out your in-game name and server. The passphrase is never logged. It is saved only in Windows Credential Manager, encrypted for your Windows account; **Change passphrase** replaces it, and `SC-Telemetry-Bridge.exe --forget` removes it. The window's own settings file, `%APPDATA%\SC Telemetry for SimHub\bridge-settings.json`, holds only the close choice. Questions about privacy: [Issues](../../issues).
+Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. A recording stays in your Documents folder until you share it, and leaves out your in-game name, server, aUEC balance, crime stat, location, tracked contract and the game's clock. The passphrase is never logged. It is saved only in Windows Credential Manager, encrypted for your Windows account; **Change passphrase** replaces it, and `SC-Telemetry-Bridge.exe --forget` removes it. The window's own settings file, `%APPDATA%\SC Telemetry for SimHub\bridge-settings.json`, holds only the close choice. Questions about privacy: [Issues](../../issues).
 
 ## What is in this repo
 
