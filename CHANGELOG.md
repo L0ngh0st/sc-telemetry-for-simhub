@@ -24,7 +24,8 @@ import that profile again from the new zip.
   the ship explodes. The demo now sends hits, downed and dead on one frame, like the game. Import the ShakeIt
   profile (`.siprofile`) again.
 - **The demo's Ship destruction stage turns on the hit warning, as the game would.** The HIT tiles, the hit light, the
-  HUD alert and the Hit warning shaker now agree. The demo also fills `SCTelemetry.header.game_time_unix_ms`.
+  HUD alert and the Hit warning shaker now agree, and the falling hull plays Hull hit.
+  The demo also fills `SCTelemetry.header.game_time_unix_ms`.
 
 - **The HUD turns red exactly when HULL LOW shows.** Both follow the bridge's hull-low limit, `SC_HULL_LOW` included.
   Import the HUD (`.simhubdash`) again.

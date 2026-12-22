@@ -134,7 +134,7 @@ namespace StarCitizenTelemetry
             "HUD: the shield falls to 15 percent. Shakers: Shield drop grows as the shield falls.",
             "HUD: hull at 30 percent, and the whole HUD turns red. Shakers: Hull low pulse, steady.",
             "HUD: the hit warning flashes and the hull runs to 0, then the ship explodes. Strip: red for the hit warning, then one " +
-                "white flash, a fireball, then dark. Shakers: Stick shaker at full, and Hit warning.",
+                "white flash, a fireball, then dark. Shakers: Stick shaker at full, Hull hit twice a second, and Hit warning.",
             "Downed, then dead at 3.5 s: the explosion plays again. Shakers: Downed, a short jolt, then Dead, fading over 4 s."
         };
 
@@ -149,7 +149,7 @@ namespace StarCitizenTelemetry
             "gunfire bursts at 0.6",
             "shield 0.5 down to 0.15",
             "hull 0.3, hull-low on",
-            "hull 0.3 down to 0 in 4 s, hit warning on, stick shaker 1.0, then the explosion",
+            "hull 0.3 down to 0 in 4 s, hull hit on every frame of it, hit warning on, stick shaker 1.0, then the explosion",
             "downed at 0 s, dead at 3.5 s, one frame each: the explosion runs 0 to 1 in 4 s"
         };
 
@@ -231,6 +231,8 @@ namespace StarCitizenTelemetry
                     f.Speed = 200 * (1 - u / StageSeconds);
                     f.Shield = 0;
                     f.Hull = Math.Max(0, 0.3 * (1 - u / 4.0));   // zero at 4 s: the explosion starts
+                    // The hull lost since the frame before, as the bridge works it out: a hull hit, not a shield hit.
+                    f.HitHull = Math.Max(0, 0.3 * (1 - Math.Max(0, before) / 4.0)) - f.Hull;
                     f.Shaker = 1.0;
                     f.Annunciator = "ANNUNCIATOR_STATE_MAJOR_FLASHING";
                     break;

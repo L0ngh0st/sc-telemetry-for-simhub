@@ -41,5 +41,20 @@ namespace StarCitizenTelemetry.Tests
             Assert.Contains("_MAJOR_", f.Annunciator);
             Assert.True(f.HitActive);
         }
+
+        [Fact]
+        public void Ship_destruction_is_a_hull_hit_never_a_shield_hit()
+        {
+            var effects = new Effects();
+            double before = -1.0;
+            for (double u = 0.01; u < DemoStages.StageSeconds; u += 0.05)
+            {
+                var frame = DemoStages.At(8, u, u, before);
+                effects.Update(Frame.Read(Encoding.UTF8.GetBytes(frame.ToJson(1))), u);
+                if (effects.Hit(u) > 0) Assert.True(effects.HitHull, "a shield hit at " + u + " s");
+                if (before >= 4.0) Assert.Equal(0.0, frame.HitHull);   // nothing left to lose
+                before = u;
+            }
+        }
     }
 }
