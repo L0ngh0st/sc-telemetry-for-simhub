@@ -749,7 +749,7 @@ namespace StarCitizenTelemetry
             "gunfire bursts at 0.6",
             "shield 0.5 down to 0.15",
             "hull 0.3, hull-low on",
-            "hull 0.3 down to 0 in 4 s, stick shaker 1.0, then the explosion",
+            "hull 0.3 down to 0 in 4 s, hit warning on, stick shaker 1.0, then the explosion",
             "downed at 0 s, dead at 2.5 s, one frame each: the explosion runs 0 to 1 in 4 s"
         };
 
@@ -787,7 +787,8 @@ namespace StarCitizenTelemetry
             "Shakers: Gunfire, in short bursts.",
             "HUD: the shield falls to 15 percent. Shakers: Shield drop grows as the shield falls.",
             "HUD: hull at 30 percent, and the whole HUD turns red. Shakers: Hull low pulse, steady.",
-            "HUD: the hull runs to 0, then the ship explodes. Strip: one white flash, a fireball, then dark. Shakers: Stick shaker at full.",
+            "HUD: the hit warning flashes and the hull runs to 0, then the ship explodes. Strip: red for the hit warning, then one " +
+                "white flash, a fireball, then dark. Shakers: Stick shaker at full, and Hit warning.",
             "Downed, then dead at 2.5 s. Shakers: Downed, a short jolt, then Dead, fading over 4 s."
         };
 
@@ -836,7 +837,7 @@ namespace StarCitizenTelemetry
             // Defaults: a healthy ship, at rest, no warnings.
             double speed = 0, gForce = 1.0, boostOut = 0, spool = 0, resX = 0, gunfire = 0, shaker = 0;
             double hull = 1.0, shield = 1.0, actorHealth = 100;
-            bool boostOn = false, missile = false, hit = false, hitActive = false, dead = false, downed = false;
+            bool boostOn = false, missile = false, hit = false, dead = false, downed = false;
             double hitShield = 0, hitHull = 0;
             string annunciator = "ANNUNCIATOR_STATE_NOMINAL";
             // Quantum drive: OFF on take-off, IDLE otherwise; stage 2 walks through every phase.
@@ -888,10 +889,9 @@ namespace StarCitizenTelemetry
                     // Each hit lasts one frame, as from the bridge; the plugin makes it last.
                     bool first = reached(0.0), second = reached(2.0);
                     hit = first || second;
-                    hitActive = u < 4.0;
                     hitShield = first ? 0.5 : second ? 0.1 : 0;
                     hitHull = first ? 0.2 : 0;
-                    annunciator = hitActive ? "ANNUNCIATOR_STATE_MAJOR_FLASHING" : annunciator;
+                    if (u < 4.0) annunciator = "ANNUNCIATOR_STATE_MAJOR_FLASHING";
                     break;
                 case 5: // Hit given: gunfire bursts
                     speed = 250; shield = 0.5; hull = 0.8;
@@ -920,12 +920,14 @@ namespace StarCitizenTelemetry
                     dead = reached(2.5);
                     break;
             }
+            // The bridge's rule (sc_official_bridge.ACTIVE_ANNUNCIATOR_STATES): a minor or major hit light is an active warning.
+            bool hitActive = annunciator.Contains("_MINOR_") || annunciator.Contains("_MAJOR_");
             LastSpeed = speed; LastGForce = gForce; LastShield = shield; LastHull = hull;
             // Name the quantum sub-phase for the Demo page's quantum card ("" outside the jump).
             QuantumPhase = phase;
             bool hullLow = hull < 0.40 && hull > 0 || st == 8 || st == 9;
             string json = "{"
-                + "\"header\":{\"sequence\":\"" + (++sequence) + "\",\"game_time_ms\":\"0\"},"
+                + "\"header\":{\"sequence\":\"" + (++sequence) + "\",\"game_time_unix_ms\":\"0\"},"
                 + "\"game\":{\"state\":\"GAME_STATE_IN_GAME\",\"menu_open\":false},"
                 + "\"vehicle\":{\"state\":{\"name\":\"DEMO\",\"health\":" + N(hull)
                 + ",\"shields\":{\"level\":" + N(shield) + ",\"faces\":[" + N(st == 4 ? shield * 0.4 : shield) + "," + N(shield)

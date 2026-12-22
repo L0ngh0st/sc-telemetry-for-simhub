@@ -1,7 +1,8 @@
 """check_paths.py - checks that every path the bridge sends has a SimHub property in Fields.g.cs.
 
 Flattens the bridge's JSON exactly as the plugin does (Frame in Receiver.cs) and reports any path
-with no matching property, and any generated property the sample frames never fill.
+with no matching property, and any generated property the sample frames never fill. Also checks that every
+key in the demo's hand-written JSON (DemoSender in TelemetryPage.cs) is a segment of a real property path.
 Uses the scripted frames from bridge/test_bridge.py, so no game is needed.
 
 Run:  python tools/check_paths.py
@@ -21,6 +22,14 @@ from test_bridge import scripted_frames  # noqa: E402
 
 MAX_ITEMS = 8
 FIELDS_CS = os.path.join(HERE, "..", "plugin", "Fields.g.cs")
+PAGE_CS = os.path.join(HERE, "..", "plugin", "TelemetryPage.cs")
+
+
+def demo_keys():
+    """The keys of the demo's JSON: written as \\"name\\": between 'string json' and 'byte[] data'."""
+    text = open(PAGE_CS, encoding="utf-8").read()
+    block = text.split("string json =")[1].split("byte[] data")[0]
+    return set(re.findall(r'\\"([A-Za-z_][A-Za-z0-9_]*)\\":', block))
 
 
 def load_fields():
@@ -67,6 +76,12 @@ def main():
     if problems:
         print("MISSING properties for: " + ", ".join(sorted(set(problems))))
         return 1
+    segments = {part for path in generated for part in path.split(".")}
+    unknown = sorted(demo_keys() - segments)
+    if unknown:
+        print("the demo sends keys no property has: " + ", ".join(unknown))
+        return 1
+    print("every key the demo sends is part of a property path: OK")
     print("every path the bridge sent has a property: OK")
     unfilled = sorted(generated - seen)
     print("generated but not filled by the sample frames: %d (mostly sub-frames the samples do not carry)" % len(unfilled))

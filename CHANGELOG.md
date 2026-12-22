@@ -21,6 +21,8 @@ import that profile again from the new zip.
   short for a shaker. They now fade over 1.2 s (hits) and 4 s (Dead), whatever the damage size. Dead also plays when
   the ship explodes. The demo now sends hits, downed and dead on one frame, like the game. Import the ShakeIt
   profile (`.siprofile`) again.
+- **The demo's Ship destruction stage turns on the hit warning, as the game would.** The HIT tiles, the hit light, the
+  HUD alert and the Hit warning shaker now agree. The demo also fills `SCTelemetry.header.game_time_unix_ms`.
 
 ### Fixed
 
