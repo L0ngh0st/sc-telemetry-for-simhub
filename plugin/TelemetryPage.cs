@@ -586,7 +586,7 @@ namespace StarCitizenTelemetry
         {
             if (stageBorders == null) return;
             // Only count as running once real packets arrive, so the banner never shows before data.
-            bool running = demo != null && plugin.CurrentFeed != null && plugin.CurrentFeed.PacketsTotal - demoBase >= 10;
+            bool running = DemoArrives(plugin.CurrentFeed);
             for (int i = 0; i < stageBorders.Length; i++)
             {
                 bool on = i == current;
@@ -651,10 +651,22 @@ namespace StarCitizenTelemetry
             }
         }
 
+        /// The demo's data reaches SimHub: ten packets since it started. Banner, tile, header and status agree on it.
+        bool DemoArrives(Feed feed)
+        {
+            return demo != null && feed != null && feed.PacketsTotal - demoBase >= 10;
+        }
+
+        /// The demo runs but nothing of it arrived in three seconds.
+        bool DemoFailed(Feed feed)
+        {
+            return demo != null && !DemoArrives(feed) && (DateTime.UtcNow - demoStart).TotalSeconds > 3;
+        }
+
         void ShowDemo(Feed feed)
         {
             if (demo == null || feed == null) return;
-            if (feed.PacketsTotal - demoBase >= 10)
+            if (DemoArrives(feed))
             {
                 int st = demo.Stage;
                 string mode = demo.Hold >= 0 ? "Holding stage " + (st + 1) + " on repeat (test only). " : "Now stage " + (st + 1) + " of " + DemoSender.StageCount + ". ";
@@ -664,7 +676,7 @@ namespace StarCitizenTelemetry
                     demoStatus.Text += "\nLive game data is arriving too, and it mixes with the demo. Stop the demo while you play.";
                 UpdateStageCards(st);
             }
-            else if ((DateTime.UtcNow - demoStart).TotalSeconds > 3)
+            else if (DemoFailed(feed))
             {
                 demoStatus.Text = "Demo failed: no sample data arrived on 127.0.0.1:" + SCTelemetry.FeedPort +
                     ". Another program may use that port. Stop the demo and check the SimHub log.";
@@ -676,14 +688,14 @@ namespace StarCitizenTelemetry
             bool connected = feed != null && feed.Connected;
             string rate = feed == null ? "0" : Show(feed.PacketsPerSec, "0");
             // The demo only counts as running once its data arrives, as on the Demo tab.
-            bool demoArrives = demo != null && feed != null && feed.PacketsTotal - demoBase >= 10;
+            bool demoArrives = DemoArrives(feed);
             // While the demo runs, the values here are its samples, not the game's: say so.
             tileConn.Text = feed == null ? "Off" : demoArrives ? "Demo" : connected ? "Connected" : "Waiting";
             tilePps.Text = rate;
             tileHull.Text = feed == null ? "-" : Percent(feed.Number("derived.hull_ratio"));
             tileShield.Text = feed == null ? "-" : Percent(feed.Number("derived.shield_level"));
             headerStatus.Text = demoArrives ? "Demo running, stage " + (demo.Stage + 1) + " of " + DemoSender.StageCount
-                : demo != null && (DateTime.UtcNow - demoStart).TotalSeconds > 3 ? "Demo failed: no sample data"
+                : DemoFailed(feed) ? "Demo failed: no sample data"
                 : demo != null ? "Demo starting"
                 : connected ? "Connected  " + rate + " packets/s" : "No data";
         }
