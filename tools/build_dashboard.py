@@ -79,9 +79,10 @@ HULL_COLOR = (f"if (!{HAS_SHIP}) return '{MUTED}'; var h = {HULL}; "
 SHIELD_COLOR = f"if (!{HAS_SHIP}) return '{MUTED}'; return {SHIELD} < 0.25 ? '{WARNING}' : '{ACCENT}';"
 
 
-# 0 while the hull is fine, 1 at 0% and during the explosion: how red the whole HUD is.
+# 0 while the hull is fine, 1 at 0% and during the explosion: how red the whole HUD is. Never under a visible tint
+# while hull_low is on, so a limit set above the default (SC_HULL_LOW) turns the HUD red with the banner.
 DAMAGE = (f"{P('Explosion')} > 0 ? 1 : {P('Connected')} && {P('vehicle.state.name')} && {N('derived.hull_low')} > 0 ? "
-          f"Math.pow(Math.max(0, 1 - {P('derived.hull_ratio')} / {HULL_LOW:g}), .7) : 0")
+          f"Math.pow(Math.max(0.05, 1 - {P('derived.hull_ratio')} / {HULL_LOW:g}), .7) : 0")
 
 
 def themed(color):
