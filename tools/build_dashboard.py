@@ -832,18 +832,27 @@ def main():
         raise SystemExit("The tunnel videos are missing: run  python tools/render_tunnel.py  first.")
     # The package is a zip: one folder named after the dashboard, with its json, drawings and videos.
     with zipfile.ZipFile(FOLDER / "SC-Telemetry-dashboard.simhubdash", "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr(f"{DASH_NAME}/{DASH_NAME}.djson", body)
-        z.writestr(f"{DASH_NAME}/{DASH_NAME}.djson.metadata", json.dumps(metadata(
+        add(z, f"{DASH_NAME}/{DASH_NAME}.djson", body)
+        add(z, f"{DASH_NAME}/{DASH_NAME}.djson.metadata", json.dumps(metadata(
             len(screens), Category=None, Title=None, Description=None, Author="SC Telemetry (unofficial)"),
             indent=1) + "\n")
         for name, shape in SVGS.items():
-            z.writestr(f"{DASH_NAME}/svg/{name}", shape)
+            add(z, f"{DASH_NAME}/svg/{name}", shape)
         # SimHub shows these two pictures in its list of dashboards.
+        preview = (FOLDER / "src" / "preview.png").read_bytes()
         for end in ("png", "00.png"):
-            z.write(FOLDER / "src" / "preview.png", f"{DASH_NAME}/{DASH_NAME}.djson.{end}")
+            add(z, f"{DASH_NAME}/{DASH_NAME}.djson.{end}", preview)
         for v in videos:
-            z.write(v, f"{DASH_NAME}/Videos/{v.name}")
+            add(z, f"{DASH_NAME}/Videos/{v.name}", v.read_bytes())
     print(f"dashboard: {len(screens)} tabs, {sum(len(s['Items']) for s in screens)} items, {len(SVGS)} drawings")
+
+
+def add(z, name, data):
+    """One zip entry with a fixed date, so the same sources always give the same package, byte for byte."""
+    info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.external_attr = 0o600 << 16  # what writestr gives a file by default
+    z.writestr(info, data)
 
 
 if __name__ == "__main__":
