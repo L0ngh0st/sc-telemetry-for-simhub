@@ -53,8 +53,9 @@ To add a derived value: `derive()`, then `DERIVED`, then rerun `gen_fields.py`, 
 
 - Missing fields read as 0 or empty text, so "no data" looks like "zero". Check `SCTelemetry.Connected`.
 - `Connected` is 1 when a frame arrived in the last 0.5 s.
-- `hit_hull` and `hit_shield` last one frame. `hit_annunciator_active` is the ship's own warning and stays on longer.
-  Use the first for a jolt and the second for a light.
+- `hit_hull`, `hit_shield`, `dead` and `downed` last one frame (about 50 ms), too short for a shaker. The plugin's
+  `Hit` (1.2 s, with `HitHull`) and `Explosion` (4 s) make them last: the ShakeIt profile uses those.
+  `hit_annunciator_active` is the ship's own warning and stays on longer: use it for a light.
 - Quantum states: `QUANTUM_TRAVEL_STATE_` + `OFF`, `IDLE`, `ALIGNING`, `TRAVELING`, `COOLDOWN` are the ones the demo sends.
   The full list is in `bridge/proto`.
 - The plugin holds UDP port 61710 only for its own receiver. The demo and the bridge must not run together.

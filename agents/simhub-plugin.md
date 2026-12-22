@@ -36,4 +36,4 @@ Ten stages of 5 s, 20 s for the quantum jump, sent at 20 Hz. Adding or changing 
 |---|---|
 | 2 Quantum jump | Align 0 to 6 s, Travel 6 to 14 s, Cool down 14 to 20 s |
 | 3 Enemy alert | `missile_warning_active` on |
-| 5 Hit taken | hit flags for 0.1 s, `hit_annunciator_active` for 4 s |
+| 5 Hit taken | hit flags for one frame each (0 s and 2 s), `hit_annunciator_active` for 4 s |

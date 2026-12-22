@@ -28,14 +28,16 @@ EFFECTS = [
     ("Movements", "Manoeuvre resistance", "[SCTelemetry.force_feedback.angular.x.resistance] * 100"),
     ("Fights feedback", "Gunfire", "[SCTelemetry.force_feedback.gunfire] * 100"),
     ("Fights feedback", "Stick shaker", "[SCTelemetry.force_feedback.stick_shaker] * 100"),
-    ("Fights feedback", "Hull hit", "[SCTelemetry.derived.hit_damage_hull] * 100"),
-    ("Fights feedback", "Shield hit", "[SCTelemetry.derived.hit_damage_shield] * 100"),
+    # Impacts and death last one frame (50 ms) in the bridge: too short to feel. The plugin's own Hit (1.2 s)
+    # and Explosion (4 s) run 0 to 1 from each start, so these effects fade from full to nothing over that time.
+    ("Fights feedback", "Hull hit", "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] > 0, (1 - [SCTelemetry.Hit]) * 100, 0)"),
+    ("Fights feedback", "Shield hit", "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] == 0, (1 - [SCTelemetry.Hit]) * 100, 0)"),
     ("Ship alerts", "Hull low pulse", "[SCTelemetry.derived.hull_low] * 100"),
     ("Ship alerts", "Shield drop", "[SCTelemetry.derived.has_shields] * (1 - [SCTelemetry.derived.shield_level]) * 100"),
     ("Ship alerts", "Hit warning", "[SCTelemetry.derived.hit_annunciator_active] * 100"),
     ("Ship alerts", "Missile warning", "[SCTelemetry.derived.missile_warning_active] * 100"),
     ("Ship alerts", "Downed", "[SCTelemetry.derived.downed] * 100"),
-    ("Ship alerts", "Dead", "[SCTelemetry.derived.dead] * 100"),
+    ("Ship alerts", "Dead", "if([SCTelemetry.Explosion] > 0, (1 - [SCTelemetry.Explosion]) * 100, 0)"),
 ]
 
 GROUPS = ["Movements", "Fights feedback", "Ship alerts"]

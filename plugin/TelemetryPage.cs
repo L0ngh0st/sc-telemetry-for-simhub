@@ -745,12 +745,12 @@ namespace StarCitizenTelemetry
             "Align 0 to 6 s: spool 0 to 1, boost 0.5. Travel 6 to 14 s: boost 1.0, eta counting down from 8. Cool down 14 to 20 s: spool 1 to 0.",
             "missile warning on, speed 250",
             "stick resistance 0.1 to 0.9, G-load 1.0 to 2.5",
-            "two hits of 0.1 s: front and hull at 0 s (shield 0.5, hull 0.8), left shield at 2 s (shield 0.4). Hit warning on for 4 s",
+            "two one-frame hits: front and hull at 0 s (shield 0.5, hull 0.8), left shield at 2 s (shield 0.4). Hit warning on for 4 s",
             "gunfire bursts at 0.6",
             "shield 0.5 down to 0.15",
             "hull 0.3, hull-low on",
             "hull 0.3 down to 0 in 4 s, stick shaker 1.0, then the explosion",
-            "downed for 2.5 s, then dead: the explosion runs 0 to 1 in 4 s"
+            "downed at 0 s, dead at 2.5 s, one frame each: the explosion runs 0 to 1 in 4 s"
         };
 
         public static string StageExpected(int i) { return i >= 0 && i < StageCount ? Expected[i] : ""; }
@@ -761,6 +761,9 @@ namespace StarCitizenTelemetry
         const double JumpSeconds = AlignSeconds + TravelSeconds + CoolSeconds;
         public const int SequenceSeconds = (int)((StageCount - 1) * StageSeconds + JumpSeconds);
         int lastHold = -1;
+        // Where the previous frame was, so a one-frame event is sent exactly once, as the bridge does.
+        int prevStage = -1;
+        double prevU;
 
         /// The quantum jump has three phases to watch, so it lasts longer than the other stages.
         static double Length(int stage) { return stage == 1 ? JumpSeconds : StageSeconds; }
@@ -785,7 +788,7 @@ namespace StarCitizenTelemetry
             "HUD: the shield falls to 15 percent. Shakers: Shield drop grows as the shield falls.",
             "HUD: hull at 30 percent, and the whole HUD turns red. Shakers: Hull low pulse, steady.",
             "HUD: the hull runs to 0, then the ship explodes. Strip: one white flash, a fireball, then dark. Shakers: Stick shaker at full.",
-            "Downed for 2.5 s, then dead. Shakers: Downed, then Dead."
+            "Downed, then dead at 2.5 s. Shakers: Downed, a short jolt, then Dead, fading over 4 s."
         };
 
         public static string StageName(int i) { return i >= 0 && i < StageCount ? Names[i] : "Starting"; }
@@ -824,6 +827,11 @@ namespace StarCitizenTelemetry
                 while (st < StageCount - 1 && u >= Length(st)) u -= Length(st++);
             double w = clock.Elapsed.TotalSeconds;     // wall time, for oscillations and bursts
             Stage = st;
+            // The time of the previous frame in this stage; before the start when the stage just began or looped.
+            double before = st == prevStage && u >= prevU ? prevU : -1.0;
+            prevStage = st; prevU = u;
+            // True on the one frame that reaches 'at' seconds into the stage.
+            Func<double, bool> reached = at => before < at && u >= at;
 
             // Defaults: a healthy ship, at rest, no warnings.
             double speed = 0, gForce = 1.0, boostOut = 0, spool = 0, resX = 0, gunfire = 0, shaker = 0;
@@ -877,10 +885,12 @@ namespace StarCitizenTelemetry
                 case 4: // Hit taken, twice: from the front through to the hull, then on the left shield at 2 s
                     speed = 250; gForce = 1.2;
                     shield = u < 2.0 ? 0.5 : 0.4; hull = 0.8;
-                    hit = u < 0.1 || (u >= 2.0 && u < 2.1);
+                    // Each hit lasts one frame, as from the bridge; the plugin makes it last.
+                    bool first = reached(0.0), second = reached(2.0);
+                    hit = first || second;
                     hitActive = u < 4.0;
-                    hitShield = !hit ? 0 : u < 2.0 ? 0.5 : 0.1;
-                    hitHull = u < 0.1 ? 0.2 : 0;
+                    hitShield = first ? 0.5 : second ? 0.1 : 0;
+                    hitHull = first ? 0.2 : 0;
                     annunciator = hitActive ? "ANNUNCIATOR_STATE_MAJOR_FLASHING" : annunciator;
                     break;
                 case 5: // Hit given: gunfire bursts
@@ -905,8 +915,9 @@ namespace StarCitizenTelemetry
                 case 9: // Death: downed, then dead
                     speed = 0; shield = 0; hull = 0;
                     actorHealth = 0;
-                    downed = u < 2.5;
-                    dead = u >= 2.5;
+                    // One frame each, as from the bridge.
+                    downed = reached(0.0);
+                    dead = reached(2.5);
                     break;
             }
             LastSpeed = speed; LastGForce = gForce; LastShield = shield; LastHull = hull;

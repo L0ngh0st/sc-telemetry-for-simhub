@@ -17,6 +17,11 @@ import that profile again from the new zip.
 - **Recordings keep less about you.** Besides your in-game name and server, they now leave out your aUEC balance,
   crime stat, location, tracked contract and the game's clock, so you can attach them to a public report.
 
+- **Hull hit, Shield hit and Dead last long enough to feel.** In the game an impact or a death lasts one frame, too
+  short for a shaker. They now fade over 1.2 s (hits) and 4 s (Dead), whatever the damage size. Dead also plays when
+  the ship explodes. The demo now sends hits, downed and dead on one frame, like the game. Import the ShakeIt
+  profile (`.siprofile`) again.
+
 ### Fixed
 
 - **Speed rumble, G-load and Boost push stop when the feed stops.** They could keep shaking at the last value
