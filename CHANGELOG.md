@@ -42,10 +42,11 @@ import that profile again from the new zip.
 - **A full disk during a recording no longer stops the bridge.** The recording ends and the log says why; telemetry
   keeps reaching SimHub. Any other unexpected error now shows in the log and the window stops saying Connected.
 - **A wrong `SC_TELEMETRY_PASSPHRASE` no longer deletes your saved passphrase.** The variable is for one run only.
+- **A passphrase the bridge could not save no longer deletes the one already saved** when the game refuses it.
 - **The bridge waits longer between tries while the game is closed**, up to 10 s, instead of retrying every second.
   Its log keeps what matters instead of filling with retries. It may take up to 10 s to see the game start.
 - **A pasted passphrase with an accent or a line break is refused and asked again**, instead of stopping the
-  bridge in silence.
+  bridge in silence. The saved passphrase stays.
 - **Unreadable packets no longer count as a connection.** If another program sends garbage to port 61710,
   `Connected` drops to 0 and warnings switch off, as when the feed stops. Replace the plugin DLL.
 

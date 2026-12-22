@@ -546,6 +546,29 @@ class BridgeSessionTests(unittest.TestCase):
         session.worker.join(5)
         self.assertEqual((store.saved, used, session.status.passphrase), ("typed", ["typed"], "saved"))
 
+    def test_a_typed_passphrase_that_could_not_be_saved_keeps_the_older_one(self):
+        store = FakeStore("good")
+
+        def full(value):
+            raise OSError("no room")
+        store.write = full
+        session = bridge_session.BridgeSession(store, {}, lambda *a, **k: 2)
+        session.use_passphrase("typed")
+        self.assertEqual(session.status.passphrase, "given")
+        session.worker.join(5)
+        messages = [m for m in (session.handle(kind, value, 0) for kind, value in drain(session)) if m]
+        self.assertEqual(store.saved, "good")
+        self.assertNotIn("saved", messages[0])
+
+    def test_an_unusable_paste_replaces_nothing(self):
+        store = FakeStore("good")
+        session = bridge_session.BridgeSession(store, {}, lambda *a, **k: 0)
+        for value in ("p\u00e9", "line\nbreak"):
+            message = session.use_passphrase(value)
+            self.assertIn("accent", message)
+            self.assertNotIn(value, message)
+        self.assertEqual((store.saved, session.worker), ("good", None))
+
     def test_a_late_end_from_an_older_bridge_is_ignored(self):
         session = bridge_session.BridgeSession(FakeStore("good"), {}, lambda *a, **k: 2)
         session.begin()

@@ -137,6 +137,11 @@ def simhub_listening(udp):
     return True
 
 
+def usable(passphrase):
+    """False for a passphrase gRPC cannot send: an accent, a line break. The game never gives one like that."""
+    return passphrase.isascii() and passphrase.isprintable()
+
+
 def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_frames=None,
         status=None, control=None):
     """Stream frames and forward them. max_frames stops after that many frames (for tests).
@@ -147,7 +152,7 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
     """
     status = status or (lambda name, value: None)
     control = control or Control()
-    if not (passphrase.isascii() and passphrase.isprintable()):
+    if not usable(passphrase):
         # gRPC would refuse it with an error that quotes it. Never show the value itself.
         log("bridge: the passphrase has a character the game cannot accept (an accent or a line break?).")
         status("passphrase", "refused")

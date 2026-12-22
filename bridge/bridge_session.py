@@ -119,18 +119,24 @@ class BridgeSession:
         return False
 
     def use_passphrase(self, text):
-        """The passphrase typed in the window: saved, then used. Returns a message to show when it is empty."""
+        """The passphrase typed in the window: saved, then used. Returns a message to show when it
+        cannot be one; the running bridge and the saved passphrase are then left alone."""
         passphrase = text.strip()
         if not passphrase:
             return "Paste the passphrase first."
+        if not bridge.usable(passphrase):
+            return "This has an accent or a line break. Copy the passphrase from the game again."
         self.stop()
         try:
             self.store.write(passphrase)
+            saved = True
             self.events.put(("log", "bridge: passphrase saved in Windows Credential Manager."))
         except OSError:
+            # An older passphrase may still be saved: a refusal of this one must not delete it.
+            saved = False
             self.events.put(("log", "bridge: could not save the passphrase; it is used for this run only."))
-        self.status.passphrase = "saved"
-        self._start(passphrase)
+        self.status.passphrase = "saved" if saved else "given"
+        self._start(passphrase, saved=saved)
         return None
 
     def stop(self, wait=3.0):
