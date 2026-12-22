@@ -118,7 +118,7 @@ namespace StarCitizenTelemetry
             page = demoPage;
             page.Children.Add(Heading("Demo"));
             page.Children.Add(Body(
-                "Plays a sample flight in ten stages, " + DemoSender.SequenceSeconds + " seconds in all, so you can watch the HUD, " +
+                "Plays a sample flight in ten stages, " + DemoStages.SequenceSeconds + " seconds in all, so you can watch the HUD, " +
                 "the lights and the shakers react without the game. Each card says what to watch. Use it with the game closed: live game " +
                 "data and the demo arrive on the same port, " + SCTelemetry.FeedPort + ", and mix."));
             demoButton = new Button
@@ -136,8 +136,8 @@ namespace StarCitizenTelemetry
             page.Children.Add(demoButton);
             demoPick = new ComboBox { Width = 320, Margin = new Thickness(0, 6, 0, 2), HorizontalAlignment = HorizontalAlignment.Left };
             demoPick.Items.Add("Whole sequence (all 10 stages)");
-            for (int i = 0; i < DemoSender.StageCount; i++)
-                demoPick.Items.Add("Test only: " + (i + 1) + ". " + DemoSender.StageName(i));
+            for (int i = 0; i < DemoStages.StageCount; i++)
+                demoPick.Items.Add("Test only: " + (i + 1) + ". " + DemoStages.StageName(i));
             demoPick.SelectedIndex = 0;
             demoPick.SelectionChanged += (s, e) =>
             {
@@ -176,16 +176,16 @@ namespace StarCitizenTelemetry
             page.Children.Add(meterRow);
 
             // One card per stage: name, what to feel, expected values, and a Try button.
-            stageBorders = new Border[DemoSender.StageCount];
-            stageTitles = new TextBlock[DemoSender.StageCount];
+            stageBorders = new Border[DemoStages.StageCount];
+            stageTitles = new TextBlock[DemoStages.StageCount];
             var cardGrid = new WrapPanel();
-            for (int i = 0; i < DemoSender.StageCount; i++)
+            for (int i = 0; i < DemoStages.StageCount; i++)
             {
                 int index = i;
                 var stack = new StackPanel();
                 var stageTitle = new TextBlock
                 {
-                    Text = (i + 1) + ". " + DemoSender.StageName(i),
+                    Text = (i + 1) + ". " + DemoStages.StageName(i),
                     FontWeight = FontWeights.Bold,
                     FontSize = 14,
                     Foreground = Brushes.White
@@ -194,7 +194,7 @@ namespace StarCitizenTelemetry
                 stack.Children.Add(stageTitle);
                 stack.Children.Add(new TextBlock
                 {
-                    Text = DemoSender.StageHint(i),
+                    Text = DemoStages.StageHint(i),
                     TextWrapping = TextWrapping.Wrap,
                     Foreground = new SolidColorBrush(Color.FromRgb(0xB8, 0xBE, 0xC6)),
                     Margin = new Thickness(0, 4, 0, 4)
@@ -203,7 +203,7 @@ namespace StarCitizenTelemetry
                 // full-width teal bar, too loud to repeat on ten cards.
                 var values = new TextBlock
                 {
-                    Text = DemoSender.StageExpected(i),
+                    Text = DemoStages.StageExpected(i),
                     FontFamily = new FontFamily("Consolas, Courier New, monospace"),
                     FontSize = 12,
                     Foreground = new SolidColorBrush(Color.FromRgb(0x8E, 0x95, 0x9E)),
@@ -593,16 +593,18 @@ namespace StarCitizenTelemetry
                 stageBorders[i].BorderBrush = on ? PillSelected : null;
                 stageBorders[i].BorderThickness = on ? new Thickness(2) : new Thickness(0);
                 // On the quantum card, the NOW line also names the sub-phase (Align, Travel, Cool down).
-                string phaseTag = on && demo != null && i == 1 && demo.QuantumPhase.Length > 0 ? ": " + demo.QuantumPhase : "";
-                stageTitles[i].Text = (i + 1) + ". " + DemoSender.StageName(i) + (on && demo != null ? "   -  NOW" + phaseTag : "");
+                DemoFrame last = demo != null ? demo.Last : null;
+                string phaseTag = on && last != null && i == 1 && last.Phase.Length > 0 ? ": " + last.Phase : "";
+                stageTitles[i].Text = (i + 1) + ". " + DemoStages.StageName(i) + (on && demo != null ? "   -  NOW" + phaseTag : "");
             }
             banner.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
-            if (running)
+            DemoFrame sent = demo != null ? demo.Last : null;
+            if (running && sent != null)
             {
-                meters[0].Value = demo.LastSpeed;
-                meters[1].Value = demo.LastGForce;
-                meters[2].Value = demo.LastShield;
-                meters[3].Value = demo.LastHull;
+                meters[0].Value = sent.Speed;
+                meters[1].Value = sent.GForce;
+                meters[2].Value = sent.Shield;
+                meters[3].Value = sent.Hull;
             }
             else
             {
@@ -669,8 +671,8 @@ namespace StarCitizenTelemetry
             if (DemoArrives(feed))
             {
                 int st = demo.Stage;
-                string mode = demo.Hold >= 0 ? "Holding stage " + (st + 1) + " on repeat (test only). " : "Now stage " + (st + 1) + " of " + DemoSender.StageCount + ". ";
-                demoStatus.Text = "Demo running: sample data is reaching SimHub. " + mode + DemoSender.StageName(st) + ".";
+                string mode = demo.Hold >= 0 ? "Holding stage " + (st + 1) + " on repeat (test only). " : "Now stage " + (st + 1) + " of " + DemoStages.StageCount + ". ";
+                demoStatus.Text = "Demo running: sample data is reaching SimHub. " + mode + DemoStages.StageName(st) + ".";
                 // The demo sends 20 frames a second; more means the game's live data arrives too, through the bridge.
                 if (feed.PacketsPerSec > LiveMixRate)
                     demoStatus.Text += "\nLive game data is arriving too, and it mixes with the demo. Stop the demo while you play.";
@@ -694,7 +696,7 @@ namespace StarCitizenTelemetry
             tilePps.Text = rate;
             tileHull.Text = feed == null ? "-" : Percent(feed.Number("derived.hull_ratio"));
             tileShield.Text = feed == null ? "-" : Percent(feed.Number("derived.shield_level"));
-            headerStatus.Text = demoArrives ? "Demo running, stage " + (demo.Stage + 1) + " of " + DemoSender.StageCount
+            headerStatus.Text = demoArrives ? "Demo running, stage " + (demo.Stage + 1) + " of " + DemoStages.StageCount
                 : DemoFailed(feed) ? "Demo failed: no sample data"
                 : demo != null ? "Demo starting"
                 : connected ? "Connected  " + rate + " packets/s" : "No data";
@@ -732,277 +734,5 @@ namespace StarCitizenTelemetry
                 "Seconds to arrival", Show(feed.Number(drive + "eta_seconds"), "0"),
                 "Distance to go", Show(feed.Number(drive + "remaining_distance_m") / 1000.0, "#,0") + " km");
         }
-    }
-
-    /// Sends a 20 Hz sample feed to our own UDP port: ten stages in a loop, five seconds each and
-    /// twenty for the quantum jump, or one stage held on repeat. The JSON has the same shape as the bridge's.
-    sealed class DemoSender
-    {
-        readonly int port;
-        readonly Stopwatch clock = Stopwatch.StartNew();
-        System.Threading.Timer timer;
-        UdpClient client;
-        long sequence;
-        public volatile int Stage;
-        /// -1 = run the whole sequence; 0..9 = hold one stage on repeat (test only).
-        public volatile int Hold = -1;
-        /// Last values sent, so the page can show the meters move.
-        public double LastSpeed, LastGForce, LastShield, LastHull;
-        /// Sub-phase of the quantum jump (stage 2) right now: "Align", "Travel", "Cool down", or "" outside stage 2.
-        public volatile string QuantumPhase = "";
-
-        static readonly string[] Expected =
-        {
-            "speed 0 to 200, G-load 1.0 to 1.3, stick resistance 0.2",
-            "Align 0 to 6 s: spool 0 to 1, boost 0.5. Travel 6 to 14 s: boost 1.0, eta counting down from 8. Cool down 14 to 20 s: spool 1 to 0.",
-            "missile warning on, speed 250",
-            "stick resistance 0.1 to 0.9, G-load 1.0 to 2.5",
-            "two one-frame hits: front and hull at 0 s (shield 0.5, hull 0.8), left shield at 2 s (shield 0.4). Hit warning on for 4 s",
-            "gunfire bursts at 0.6",
-            "shield 0.5 down to 0.15",
-            "hull 0.3, hull-low on",
-            "hull 0.3 down to 0 in 4 s, hit warning on, stick shaker 1.0, then the explosion",
-            "downed at 0 s, dead at 3.5 s, one frame each: the explosion runs 0 to 1 in 4 s"
-        };
-
-        public static string StageExpected(int i) { return i >= 0 && i < StageCount ? Expected[i] : ""; }
-
-        public const int StageCount = 10;
-        const double StageSeconds = 5.0;
-        /// The bridge's default hull-low limit (sc_official_bridge.HULL_LOW). check_paths.py compares the two.
-        const double HullLow = 0.40;
-        /// When the pilot dies in the Death stage. Later than the end of the Ship destruction explosion (4 s from 4 s
-        /// into the stage before), or the plugin would fold the death into that explosion and play none.
-        const double DeadAt = 3.5;
-        const double AlignSeconds = 6.0, TravelSeconds = 8.0, CoolSeconds = 6.0;
-        const double JumpSeconds = AlignSeconds + TravelSeconds + CoolSeconds;
-        public const int SequenceSeconds = (int)((StageCount - 1) * StageSeconds + JumpSeconds);
-        int lastHold = -1;
-        // Where the previous frame was, so a one-frame event is sent exactly once, as the bridge does.
-        int prevStage = -1;
-        double prevU;
-
-        /// The quantum jump has three phases to watch, so it lasts longer than the other stages.
-        static double Length(int stage) { return stage == 1 ? JumpSeconds : StageSeconds; }
-
-        static readonly string[] Names =
-        {
-            "Take-off", "Quantum jump", "Enemy alert", "Flight moves", "Hit taken", "Hit given",
-            "Low shield", "Low hull", "Ship destruction", "Death"
-        };
-
-        // What to watch with the ready-made profiles. Shaker effects are named as in the ShakeIt profile; all start off.
-        static readonly string[] Hints =
-        {
-            "HUD: the speed climbs from rest. Shakers: Speed rumble and G-load grow. The lights keep your ambient colour.",
-            "Align (6 s): the HUD ring fills, the strip fades in teal. Travel (8 s): one white flash on the HUD, the centre counts " +
-                "down, a slow teal wave on the strip, Boost push on the shakers. Cool down (6 s): the teal fades out.",
-            "HUD: amber brackets pulse. Strip: an amber wave, one per second. Shakers: Missile warning.",
-            "Shakers: Manoeuvre resistance and G-load swing back and forth. The HUD's G-load moves with them.",
-            "HUD: the front lights up, then the left. Strip: solid red while the hit warning lasts, 4 s. " +
-                "Shakers: Hull hit, then Shield hit, and Hit warning.",
-            "Shakers: Gunfire, in short bursts.",
-            "HUD: the shield falls to 15 percent. Shakers: Shield drop grows as the shield falls.",
-            "HUD: hull at 30 percent, and the whole HUD turns red. Shakers: Hull low pulse, steady.",
-            "HUD: the hit warning flashes and the hull runs to 0, then the ship explodes. Strip: red for the hit warning, then one " +
-                "white flash, a fireball, then dark. Shakers: Stick shaker at full, and Hit warning.",
-            "Downed, then dead at 3.5 s: the explosion plays again. Shakers: Downed, a short jolt, then Dead, fading over 4 s."
-        };
-
-        public static string StageName(int i) { return i >= 0 && i < StageCount ? Names[i] : "Starting"; }
-        public static string StageHint(int i) { return i >= 0 && i < StageCount ? Hints[i] : ""; }
-
-
-        public DemoSender(int port)
-        {
-            this.port = port;
-        }
-
-        public void Start()
-        {
-            client = new UdpClient();
-            timer = new System.Threading.Timer(_ => Send(), null, 0, 50);
-        }
-
-        public void Stop()
-        {
-            try { if (timer != null) timer.Dispose(); } catch (Exception) { }
-            try { if (client != null) client.Close(); } catch (Exception) { }
-            timer = null;
-            client = null;
-        }
-
-        void Send()
-        {
-            UdpClient c = client;
-            if (c == null) return;
-            int hold = Hold;
-            // A stage picked by hand starts from its beginning.
-            if (hold != lastHold) { lastHold = hold; clock.Restart(); }
-            int st = Math.Max(0, hold);
-            double u = clock.Elapsed.TotalSeconds % (hold >= 0 ? Length(hold) : SequenceSeconds);    // seconds into the stage
-            if (hold < 0)
-                while (st < StageCount - 1 && u >= Length(st)) u -= Length(st++);
-            double w = clock.Elapsed.TotalSeconds;     // wall time, for oscillations and bursts
-            Stage = st;
-            // The time of the previous frame in this stage; before the start when the stage just began or looped.
-            double before = st == prevStage && u >= prevU ? prevU : -1.0;
-            prevStage = st; prevU = u;
-            // True on the one frame that reaches 'at' seconds into the stage.
-            Func<double, bool> reached = at => before < at && u >= at;
-
-            // Defaults: a healthy ship, at rest, no warnings.
-            double speed = 0, gForce = 1.0, boostOut = 0, spool = 0, resX = 0, gunfire = 0, shaker = 0;
-            double hull = 1.0, shield = 1.0, actorHealth = 100;
-            bool boostOn = false, missile = false, hit = false, dead = false, downed = false;
-            double hitShield = 0, hitHull = 0;
-            string annunciator = "ANNUNCIATOR_STATE_NOMINAL";
-            // Quantum drive: OFF on take-off, IDLE otherwise; stage 2 walks through every phase.
-            string qState = st == 0 ? "OFF" : "IDLE";
-            double calib = 0, eta = 0, remain = 0;
-            string phase = "";
-
-            switch (st)
-            {
-                case 0: // Take-off: speed rises from rest, G-load builds
-                    speed = 200 * u / StageSeconds;
-                    gForce = 1.0 + 0.3 * u / StageSeconds;
-                    resX = 0.2;
-                    break;
-                case 1: // Quantum jump, all phases: align, travel, cool down
-                    speed = 300;
-                    boostOn = true;
-                    if (u < AlignSeconds)
-                    {
-                        qState = "ALIGNING"; phase = "Align";
-                        spool = u / AlignSeconds; calib = spool; boostOut = 0.5;
-                    }
-                    else if (u < AlignSeconds + TravelSeconds)
-                    {
-                        qState = "TRAVELING"; phase = "Travel";
-                        spool = 1.0; calib = 1.0; boostOut = 1.0;
-                        eta = AlignSeconds + TravelSeconds - u; remain = eta * 20000.0;
-                    }
-                    else
-                    {
-                        qState = "COOLDOWN"; phase = "Cool down";
-                        spool = Math.Max(0.0, 1.0 - (u - AlignSeconds - TravelSeconds) / CoolSeconds); boostOut = 0.2;
-                    }
-                    shaker = spool > 0.8 ? 0.3 : 0;
-                    break;
-                case 2: // Enemy alert: missile warning on
-                    speed = 250; gForce = 1.1;
-                    missile = true;
-                    resX = 0.3;
-                    break;
-                case 3: // Flight moves: stick resistance and G-load swing
-                    speed = 250;
-                    resX = 0.5 + 0.4 * Math.Sin(w * 2 * Math.PI / 2.5);
-                    gForce = 1.0 + 1.5 * (0.5 + 0.5 * Math.Sin(w * 2 * Math.PI / 2.5));
-                    break;
-                case 4: // Hit taken, twice: from the front through to the hull, then on the left shield at 2 s
-                    speed = 250; gForce = 1.2;
-                    shield = u < 2.0 ? 0.5 : 0.4; hull = 0.8;
-                    // Each hit lasts one frame, as from the bridge; the plugin makes it last.
-                    bool first = reached(0.0), second = reached(2.0);
-                    hit = first || second;
-                    hitShield = first ? 0.5 : second ? 0.1 : 0;
-                    hitHull = first ? 0.2 : 0;
-                    if (u < 4.0) annunciator = "ANNUNCIATOR_STATE_MAJOR_FLASHING";
-                    break;
-                case 5: // Hit given: gunfire bursts
-                    speed = 250; shield = 0.5; hull = 0.8;
-                    gunfire = (w * 2.0) % 1.0 < 0.3 ? 0.6 : 0;
-                    break;
-                case 6: // Low shield: shields fall from 50 to 15 percent
-                    speed = 250; hull = 0.8;
-                    shield = 0.5 - 0.35 * (u / StageSeconds);
-                    break;
-                case 7: // Low hull: hull at 30 percent
-                    speed = 200; shield = 0.15;
-                    hull = 0.3;
-                    break;
-                case 8: // Ship destruction: hull runs to zero, stick shaker full
-                    speed = 200 * (1 - u / StageSeconds);
-                    shield = 0;
-                    hull = Math.Max(0, 0.3 * (1 - u / 4.0));   // zero at 4 s: the explosion starts
-                    shaker = 1.0;
-                    annunciator = "ANNUNCIATOR_STATE_MAJOR_FLASHING";
-                    break;
-                case 9: // Death: downed, then dead
-                    speed = 0; shield = 0; hull = 0;
-                    actorHealth = 0;
-                    // One frame each, as from the bridge.
-                    downed = reached(0.0);
-                    dead = reached(DeadAt);
-                    break;
-            }
-            // The bridge's rule (sc_official_bridge.ACTIVE_ANNUNCIATOR_STATES): a minor or major hit light is an active warning.
-            bool hitActive = annunciator.Contains("_MINOR_") || annunciator.Contains("_MAJOR_");
-            LastSpeed = speed; LastGForce = gForce; LastShield = shield; LastHull = hull;
-            // Name the quantum sub-phase for the Demo page's quantum card ("" outside the jump).
-            QuantumPhase = phase;
-            bool hullLow = hull < HullLow;
-            string json = "{"
-                + "\"header\":{\"sequence\":\"" + (++sequence) + "\",\"game_time_unix_ms\":\"0\"},"
-                + "\"game\":{\"state\":\"GAME_STATE_IN_GAME\",\"menu_open\":false},"
-                + "\"vehicle\":{\"state\":{\"name\":\"DEMO\",\"health\":" + N(hull)
-                + ",\"shields\":{\"level\":" + N(shield) + ",\"faces\":[" + N(st == 4 ? shield * 0.4 : shield) + "," + N(shield)
-                + "," + N(st == 4 && u >= 2.0 ? 0.1 : shield) + "," + N(shield) + "]}"
-                + ",\"annunciators\":{\"hit\":\"" + annunciator + "\"" + Panel(st, missile) + "}"
-                + ",\"power\":" + Power(st != 8 && st != 9)
-                + ",\"master_mode\":{\"mode\":\"VEHICLE_MASTER_MODE_" + (st == 1 ? "NAVIGATION" : "SCM") + "\"}"
-                + ",\"flight\":{\"instruments\":{\"speed\":" + N(speed)
-                + ",\"heading\":" + N(w * 6 % 360) + ",\"hydrogen_fuel\":0.82,\"quantum_fuel\":0.64"
-                + ",\"g_meter\":{\"current\":" + N(gForce) + ",\"max\":2.5}"
-                + ",\"boost\":{\"engaged\":" + B(boostOn) + ",\"output\":" + N(boostOut)
-                + ",\"reserves\":" + N(1 - 0.5 * boostOut) + "}}}"
-                + ",\"quantum_travel\":{\"state\":\"QUANTUM_TRAVEL_STATE_" + qState + "\""
-                + ",\"spool_ratio\":" + N(spool) + ",\"calibration_ratio\":" + N(calib)
-                + (qState == "TRAVELING" ? ",\"eta_seconds\":" + N(eta) + ",\"remaining_distance_m\":" + N(remain) : "")
-                + "}"
-                + "}},"
-                + "\"actor\":{\"vitals\":{\"health\":{\"current\":" + N(actorHealth) + ",\"max\":100}}},"
-                + "\"force_feedback\":{\"angular\":{\"x\":{\"resistance\":" + N(resX) + "}},"
-                + "\"gunfire\":" + N(gunfire) + ",\"stick_shaker\":" + N(shaker) + "},"
-                + "\"derived\":{\"hull_ratio\":" + N(hull)
-                + ",\"hull_low\":" + B(hullLow)
-                + ",\"shield_level\":" + N(shield) + ",\"has_shields\":true"
-                + ",\"hit_shield\":" + B(hit)
-                + ",\"hit_hull\":" + B(hitHull > 0)
-                + ",\"hit_damage_shield\":" + N(hitShield)
-                + ",\"hit_damage_hull\":" + N(hitHull)
-                + ",\"hit_annunciator_active\":" + B(hitActive)
-                + ",\"missile_warning_active\":" + B(missile)
-                + ",\"dead\":" + B(dead) + ",\"downed\":" + B(downed) + "}"
-                + "}";
-            byte[] data = Encoding.UTF8.GetBytes(json);
-            try { c.Send(data, data.Length, new IPEndPoint(IPAddress.Loopback, port)); }
-            catch (Exception) { }
-        }
-
-        /// The ship's warning panel, apart from the hit light: calm, with the lights that fit the stage.
-        static string Panel(int st, bool missile)
-        {
-            const string ok = "ANNUNCIATOR_STATE_NOMINAL", minor = "ANNUNCIATOR_STATE_MINOR_ON", major = "ANNUNCIATOR_STATE_MAJOR_ON";
-            bool lost = st == 8 || st == 9;
-            var sb = new StringBuilder();
-            foreach (string code in new[] { "pwr", "wpn", "thr", "cool", "qdrv", "radr", "prox" })
-                sb.Append(",\"" + code + "\":\"" + (lost ? major : st == 7 && code == "pwr" ? minor : ok) + "\"");
-            sb.Append(",\"shld\":\"" + (lost || st == 7 ? major : st == 4 || st == 6 ? minor : ok) + "\"");
-            sb.Append(",\"misl\":\"" + (missile ? "ANNUNCIATOR_STATE_MAJOR_FLASHING" : ok) + "\"");
-            return sb.ToString();
-        }
-
-        /// Every power group on, or every one off.
-        static string Power(bool on)
-        {
-            string[] groups = { "powerplants", "engines", "weapons", "coolers", "life_support", "gravity_generators",
-                                "sensors", "shield_generators", "shield_emitters" };
-            return "{\"" + string.Join("\":" + B(on) + ",\"", groups) + "\":" + B(on) + "}";
-        }
-
-        static string N(double v) { return v.ToString("0.####", CultureInfo.InvariantCulture); }
-        static string B(bool v) { return v ? "true" : "false"; }
     }
 }

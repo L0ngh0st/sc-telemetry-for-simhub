@@ -2,7 +2,7 @@
 
 Flattens the bridge's JSON exactly as the plugin does (Frame in Frame.cs) and reports any path
 with no matching property, and any generated property the sample frames never fill. Also checks that every
-key in the demo's hand-written JSON (DemoSender in TelemetryPage.cs) is a segment of a real property path, that
+key in the demo's hand-written JSON (DemoFrame in Demo.cs) is a segment of a real property path, that
 derive() makes exactly the values in gen_fields.DERIVED, and that the plugin's MaxItems (Frame.cs) equals gen_fields.MAX_ITEMS.
 Uses the scripted frames from bridge/test_bridge.py, so no game is needed.
 
@@ -24,13 +24,13 @@ from gen_fields import DERIVED, MAX_ITEMS  # noqa: E402
 
 FRAME_CS = os.path.join(HERE, "..", "plugin", "Frame.cs")
 FIELDS_CS = os.path.join(HERE, "..", "plugin", "Fields.g.cs")
-PAGE_CS = os.path.join(HERE, "..", "plugin", "TelemetryPage.cs")
+DEMO_CS = os.path.join(HERE, "..", "plugin", "Demo.cs")
 
 
 def demo_keys():
-    """The keys of the demo's JSON: written as \\"name\\": between 'string json' and 'byte[] data'."""
-    text = open(PAGE_CS, encoding="utf-8").read()
-    block = text.split("string json =")[1].split("byte[] data")[0]
+    """The keys of the demo's JSON: written as \\"name\\": between 'string json =' and 'return json;' in Demo.cs."""
+    text = open(DEMO_CS, encoding="utf-8").read()
+    block = text.split("string json =")[1].split("return json;")[0]
     return set(re.findall(r'\\"([A-Za-z_][A-Za-z0-9_]*)\\":', block))
 
 
@@ -87,9 +87,9 @@ def main():
         return 1
     print("Frame.cs MaxItems = gen_fields.MAX_ITEMS = %d: OK" % MAX_ITEMS)
     # The demo's hull-low limit is the bridge's default.
-    found = re.search(r"const double HullLow = ([0-9.]+);", open(PAGE_CS, encoding="utf-8").read())
+    found = re.search(r"const double HullLow = ([0-9.]+);", open(DEMO_CS, encoding="utf-8").read())
     if not found or float(found.group(1)) != bridge.HULL_LOW:
-        print("TelemetryPage.cs HullLow is %s, sc_official_bridge.HULL_LOW is %s" % (found and found.group(1), bridge.HULL_LOW))
+        print("Demo.cs HullLow is %s, sc_official_bridge.HULL_LOW is %s" % (found and found.group(1), bridge.HULL_LOW))
         return 1
     print("demo HullLow = bridge HULL_LOW = %s: OK" % bridge.HULL_LOW)
     print("generated properties: %d (numbers %d, strings %d)" % (len(generated), len(numbers), len(strings)))

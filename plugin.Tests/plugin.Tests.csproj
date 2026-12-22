@@ -2,7 +2,7 @@
 
   <!-- Tests for the plugin's frame reader and effect timing, without SimHub.
        Run: dotnet test plugin.Tests
-       It compiles the two plugin files it tests by link; neither uses SimHub, so no SimHub DLL is needed. -->
+       It compiles the plugin files it tests by link; none of them uses SimHub, so no SimHub DLL is needed. -->
 
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
@@ -14,6 +14,8 @@
   <ItemGroup>
     <Compile Include="../plugin/Effects.cs" Link="Plugin/Effects.cs" />
     <Compile Include="../plugin/Frame.cs" Link="Plugin/Frame.cs" />
+    <Compile Include="../plugin/Demo.cs" Link="Plugin/Demo.cs" />
+    <Compile Include="../plugin/Fields.g.cs" Link="Plugin/Fields.g.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -8,7 +8,8 @@
 | `Frame.cs` | Frame reader (`Frame`). Reads JSON with the Newtonsoft.Json that SimHub ships. Tested in `plugin.Tests` |
 | `TutorialPage.cs` | The Tutorial tab: shows `docs/TUTORIAL.md`, built into the DLL with its pictures. Edit the Markdown, then rebuild. The header of the file lists the Markdown it understands |
 | `Logo.cs` | The logo, same shapes as `docs/images/logo.svg` |
-| `TelemetryPage.cs` | The page in SimHub, and the demo (`DemoSender`) |
+| `TelemetryPage.cs` | The page in SimHub |
+| `Demo.cs` | The demo: the scenario (`DemoStages.At`), one frame and its JSON (`DemoFrame`), the 20 Hz sender (`DemoSender`). No SimHub: tested in `plugin.Tests` |
 | `Fields.g.cs` | Generated property list |
 
 ## Build
@@ -32,7 +33,7 @@
 ## The demo
 
 Ten stages of 5 s, 20 s for the quantum jump, sent at 20 Hz. Adding or changing a stage means updating `Names`, `Hints`, `Expected` and the
-`switch` in `Send()` together.
+`switch` in `DemoStages.At()` together.
 
 | Stage | Drives |
 |---|---|

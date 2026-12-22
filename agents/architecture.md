@@ -50,7 +50,7 @@ A path rule changed in one must change in all three. `tools/check_paths.py` chec
 | List of messages | list | `.count` only | same |
 | `derived` block | `derive()` | nothing special | `DERIVED` list |
 
-To add a derived value: `derive()`, then `DERIVED`, then rerun `gen_fields.py`, then add it to `DemoSender`.
+To add a derived value: `derive()`, then `DERIVED`, then rerun `gen_fields.py`, then add it to `DemoFrame.ToJson()` in `plugin/Demo.cs`.
 
 ## Values worth knowing
 
