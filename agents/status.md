@@ -13,7 +13,8 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | Manufacturer themes | All seen in the web view. In SimHub the theme follows the ship's class name (tried with Drake and RSI) | The selector is seen in SimHub in the Dashboard row of Start here (0.2.1); its saving is not checked. Class name prefixes are not checked against the live game |
 | Ship drawings, 88 models | All drawn and looked at on a sheet. Thirteen seen on the HUD in the web view, with 25 class names checked against the choosing rule | Not checked: the real class names of every ship. Meteor, Clipper, Ironclad, Wolf and Paladin are drawn from angled pictures, so they are looser. Ground vehicles and ships not in the list show their maker's ship |
 | Built-in demo with the HUD | Works in SimHub. The demo stops when its page is left | 2026-12-20 |
-| ShakeIt profile | Imports. Effects not felt yet | In SimHub's profile list |
+| ShakeIt profile | All 14 effects play with the demo; Speed rumble, Hull hit, Shield hit and Shield drop also with the real bridge code against a stand-in game. They stop with the data | SimHub 9.13.14, 2026-12-22: Live effects graphs, and each effect's exported output. Sound output was off: not felt on real shakers |
+| Star Citizen as SimHub's game | Added on the first start without a restart. Running within 0.2 s of the first frame; speed back to 0 within 0.5 s of the last | SimHub 9.13.14, 2026-12-22, through SimHub's web API |
 | Bridge | Passes against a fake game server: frames, derived values, passphrase refused, recording | `bridge/test_bridge.py`, 20 tests |
 | Bridge as `.exe` | Starts, connects, sends; one copy at a time; a second start opens the running one's window | Against a stand-in game, 2026-12-21 |
 | Bridge window and tray | Status lines, passphrase box, log, close choice, tray | Stand-in game; owner tried the window and tray, 2026-12-21 |

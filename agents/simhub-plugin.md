@@ -5,6 +5,9 @@
 | `SCTelemetry.cs` | Plugin entry, latest values (`Feed`), property getters |
 | `Effects.cs` | Effect timing: explosion, impact, jump. No lock, no clock, no SimHub: tested in `plugin.Tests` |
 | `Receiver.cs` | UDP receiver (`Receiver`) |
+| `GameFeed.cs` | Adds Star Citizen to SimHub's games (`GameDefinition`), and tells SimHub it runs while frames arrive (`GameFeed`) |
+| `GamePacket.cs` | One packet in SimHub's external-game format. No SimHub: tested in `plugin.Tests` |
+| `StarCitizen.simdef` | SimHub's definition of the game. Any change can change its signatures: run `powershell -File tools/simdef_signatures.ps1`, then update `GamePacket.cs` |
 | `Frame.cs` | Frame reader (`Frame`). Reads JSON with the Newtonsoft.Json that SimHub ships. Tested in `plugin.Tests` |
 | `PageStyle.cs` | The two pages' shared greys (`Soft`, `Muted`, `Panel`), frozen brushes, and `OpenInBrowser`, which never lets an error close SimHub |
 | `TutorialPage.cs` | The Tutorial tab: shows `docs/TUTORIAL.md`, built into the DLL with its pictures. Edit the Markdown, then rebuild. The header of the file lists the Markdown it understands |

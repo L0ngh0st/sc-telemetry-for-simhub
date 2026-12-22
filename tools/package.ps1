@@ -32,6 +32,8 @@ New-Item -ItemType Directory "$stage/profiles", "$stage/bridge" -Force | Out-Nul
 
 Copy-Item "$root/plugin/bin/Release/net48/SCTelemetryUnofficial.dll" $stage
 Copy-Item "$root/README.md", "$root/LICENSE" $stage
+# The plugin adds this game to SimHub by itself. The copy is for adding it by hand if that fails.
+Copy-Item "$root/plugin/StarCitizen.simdef" $stage
 Copy-Item "$root/docs" $stage -Recurse
 Copy-Item "$root/profiles/*" "$stage/profiles" -Recurse
 # Of the dashboard, users only need the import file; the rest are its sources.

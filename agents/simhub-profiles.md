@@ -76,4 +76,7 @@ Each has at least 4.5:1 contrast on the dark background, and a warning always ha
 ## ShakeIt
 
 - Formulas are NCalc: `[SCTelemetry.path] * 100`. The result is a percentage.
+- Effects play only while SimHub's selected game runs: choose Star Citizen on SimHub's Home page (see `agents/architecture.md`).
+- To measure an effect without hardware: tick **Export output value as a property** and give it a name, then read
+  `http://localhost:8888/api/getproperty/ShakeITBSV3Plugin.Export.<name>.All`. It works while the demo's page is open.
 - Players install the profile with Profiles manager > Import profile and the `.siprofile`. Nothing here writes into SimHub's settings.

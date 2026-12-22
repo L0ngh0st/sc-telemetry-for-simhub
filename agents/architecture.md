@@ -6,6 +6,8 @@ telemetry service  --gRPC-->  sc_official_bridge.py  --UDP JSON-->  SimHub plugi
 127.0.0.1:2942                adds the "derived" block   127.0.0.1:61710   SCTelemetry.<path>
                                                               ^
                                              Demo tab (DemoSender) sends the same JSON shape
+
+SimHub plugin (GameFeed)  --UDP, SimHub's external-game format, 127.0.0.1:61711-->  SimHub: "the game is running"
 ```
 
 - **Bridge**: one JSON datagram per game frame (about 20 a second). Field names are the schema's own names.
@@ -33,6 +35,12 @@ telemetry service  --gRPC-->  sc_official_bridge.py  --UDP JSON-->  SimHub plugi
   Quit event first, the whole process tree after three seconds. Setting `Bridge` holds the switch and the path,
   never the passphrase.
 - **Plugin**: one UDP socket, latest frame only, flattened to dotted paths. One SimHub property per path.
+- **SimHub's game** (`plugin/GameFeed.cs`, `GamePacket.cs`, `StarCitizen.simdef`): SimHub plays bass shaker effects only
+  while its selected game runs (`AlwaysExecute` is honoured for motors only). `GameDefinition` writes the definition,
+  built into the DLL, to `%LOCALAPPDATA%\SimHub\ExternalSims\Definitions\StarCitizen`; SimHub lists it without a restart.
+  `GameFeed` sends about 64 packets a second while `Connected`, whoever feeds the plugin (bridge or demo), then one
+  "stopped" packet. SimHub still reports the game as running for about 10 s after that. The definition holds speed only:
+  the game sends no attitude or turn rates, so nothing is invented for motion.
 - **Profiles**: plain SimHub files. They only read properties, so they work the same from demo or game.
 
 ## Why a separate bridge
