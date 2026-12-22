@@ -23,7 +23,7 @@
   <!-- The Tutorial tab shows this file and its pictures, so the plugin and the repo share one tutorial. -->
   <ItemGroup>
     <EmbeddedResource Include="../docs/TUTORIAL.md" LogicalName="TUTORIAL.md" />
-    <EmbeddedResource Include="../docs/images/*.jpg;../docs/images/*.png" LogicalName="images/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../docs/images/*.jpg;../docs/images/*.png" Exclude="../docs/images/page-features.jpg" LogicalName="images/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Windows' own user interface libraries, for the plugin's page. -->
