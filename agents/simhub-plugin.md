@@ -2,8 +2,10 @@
 
 | File | Holds |
 |---|---|
-| `SCTelemetry.cs` | Plugin entry, latest values and effect timing (`Feed`), property getters |
-| `Receiver.cs` | UDP receiver (`Receiver`) and frame reader (`Frame`). Reads JSON with the Newtonsoft.Json that SimHub ships |
+| `SCTelemetry.cs` | Plugin entry, latest values (`Feed`), property getters |
+| `Effects.cs` | Effect timing: explosion, impact, jump. No lock, no clock, no SimHub: tested in `plugin.Tests` |
+| `Receiver.cs` | UDP receiver (`Receiver`) |
+| `Frame.cs` | Frame reader (`Frame`). Reads JSON with the Newtonsoft.Json that SimHub ships. Tested in `plugin.Tests` |
 | `TutorialPage.cs` | The Tutorial tab: shows `docs/TUTORIAL.md`, built into the DLL with its pictures. Edit the Markdown, then rebuild. The header of the file lists the Markdown it understands |
 | `Logo.cs` | The logo, same shapes as `docs/images/logo.svg` |
 | `TelemetryPage.cs` | The page in SimHub, and the demo (`DemoSender`) |

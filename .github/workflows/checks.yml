@@ -1,5 +1,5 @@
 # Runs the bridge tests and the property check on every pull request and push to main.
-# The plugin build is left out: it needs SimHub's own DLLs, which are not on the runner.
+# The plugin build is left out: it needs SimHub's own DLLs, which are not on the runner. plugin.Tests does not.
 name: Checks
 
 on:
@@ -28,3 +28,5 @@ jobs:
       - run: python bridge/test_bridge.py
       # Every value the bridge sends has a SimHub property.
       - run: python tools/check_paths.py
+      # The plugin's frame reader and effect timing. Compiles without SimHub.
+      - run: dotnet test plugin.Tests -c Release
