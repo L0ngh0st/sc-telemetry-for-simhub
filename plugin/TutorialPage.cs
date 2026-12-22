@@ -19,7 +19,7 @@ namespace StarCitizenTelemetry
     {
         sealed class Section
         {
-            public string Title { get; set; }    // the list of sections binds to this
+            public string Title { get; set; }
             public readonly List<string> Lines = new List<string>();
             public override string ToString() { return Title; }
         }
@@ -120,7 +120,7 @@ namespace StarCitizenTelemetry
             while (i < lines.Count)
             {
                 string line = lines[i];
-                // The title, the logo and the table of contents have their own place in this tab.
+                // Title, logo and empty lines have their own place in this tab.
                 if (line.Length == 0 || line.StartsWith("# ", StringComparison.Ordinal) || line.StartsWith("<img", StringComparison.Ordinal))
                 {
                     i++;
@@ -145,6 +145,7 @@ namespace StarCitizenTelemetry
                 // A paragraph or list item goes on until an empty line, or until something else starts.
                 for (i++; i < lines.Count && lines[i].Length > 0 && lines[i][0] != '|' && !ListItem.IsMatch(lines[i]) && !Picture.IsMatch(lines[i]); i++)
                     text += " " + lines[i].Trim();
+                // The on-this-page line duplicates the menu.
                 if (text.StartsWith("**On this page:**", StringComparison.Ordinal)) continue;
                 yield return item.Success ? ItemBlock(item.Groups[2].Value, text, item.Groups[1].Length > 0) : Text(text, new Thickness(0, 4, 0, 8));
             }
