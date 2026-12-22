@@ -7,6 +7,10 @@ import that profile again from the new zip.
 
 ## Next version (unreleased)
 
+**To update from 0.2.1:** exit SimHub from the tray, then replace both `SCTelemetryUnofficial.dll` and
+`SC-Telemetry-Bridge.exe`: many fixes below are in the bridge. If the bridge still runs, quit it first. Then import
+the HUD (`.simhubdash`) and the ShakeIt profile (`.siprofile`) again. The lights profile did not change.
+
 ### Removed
 
 - **The ShakeIt installer script (`Install-ScProfiles.cmd`) is gone.** It could garble accented profile names in
