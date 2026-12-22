@@ -46,24 +46,12 @@ HULL_LOW = 0.40
 
 
 def frame_to_dict(frame):
-    """Every field of the frame under its schema name. Enums become their names.
-
-    protobuf renamed the option that prints unset scalar fields: newer versions call it
-    always_print_fields_with_no_presence, older ones including_default_value_fields.
-    Try the new name first, then the old one.
-    """
-    try:
-        return json_format.MessageToDict(
-            frame,
-            preserving_proto_field_name=True,
-            always_print_fields_with_no_presence=True,
-        )
-    except TypeError:
-        return json_format.MessageToDict(
-            frame,
-            preserving_proto_field_name=True,
-            including_default_value_fields=True,
-        )
+    """Every field of the frame under its schema name, unset ones included. Enums become their names."""
+    return json_format.MessageToDict(
+        frame,
+        preserving_proto_field_name=True,
+        always_print_fields_with_no_presence=True,
+    )
 
 
 def _get(d, *path):

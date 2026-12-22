@@ -49,11 +49,7 @@ NUMERIC = {FD.TYPE_DOUBLE, FD.TYPE_FLOAT, FD.TYPE_INT32, FD.TYPE_INT64, FD.TYPE_
 def walk(msg_desc, prefix, out):
     for f in msg_desc.fields:
         path = prefix + f.name
-        # protobuf 7 dropped FieldDescriptor.label; older versions only have label.
-        if hasattr(f, "is_repeated"):
-            repeated = f.is_repeated
-        else:
-            repeated = f.label == FD.LABEL_REPEATED
+        repeated = f.is_repeated
         if f.type == FD.TYPE_MESSAGE:
             if repeated:
                 out.append((path + ".count", "number"))
