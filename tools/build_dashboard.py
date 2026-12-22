@@ -3,7 +3,7 @@
 Writes, under profiles/dashboard:
   SC-Telemetry-dashboard.simhubdash   the package Dash Studio imports
   SC-Telemetry-dashboard.djson        the same dashboard as readable JSON
-  svg/                                the drawn parts (frames, ticks, ship, alerts)
+The drawn parts (frames, ticks, ship, alerts) go only into the package, under svg/.
 The quantum tunnel videos in Videos/ come from tools/render_tunnel.py.
 
 Look: an in-game HUD.
@@ -827,12 +827,6 @@ def main():
             "EnableOnDashboardMessaging": True}
     body = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
     (FOLDER / "SC-Telemetry-dashboard.djson").write_text(body, encoding="utf-8", newline="\n")
-    (FOLDER / "svg").mkdir(parents=True, exist_ok=True)
-    for old in (FOLDER / "svg").glob("*.svg"):
-        if old.name not in SVGS:
-            old.unlink()
-    for name, shape in SVGS.items():
-        (FOLDER / "svg" / name).write_text(shape, encoding="utf-8", newline="\n")
     videos = sorted((FOLDER / "Videos").glob("tunnel_*.*"))
     if len(videos) != 4:
         raise SystemExit("The tunnel videos are missing: run  python tools/render_tunnel.py  first.")
