@@ -40,6 +40,9 @@ ACTIVE_ANNUNCIATOR_STATES = {
     "ANNUNCIATOR_STATE_MAJOR_FLASHING", "ANNUNCIATOR_STATE_MAJOR_ON",
 }
 DROP_EPS = 0.001  # ignore float noise below this change between frames
+# Hull ratio below which derived.hull_low is true, unless SC_HULL_LOW says otherwise. The only copy of the default:
+# the dashboard builder and the demo read it from here (check_paths.py compares the demo's).
+HULL_LOW = 0.40
 
 
 def frame_to_dict(frame):

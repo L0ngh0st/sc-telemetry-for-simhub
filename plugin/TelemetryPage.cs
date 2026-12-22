@@ -757,6 +757,8 @@ namespace StarCitizenTelemetry
 
         public const int StageCount = 10;
         const double StageSeconds = 5.0;
+        /// The bridge's default hull-low limit (sc_official_bridge.HULL_LOW). check_paths.py compares the two.
+        const double HullLow = 0.40;
         const double AlignSeconds = 6.0, TravelSeconds = 8.0, CoolSeconds = 6.0;
         const double JumpSeconds = AlignSeconds + TravelSeconds + CoolSeconds;
         public const int SequenceSeconds = (int)((StageCount - 1) * StageSeconds + JumpSeconds);
@@ -925,7 +927,7 @@ namespace StarCitizenTelemetry
             LastSpeed = speed; LastGForce = gForce; LastShield = shield; LastHull = hull;
             // Name the quantum sub-phase for the Demo page's quantum card ("" outside the jump).
             QuantumPhase = phase;
-            bool hullLow = hull < 0.40 && hull > 0 || st == 8 || st == 9;
+            bool hullLow = hull < HullLow;
             string json = "{"
                 + "\"header\":{\"sequence\":\"" + (++sequence) + "\",\"game_time_unix_ms\":\"0\"},"
                 + "\"game\":{\"state\":\"GAME_STATE_IN_GAME\",\"menu_open\":false},"

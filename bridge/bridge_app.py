@@ -196,7 +196,7 @@ class BridgeWindow:
         self.runner = runner or bridge.run
         self.grpc_port = int(self.env.get("SC_TELEMETRY_PORT", "2942"))
         self.udp_port = int(self.env.get("SC_BRIDGE_UDP_PORT", "61710"))
-        self.hull_low = float(self.env.get("SC_HULL_LOW", "0.40"))
+        self.hull_low = float(self.env.get("SC_HULL_LOW", bridge.HULL_LOW))
         self.status = Status(self.udp_port)
         self.events = queue.Queue()
         self.control = None

@@ -86,6 +86,12 @@ def main():
         print("Frame.cs MaxItems is %s, gen_fields.MAX_ITEMS is %d" % (found and found.group(1), MAX_ITEMS))
         return 1
     print("Frame.cs MaxItems = gen_fields.MAX_ITEMS = %d: OK" % MAX_ITEMS)
+    # The demo's hull-low limit is the bridge's default.
+    found = re.search(r"const double HullLow = ([0-9.]+);", open(PAGE_CS, encoding="utf-8").read())
+    if not found or float(found.group(1)) != bridge.HULL_LOW:
+        print("TelemetryPage.cs HullLow is %s, sc_official_bridge.HULL_LOW is %s" % (found and found.group(1), bridge.HULL_LOW))
+        return 1
+    print("demo HullLow = bridge HULL_LOW = %s: OK" % bridge.HULL_LOW)
     print("generated properties: %d (numbers %d, strings %d)" % (len(generated), len(numbers), len(strings)))
     print("paths sent by the bridge in the sample frames: %d" % len(seen))
     if problems:

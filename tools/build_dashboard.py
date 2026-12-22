@@ -71,13 +71,17 @@ HULL, SHIELD, SPOOL = N("derived.hull_ratio"), N("derived.shield_level"), N(QUAN
 # Without a signal or a ship there is no reading, which is not the same as a reading of zero.
 # The plugin sends 0 for a missing number, so the ship's name tells whether there is a ship.
 HAS_SHIP = f"({LIVE} && {P('vehicle.state.name')})"
-HULL_COLOR = f"if (!{HAS_SHIP}) return '{MUTED}'; var h = {HULL}; return h < 0.4 ? '{CRITICAL}' : h < 0.7 ? '{WARNING}' : '{TEXT}';"
+# The bridge's default hull-low limit. The HUD turns red with derived.hull_low, so it follows SC_HULL_LOW too;
+# this value only scales how red. Read from the bridge, the one place it is set.
+HULL_LOW = float(re.search(r"^HULL_LOW = ([0-9.]+)", (ROOT / "bridge/sc_official_bridge.py").read_text("utf-8"), re.M).group(1))
+HULL_COLOR = (f"if (!{HAS_SHIP}) return '{MUTED}'; var h = {HULL}; "
+              f"return {N('derived.hull_low')} > 0 ? '{CRITICAL}' : h < 0.7 ? '{WARNING}' : '{TEXT}';")
 SHIELD_COLOR = f"if (!{HAS_SHIP}) return '{MUTED}'; return {SHIELD} < 0.25 ? '{WARNING}' : '{ACCENT}';"
 
 
 # 0 while the hull is fine, 1 at 0% and during the explosion: how red the whole HUD is.
-DAMAGE = (f"{P('Explosion')} > 0 ? 1 : {P('Connected')} && {P('vehicle.state.name')} && {P('derived.hull_ratio')} < .4 ? "
-          f"Math.pow(1 - {P('derived.hull_ratio')} / .4, .7) : 0")
+DAMAGE = (f"{P('Explosion')} > 0 ? 1 : {P('Connected')} && {P('vehicle.state.name')} && {N('derived.hull_low')} > 0 ? "
+          f"Math.pow(Math.max(0, 1 - {P('derived.hull_ratio')} / {HULL_LOW:g}), .7) : 0")
 
 
 def themed(color):

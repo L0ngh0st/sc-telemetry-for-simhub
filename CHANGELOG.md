@@ -26,6 +26,9 @@ import that profile again from the new zip.
 - **The demo's Ship destruction stage turns on the hit warning, as the game would.** The HIT tiles, the hit light, the
   HUD alert and the Hit warning shaker now agree. The demo also fills `SCTelemetry.header.game_time_unix_ms`.
 
+- **The HUD turns red exactly when HULL LOW shows.** Both follow the bridge's hull-low limit, `SC_HULL_LOW` included.
+  Import the HUD (`.simhubdash`) again.
+
 ### Fixed
 
 - **Speed rumble, G-load and Boost push stop when the feed stops.** They could keep shaking at the last value
