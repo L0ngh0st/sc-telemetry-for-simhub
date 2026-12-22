@@ -2,7 +2,8 @@
 
 Flattens the bridge's JSON exactly as the plugin does (Frame in Receiver.cs) and reports any path
 with no matching property, and any generated property the sample frames never fill. Also checks that every
-key in the demo's hand-written JSON (DemoSender in TelemetryPage.cs) is a segment of a real property path.
+key in the demo's hand-written JSON (DemoSender in TelemetryPage.cs) is a segment of a real property path, that
+derive() makes exactly the values in gen_fields.DERIVED, and that the plugin's MaxItems equals gen_fields.MAX_ITEMS.
 Uses the scripted frames from bridge/test_bridge.py, so no game is needed.
 
 Run:  python tools/check_paths.py
@@ -19,8 +20,9 @@ sys.path.insert(0, os.path.join(ROOT, "bridge", "gen"))
 
 import sc_official_bridge as bridge  # noqa: E402
 from test_bridge import scripted_frames  # noqa: E402
+from gen_fields import DERIVED, MAX_ITEMS  # noqa: E402
 
-MAX_ITEMS = 8
+RECEIVER_CS = os.path.join(HERE, "..", "plugin", "Receiver.cs")
 FIELDS_CS = os.path.join(HERE, "..", "plugin", "Fields.g.cs")
 PAGE_CS = os.path.join(HERE, "..", "plugin", "TelemetryPage.cs")
 
@@ -70,7 +72,20 @@ def main():
             seen.add(path)
             if path not in generated:
                 problems.append(path)
-    # Derived block is added by the bridge, not by the proto; it is in the generator too.
+    # The derived block: the keys derive() makes must be the generator's DERIVED list, both ways.
+    made = set(bridge.derive(bridge.frame_to_dict(scripted_frames()[0]), None, 0.40)["derived"])
+    listed = {name[len("derived."):] for name, _ in DERIVED}
+    if made != listed:
+        print("derive() and gen_fields.DERIVED differ: only in derive(): %s; only in DERIVED: %s"
+              % (sorted(made - listed) or "none", sorted(listed - made) or "none"))
+        return 1
+    print("derive() makes exactly the DERIVED values: OK")
+    # The plugin keeps as many list items as the generator lists properties for.
+    found = re.search(r"MaxItems = (\d+)", open(RECEIVER_CS, encoding="utf-8").read())
+    if not found or int(found.group(1)) != MAX_ITEMS:
+        print("Receiver.cs MaxItems is %s, gen_fields.MAX_ITEMS is %d" % (found and found.group(1), MAX_ITEMS))
+        return 1
+    print("Receiver.cs MaxItems = gen_fields.MAX_ITEMS = %d: OK" % MAX_ITEMS)
     print("generated properties: %d (numbers %d, strings %d)" % (len(generated), len(numbers), len(strings)))
     print("paths sent by the bridge in the sample frames: %d" % len(seen))
     if problems:
