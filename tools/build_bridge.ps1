@@ -2,7 +2,9 @@
 # Players then need no Python: they double-click the .exe.
 # Run:  pwsh tools/build_bridge.ps1 -Python <path to python.exe> [-Out <folder>]
 # -Out builds somewhere else, for example while the last build is running and its file is locked.
-# That Python needs: pip install -r bridge/requirements.txt pyinstaller
+# That Python is a fresh venv with the pinned, hash-checked packages:
+#   python -m venv .venv-build
+#   .venv-build\Scripts\python -m pip install --require-hashes -r bridge/requirements-build.txt
 param([string]$Python = 'python', [string]$Out = '')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent

@@ -4,8 +4,11 @@
 
 1. Set the version in `plugin/SCTelemetry.cs` (`Version`) and `plugin/SCTelemetry.csproj`. They must match.
 2. Run every command in `AGENTS.md`. `git status` must show no unexpected change in generated files.
-3. `pwsh tools/package.ps1 -Python <python.exe>` builds `dist/SC-Telemetry-<version>.zip`. That Python needs
-   `bridge/requirements.txt` and `pyinstaller`: it builds `SC-Telemetry-Bridge.exe` and its `THIRD-PARTY-NOTICES.txt`.
+3. `pwsh tools/package.ps1 -Python <python.exe>` builds `dist/SC-Telemetry-<version>.zip`. That Python is a fresh
+   venv with `pip install --require-hashes -r bridge/requirements-build.txt`: exact versions and hashes of every
+   package that goes into `SC-Telemetry-Bridge.exe`, PyInstaller included. It builds the `.exe` and its
+   `THIRD-PARTY-NOTICES.txt`. To change a package, edit `bridge/requirements.txt` or `bridge/requirements-build.in`,
+   then regenerate with the `pip-compile` line at the top of `requirements-build.in`.
    Windows Defender may slow the build; it retries by itself.
 4. Update `agents/status.md`.
 5. In `CHANGELOG.md`, give the version its date, and check it says which profiles to import again and what

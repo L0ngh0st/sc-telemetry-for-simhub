@@ -1,7 +1,7 @@
 # package.ps1 - builds the plugin and writes the release zip to dist/.
 # Run:  pwsh tools/package.ps1 -Python <path to python.exe>
 #       (SimHub must be installed; it does not need to be closed. That Python builds the bridge .exe:
-#        it needs  pip install -r bridge/requirements.txt pyinstaller)
+#        a fresh venv with  pip install --require-hashes -r bridge/requirements-build.txt)
 param([string]$SimHubDir = 'C:\Program Files (x86)\SimHub', [string]$Python = 'python')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent

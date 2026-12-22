@@ -1,0 +1,5 @@
+# Everything that goes into SC-Telemetry-Bridge.exe: the bridge's packages and PyInstaller.
+# Source of requirements-build.txt. After a change, regenerate it (see agents/release-and-licences.md):
+#   pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url --output-file bridge/requirements-build.txt bridge/requirements-build.in
+-r requirements.txt
+pyinstaller
