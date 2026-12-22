@@ -165,10 +165,19 @@ def rect(name, x, y, w, h, color, bindings=None, **more):
                 **{"BackgroundColor": color, **more})
 
 
+def draw(file, body, w, h):
+    """Keep body (SVG shapes in a w by h box) as a drawing of the package. A name is one drawing: reusing it for
+    another shape would silently change every place that shows it, so that stops the build."""
+    shape = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+             f'viewBox="0 0 {w} {h}">\n{body}\n</svg>\n')
+    if SVGS.get(file, shape) != shape:
+        raise SystemExit(f"Two different drawings are named {file}: give one another name.")
+    SVGS[file] = shape
+
+
 def svg(name, file, body, x=0, y=0, w=1280, h=720, bindings=None, **more):
     """Draw body (SVG shapes in a w by h box) as a file, and place it."""
-    SVGS[file] = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
-                  f'viewBox="0 0 {w} {h}">\n{body}\n</svg>\n')
+    draw(file, body, w, h)
     return item("SVGItem", name, x, y, w, h, bindings, SVGFile=file, SVGPath="", **more)
 
 
@@ -626,7 +635,7 @@ def main_screen():
     for name, ship in {**SHIPS, **SHIP_MODELS}.items():
         for file, shape, h in ((f"ship_{name}", ship_svg(ship, False), 180), (f"ship_{name}_line", ship_svg(ship, True), 180),
                                (f"flame_idle_{name}", flames_svg(14, ship), 200), (f"flame_boost_{name}", flames_svg(38, ship), 200)):
-            svg(file, file + ".svg", shape, 0, 0, 160, h)
+            draw(file + ".svg", shape, 160, h)
     def layer(name, start, h, bindings, end="", **more):
         file = f"{start}origin{end}.svg"
         return item("SVGItem", name, CX - 80, CY - 106, 160, h, {**js("SVGFile", ship_file(start, end)), **bindings},
@@ -817,6 +826,10 @@ def main():
     words = [w for m in SHIP_MODELS.values() for w in m["match"]]
     if len(words) != len(set(words)) or set(SHIPS) & set(SHIP_MODELS):
         raise SystemExit("models.json: a word or an id is used twice.")
+    # Every check comes before the first file is written, so a failed build leaves the folder as it was.
+    videos = sorted((FOLDER / "Videos").glob("tunnel_*.*"))
+    if len(videos) != 4:
+        raise SystemExit("The tunnel videos are missing: run  python tools/render_tunnel.py  first.")
     screens = [screen(i, title, build) for i, (title, build) in enumerate(TABS)]
     data = {"Version": 2, "Id": str(uuid.uuid5(NS, "dashboard")), "BaseHeight": 720, "BaseWidth": 1280,
             "BackgroundColor": BG, "Screens": screens, "SnapToGrid": True, "HideLabels": True, "ShowForeground": True,
@@ -827,9 +840,6 @@ def main():
             "EnableOnDashboardMessaging": True}
     body = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
     (FOLDER / "SC-Telemetry-dashboard.djson").write_text(body, encoding="utf-8", newline="\n")
-    videos = sorted((FOLDER / "Videos").glob("tunnel_*.*"))
-    if len(videos) != 4:
-        raise SystemExit("The tunnel videos are missing: run  python tools/render_tunnel.py  first.")
     # The package is a zip: one folder named after the dashboard, with its json, drawings and videos.
     with zipfile.ZipFile(FOLDER / "SC-Telemetry-dashboard.simhubdash", "w", zipfile.ZIP_DEFLATED) as z:
         add(z, f"{DASH_NAME}/{DASH_NAME}.djson", body)
