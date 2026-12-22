@@ -64,8 +64,8 @@ If the tab is missing, check that the DLL is in the SimHub folder and that SimHu
 1. Click **Start demo**. The button changes to **Stop demo**.
 2. Read the line under the button:
    - `Demo running: sample data is reaching SimHub` means the plugin works.
-   - `Demo failed: no sample data arrived` means another program is using port 61710. Stop the demo,
-     close that program, then start the demo again.
+   - `Demo failed: no sample data arrived` means another program may use port 61710. Stop the demo, close that
+     program, then start the demo again, or check the SimHub log.
 3. Watch the cards. The sequence has ten stages: five seconds each, and twenty for the quantum jump. The running stage is outlined and
    marked NOW. To repeat one stage, click **Try this stage** on its card.
 4. Use the demo with the game closed. Live game data arrives on the same port and mixes with it; the demo line warns you
