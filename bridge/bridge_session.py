@@ -14,7 +14,7 @@ import sc_official_bridge as bridge
 
 # The logo's colours (plugin/Logo.cs), for the status lines. Amber is the project's warning colour.
 TEAL, MUTED, DIM = "#2EC4B6", "#9AA8B0", "#5B6A73"
-AMBER, RED = "#E5A50A", "#E5484D"
+AMBER, RED = "#E3A23B", "#E5484D"
 NO_DATA_AFTER = 2.0  # seconds without a frame before telemetry reads "No data"
 
 

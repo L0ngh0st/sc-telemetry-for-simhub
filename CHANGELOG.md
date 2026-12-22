@@ -29,6 +29,8 @@ import that profile again from the new zip.
 - **The HUD turns red exactly when HULL LOW shows.** Both follow the bridge's hull-low limit, `SC_HULL_LOW` included.
   Import the HUD (`.simhubdash`) again.
 
+- **The bridge window's amber is the HUD's amber** (`#E3A23B`), for the same warnings.
+
 ### Fixed
 
 - **In the full demo, the Death stage plays its explosion.** The death came while the Ship destruction explosion was
