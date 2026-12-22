@@ -2,7 +2,9 @@
 
 ## Make a release
 
-1. Set the version in `plugin/SCTelemetry.cs` (`Version`) and `plugin/SCTelemetry.csproj`. They must match.
+1. Set the version in `plugin/SCTelemetry.cs` (`Version`) and `plugin/SCTelemetry.csproj`. They must match. Also put
+   it in the banner of `README.md` and in the version list of `.github/ISSUE_TEMPLATE/tester-report.yml`:
+   `package.ps1` stops if either lacks it.
 2. Run every command in `AGENTS.md`. `git status` must show no unexpected change in generated files.
 3. `pwsh tools/package.ps1 -Python <python.exe>` builds `dist/SC-Telemetry-<version>.zip`. That Python is a fresh
    venv with `pip install --require-hashes -r bridge/requirements-build.txt`: exact versions and hashes of every

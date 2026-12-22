@@ -55,7 +55,7 @@ To update to a new version, do the same: exit SimHub from the tray, then copy bo
 ![The Start here tab](images/page-start-here.jpg)
 
 If the tab is missing, check that the DLL is in the SimHub folder and that SimHub's log
-(`SimHub folder > Logs > SimHub.txt`) has a line `SC Telemetry 0.2.1: starting`.
+(`SimHub folder > Logs > SimHub.txt`) has a line `SC Telemetry <version>: starting`, with the version at the top of the plugin's page.
 
 ## 2. Try it with the demo (no game needed)
 
@@ -290,7 +290,7 @@ Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.ve
 
 | Symptom | Check |
 |---|---|
-| Tab missing | DLL in the SimHub folder; SimHub log line `SC Telemetry 0.2.1: starting` |
+| Tab missing | DLL in the SimHub folder; SimHub log line `SC Telemetry <version>: starting` |
 | `listening` line missing | Port 61710 in use by another program |
 | Live status says **Bridge: Not found** | Copy `SC-Telemetry-Bridge.exe` into the SimHub folder, or use **Choose where it is…** |
 | The HUD says NO SIGNAL | Start the demo and stay on its page, or start the bridge |

@@ -10,6 +10,10 @@ $root = Split-Path $PSScriptRoot -Parent
 $version = [regex]::Match((Get-Content "$root/plugin/SCTelemetry.cs" -Raw), 'Version = "([^"]+)"').Groups[1].Value
 $projectVersion = ([xml](Get-Content "$root/plugin/SCTelemetry.csproj")).Project.PropertyGroup.Version
 if ($version -ne $projectVersion) { throw "Version mismatch: SCTelemetry.cs $version, csproj $projectVersion" }
+# The README's banner and the tester form's version list carry the number too: stop if either lacks it.
+foreach ($file in 'README.md', '.github/ISSUE_TEMPLATE/tester-report.yml') {
+    if (-not (Get-Content "$root/$file" -Raw).Contains($version)) { throw "$file does not mention version $version." }
+}
 
 # The zip copies docs, profiles and bridge whole: stop if they hold a file git does not track (a .env, a test
 # recording), so nothing private is published by mistake. Python's caches are removed from the zip below.

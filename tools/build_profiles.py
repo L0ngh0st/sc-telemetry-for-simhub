@@ -1,4 +1,4 @@
-"""Build the default ShakeIt profile for SC Telemetry (unofficial) v0.1.0.
+"""Build the default ShakeIt profile for SC Telemetry (unofficial).
 
 Writes profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile: one ShakeIt profile in the shape of
 SimHub's own "Export profile" file, for Profiles manager > Import profile.
