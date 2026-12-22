@@ -29,6 +29,12 @@ Every picture was taken in SimHub 9.13 with sample data, not in the game.
 
 **Install** — context: Windows, the unpacked zip and the SimHub folder.
 
+Download it only from this project's Releases page. To check it is the genuine file, open PowerShell, run
+`Get-FileHash` followed by the zip's path, and compare the `SHA256` value with the one at the end of the release notes.
+If they differ, do not run anything from it.
+Windows will warn you the first time the bridge runs, because it is not signed by a company: this check is what tells
+you the file is the one published here.
+
 1. Exit SimHub: right-click its icon in the tray (next to the Windows clock), then **Exit**. Its window's close
    button only hides it, and Windows cannot replace a plugin SimHub is using.
 2. Copy `SCTelemetryUnofficial.dll` and `SC-Telemetry-Bridge.exe` from the zip into the SimHub folder, usually

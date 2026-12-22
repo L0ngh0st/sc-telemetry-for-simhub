@@ -48,6 +48,9 @@ Then connect the game when you are ready.
 ## 1. Install the plugin
 
 1. Download `SC-Telemetry-<version>.zip` from [Releases](../../releases) and unpack it.
+   Download it only from this project's Releases page. To check it is the genuine file, open PowerShell, run
+   `Get-FileHash` followed by the zip's path, and compare the `SHA256` value with the one at the end of the release notes.
+   If they differ, do not run anything from it.
 2. Exit SimHub: right-click its icon in the tray, then **Exit**. Its window's close button only hides it, and Windows
    cannot replace a plugin SimHub is using.
 3. Copy `SCTelemetryUnofficial.dll` and `SC-Telemetry-Bridge.exe` into the SimHub folder, usually `C:\Program Files (x86)\SimHub`.

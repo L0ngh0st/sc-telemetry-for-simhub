@@ -35,3 +35,7 @@ Get-ChildItem $stage -Recurse -Directory -Filter '__pycache__' | Remove-Item -Re
 $zip = "$root/dist/$name.zip"
 Compress-Archive -Path $stage -DestinationPath $zip -Force
 Write-Host "Wrote $zip ($([math]::Round((Get-Item $zip).Length / 1KB)) KB)"
+# The fingerprint players compare before they run the bridge: put it in the release notes.
+# It must equal the SHA-256 GitHub shows for the uploaded file.
+$hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+Write-Host "SHA-256 $hash"

@@ -9,7 +9,9 @@
    Windows Defender may slow the build; it retries by itself.
 4. Update `agents/status.md`.
 5. In `CHANGELOG.md`, give the version its date, and check it says which profiles to import again and what
-   testers should try again. The release notes start from that section.
+   testers should try again. The release notes start from that section, and end with the line
+   `SHA-256 of SC-Telemetry-<version>.zip: <hash>`, the hash `package.ps1` printed. After uploading, check that
+   GitHub shows the same SHA-256 for the file.
 6. Publishing a GitHub release is the owner's decision. Ask first.
 
 Keep the zip out of git. It belongs on the Releases page.

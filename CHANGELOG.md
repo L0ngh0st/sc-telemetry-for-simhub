@@ -14,6 +14,8 @@ import that profile again from the new zip.
 
 ### Changed
 
+- **Each release publishes the zip's SHA-256 fingerprint.** The README and tutorial show how to check your download
+  with `Get-FileHash` before Windows asks you to run the bridge anyway.
 - **Recordings keep less about you.** Besides your in-game name and server, they now leave out your aUEC balance,
   crime stat, location, tracked contract and the game's clock, so you can attach them to a public report.
 
