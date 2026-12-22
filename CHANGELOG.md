@@ -10,6 +10,7 @@ import that profile again from the new zip.
 **To update from 0.2.1:** exit SimHub from the tray, then replace both `SCTelemetryUnofficial.dll` and
 `SC-Telemetry-Bridge.exe`: many fixes below are in the bridge. If the bridge still runs, quit it first. Then import
 the HUD (`.simhubdash`) and the ShakeIt profile (`.siprofile`) again. The lights profile did not change.
+Importing the ShakeIt profile again sets every effect back to off: note your switches and levels first.
 
 ### Removed
 
@@ -38,8 +39,8 @@ the HUD (`.simhubdash`) and the ShakeIt profile (`.siprofile`) again. The lights
 
 ### Fixed
 
-- **With no signal, the HUD's Systems tab no longer shows every system OFF.** The labels stay grey until the game
-  reports. Import the HUD (`.simhubdash`) again.
+- **With no signal, the HUD's Systems tab no longer shows every system OFF.** The labels stay grey, and the power list
+  shows `--`, until the game reports. Import the HUD (`.simhubdash`) again.
 - **In the full demo, the Death stage plays its explosion.** The death came while the Ship destruction explosion was
   still running, so nothing happened; it now comes at 3.5 s. Replace the plugin DLL.
 - **Speed rumble, G-load and Boost push stop when the feed stops.** They could keep shaking at the last value

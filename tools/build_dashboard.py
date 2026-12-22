@@ -687,12 +687,13 @@ def systems_screen():
         return "".join(f'<polygon points="{4 + b * 19},0 {18 + b * 19},0 {14 + b * 19},20 {b * 19},20" '
                        f'fill="{T}" fill-opacity="{opacity}"/>' for b in range(10))
     for i, (label, path) in enumerate(groups):
-        y, on = 116 + i * 56, f"{N('vehicle.state.power.' + path)} > 0"
+        # With no signal a row says "--": the last value, or none at all, is not a system switched off.
+        y, on = 116 + i * 56, f"{LIVE} && {N('vehicle.state.power.' + path)} > 0"
         out += [text(f"Pow{i}", 60, y, 250, 34, label, 21),
                 svg(f"PowOff{i}", "switch_off.svg", blocks(.14), 310, y + 7, 190, 20),
                 svg(f"PowOn{i}", "switch_on.svg", blocks(1), 310, y + 7, 190, 20, show(on)),
-                text(f"PowState{i}", 515, y, 65, 34, "OFF", 21, MUTED, 2, "Bold",
-                     {**js("Text", f"({on}) ? 'ON' : 'OFF'"), **js("TextColor", f"({on}) ? '{ACCENT}' : '{MUTED}'")})]
+                text(f"PowState{i}", 515, y, 65, 34, "--", 21, MUTED, 2, "Bold",
+                     {**js("Text", f"!{LIVE} ? '--' : ({on}) ? 'ON' : 'OFF'"), **js("TextColor", f"({on}) ? '{ACCENT}' : '{MUTED}'")})]
     out += heading("WarnHead", 680, 70, 540, "WARNING PANEL")
     panel = (("pwr", "POWER"), ("wpn", "WEAPONS"), ("thr", "THRUSTERS"), ("shld", "SHIELDS"), ("cool", "COOLING"),
              ("qdrv", "QUANTUM"), ("radr", "RADAR"), ("prox", "PROXIMITY"), ("hit", "HIT"), ("misl", "MISSILE"))

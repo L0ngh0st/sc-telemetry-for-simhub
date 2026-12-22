@@ -8468,7 +8468,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.powerplants')) || 0) > 0) ? 1 : 0;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.powerplants')) || 0) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8506,7 +8506,7 @@
      "FontWeight": "Bold",
      "FontStyle": "Normal",
      "FontSize": 21.0,
-     "Text": "OFF",
+     "Text": "--",
      "TextColor": "#FF8B96A5",
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
@@ -8515,7 +8515,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.powerplants')) || 0) > 0) ? 'ON' : 'OFF';",
+        "Expression": "return !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? '--' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.powerplants')) || 0) > 0) ? 'ON' : 'OFF';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8524,7 +8524,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.powerplants')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.powerplants')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8603,7 +8603,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.engines')) || 0) > 0) ? 1 : 0;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.engines')) || 0) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8641,7 +8641,7 @@
      "FontWeight": "Bold",
      "FontStyle": "Normal",
      "FontSize": 21.0,
-     "Text": "OFF",
+     "Text": "--",
      "TextColor": "#FF8B96A5",
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
@@ -8650,7 +8650,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.engines')) || 0) > 0) ? 'ON' : 'OFF';",
+        "Expression": "return !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? '--' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.engines')) || 0) > 0) ? 'ON' : 'OFF';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8659,7 +8659,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.engines')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.engines')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8738,7 +8738,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.weapons')) || 0) > 0) ? 1 : 0;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.weapons')) || 0) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8776,7 +8776,7 @@
      "FontWeight": "Bold",
      "FontStyle": "Normal",
      "FontSize": 21.0,
-     "Text": "OFF",
+     "Text": "--",
      "TextColor": "#FF8B96A5",
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
@@ -8785,7 +8785,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.weapons')) || 0) > 0) ? 'ON' : 'OFF';",
+        "Expression": "return !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? '--' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.weapons')) || 0) > 0) ? 'ON' : 'OFF';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8794,7 +8794,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.weapons')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.weapons')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8873,7 +8873,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.shield_generators')) || 0) > 0) ? 1 : 0;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.shield_generators')) || 0) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8911,7 +8911,7 @@
      "FontWeight": "Bold",
      "FontStyle": "Normal",
      "FontSize": 21.0,
-     "Text": "OFF",
+     "Text": "--",
      "TextColor": "#FF8B96A5",
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
@@ -8920,7 +8920,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.shield_generators')) || 0) > 0) ? 'ON' : 'OFF';",
+        "Expression": "return !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? '--' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.shield_generators')) || 0) > 0) ? 'ON' : 'OFF';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8929,7 +8929,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.shield_generators')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.shield_generators')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9008,7 +9008,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.shield_emitters')) || 0) > 0) ? 1 : 0;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.shield_emitters')) || 0) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9046,7 +9046,7 @@
      "FontWeight": "Bold",
      "FontStyle": "Normal",
      "FontSize": 21.0,
-     "Text": "OFF",
+     "Text": "--",
      "TextColor": "#FF8B96A5",
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
@@ -9055,7 +9055,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.shield_emitters')) || 0) > 0) ? 'ON' : 'OFF';",
+        "Expression": "return !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? '--' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.shield_emitters')) || 0) > 0) ? 'ON' : 'OFF';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9064,7 +9064,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.shield_emitters')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.shield_emitters')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9143,7 +9143,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.coolers')) || 0) > 0) ? 1 : 0;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.coolers')) || 0) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9181,7 +9181,7 @@
      "FontWeight": "Bold",
      "FontStyle": "Normal",
      "FontSize": 21.0,
-     "Text": "OFF",
+     "Text": "--",
      "TextColor": "#FF8B96A5",
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
@@ -9190,7 +9190,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.coolers')) || 0) > 0) ? 'ON' : 'OFF';",
+        "Expression": "return !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? '--' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.coolers')) || 0) > 0) ? 'ON' : 'OFF';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9199,7 +9199,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.coolers')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.coolers')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9278,7 +9278,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.life_support')) || 0) > 0) ? 1 : 0;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.life_support')) || 0) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9316,7 +9316,7 @@
      "FontWeight": "Bold",
      "FontStyle": "Normal",
      "FontSize": 21.0,
-     "Text": "OFF",
+     "Text": "--",
      "TextColor": "#FF8B96A5",
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
@@ -9325,7 +9325,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.life_support')) || 0) > 0) ? 'ON' : 'OFF';",
+        "Expression": "return !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? '--' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.life_support')) || 0) > 0) ? 'ON' : 'OFF';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9334,7 +9334,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.life_support')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.life_support')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9413,7 +9413,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.sensors')) || 0) > 0) ? 1 : 0;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.sensors')) || 0) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9451,7 +9451,7 @@
      "FontWeight": "Bold",
      "FontStyle": "Normal",
      "FontSize": 21.0,
-     "Text": "OFF",
+     "Text": "--",
      "TextColor": "#FF8B96A5",
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
@@ -9460,7 +9460,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.sensors')) || 0) > 0) ? 'ON' : 'OFF';",
+        "Expression": "return !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? '--' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.sensors')) || 0) > 0) ? 'ON' : 'OFF';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9469,7 +9469,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.sensors')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.sensors')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9548,7 +9548,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.gravity_generators')) || 0) > 0) ? 1 : 0;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.gravity_generators')) || 0) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9586,7 +9586,7 @@
      "FontWeight": "Bold",
      "FontStyle": "Normal",
      "FontSize": 21.0,
-     "Text": "OFF",
+     "Text": "--",
      "TextColor": "#FF8B96A5",
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
@@ -9595,7 +9595,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.gravity_generators')) || 0) > 0) ? 'ON' : 'OFF';",
+        "Expression": "return !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? '--' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.gravity_generators')) || 0) > 0) ? 'ON' : 'OFF';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -9604,7 +9604,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.power.gravity_generators')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.vehicle.state.power.gravity_generators')) || 0) > 0) ? (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D') : '#FF8B96A5';",
         "JSExt": 1,
         "Interpreter": 1
        },
