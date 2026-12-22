@@ -5,8 +5,8 @@ The log opens on demand. Closing the window either stops the bridge or keeps it 
 as the player chooses. What the window decides (passphrase, the bridge thread, the four lines) is
 bridge_session.py, tested without a screen; this file draws it.
 
-The passphrase is typed in the window, kept in Windows Credential Manager (passphrase_store.py) and
-never shown, logged or written anywhere else. The window's own settings file holds only the close choice.
+The passphrase is typed in the window and kept as described in passphrase_store.py.
+The window's own settings file holds only the close choice.
   python bridge/bridge_app.py            open the window (or the running bridge's window)
   python bridge/bridge_app.py --tray     start in the tray, as the SimHub plugin does
   python bridge/bridge_app.py --forget   remove the saved passphrase
