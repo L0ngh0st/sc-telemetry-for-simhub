@@ -14,12 +14,14 @@ body:
         **New in 0.2, worth checking:** warnings, ship lights and shakers switch off when the data stops,
         and "Shield drop" stays still on a ship without shields.
         **New in 0.2.1:** the Demo tab warns when live game data mixes with the demo.
+        **New in 0.3.0:** Star Citizen is in SimHub's game list and the bass shakers play; hits and deaths last long enough to feel.
   - type: dropdown
     id: version
     attributes:
       label: Plugin version
       description: Shown at the top of the plugin's page in SimHub. For another version, say which in "Anything else".
       options:
+        - "0.3.0"
         - "0.2.1"
         - "0.2.0"
         - "0.1.0"

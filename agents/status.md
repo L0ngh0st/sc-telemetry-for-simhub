@@ -1,6 +1,6 @@
 # Status
 
-What is proven, and how. Update the row when you test something. As of 2026-12-21, version 0.2.1.
+What is proven, and how. Update the row when you test something. As of 2026-12-22, version 0.3.0.
 
 | Item | State | Evidence |
 |---|---|---|
@@ -36,5 +36,5 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 
 1. Record one real flight with **Record** ([#1](../../../issues/1)).
 2. Set the hull-low limit from that recording ([#3](../../../issues/3)), and mark what works live ([#2](../../../issues/2)).
-3. Replay a recording in the demo ([#21](../../../issues/21), 0.3).
+3. Replay a recording in the demo ([#21](../../../issues/21), 0.4).
 4. Motion platforms: field candidates are in `docs/design/MOTION_SOURCES.md`.
