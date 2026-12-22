@@ -9,6 +9,8 @@
 // The property list is generated from the schema (Fields.g.cs). A value the game did not
 // send in a frame reads as 0 (numbers) or empty (text).
 //
+// GameFeed.cs tells SimHub that Star Citizen runs while frames arrive: without it SimHub mutes the bass shakers.
+//
 // This plugin only publishes properties. It does not drive any motion output: a SimHub profile
 // decides what uses them. Motion effects are a separate step with their own gate.
 using GameReaderCommon;
@@ -35,6 +37,7 @@ namespace StarCitizenTelemetry
         ThemeSettings themeSettings = new ThemeSettings();
         BridgeSettings bridgeSettings = new BridgeSettings();
         BridgeLauncher bridge;
+        GameFeed gameFeed;
 
         /// Starts and stops SC-Telemetry-Bridge.exe with SimHub. Read by the left-menu page.
         internal BridgeLauncher Bridge { get { return bridge; } }
@@ -71,6 +74,8 @@ namespace StarCitizenTelemetry
             themeSettings = this.ReadCommonSettings("Theme", () => new ThemeSettings()) ?? new ThemeSettings();
             bridgeSettings = this.ReadCommonSettings("Bridge", () => new BridgeSettings()) ?? new BridgeSettings();
             feed = new Feed(FeedPort);
+            GameDefinition.Install();
+            gameFeed = new GameFeed(feed);
             bridge = new BridgeLauncher(bridgeSettings);
             bridge.StartIfWanted();
             Feed f = feed;
@@ -110,6 +115,8 @@ namespace StarCitizenTelemetry
         public void End(PluginManager pluginManager)
         {
             bridge?.StopIfOurs();
+            gameFeed?.Dispose();
+            gameFeed = null;
             feed?.Dispose();
             feed = null;
             SimHub.Logging.Current.Info("SC Telemetry: stopped");

@@ -12,10 +12,12 @@ import that profile again from the new zip.
 the HUD (`.simhubdash`) and the ShakeIt profile (`.siprofile`) again. The lights profile did not change.
 Importing the ShakeIt profile again sets every effect back to off: note your switches and levels first.
 
-### Known limit
+### Added
 
-- **The bass shakers do not play yet, in the demo or in the game.** SimHub plays them only while it sees a game running,
-  and it does not know Star Citizen. The shaker changes below are in the profile, but stay silent until that is solved.
+- **The bass shakers play, with the demo and with the bridge.** SimHub plays them only while it sees a game running, and
+  it did not know Star Citizen. The plugin now adds *Star Citizen (SC Telemetry, unofficial)* to SimHub's games, and tells
+  SimHub that it runs while data arrives. **One step for you:** on SimHub's Home page, click **Change active game** and
+  choose it. The Demo and Live status tabs say when another game is chosen. Not yet felt on real shakers or in the live game.
 
 ### Removed
 

@@ -29,6 +29,7 @@ python tools/build_light_profile.py                 # after editing profiles/amb
 python tools/build_profiles.py                      # ShakeIt profile
 python tools/build_dashboard.py                     # dashboard
 python tools/gen_fields.py                          # after a new game schema
+powershell -File tools/simdef_signatures.ps1        # after changing plugin/StarCitizen.simdef
 pwsh tools/package.ps1                              # release zip in dist/
 ```
 

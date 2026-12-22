@@ -26,6 +26,11 @@
     <EmbeddedResource Include="../docs/images/*.jpg;../docs/images/*.png" Exclude="../docs/images/page-features.jpg" LogicalName="images/%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!-- Star Citizen as a game in SimHub's list: GameFeed.cs writes it where SimHub looks for games. -->
+  <ItemGroup>
+    <EmbeddedResource Include="StarCitizen.simdef" LogicalName="StarCitizen.simdef" />
+  </ItemGroup>
+
   <!-- Windows' own user interface libraries, for the plugin's page. -->
   <ItemGroup>
     <Reference Include="PresentationCore;PresentationFramework;System.Xaml;WindowsBase" />

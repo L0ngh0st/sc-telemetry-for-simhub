@@ -75,7 +75,8 @@ namespace StarCitizenTelemetry
             profileRows.Children.Add(TutorialLink("How to import it: Tutorial, 4. Ambient lights", "4-ambient-lights"));
             AddFeatureRow(profileRows, "ShakeIt Bass Shakers: SC Telemetry - default (all effects off)",
                 "Fourteen effects in three groups: Movements, Fights feedback, Ship alerts. Every effect starts off and at low gain. " +
-                "Switch on one at a time. The levels are not yet checked against live flight data.");
+                "Switch on one at a time. The levels are not yet checked against live flight data. " +
+                "They play only while " + GamePacket.GameTitle + " is the game chosen in SimHub.");
             profileRows.Children.Add(TutorialLink("How to import it: Tutorial, 5. Bass shakers", "5-bass-shakers-shakeit"));
             AddFeatureRow(profileRows, "Dashboard: SC Telemetry",
                 "A ship HUD with five tabs: Main, Systems, Quantum, Flight, Combat. It draws the ship you fly (88 models) in its maker's colour, " +
@@ -624,6 +625,14 @@ namespace StarCitizenTelemetry
             return value == null ? "SimHub does not know it" : Convert.ToString(value, CultureInfo.InvariantCulture);
         }
 
+        /// What SimHub needs for the bass shakers: Star Citizen chosen as its game.
+        string ShakersText()
+        {
+            return GameDefinition.IsSelected(pm?.GameName)
+                ? "Ready: Star Citizen is SimHub's game"
+                : "Silent: choose " + GamePacket.GameTitle + " on SimHub's Home page";
+        }
+
         void Refresh()
         {
             Feed feed = plugin.CurrentFeed;
@@ -664,6 +673,8 @@ namespace StarCitizenTelemetry
                 // The demo sends 20 frames a second; more means the game's live data arrives too, through the bridge.
                 if (feed.PacketsPerSec > LiveMixRate)
                     demoStatus.Text += "\nLive game data is arriving too, and it mixes with the demo. Stop the demo while you play.";
+                if (!GameDefinition.IsSelected(pm?.GameName))
+                    demoStatus.Text += "\nBass shakers stay silent: choose " + GamePacket.GameTitle + " on SimHub's Home page, Change active game.";
                 UpdateStageCards(st);
             }
             else if (DemoFailed(feed))
@@ -705,6 +716,7 @@ namespace StarCitizenTelemetry
             const string drive = "vehicle.state.quantum_travel.";
             liveSections[0].Text = Table(
                 "Receiver", feed.Status,
+                "Bass shakers", ShakersText(),
                 "Frames received", Show(feed.PacketsTotal, "0"),
                 "Frames it could not read", Show(feed.ParseErrors, "0"));
             liveSections[1].Text = Table(

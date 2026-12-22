@@ -16,6 +16,8 @@
     <Compile Include="../plugin/Frame.cs" Link="Plugin/Frame.cs" />
     <Compile Include="../plugin/Demo.cs" Link="Plugin/Demo.cs" />
     <Compile Include="../plugin/Fields.g.cs" Link="Plugin/Fields.g.cs" />
+    <Compile Include="../plugin/GamePacket.cs" Link="Plugin/GamePacket.cs" />
+    <EmbeddedResource Include="../plugin/StarCitizen.simdef" LogicalName="StarCitizen.simdef" />
   </ItemGroup>
 
   <ItemGroup>

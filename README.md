@@ -32,7 +32,7 @@ You need none of this hardware to start: the HUD runs in a window on your own sc
 |---|---|---|
 | A second screen, a tablet or a phone | The HUD: hull, shields, quantum, warnings, the ship you fly | [HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash) |
 | Philips Hue, Govee or other lights SimHub supports | Ambient lights: red on a hit, amber on a missile, teal through a jump | [Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile) |
-| Bass shakers on your seat or desk, with an amplifier | 14 effects: movement, combat and ship alerts. **[They do not play yet](docs/TUTORIAL.md#5-bass-shakers-shakeit)** | [Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile) |
+| Bass shakers on your seat or desk, with an amplifier | 14 effects: movement, combat and ship alerts. [Choose Star Citizen as SimHub's game](docs/TUTORIAL.md#5-bass-shakers-shakeit) to feel them | [Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile) |
 | A motion platform | Not supported yet | |
 
 ## Your first 5 minutes
@@ -81,7 +81,8 @@ Open a profile's file below, then click **Download raw file** (the arrow at the 
 | **[Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile)** | ShakeIt Bass Shakers › Profiles manager › **Import profile** | [Tutorial 5](docs/TUTORIAL.md#5-bass-shakers-shakeit) |
 
 The same files are in the zip, under `profiles`. Every shaker effect starts **off**.
-**The bass shakers do not play yet**: SimHub plays them only while it sees a game running, and it does not know Star Citizen.
+For the bass shakers, also choose **Star Citizen (SC Telemetry, unofficial)** on SimHub's Home page, with **Change active game**:
+SimHub plays them only for the game it is set to. The plugin adds that game to the list.
 Lights stay off without a game until you click **Force enable** on SimHub's Ambient lights page.
 
 ![Missile warning, hit, hull failing and ship destroyed](docs/images/hud-warnings.jpg)

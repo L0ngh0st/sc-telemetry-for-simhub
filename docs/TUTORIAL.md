@@ -167,12 +167,19 @@ The scripts are in `profiles/ambient-lights/src`, one commented file per effect.
 
 ## 5. Bass shakers (ShakeIt)
 
-**The bass shakers do not play yet, in the demo or in the game.** SimHub plays bass shaker effects only while it sees
-a game running, and it does not know Star Citizen: the bottom of its window stays on *Waiting for data*. SimHub has no
-switch for this on bass shakers. A later version is meant to fix it. You can import the profile now; it stays silent.
-
 The profile holds fourteen effects in three groups: Movements, Fights feedback, Ship alerts.
 **Every effect starts off, at low gain.** The levels are not yet checked against live flight data.
+
+**Choose the game** — context: SimHub main window, **Home**.
+
+SimHub plays bass shaker effects only while the game it is set to is running. The plugin adds Star Citizen to SimHub's
+list of games the first time it starts, and tells SimHub that it runs while data arrives, from the game or from the demo.
+
+1. Click **Change active game**.
+2. Select **Star Citizen (SC Telemetry, unofficial)** and click **Ok**.
+3. The bottom of the window says *Waiting for data*. It changes to *Running* when you start the demo or fly.
+
+SimHub remembers one profile per game: choose the game first, then load the profile.
 
 **Import the profile** — context: SimHub main window, **ShakeIt Bass Shakers**, tab **Effects Profile**.
 
@@ -189,6 +196,9 @@ The profile holds fourteen effects in three groups: Movements, Fights feedback, 
 3. Run the demo on the SC Telemetry page, then adjust the slider. Go on to the next effect.
 
 ![The fourteen effects, shown here switched on](images/shakeit-effects.jpg)
+
+When the data stops, the shakers go quiet within half a second; a death or an explosion fades out first, 4 s at most.
+SimHub itself still says *Running* for about ten seconds.
 
 ## 6. Connect the game (live data)
 
@@ -306,4 +316,7 @@ Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.ve
 | Connected stays `no` | Bridge running; game session started; Game Telemetry is Yes |
 | Bridge says the passphrase was refused | Copied wrongly, or regenerated in the game. Paste the current one in the bridge window |
 | Lights stay off in the demo | Click **Force enable** on the Ambient lights page |
+| Shakers stay silent | **Live status › Connection › Bass shakers** says **Ready**. If not, choose the game on SimHub's Home page (section 5). Then check the effect is on, and that **Sound Output** has an active output |
+| Star Citizen is not in SimHub's list of games | Look for `could not add Star Citizen` in the SimHub log. To add it by hand, copy `StarCitizen.simdef` from the zip to `%LOCALAPPDATA%\SimHub\ExternalSims\Definitions\StarCitizen` |
+| Star Citizen is chosen but SimHub never says *Running* | Another program may use port 61711 |
 | Values stay at 0 | You are not in a vehicle (vehicle fields are only sent in a ship) |
