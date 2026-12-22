@@ -400,7 +400,6 @@ class WindowLogicTests(unittest.TestCase):
         self.assertEqual(bridge_app.load_settings(path)["close"], "tray")
 
 
-@unittest.skipUnless(passphrase_store.available(), "Windows Credential Manager is Windows only")
 class RecordingTests(unittest.TestCase):
     """A flight saved to a file the demo can replay, without what names the player."""
 
@@ -536,6 +535,7 @@ class WindowRefusalTests(unittest.TestCase):
         self.assertIsNone(store.saved)
 
 
+@unittest.skipUnless(passphrase_store.available(), "Windows Credential Manager is Windows only")
 class CredentialManagerTests(unittest.TestCase):
     """The real Windows store, under a test name so a saved passphrase is never touched."""
     TARGET = "SC Telemetry for SimHub/test entry, safe to delete"

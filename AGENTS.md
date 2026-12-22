@@ -31,6 +31,8 @@ python tools/gen_fields.py                          # after a new game schema
 pwsh tools/package.ps1                              # release zip in dist/
 ```
 
+On every pull request, `.github/workflows/checks.yml` runs `test_bridge.py` and `check_paths.py` on Windows.
+
 ## Rules
 
 1. **Never edit generated files.** `plugin/Fields.g.cs`, `docs/PROPERTIES.md`, `bridge/gen/` and the
