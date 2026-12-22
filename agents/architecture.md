@@ -12,6 +12,9 @@ telemetry service  --gRPC-->  sc_official_bridge.py  --UDP JSON-->  SimHub plugi
   Reads the passphrase from Windows Credential Manager, asks once if there is none, and asks again when the game
   refuses it (`UNAUTHENTICATED`). `SC_TELEMETRY_PASSPHRASE` overrides it for one run. Retries on any other error.
   `run()` reports status (`passphrase`, `game`, `frame`, `simhub`) and stops on `Control.cancel()`.
+  Known limit: the passphrase goes to whatever listens on 127.0.0.1:2942. The game's plain local gRPC gives no server
+  identity, so a program that takes the port before the game receives it. Checking the listener's executable was
+  judged too fragile (a game update could rename it).
 - **Bridge window** (`bridge/bridge_app.py`, Tk): four status lines, the passphrase box, a log on demand, the
   close choice (stop or tray, `pystray`), one copy at a time (a named mutex). Settings hold only the close choice.
   Released as `SC-Telemetry-Bridge.exe` (`tools/build_bridge.ps1`, PyInstaller, one file, no console): two
