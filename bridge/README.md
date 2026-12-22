@@ -9,7 +9,7 @@ Players use the released `SC-Telemetry-Bridge.exe`, which SimHub starts and stop
 
 1. `python -m pip install -r bridge/requirements.txt`
 2. `python bridge/bridge_app.py` opens the window. Add `--tray` to start in the tray, as SimHub does.
-3. Or `python bridge/sc_official_bridge.py` for a console version.
+3. `python bridge/bridge_app.py --forget` removes the saved passphrase.
 
 Only one bridge runs at a time: a second start opens the window of the one running.
 
@@ -18,7 +18,7 @@ Only one bridge runs at a time: a second start opens the window of the one runni
 | File | What it does |
 |---|---|
 | `bridge_app.py` | The window: status lines, passphrase box, log, Record, tray |
-| `sc_official_bridge.py` | Connects to the game, derives hull and shield values, sends frames |
+| `sc_official_bridge.py` | Connects to the game, derives hull and shield values, sends frames: `run()`, started by the window |
 | `passphrase_store.py` | Keeps the passphrase in Windows Credential Manager |
 | `recording.py` | Saves a flight to a file, without the player's name or server |
 | `test_bridge.py` | Tests against a stand-in game: `python bridge/test_bridge.py` |

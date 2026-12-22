@@ -3,8 +3,6 @@
 Run:  python bridge/test_bridge.py
 No game, no SimHub, no motion hardware: a scripted gRPC server stands in for the game.
 """
-import contextlib
-import io
 import json
 import os
 import queue
@@ -168,7 +166,7 @@ class BridgeTests(unittest.TestCase):
 
 
 class FakeStore:
-    """Stands in for Windows Credential Manager."""
+    """Stands in for Windows Credential Manager (the window's refusal tests use it)."""
     def __init__(self, saved=None):
         self.saved = saved
         self.writes = 0
@@ -184,64 +182,6 @@ class FakeStore:
         had = self.saved is not None
         self.saved = None
         return had
-
-
-class PassphraseTests(unittest.TestCase):
-    """How the bridge gets the passphrase. The game is replaced by a function that accepts only PASS."""
-
-    def start(self, store, answers, interactive=True, env=None):
-        asked = []
-        used = []
-
-        def ask():
-            asked.append(1)
-            return answers.pop(0) if answers else ""
-
-        def runner(passphrase, *args, **kwargs):
-            used.append(passphrase)
-            return 0 if passphrase == PASS else 2
-
-        quiet = io.StringIO()
-        with contextlib.redirect_stdout(quiet):
-            code = bridge.main([], env=env or {}, store=store, ask=ask, runner=runner, interactive=interactive)
-        self.assertNotIn(PASS, quiet.getvalue(), "the passphrase must never be printed")
-        return code, len(asked), used
-
-    def test_first_start_asks_once_and_saves(self):
-        store = FakeStore()
-        code, asked, used = self.start(store, [PASS])
-        self.assertEqual((code, asked, used, store.saved), (0, 1, [PASS], PASS))
-
-    def test_next_start_does_not_ask(self):
-        store = FakeStore(PASS)
-        code, asked, used = self.start(store, [])
-        self.assertEqual((code, asked, store.writes), (0, 0, 0))
-
-    def test_regenerated_passphrase_asks_again_and_replaces_it(self):
-        store = FakeStore("old-one")
-        code, asked, used = self.start(store, [PASS])
-        self.assertEqual((code, asked, used, store.saved), (0, 1, ["old-one", PASS], PASS))
-
-    def test_refused_without_a_window_stops_and_forgets(self):
-        store = FakeStore("old-one")
-        code, asked, used = self.start(store, [], interactive=False)
-        self.assertEqual((code, asked, store.saved), (2, 0, None))
-
-    def test_environment_wins_and_saves_nothing(self):
-        store = FakeStore()
-        code, asked, used = self.start(store, [], env={"SC_TELEMETRY_PASSPHRASE": PASS})
-        self.assertEqual((code, asked, store.saved), (0, 0, None))
-
-    def test_empty_answer_stops(self):
-        store = FakeStore()
-        code, asked, used = self.start(store, [""])
-        self.assertEqual((code, used, store.saved), (1, [], None))
-
-    def test_forget(self):
-        store = FakeStore(PASS)
-        with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(bridge.main(["--forget"], env={}, store=store), 0)
-        self.assertIsNone(store.saved)
 
 
 class StatusTests(unittest.TestCase):

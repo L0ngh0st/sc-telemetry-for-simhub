@@ -4,7 +4,7 @@ Windows encrypts what it keeps there and ties it to the player's Windows account
 the same computer cannot read it. The passphrase is never written to a file or a log by this project.
 
 The player can see or delete the entry in Control Panel > Credential Manager > Windows Credentials,
-under the name in TARGET, or run: python bridge/sc_official_bridge.py --forget
+under the name in TARGET, or run: python bridge/bridge_app.py --forget (SC-Telemetry-Bridge.exe --forget)
 
 Uses the Windows API directly (advapi32), so the bridge needs no extra package.
 """
