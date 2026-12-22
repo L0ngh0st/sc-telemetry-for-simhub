@@ -202,9 +202,11 @@ The profile holds fourteen effects in three groups: Movements, Fights feedback, 
    | Line | Teal | Amber or red |
    |---|---|---|
    | Passphrase | Accepted by the game | Not set, or refused: paste the current one |
-   | Game | Connected | Waiting for the game: is it running, with Game Telemetry on? |
+   | Game | Connected | Waiting for the game |
    | Telemetry | Frames per second and your ship | No data: in a menu or loading |
-   | SimHub | Sending to port 61710 | Not listening: is SimHub running, with the plugin? |
+   | SimHub | Sending to port 61710 | Not listening: is SimHub running? |
+
+   Amber Game: is the game running, with Game Telemetry on? Amber SimHub: is SimHub running, with the plugin?
 
 6. Open the **Live status** tab: **Bridge** says whether it runs, and **Connection** should read `Connected`,
    at about 20 packets a second, once you are in a session.
