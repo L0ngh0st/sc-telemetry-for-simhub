@@ -33,6 +33,8 @@ import that profile again from the new zip.
 
 ### Fixed
 
+- **With no signal, the HUD's Systems tab no longer shows every system OFF.** The labels stay grey until the game
+  reports. Import the HUD (`.simhubdash`) again.
 - **In the full demo, the Death stage plays its explosion.** The death came while the Ship destruction explosion was
   still running, so nothing happened; it now comes at 3.5 s. Replace the plugin DLL.
 - **Speed rumble, G-load and Boost push stop when the feed stops.** They could keep shaking at the last value

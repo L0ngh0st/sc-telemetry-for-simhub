@@ -245,9 +245,11 @@ def tile(name, x, y, w, label, state_js, size=17, h=34):
 
 
 def annunciator(code):
+    # Without a signal the plugin reports STATE_OFF, which the schema means as "powered off": state 0 (no data)
+    # instead, as on_off() does, so the panel never shows OFF for a ship nobody reported.
     s = f"('' + {P('vehicle.state.annunciators.' + code)})"
-    return (f"({s}.indexOf('MAJOR') >= 0 ? 4 : {s}.indexOf('MINOR') >= 0 ? 3 : "
-            f"{s}.indexOf('STATE_OFF') >= 0 ? 2 : {s}.indexOf('NOMINAL') >= 0 ? 1 : 0)")
+    return (f"({LIVE} ? ({s}.indexOf('MAJOR') >= 0 ? 4 : {s}.indexOf('MINOR') >= 0 ? 3 : "
+            f"{s}.indexOf('STATE_OFF') >= 0 ? 2 : {s}.indexOf('NOMINAL') >= 0 ? 1 : 0) : 0)")
 
 
 def on_off(path):
