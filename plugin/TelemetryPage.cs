@@ -5,13 +5,9 @@
 // game. It drives no motion output and sends nothing to the game.
 using SimHub.Plugins;
 using System;
-using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
-using System.Net;
-using System.Net.Sockets;
 using System.Text;
-using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -92,7 +88,7 @@ namespace StarCitizenTelemetry
                 FontSize = 13,
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 0, 0, 4),
-                Foreground = new SolidColorBrush(Color.FromRgb(0xB8, 0xBE, 0xC6))
+                Foreground = PageStyle.Soft
             });
             string[][] themes = Themes.Choices();
             var themePick = new ComboBox { Width = 320, MinHeight = 32, Margin = new Thickness(0, 2, 0, 4), HorizontalAlignment = HorizontalAlignment.Left };
@@ -151,7 +147,7 @@ namespace StarCitizenTelemetry
             {
                 Text = "SAMPLE VALUES, NOT GAME DATA",
                 Visibility = Visibility.Collapsed,
-                Background = Frozen(Color.FromRgb(0xF2, 0xB1, 0x34)),
+                Background = PageStyle.Solid(0xF2, 0xB1, 0x34),
                 Foreground = Brushes.Black,
                 FontWeight = FontWeights.Bold,
                 Padding = new Thickness(8, 4, 8, 4),
@@ -196,7 +192,7 @@ namespace StarCitizenTelemetry
                 {
                     Text = DemoStages.StageHint(i),
                     TextWrapping = TextWrapping.Wrap,
-                    Foreground = new SolidColorBrush(Color.FromRgb(0xB8, 0xBE, 0xC6)),
+                    Foreground = PageStyle.Soft,
                     Margin = new Thickness(0, 4, 0, 4)
                 });
                 // The exact values are for profile makers: hidden behind a small link. SimHub's own Expander style is a
@@ -354,7 +350,7 @@ namespace StarCitizenTelemetry
             headerStatus = new TextBlock
             {
                 FontSize = 13,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x9A, 0xA0, 0xA8)),
+                Foreground = PageStyle.Muted,
                 VerticalAlignment = VerticalAlignment.Center,
                 Text = "No data"
             };
@@ -388,7 +384,7 @@ namespace StarCitizenTelemetry
         {
             var row = new StackPanel { Margin = new Thickness(0, 4, 0, 6) };
             row.Children.Add(new TextBlock { Text = label, FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
-            row.Children.Add(new TextBlock { Text = text, FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0), Foreground = new SolidColorBrush(Color.FromRgb(0xB8, 0xBE, 0xC6)) });
+            row.Children.Add(new TextBlock { Text = text, FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0), Foreground = PageStyle.Soft });
             into.Children.Add(row);
         }
 
@@ -442,7 +438,7 @@ namespace StarCitizenTelemetry
             };
             buttons.Children.Add(choose);
             stack.Children.Add(buttons);
-            bridgeMessage = new TextBlock { FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0x9A, 0xA0, 0xA8)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+            bridgeMessage = new TextBlock { FontSize = 12, Foreground = PageStyle.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
             stack.Children.Add(bridgeMessage);
             var card = Card(stack);
             card.Margin = new Thickness(0, 6, 0, 10);
@@ -478,7 +474,7 @@ namespace StarCitizenTelemetry
         {
             var value = new TextBlock { Text = "-", FontSize = 22, FontWeight = FontWeights.Bold, Foreground = Brushes.White };
             var stack = new StackPanel();
-            stack.Children.Add(new TextBlock { Text = label, FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0x9A, 0xA0, 0xA8)) });
+            stack.Children.Add(new TextBlock { Text = label, FontSize = 12, Foreground = PageStyle.Muted });
             stack.Children.Add(value);
             var tile = Card(stack);
             tile.Width = 170;
@@ -491,7 +487,7 @@ namespace StarCitizenTelemetry
         {
             return new Border
             {
-                Background = new SolidColorBrush(Color.FromRgb(0x26, 0x28, 0x2C)),
+                Background = PageStyle.Panel,
                 CornerRadius = new CornerRadius(10),
                 Padding = new Thickness(14),
                 Margin = new Thickness(0, 6, 0, 10),
@@ -535,15 +531,8 @@ namespace StarCitizenTelemetry
         /// Frames per second above which the demo (20 a second) is not alone on the port.
         const double LiveMixRate = 30;
 
-        static readonly Brush PillSelected =Frozen(Color.FromRgb(0x1F, 0xA8, 0x9E));
-        static readonly Brush PillIdle = Frozen(Color.FromRgb(0x3A, 0x3D, 0x42));
-
-        static Brush Frozen(Color c)
-        {
-            var b = new SolidColorBrush(c);
-            b.Freeze();
-            return b;
-        }
+        static readonly Brush PillSelected = PageStyle.Solid(0x1F, 0xA8, 0x9E);
+        static readonly Brush PillIdle = PageStyle.Solid(0x3A, 0x3D, 0x42);
 
         static Border Pill(string text)
         {
@@ -564,8 +553,7 @@ namespace StarCitizenTelemetry
             var link = new Hyperlink(new Run(text)) { NavigateUri = new Uri(url) };
             link.RequestNavigate += (s, e) =>
             {
-                try { Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true }); }
-                catch (Exception) { }
+                PageStyle.OpenInBrowser(e.Uri.AbsoluteUri);
                 e.Handled = true;
             };
             tb.Inlines.Add(link);

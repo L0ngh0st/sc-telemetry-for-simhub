@@ -3,7 +3,6 @@
 // pictures, bold, italic, code and links. Other Markdown shows as plain text.
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -26,10 +25,10 @@ namespace StarCitizenTelemetry
         }
 
         const double TextSize = 14;
-        static readonly Brush Soft = Solid(0xB8, 0xBE, 0xC6);
-        static readonly Brush Line = Solid(0x44, 0x48, 0x4E);
-        static readonly Brush Panel = Solid(0x26, 0x28, 0x2C);
-        static readonly Brush LinkColour = Solid(0x4F, 0xD3, 0xC7);
+        static readonly Brush Soft = PageStyle.Soft;
+        static readonly Brush Line = PageStyle.Solid(0x44, 0x48, 0x4E);
+        static readonly Brush Panel = PageStyle.Panel;
+        static readonly Brush LinkColour = PageStyle.Solid(0x4F, 0xD3, 0xC7);
 
         static readonly Regex ListItem = new Regex(@"^(\s*)(\d+\.|-) (.*)$");
         static readonly Regex Picture = new Regex(@"^!\[(.*)\]\((.*)\)$");
@@ -255,12 +254,7 @@ namespace StarCitizenTelemetry
             Action open;
             int index = target[0] == '#' ? sections.FindIndex(section => Anchor(section.Title) == target.Substring(1)) : -1;
             if (index >= 0) open = () => Open(index);
-            else if (target.StartsWith("https://", StringComparison.Ordinal)) open = () =>
-            {
-                // This runs on SimHub's own window thread: an error let through here would close SimHub.
-                try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }
-                catch (Exception) { }
-            };
+            else if (target.StartsWith("https://", StringComparison.Ordinal)) open = () => PageStyle.OpenInBrowser(target);
             else return new Run(text);
             var link = new Hyperlink(new Run(text)) { Foreground = LinkColour };
             link.Click += (s, e) => open();
@@ -287,7 +281,7 @@ namespace StarCitizenTelemetry
             var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
             hover.Setters.Add(new Setter(Border.BackgroundProperty, Panel, "Back"));
             var selected = new Trigger { Property = ListBoxItem.IsSelectedProperty, Value = true };
-            selected.Setters.Add(new Setter(Border.BackgroundProperty, Solid(0x13, 0x6F, 0x69), "Back"));
+            selected.Setters.Add(new Setter(Border.BackgroundProperty, PageStyle.Solid(0x13, 0x6F, 0x69), "Back"));
             template.Triggers.Add(hover);
             template.Triggers.Add(selected);
             var style = new Style(typeof(ListBoxItem));
@@ -295,13 +289,6 @@ namespace StarCitizenTelemetry
             style.Setters.Add(new Setter(Control.ForegroundProperty, Brushes.White));
             style.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(0, 0, 0, 2)));
             return style;
-        }
-
-        static Brush Solid(byte r, byte g, byte b)
-        {
-            var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
-            brush.Freeze();
-            return brush;
         }
     }
 }
