@@ -1,7 +1,7 @@
 """Build the default ShakeIt profile for SC Telemetry (unofficial) v0.1.0.
 
-Writes profiles/shakeit/ShakeIt-SC-Telemetry-default.json: one ShakeIt profile in the same
-shape SimHub saves in ShakeITBassShakersSettingsV2.json (Profiles[] entry).
+Writes profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile: one ShakeIt profile in the shape of
+SimHub's own "Export profile" file, for Profiles manager > Import profile.
 
 Every effect ships OFF (IsEnabled=false) at a low gain (rule 3 of AGENTS.md). Effects are centre effects (AggregationMode Mono). The group is written
 into the Description, because ShakeIt has no group object in the saved file.
@@ -14,7 +14,6 @@ import pathlib
 import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-default.json"
 IMPORT_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-default.siprofile"
 NS = uuid.UUID("6f1c2a52-7d3e-4b8a-9c41-0a5e2d7b9e10")
 LOW_GAIN = 20.0  # low preset; the spec says every effect starts at low gain
@@ -125,14 +124,13 @@ def build():
 
 def main():
     data = build()
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"wrote {OUT} with {len(EFFECTS)} effects, all IsEnabled=false, gain {LOW_GAIN}")
-
-    # Manual import: SimHub's "Import profile" takes a .siprofile, which is one profile
-    # object at the root (the shape of SimHub's own "Export profile" file, checked 2026-12-19).
-    IMPORT_OUT.write_text(json.dumps(data["Profiles"][0], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"wrote {IMPORT_OUT} for Profiles manager > Import profile")
+    # SimHub's "Import profile" takes a .siprofile, which is one profile object at the root
+    # (the shape of SimHub's own "Export profile" file, checked 2026-12-19).
+    IMPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
+    IMPORT_OUT.write_text(json.dumps(data["Profiles"][0], indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
+                          newline="\n")
+    print(f"wrote {IMPORT_OUT} with {len(EFFECTS)} effects, all IsEnabled=false, gain {LOW_GAIN},"
+          " for Profiles manager > Import profile")
 
 
 if __name__ == "__main__":

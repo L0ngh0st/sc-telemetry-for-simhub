@@ -76,4 +76,4 @@ Each has at least 4.5:1 contrast on the dark background, and a warning always ha
 ## ShakeIt
 
 - Formulas are NCalc: `[SCTelemetry.path] * 100`. The result is a percentage.
-- `Install-ScProfiles.ps1` writes into SimHub's settings. Use `-DryRun` first; `-SettingsPath` runs it on a copy.
+- Players install the profile with Profiles manager > Import profile and the `.siprofile`. Nothing here writes into SimHub's settings.

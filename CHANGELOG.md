@@ -7,6 +7,11 @@ import that profile again from the new zip.
 
 ## Next version (unreleased)
 
+### Removed
+
+- **The ShakeIt installer script (`Install-ScProfiles.cmd`) is gone.** It could garble accented profile names in
+  SimHub's settings. Use SimHub's own Profiles manager > Import profile with the `.siprofile`, as the tutorial shows.
+
 ### Fixed
 
 - **Speed rumble, G-load and Boost push stop when the feed stops.** They could keep shaking at the last value
