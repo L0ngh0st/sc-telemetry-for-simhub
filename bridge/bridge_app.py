@@ -2,7 +2,8 @@
 
 Shows whether the passphrase works, the game is connected, telemetry arrives and SimHub listens.
 The log opens on demand. Closing the window either stops the bridge or keeps it running in the tray,
-as the player chooses. The bridge itself is sc_official_bridge.run(), in a background thread.
+as the player chooses. What the window decides (passphrase, the bridge thread, the four lines) is
+bridge_session.py, tested without a screen; this file draws it.
 
 The passphrase is typed in the window, kept in Windows Credential Manager (passphrase_store.py) and
 never shown, logged or written anywhere else. The window's own settings file holds only the close choice.
@@ -15,7 +16,6 @@ import math
 import os
 import queue
 import sys
-import threading
 import time
 import tkinter as tk
 
@@ -24,14 +24,13 @@ sys.path.insert(0, HERE)
 
 import passphrase_store  # noqa: E402
 import recording  # noqa: E402
-import sc_official_bridge as bridge  # noqa: E402
+from bridge_session import AMBER, DIM, MUTED, RED, TEAL, BridgeSession  # noqa: E402
 
 TITLE = "SC Telemetry bridge"
 
 # The logo's colours (plugin/Logo.cs) and the HUD's dark panels.
 PLATE, PANEL, LINE = "#0B1116", "#111A21", "#24313A"
-TEAL, WHITE, MUTED = "#2EC4B6", "#F2F6F8", "#9AA8B0"
-AMBER, RED, DIM = "#E5A50A", "#E5484D", "#5B6A73"
+WHITE = "#F2F6F8"
 
 # What closing the window does. "ask" asks once, with a box to remember the answer.
 CLOSE_ASK, CLOSE_TRAY, CLOSE_STOP = "ask", "tray", "stop"
@@ -40,10 +39,9 @@ CLOSE_LABELS = {
     CLOSE_TRAY: "Keep running in the tray",
     CLOSE_STOP: "Stop the bridge",
 }
-NO_DATA_AFTER = 2.0
 # The name other programs use to find the running bridge. SC_BRIDGE_NAME changes it, so a test copy
 # (or a second bridge on other ports) does not meet the player's own.
-INSTANCE = "SCTelemetryForSimHubBridge" + os.environ.get("SC_BRIDGE_NAME", "")  # seconds without a frame before telemetry reads "No data"
+INSTANCE = "SCTelemetryForSimHubBridge" + os.environ.get("SC_BRIDGE_NAME", "")
 
 
 def settings_path():
@@ -67,64 +65,6 @@ def save_settings(data, path=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"close": data.get("close", CLOSE_ASK)}, f)
-
-
-class Status:
-    """What the four lines say, worked out from the bridge's reports. No window needed, so it is tested."""
-
-    def __init__(self, udp_port):
-        self.udp_port = udp_port
-        self.passphrase = "none"      # none | saved | given | accepted | refused
-        self.game = "stopped"         # stopped | waiting | connected
-        self.simhub = None            # None (unknown) | True | False
-        self.ship = ""
-        self.frame_times = []
-        self.last_frame = None
-
-    def report(self, name, value, now):
-        if name == "passphrase":
-            self.passphrase = value
-        elif name == "game":
-            self.game = value
-            if value != "connected":
-                self.frame_times = []
-        elif name == "simhub":
-            self.simhub = value
-        elif name == "frame":
-            self.ship = value
-            self.last_frame = now
-            self.frame_times.append(now)
-            self.frame_times = [t for t in self.frame_times if now - t <= 1.0]
-
-    def lines(self, now):
-        """[(label, text, colour)] for passphrase, game, telemetry and SimHub."""
-        p = {
-            "none": ("Not set: paste it below", AMBER),
-            "saved": ("Saved, waiting for the game", MUTED),
-            "given": ("Set for this run", MUTED),
-            "accepted": ("Accepted by the game", TEAL),
-            "refused": ("Refused by the game: paste the current one", RED),
-        }[self.passphrase]
-        g = {
-            "stopped": ("Stopped", DIM),
-            "waiting": ("Waiting for the game", AMBER),
-            "connected": ("Connected", TEAL),
-        }[self.game]
-        fresh = self.last_frame is not None and now - self.last_frame <= NO_DATA_AFTER
-        if self.game != "connected":
-            t = ("No data", DIM)
-        elif not fresh:
-            t = ("No data: in a menu or loading?", AMBER)
-        else:
-            rate = len([x for x in self.frame_times if now - x <= 1.0])
-            t = ("%d per second%s" % (rate, " · " + self.ship if self.ship else ""), TEAL)
-        if self.game != "connected" or self.simhub is None:
-            s = ("Port %d" % self.udp_port, DIM)
-        elif self.simhub:
-            s = ("Sending to port %d" % self.udp_port, TEAL)
-        else:
-            s = ("Not listening: is SimHub running?", AMBER)
-        return [("Passphrase",) + p, ("Game",) + g, ("Telemetry",) + t, ("SimHub",) + s]
 
 
 def set_icon(window):
@@ -189,23 +129,16 @@ class BridgeWindow:
     def __init__(self, root, store=passphrase_store, env=None, settings_file=None, runner=None,
                  start_hidden=False, signals=None):
         self.root = root
-        self.store = store
         self.env = os.environ if env is None else env
         self.settings_file = settings_file
         self.settings = load_settings(settings_file)
-        self.runner = runner or bridge.run
-        self.grpc_port = int(self.env.get("SC_TELEMETRY_PORT", "2942"))
-        self.udp_port = int(self.env.get("SC_BRIDGE_UDP_PORT", "61710"))
-        self.hull_low = float(self.env.get("SC_HULL_LOW", bridge.HULL_LOW))
-        self.status = Status(self.udp_port)
-        self.events = queue.Queue()
-        self.control = None
-        self.worker = None
-        self.passphrase_saved = False
+        self.recorder = recording.Recorder(self.env.get("SC_RECORDINGS_DIR") or None)
+        self.session = BridgeSession(store, self.env, runner, self.recorder)
+        self.status = self.session.status
+        self.events = self.session.events
         self.tray = Tray(lambda: self.events.put(("ui", "open")), lambda: self.events.put(("ui", "quit")))
         self.build()
         self.signals = signals
-        self.recorder = recording.Recorder(self.env.get("SC_RECORDINGS_DIR") or None)
         self.timer = self.root.after(100, self.pump)
         self.start_or_ask()
         # Started by SimHub: run out of sight, unless the passphrase is needed or there is no tray.
@@ -308,54 +241,11 @@ class BridgeWindow:
 
     # ---- the bridge --------------------------------------------------------------------------
     def start_or_ask(self):
-        given = self.env.get("SC_TELEMETRY_PASSPHRASE", "").strip()
-        if given:
-            self.status.passphrase = "given"
-            # Valid for this run only: a refusal must not touch the saved one.
-            self.start(given, saved=False)
-            return
-        try:
-            saved = self.store.read()
-        except OSError:
-            saved = None
-        if saved:
-            self.status.passphrase = "saved"
-            self.start(saved)
-        else:
+        if self.session.begin():
             self.show_ask()
 
-    def start(self, passphrase, saved=True):
-        """saved: the passphrase is the one in Credential Manager, so a refusal deletes it."""
-        self.hide_ask()
-        self.passphrase_saved = saved
-        self.control = bridge.Control()
-        self.control.recorder = self.recorder  # writes only while recording
-        control = self.control
-
-        def work():
-            code = 1
-            try:
-                code = self.runner(passphrase, self.grpc_port, self.udp_port, self.hull_low,
-                                   log=lambda line: self.events.put(("log", line)),
-                                   status=lambda name, value: self.events.put(("status", (name, value))),
-                                   control=control)
-            except Exception as problem:
-                # Only the kind of error: its message could carry the passphrase.
-                self.events.put(("log", "bridge: stopped by an unexpected error (%s)." % type(problem).__name__))
-            finally:
-                # Always said, so the window never shows a bridge that is no longer running.
-                self.events.put(("ended", (control, code)))
-
-        self.worker = threading.Thread(target=work, daemon=True)
-        self.worker.start()
-
     def stop(self, wait=3.0):
-        if self.control is not None:
-            self.control.cancel()
-        if self.worker is not None:
-            self.worker.join(wait)
-        self.control = self.worker = None
-        self.status.report("game", "stopped", time.monotonic())
+        self.session.stop(wait)
 
     # ---- passphrase --------------------------------------------------------------------------
     def show_ask(self, message=None):
@@ -368,19 +258,13 @@ class BridgeWindow:
         self.ask.pack_forget()
 
     def save_passphrase(self):
-        passphrase = self.entry.get().strip()
+        text = self.entry.get()
         self.entry.delete(0, "end")
-        if not passphrase:
-            self.ask_error.configure(text="Paste the passphrase first.")
-            return
-        self.stop()
-        try:
-            self.store.write(passphrase)
-            self.add_log("bridge: passphrase saved in Windows Credential Manager.")
-        except OSError:
-            self.add_log("bridge: could not save the passphrase; it is used for this run only.")
-        self.status.passphrase = "saved"
-        self.start(passphrase)
+        problem = self.session.use_passphrase(text)
+        if problem:
+            self.ask_error.configure(text=problem)
+        else:
+            self.hide_ask()
 
     def change_passphrase(self):
         self.show_ask()
@@ -397,10 +281,11 @@ class BridgeWindow:
                 break
             if kind == "log":
                 self.add_log(value)
-            elif kind == "status":
-                self.status.report(value[0], value[1], now)
-            elif kind == "ended":
-                self.bridge_ended(value[0], value[1], now)
+            elif kind in ("status", "ended"):
+                message = self.session.handle(kind, value, now)
+                if message:
+                    self.show_window()
+                    self.show_ask(message)
             elif kind == "ui" and value == "open":
                 self.show_window()
             elif kind == "ui" and value == "quit":
@@ -415,26 +300,6 @@ class BridgeWindow:
         if self.recorder.recording:
             self.show_recording()
         self.timer = self.root.after(100, self.pump)
-
-    def bridge_ended(self, control, code, now):
-        """The bridge thread stopped. A late end from an older bridge is ignored."""
-        if control is not self.control:
-            return
-        self.control = self.worker = None
-        self.status.report("game", "stopped", now)
-        if code == 2:
-            if self.passphrase_saved:
-                # Most likely Regenerate was clicked in the game: the saved one is useless now.
-                try:
-                    self.store.delete()
-                except OSError:
-                    pass
-                message = "The game refused the saved passphrase. Copy the current one from the game."
-            else:
-                message = "The game refused the passphrase. Copy the current one from the game."
-            self.status.passphrase = "refused"
-            self.show_window()
-            self.show_ask(message)
 
     def refresh(self, now=None):
         for (dot, name, val), (label, text, colour) in zip(self.rows, self.status.lines(now or time.monotonic())):

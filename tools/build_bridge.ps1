@@ -20,7 +20,7 @@ $work = "$root/dist/bridge-build"
     --name SC-Telemetry-Bridge `
     --onefile --windowed --noconfirm --clean `
     --paths "$root/bridge" --paths "$root/bridge/gen" `
-    --hidden-import passphrase_store --hidden-import sc_official_bridge --hidden-import pystray._win32 `
+    --hidden-import passphrase_store --hidden-import sc_official_bridge --hidden-import bridge_session --hidden-import pystray._win32 `
     --add-data "$root/bridge/SC-Telemetry-Bridge.ico;." `
     --icon "$root/bridge/SC-Telemetry-Bridge.ico" `
     --distpath $out --workpath $work --specpath $work

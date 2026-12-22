@@ -17,6 +17,7 @@ telemetry service  --gRPC-->  sc_official_bridge.py  --UDP JSON-->  SimHub plugi
   judged too fragile (a game update could rename it).
 - **Bridge window** (`bridge/bridge_app.py`, Tk): four status lines, the passphrase box, a log on demand, the
   close choice (stop or tray, `pystray`), one copy at a time (a named mutex). Settings hold only the close choice.
+  What it decides is `bridge/bridge_session.py`, which never imports Tk and is tested without a screen.
   Released as `SC-Telemetry-Bridge.exe` (`tools/build_bridge.ps1`, PyInstaller, one file, no console): two
   processes at run time, so whatever stops it must stop the whole process tree.
   SimHub listening is read from Windows: after a send, a read on the connected UDP socket fails when nobody listens.

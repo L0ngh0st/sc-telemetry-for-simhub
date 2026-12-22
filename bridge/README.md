@@ -18,6 +18,7 @@ Only one bridge runs at a time: a second start opens the window of the one runni
 | File | What it does |
 |---|---|
 | `bridge_app.py` | The window: status lines, passphrase box, log, Record, tray |
+| `bridge_session.py` | What the window decides, without Tk: which passphrase, the bridge thread, the four lines |
 | `sc_official_bridge.py` | Connects to the game, derives hull and shield values, sends frames: `run()`, started by the window |
 | `passphrase_store.py` | Keeps the passphrase in Windows Credential Manager |
 | `recording.py` | Saves a flight to a file, without the player's name or server |

@@ -5,12 +5,10 @@ No game, no SimHub, no motion hardware: a scripted gRPC server stands in for the
 """
 import json
 import os
-import queue
 import socket
 import sys
 import tempfile
 import threading
-import types
 import time
 import unittest
 from concurrent import futures
@@ -24,6 +22,7 @@ sys.path.insert(0, os.path.join(HERE, "gen"))
 import sc_official_bridge as bridge  # noqa: E402
 import passphrase_store  # noqa: E402
 import bridge_app  # noqa: E402
+import bridge_session  # noqa: E402
 import recording  # noqa: E402
 from sc.game.telemetry.v1 import api_pb2, api_pb2_grpc, types_pb2  # noqa: E402
 
@@ -376,7 +375,7 @@ class WindowLogicTests(unittest.TestCase):
     """The window's four lines and its settings file, without opening a window."""
 
     def test_lines_follow_the_reports(self):
-        s = bridge_app.Status(61710)
+        s = bridge_session.Status(61710)
         self.assertEqual(s.lines(0)[0][1], "Not set: paste it below")
         s.passphrase = "saved"
         s.report("game", "connected", 0)
@@ -494,34 +493,32 @@ class FailureTests(unittest.TestCase):
         def runner(*args, **kwargs):
             raise ValueError("Bearer " + PASS)
 
-        window = types.SimpleNamespace(events=queue.Queue(), runner=runner, recorder=None, grpc_port=1,
-                                       udp_port=1, hull_low=0.4, hide_ask=lambda: None)
-        bridge_app.BridgeWindow.start(window, PASS)
-        window.worker.join(5)
-        events = []
-        while not window.events.empty():
-            events.append(window.events.get())
-        self.assertEqual(events[-1], ("ended", (window.control, 1)))
+        session = bridge_session.BridgeSession(FakeStore(PASS), {}, runner)
+        session.begin()
+        session.worker.join(5)
+        events = drain(session)
+        self.assertEqual(events[-1], ("ended", (session.control, 1)))
         self.assertNotIn(PASS, repr(events), "the error message is never logged")
 
 
-class WindowRefusalTests(unittest.TestCase):
-    """What the window forgets when the game refuses a passphrase, without opening a window."""
+def drain(session):
+    """Everything the bridge thread reported, in order."""
+    events = []
+    while not session.events.empty():
+        events.append(session.events.get())
+    return events
+
+
+class BridgeSessionTests(unittest.TestCase):
+    """What the window decides, without a window: which passphrase, and what a refusal forgets."""
 
     def refuse(self, store, env):
-        asked = []
-        window = types.SimpleNamespace(
-            events=queue.Queue(), runner=lambda *a, **k: 2, recorder=None, grpc_port=1, udp_port=1, hull_low=0.4,
-            env=env, store=store, status=bridge_app.Status(61710), control=None, worker=None,
-            hide_ask=lambda: None, show_window=lambda: None, show_ask=lambda message=None: asked.append(message))
-        window.start = lambda *a, **k: bridge_app.BridgeWindow.start(window, *a, **k)
-        bridge_app.BridgeWindow.start_or_ask(window)
-        window.worker.join(5)
-        while not window.events.empty():
-            kind, value = window.events.get()
-            if kind == "ended":
-                bridge_app.BridgeWindow.bridge_ended(window, value[0], value[1], 0)
-        return asked
+        """Runs a bridge the game refuses; returns what the window is asked to show."""
+        session = bridge_session.BridgeSession(store, env, lambda *a, **k: 2)
+        self.assertFalse(session.begin())
+        session.worker.join(5)
+        messages = [session.handle(kind, value, 0) for kind, value in drain(session)]
+        return [m for m in messages if m]
 
     def test_refused_environment_passphrase_keeps_the_saved_one(self):
         store = FakeStore("good")
@@ -531,8 +528,39 @@ class WindowRefusalTests(unittest.TestCase):
 
     def test_refused_saved_passphrase_is_forgotten(self):
         store = FakeStore("good")
-        self.refuse(store, {})
+        asked = self.refuse(store, {})
         self.assertIsNone(store.saved)
+        self.assertIn("saved", asked[0])
+
+    def test_no_passphrase_asks(self):
+        session = bridge_session.BridgeSession(FakeStore(None), {}, lambda *a, **k: 0)
+        self.assertTrue(session.begin())
+        self.assertIsNone(session.worker)
+
+    def test_a_typed_passphrase_is_saved_then_used(self):
+        used = []
+        store = FakeStore(None)
+        session = bridge_session.BridgeSession(store, {}, lambda passphrase, *a, **k: used.append(passphrase) or 0)
+        self.assertEqual(session.use_passphrase("  "), "Paste the passphrase first.")
+        self.assertIsNone(session.use_passphrase(" typed "))
+        session.worker.join(5)
+        self.assertEqual((store.saved, used, session.status.passphrase), ("typed", ["typed"], "saved"))
+
+    def test_a_late_end_from_an_older_bridge_is_ignored(self):
+        session = bridge_session.BridgeSession(FakeStore("good"), {}, lambda *a, **k: 2)
+        session.begin()
+        session.worker.join(5)
+        old = drain(session)[-1][1][0]
+        session.control = object()   # a newer bridge
+        self.assertIsNone(session.handle("ended", (old, 2), 0))
+        self.assertEqual(session.status.passphrase, "saved")
+
+    def test_the_session_needs_no_window(self):
+        # A fresh Python: importing the session must not load tkinter.
+        import subprocess
+        check = "import sys; sys.path.insert(0, %r); import bridge_session; print('tkinter' in sys.modules)" % HERE
+        self.assertEqual(subprocess.run([sys.executable, "-c", check], capture_output=True, text=True).stdout.strip(),
+                         "False")
 
 
 @unittest.skipUnless(passphrase_store.available(), "Windows Credential Manager is Windows only")
