@@ -78,7 +78,8 @@ def set_icon(window):
 
 
 def draw_logo(canvas, size, x0=0, y0=0):
-    """The plugin's logo (plugin/Logo.cs) on a Tk canvas: ring, teal spear, white star. Same shapes."""
+    """The plugin's logo on a Tk canvas: ring, teal spear, white star. The same shapes as plugin/Logo.cs,
+    docs/images/logo.svg and tools/make_icon.ps1: change all four together."""
     k = size / 224.0  # the mark sits in a 224-unit square starting at (8, -4)
 
     def p(x, y):

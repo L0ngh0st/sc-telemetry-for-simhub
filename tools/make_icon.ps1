@@ -1,5 +1,6 @@
 # make_icon.ps1 - draws the plugin's logo as a Windows icon, bridge/SC-Telemetry-Bridge.ico.
-# Same shapes and colours as plugin/Logo.cs and docs/images/logo.svg: change all three together.
+# Same shapes and colours as plugin/Logo.cs, docs/images/logo.svg and bridge/bridge_app.py (draw_logo):
+# change all four together.
 # The words "for SimHub" are left out: they cannot be read at icon size.
 # Run:  pwsh tools/make_icon.ps1
 $ErrorActionPreference = 'Stop'
