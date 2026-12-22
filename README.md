@@ -105,7 +105,8 @@ what to do when something stays amber, and ends with a [troubleshooting table](d
 
 ## Build your own
 
-The plugin publishes 194 values, named `SCTelemetry.<path>`, to use in your own dashboards and effects. The
+The plugin publishes 206 values, named `SCTelemetry.<path>`: 194 from the game and the bridge, and 12 of its own,
+to use in your own dashboards and effects. The
 [property list](docs/PROPERTIES.md) has them all, and the plugin's **Build your own** tab explains the main families.
 
 ![The Build your own tab](docs/images/page-features.jpg)
