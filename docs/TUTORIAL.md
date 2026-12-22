@@ -179,6 +179,8 @@ list of games the first time it starts, and tells SimHub that it runs while data
 2. Select **Star Citizen (SC Telemetry, unofficial)** and click **Ok**.
 3. The bottom of the window says *Waiting for data*. It changes to *Running* when you start the demo or fly.
 
+![Star Citizen as SimHub's active game, waiting for data](images/simhub-game.jpg)
+
 SimHub remembers one profile per game: choose the game first, then load the profile.
 
 **Import the profile** — context: SimHub main window, **ShakeIt Bass Shakers**, tab **Effects Profile**.
