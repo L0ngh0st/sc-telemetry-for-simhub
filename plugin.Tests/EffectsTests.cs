@@ -24,6 +24,20 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
+        public void A_death_during_an_explosion_is_folded_into_it_but_one_after_plays_again()
+        {
+            // The demo's Ship destruction then Death: hull at zero at 4 s, death 4.5 s later (DeadAt = 3.5).
+            var e = new Effects();
+            e.Update(F("{\"vehicle\":{\"state\":{\"health\":0.1}}}"), 3.95);
+            e.Update(F("{\"vehicle\":{\"state\":{\"health\":0.0}}}"), 4.0);
+            e.Update(F("{\"vehicle\":{\"state\":{\"health\":0.0}},\"derived\":{\"dead\":true}}"), 7.5);
+            Assert.InRange(e.Explosion(7.6), 0.89, 0.91);   // still the first one: a death at 2.5 s was lost
+            e.Update(F("{\"vehicle\":{\"state\":{\"health\":0.0}}}"), 7.55);
+            e.Update(F("{\"vehicle\":{\"state\":{\"health\":0.0}},\"derived\":{\"dead\":true}}"), 8.5);
+            Assert.InRange(e.Explosion(8.6), 0.02, 0.03);   // a new one
+        }
+
+        [Fact]
         public void Leaving_the_ship_is_not_an_explosion()
         {
             var e = new Effects();

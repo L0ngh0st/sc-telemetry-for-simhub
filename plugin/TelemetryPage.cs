@@ -750,7 +750,7 @@ namespace StarCitizenTelemetry
             "shield 0.5 down to 0.15",
             "hull 0.3, hull-low on",
             "hull 0.3 down to 0 in 4 s, hit warning on, stick shaker 1.0, then the explosion",
-            "downed at 0 s, dead at 2.5 s, one frame each: the explosion runs 0 to 1 in 4 s"
+            "downed at 0 s, dead at 3.5 s, one frame each: the explosion runs 0 to 1 in 4 s"
         };
 
         public static string StageExpected(int i) { return i >= 0 && i < StageCount ? Expected[i] : ""; }
@@ -759,6 +759,9 @@ namespace StarCitizenTelemetry
         const double StageSeconds = 5.0;
         /// The bridge's default hull-low limit (sc_official_bridge.HULL_LOW). check_paths.py compares the two.
         const double HullLow = 0.40;
+        /// When the pilot dies in the Death stage. Later than the end of the Ship destruction explosion (4 s from 4 s
+        /// into the stage before), or the plugin would fold the death into that explosion and play none.
+        const double DeadAt = 3.5;
         const double AlignSeconds = 6.0, TravelSeconds = 8.0, CoolSeconds = 6.0;
         const double JumpSeconds = AlignSeconds + TravelSeconds + CoolSeconds;
         public const int SequenceSeconds = (int)((StageCount - 1) * StageSeconds + JumpSeconds);
@@ -791,7 +794,7 @@ namespace StarCitizenTelemetry
             "HUD: hull at 30 percent, and the whole HUD turns red. Shakers: Hull low pulse, steady.",
             "HUD: the hit warning flashes and the hull runs to 0, then the ship explodes. Strip: red for the hit warning, then one " +
                 "white flash, a fireball, then dark. Shakers: Stick shaker at full, and Hit warning.",
-            "Downed, then dead at 2.5 s. Shakers: Downed, a short jolt, then Dead, fading over 4 s."
+            "Downed, then dead at 3.5 s: the explosion plays again. Shakers: Downed, a short jolt, then Dead, fading over 4 s."
         };
 
         public static string StageName(int i) { return i >= 0 && i < StageCount ? Names[i] : "Starting"; }
@@ -919,7 +922,7 @@ namespace StarCitizenTelemetry
                     actorHealth = 0;
                     // One frame each, as from the bridge.
                     downed = reached(0.0);
-                    dead = reached(2.5);
+                    dead = reached(DeadAt);
                     break;
             }
             // The bridge's rule (sc_official_bridge.ACTIVE_ANNUNCIATOR_STATES): a minor or major hit light is an active warning.

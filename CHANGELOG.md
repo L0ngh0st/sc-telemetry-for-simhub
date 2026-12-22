@@ -31,6 +31,8 @@ import that profile again from the new zip.
 
 ### Fixed
 
+- **In the full demo, the Death stage plays its explosion.** The death came while the Ship destruction explosion was
+  still running, so nothing happened; it now comes at 3.5 s. Replace the plugin DLL.
 - **Speed rumble, G-load and Boost push stop when the feed stops.** They could keep shaking at the last value
   after the bridge or the demo stopped. Import the ShakeIt profile (`.siprofile`) again.
 - **A full disk during a recording no longer stops the bridge.** The recording ends and the log says why; telemetry
