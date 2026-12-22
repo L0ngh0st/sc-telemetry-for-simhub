@@ -1,9 +1,9 @@
 """check_paths.py - checks that every path the bridge sends has a SimHub property in Fields.g.cs.
 
-Flattens the bridge's JSON exactly as the plugin does (Frame in Receiver.cs) and reports any path
+Flattens the bridge's JSON exactly as the plugin does (Frame in Frame.cs) and reports any path
 with no matching property, and any generated property the sample frames never fill. Also checks that every
 key in the demo's hand-written JSON (DemoSender in TelemetryPage.cs) is a segment of a real property path, that
-derive() makes exactly the values in gen_fields.DERIVED, and that the plugin's MaxItems equals gen_fields.MAX_ITEMS.
+derive() makes exactly the values in gen_fields.DERIVED, and that the plugin's MaxItems (Frame.cs) equals gen_fields.MAX_ITEMS.
 Uses the scripted frames from bridge/test_bridge.py, so no game is needed.
 
 Run:  python tools/check_paths.py
@@ -22,7 +22,7 @@ import sc_official_bridge as bridge  # noqa: E402
 from test_bridge import scripted_frames  # noqa: E402
 from gen_fields import DERIVED, MAX_ITEMS  # noqa: E402
 
-RECEIVER_CS = os.path.join(HERE, "..", "plugin", "Receiver.cs")
+FRAME_CS = os.path.join(HERE, "..", "plugin", "Frame.cs")
 FIELDS_CS = os.path.join(HERE, "..", "plugin", "Fields.g.cs")
 PAGE_CS = os.path.join(HERE, "..", "plugin", "TelemetryPage.cs")
 
@@ -44,7 +44,7 @@ def load_fields():
 
 
 def flatten(prefix, value, into):
-    """Same rules as Frame in plugin/Receiver.cs."""
+    """Same rules as Frame in plugin/Frame.cs."""
     if isinstance(value, dict):
         for k, v in value.items():
             flatten(k if prefix == "" else prefix + "." + k, v, into)
@@ -81,11 +81,11 @@ def main():
         return 1
     print("derive() makes exactly the DERIVED values: OK")
     # The plugin keeps as many list items as the generator lists properties for.
-    found = re.search(r"MaxItems = (\d+)", open(RECEIVER_CS, encoding="utf-8").read())
+    found = re.search(r"MaxItems = (\d+)", open(FRAME_CS, encoding="utf-8").read())
     if not found or int(found.group(1)) != MAX_ITEMS:
-        print("Receiver.cs MaxItems is %s, gen_fields.MAX_ITEMS is %d" % (found and found.group(1), MAX_ITEMS))
+        print("Frame.cs MaxItems is %s, gen_fields.MAX_ITEMS is %d" % (found and found.group(1), MAX_ITEMS))
         return 1
-    print("Receiver.cs MaxItems = gen_fields.MAX_ITEMS = %d: OK" % MAX_ITEMS)
+    print("Frame.cs MaxItems = gen_fields.MAX_ITEMS = %d: OK" % MAX_ITEMS)
     print("generated properties: %d (numbers %d, strings %d)" % (len(generated), len(numbers), len(strings)))
     print("paths sent by the bridge in the sample frames: %d" % len(seen))
     if problems:
