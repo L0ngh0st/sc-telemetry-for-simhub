@@ -2,7 +2,7 @@
 
 Reads the game's own local gRPC telemetry service (GameTelemetryService, schema
 sc.game.telemetry.v1, see proto/) and sends one JSON datagram per frame to
-UDP 127.0.0.1:61710. Every field of every frame is sent under its schema name,
+UDP 127.0.0.1, port 61710 unless SC_BRIDGE_UDP_PORT is set. Every field of every frame is sent under its schema name,
 so nothing is dropped. A "derived" block adds the values the effects use.
 
 A SimHub plugin (not in this file) reads that JSON and exposes the values as

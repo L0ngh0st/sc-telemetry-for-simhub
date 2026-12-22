@@ -1,6 +1,7 @@
 # The bridge
 
-Reads Star Citizen's telemetry service and sends each frame to the SimHub plugin on `127.0.0.1:61710`.
+Reads Star Citizen's telemetry service and sends each frame to the SimHub plugin on 127.0.0.1 (port 61710 by default,
+see Settings).
 Players use the released `SC-Telemetry-Bridge.exe`, which SimHub starts and stops. This folder is its source.
 
 ## Run it from source
