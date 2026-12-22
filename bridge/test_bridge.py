@@ -413,11 +413,14 @@ class RecordingTests(unittest.TestCase):
         frame = {"actor": {"state": {"player_name": "Someone", "seat_name": "Pilot", "uec_balance": "123456",
                                      "crime_stat": 2, "location": {"jurisdiction": {"display_name": "Stanton"}},
                                      "tracked_contract": {"details": {"title": "Deliver"}}}},
+                 "vehicle": {"state": {"quantum_travel": {"state": "QUANTUM_TRAVEL_STATE_TRAVELING", "destination": {
+                     "id": "x", "display_name": "Orison"}}}},
                  "game": {"debug": {"shard_id": "x"}, "version": "4"},
                  "header": {"sequence": "7", "game_time_unix_ms": "1766000000000"}}
         before = json.dumps(frame, sort_keys=True)
         clean = recording.scrub(frame)
         self.assertEqual(clean, {"actor": {"state": {"seat_name": "Pilot"}}, "game": {"version": "4"},
+                                 "vehicle": {"state": {"quantum_travel": {"state": "QUANTUM_TRAVEL_STATE_TRAVELING"}}},
                                  "header": {"sequence": "7"}})
         self.assertEqual(json.dumps(frame, sort_keys=True), before, "the frame sent to SimHub is untouched")
 

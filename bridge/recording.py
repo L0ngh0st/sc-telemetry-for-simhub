@@ -13,14 +13,15 @@ import threading
 import time
 
 # Left out of every recording, because testers attach it to public issues: the player's in-game name, the server
-# they played on, their money, crime stat, location, tracked contract, and the game's clock (each line has its own
-# time in "t"). A replay therefore shows no contract on the HUD.
+# they played on, their money, crime stat, location, quantum destination, tracked contract, and the game's clock (each line has its own
+# time in "t"). A replay therefore shows no contract and no destination on the HUD.
 LEFT_OUT = (
     ("actor", "state", "player_name"),
     ("actor", "state", "uec_balance"),
     ("actor", "state", "crime_stat"),
     ("actor", "state", "location"),
     ("actor", "state", "tracked_contract"),
+    ("vehicle", "state", "quantum_travel", "destination"),
     ("game", "debug"),
     ("header", "game_time_unix_ms"),
 )
