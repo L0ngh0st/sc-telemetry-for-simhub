@@ -1,4 +1,4 @@
-// What the two SimHub pages (TelemetryPage, TutorialPage) share: their greys and a safe way to open the browser.
+// What the two SimHub pages (TelemetryPage, TutorialPage) share: their colours and a safe way to open the browser.
 using System;
 using System.Diagnostics;
 using System.Windows.Media;
@@ -7,15 +7,31 @@ namespace StarCitizenTelemetry
 {
     static class PageStyle
     {
+        // The palette. A colour changed here changes on every page that uses it.
+
         /// Body text on the dark page.
         public static readonly Brush Soft = Solid(0xB8, 0xBE, 0xC6);
         /// Secondary text: captions, labels, notes.
         public static readonly Brush Muted = Solid(0x9A, 0xA0, 0xA8);
+        /// The exact values a demo stage sends, under its card: quieter than Muted.
+        public static readonly Brush Quiet = Solid(0x8E, 0x95, 0x9E);
         /// The background of a card or panel.
         public static readonly Brush Panel = Solid(0x26, 0x28, 0x2C);
+        /// Thin rules: the frame of a picture, the lines of a table.
+        public static readonly Brush Line = Solid(0x44, 0x48, 0x4E);
+        /// The teal accent: the selected tab, the main buttons, the meters and the running stage.
+        public static readonly Brush Accent = Solid(0x1F, 0xA8, 0x9E);
+        /// A darker teal, behind the selected section of the tutorial's menu.
+        public static readonly Brush AccentDark = Solid(0x13, 0x6F, 0x69);
+        /// A lighter teal, readable as text: links, list numbers and code in the tutorial.
+        public static readonly Brush AccentLight = Solid(0x4F, 0xD3, 0xC7);
+        /// A tab or button that is not selected.
+        public static readonly Brush Idle = Solid(0x3A, 0x3D, 0x42);
+        /// The demo's sample-values banner.
+        public static readonly Brush Amber = Solid(0xF2, 0xB1, 0x34);
 
         /// A brush that never changes, so WPF can share it between threads and elements.
-        public static Brush Solid(byte r, byte g, byte b)
+        static Brush Solid(byte r, byte g, byte b)
         {
             var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
             brush.Freeze();

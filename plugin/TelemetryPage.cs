@@ -149,7 +149,7 @@ namespace StarCitizenTelemetry
                 Content = "Start demo",
                 Padding = new Thickness(14, 5, 14, 5),
                 HorizontalAlignment = HorizontalAlignment.Left,
-                Background = PillSelected,
+                Background = PageStyle.Accent,
                 Foreground = Brushes.White,
                 BorderThickness = new Thickness(0),
                 FontWeight = FontWeights.SemiBold,
@@ -174,7 +174,7 @@ namespace StarCitizenTelemetry
             {
                 Text = "SAMPLE VALUES, NOT GAME DATA",
                 Visibility = Visibility.Collapsed,
-                Background = PageStyle.Solid(0xF2, 0xB1, 0x34),
+                Background = PageStyle.Amber,
                 Foreground = Brushes.Black,
                 FontWeight = FontWeights.Bold,
                 Padding = new Thickness(8, 4, 8, 4),
@@ -205,7 +205,7 @@ namespace StarCitizenTelemetry
             {
                 var cell = new StackPanel { Margin = new Thickness(0, 0, 18, 6) };
                 cell.Children.Add(new TextBlock { Text = meterNames[m], Foreground = Brushes.White, FontSize = 12 });
-                meters[m] = new ProgressBar { Width = 150, Height = 10, Minimum = 0, Maximum = meterMax[m], Foreground = PillSelected };
+                meters[m] = new ProgressBar { Width = 150, Height = 10, Minimum = 0, Maximum = meterMax[m], Foreground = PageStyle.Accent };
                 cell.Children.Add(meters[m]);
                 meterRow.Children.Add(cell);
             }
@@ -239,13 +239,13 @@ namespace StarCitizenTelemetry
                 Text = stage.Expected,
                 FontFamily = new FontFamily("Consolas, Courier New, monospace"),
                 FontSize = 12,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x8E, 0x95, 0x9E)),
+                Foreground = PageStyle.Quiet,
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 2, 0, 0),
                 Visibility = Visibility.Collapsed
             };
             var toggleText = new Run("Show the values sent");
-            var toggle = new Hyperlink(toggleText) { Foreground = PillSelected };
+            var toggle = new Hyperlink(toggleText) { Foreground = PageStyle.Accent };
             toggle.Click += (s, e) =>
             {
                 bool show = values.Visibility != Visibility.Visible;
@@ -319,14 +319,14 @@ namespace StarCitizenTelemetry
             stack.Children.Add(auto);
 
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
-            var open = SmallButton("Open the bridge window", PillSelected);
+            var open = SmallButton("Open the bridge window", PageStyle.Accent);
             open.Click += (s, e) =>
             {
                 if (plugin.Bridge == null) return;
                 bridgeMessage.Text = plugin.Bridge.Start(false) ?? "";
             };
             buttons.Children.Add(open);
-            var choose = SmallButton("Choose where it is\u2026", PillIdle);
+            var choose = SmallButton("Choose where it is\u2026", PageStyle.Idle);
             choose.Click += (s, e) =>
             {
                 var pick = new Microsoft.Win32.OpenFileDialog
@@ -444,7 +444,7 @@ namespace StarCitizenTelemetry
                 for (int k = 0; k < tabs.Length; k++)
                 {
                     scrolls[k].Visibility = k == i ? Visibility.Visible : Visibility.Collapsed;
-                    pills[k].Background = k == i ? PillSelected : PillIdle;
+                    pills[k].Background = k == i ? PageStyle.Accent : PageStyle.Idle;
                 }
             };
             var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 10, 10, 4) };
@@ -488,7 +488,7 @@ namespace StarCitizenTelemetry
         TextBlock TutorialLink(string text, string anchor)
         {
             var tb = new TextBlock { FontSize = 13, Margin = new Thickness(0, 0, 0, 10) };
-            var link = new Hyperlink(new Run(text)) { Foreground = PillSelected };
+            var link = new Hyperlink(new Run(text)) { Foreground = PageStyle.Accent };
             link.Click += (s, e) => { if (openTutorial != null) openTutorial(anchor); };
             tb.Inlines.Add(link);
             return tb;
@@ -580,9 +580,6 @@ namespace StarCitizenTelemetry
         /// Frames per second above which the demo (20 a second) is not alone on the port.
         const double LiveMixRate = 30;
 
-        static readonly Brush PillSelected = PageStyle.Solid(0x1F, 0xA8, 0x9E);
-        static readonly Brush PillIdle = PageStyle.Solid(0x3A, 0x3D, 0x42);
-
         static Border Pill(string text)
         {
             return new Border
@@ -591,7 +588,7 @@ namespace StarCitizenTelemetry
                 Padding = new Thickness(16, 6, 16, 6),
                 Margin = new Thickness(0, 0, 8, 0),
                 Cursor = System.Windows.Input.Cursors.Hand,
-                Background = PillIdle,
+                Background = PageStyle.Idle,
                 Child = new TextBlock { Text = text, Foreground = Brushes.White, FontSize = 13 }
             };
         }
@@ -618,7 +615,7 @@ namespace StarCitizenTelemetry
             for (int i = 0; i < stageBorders.Length; i++)
             {
                 bool on = i == current;
-                stageBorders[i].BorderBrush = on ? PillSelected : null;
+                stageBorders[i].BorderBrush = on ? PageStyle.Accent : null;
                 stageBorders[i].BorderThickness = on ? new Thickness(2) : new Thickness(0);
                 // On the quantum card, the NOW line also names the sub-phase (Align, Travel, Cool down) of the frame it sent.
                 DemoFrame last = demo != null ? demo.Last : null;
