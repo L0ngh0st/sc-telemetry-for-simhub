@@ -1,6 +1,7 @@
 // Starts SC-Telemetry-Bridge.exe with SimHub, in its tray, and stops it when SimHub closes.
 // The bridge is a separate program (bridge/bridge_app.py): this file only finds it, starts it and stops it.
 // A bridge the player started by hand is left alone: it is not ours to stop.
+// It starts with none of SimHub's handles (ChildProcess.cs), so a bridge that outlives SimHub holds none of its ports.
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -25,7 +26,7 @@ namespace StarCitizenTelemetry
         const string QuitSignal = @"Local\SCTelemetryForSimHubBridge.Quit";
 
         readonly BridgeSettings settings;
-        Process started;
+        ChildProcess started;
 
         public BridgeLauncher(BridgeSettings settings)
         {
@@ -50,8 +51,11 @@ namespace StarCitizenTelemetry
 
         bool StartedByUs()
         {
-            try { return started != null && !started.HasExited; }
-            catch (InvalidOperationException) { return false; }
+            // Read once: the page asks 4 times a second while SimHub may be closing it.
+            ChildProcess bridge = started;
+            try { return bridge != null && !bridge.HasExited; }
+            // Already let go of by StopIfOurs.
+            catch (ObjectDisposedException) { return false; }
         }
 
         /// One line for the plugin's page.
@@ -79,12 +83,8 @@ namespace StarCitizenTelemetry
             if (quiet && wasRunning) return "The bridge already runs.";
             try
             {
-                var info = new ProcessStartInfo(exe, quiet ? "--tray" : "")
-                {
-                    UseShellExecute = false,
-                    WorkingDirectory = System.IO.Path.GetDirectoryName(exe)
-                };
-                Process p = Process.Start(info);
+                // Not Process.Start: it would hand the bridge SimHub's UDP ports (ChildProcess.cs says why).
+                ChildProcess p = ChildProcess.Start(exe, quiet ? "--tray" : "", System.IO.Path.GetDirectoryName(exe));
                 // A copy started while one runs only opens that one's window, then exits: not ours to track.
                 if (wasRunning) p.Dispose();
                 else started = p;

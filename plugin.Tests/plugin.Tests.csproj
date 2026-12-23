@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Tests for the plugin's frame reader, feed rules, effect timing and senders, without SimHub.
+  <!-- Tests for the plugin's frame reader, feed rules, effect timing, senders and bridge start, without SimHub.
        Run: dotnet test plugin.Tests
        It compiles the plugin files it tests by link; none of them uses SimHub, so no SimHub DLL is needed. -->
 
@@ -19,6 +19,7 @@
     <Compile Include="../plugin/Fields.g.cs" Link="Plugin/Fields.g.cs" />
     <Compile Include="../plugin/GamePacket.cs" Link="Plugin/GamePacket.cs" />
     <Compile Include="../plugin/LoopbackSender.cs" Link="Plugin/LoopbackSender.cs" />
+    <Compile Include="../plugin/ChildProcess.cs" Link="Plugin/ChildProcess.cs" />
     <EmbeddedResource Include="../plugin/StarCitizen.simdef" LogicalName="StarCitizen.simdef" />
   </ItemGroup>
 

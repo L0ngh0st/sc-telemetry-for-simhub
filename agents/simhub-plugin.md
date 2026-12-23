@@ -9,6 +9,8 @@
 | `GameFeed.cs` | Adds Star Citizen to SimHub's games (`GameDefinition`), and tells SimHub it runs while frames arrive (`GameFeed`) |
 | `GamePacket.cs` | One packet in SimHub's external-game format. No SimHub: tested in `plugin.Tests` |
 | `LoopbackSender.cs` | Sends a packet to a port on this computer on a timer, skipping a late tick. Used by `GameFeed` and `DemoSender`. No SimHub: tested in `plugin.Tests` |
+| `BridgeLauncher.cs` | Finds, starts and stops `SC-Telemetry-Bridge.exe` with SimHub; leaves alone a bridge started by hand |
+| `ChildProcess.cs` | Starts a program with none of SimHub's handles, so the bridge never holds SimHub's UDP ports. Not `Process.Start`: the file's header says why. No SimHub: tested in `plugin.Tests` |
 | `StarCitizen.simdef` | SimHub's definition of the game. Any change can change its signatures: run `powershell -File tools/simdef_signatures.ps1`, then update `GamePacket.cs` |
 | `Frame.cs` | Frame reader (`Frame`). Reads JSON with the Newtonsoft.Json that SimHub ships. Tested in `plugin.Tests` |
 | `PageStyle.cs` | The two pages' shared greys (`Soft`, `Muted`, `Panel`), frozen brushes, and `OpenInBrowser`, which never lets an error close SimHub |
