@@ -158,7 +158,7 @@ namespace StarCitizenTelemetry
                 Padding = new Thickness(14, 5, 14, 5),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 Background = PageStyle.Accent,
-                Foreground = Brushes.White,
+                Foreground = PageStyle.TextOn(PageStyle.Accent),
                 BorderThickness = new Thickness(0),
                 FontWeight = FontWeights.SemiBold,
                 Cursor = System.Windows.Input.Cursors.Hand
@@ -485,6 +485,7 @@ namespace StarCitizenTelemetry
                 {
                     scrolls[k].Visibility = k == i ? Visibility.Visible : Visibility.Collapsed;
                     pills[k].Background = k == i ? PageStyle.Accent : PageStyle.Idle;
+                    ((TextBlock)pills[k].Child).Foreground = PageStyle.TextOn(pills[k].Background);
                 }
             };
             var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 10, 10, 4) };
@@ -548,7 +549,7 @@ namespace StarCitizenTelemetry
                 Padding = new Thickness(12, 4, 12, 4),
                 Margin = new Thickness(0, 0, 8, 0),
                 Background = background,
-                Foreground = Brushes.White,
+                Foreground = PageStyle.TextOn(background),
                 BorderThickness = new Thickness(0),
                 Cursor = System.Windows.Input.Cursors.Hand
             };
@@ -635,7 +636,8 @@ namespace StarCitizenTelemetry
         static TextBlock Link(string text, string url)
         {
             var tb = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 6) };
-            var link = new Hyperlink(new Run(text)) { NavigateUri = new Uri(url) };
+            // Light teal, as in the tutorial: WPF's own link blue reads at 2.8 to 1 on the dark page.
+            var link = new Hyperlink(new Run(text)) { NavigateUri = new Uri(url), Foreground = PageStyle.AccentLight };
             link.RequestNavigate += (s, e) =>
             {
                 PageStyle.OpenInBrowser(e.Uri.AbsoluteUri);

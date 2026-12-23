@@ -15,6 +15,8 @@ import that profile again from the new zip.
 
 ### Changed
 
+- **The page is easier to read.** The selected tab and the main buttons use the brand teal of the HUD and the logo, with
+  dark text: white on teal was too faint. The link on Build your own is teal instead of a dark blue.
 - **Start here puts the steps that need no game first:** the demo and a profile, then the game's telemetry setting, its
   passphrase and the bridge.
 - **The demo keeps running on other SimHub pages**, so you can tune a light or a shaker effect while it plays. It stops

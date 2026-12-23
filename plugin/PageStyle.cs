@@ -19,8 +19,11 @@ namespace StarCitizenTelemetry
         public static readonly Brush Panel = Solid(0x26, 0x28, 0x2C);
         /// Thin rules: the frame of a picture, the lines of a table.
         public static readonly Brush Line = Solid(0x44, 0x48, 0x4E);
-        /// The teal accent: the selected tab, the main buttons, the meters and the running stage.
-        public static readonly Brush Accent = Solid(0x1F, 0xA8, 0x9E);
+        /// The teal accent, the brand teal of the HUD, the icon and the logo (Logo.cs): the selected tab, the main buttons,
+        /// the meters and the running stage. Text on it is Ink, never white (TextOn).
+        public static readonly Brush Accent = Solid(0x2E, 0xC4, 0xB6);
+        /// Near-black text on the teal accent: 8.7 to 1. White on that teal reads at 2.2 to 1, below the 4.5 to 1 minimum.
+        public static readonly Brush Ink = Solid(0x10, 0x12, 0x14);
         /// A darker teal, behind the selected section of the tutorial's menu.
         public static readonly Brush AccentDark = Solid(0x13, 0x6F, 0x69);
         /// A lighter teal, readable as text: links, list numbers and code in the tutorial.
@@ -29,6 +32,12 @@ namespace StarCitizenTelemetry
         public static readonly Brush Idle = Solid(0x3A, 0x3D, 0x42);
         /// The demo's sample-values banner.
         public static readonly Brush Amber = Solid(0xF2, 0xB1, 0x34);
+
+        /// The text colour that reads on a background of this palette: Ink on the accent, white on the dark ones.
+        public static Brush TextOn(Brush background)
+        {
+            return background == Accent ? Ink : Brushes.White;
+        }
 
         /// A brush that never changes, so WPF can share it between threads and elements.
         static Brush Solid(byte r, byte g, byte b)
