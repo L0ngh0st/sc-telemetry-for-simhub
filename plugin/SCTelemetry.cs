@@ -1,5 +1,6 @@
 // SC Telemetry - SimHub plugin for Star Citizen's official telemetry.
-// Receiver.cs takes in the frames from the bridge (bridge/sc_official_bridge.py) on UDP 127.0.0.1:61710.
+// Receiver.cs takes in the frames from the bridge (bridge/sc_official_bridge.py) on UDP 127.0.0.1:61710,
+// and Feed.cs keeps the latest values.
 // Each datagram is one telemetry frame as JSON, with every schema field under its name.
 // Every field becomes a SimHub property: SCTelemetry.<schema path>, for example
 //   SCTelemetry.vehicle.state.health        hull ratio (0..1), set only while in a vehicle
@@ -15,10 +16,6 @@
 // decides what uses them. Motion effects are a separate step with their own gate.
 using GameReaderCommon;
 using SimHub.Plugins;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Globalization;
 
 namespace StarCitizenTelemetry
 {
@@ -33,6 +30,7 @@ namespace StarCitizenTelemetry
         public PluginManager PluginManager { get; set; }
 
         Feed feed;
+        Receiver receiver;
 
         ThemeSettings themeSettings = new ThemeSettings();
         BridgeSettings bridgeSettings = new BridgeSettings();
@@ -56,6 +54,9 @@ namespace StarCitizenTelemetry
         /// Feed of the current Init/End cycle (null between End and Init). Read by the left-menu page.
         internal Feed CurrentFeed { get { return feed; } }
 
+        /// What the receiver is doing, in one line. Read by the left-menu page.
+        internal string ReceiverStatus { get { return receiver == null ? "Stopped" : receiver.State; } }
+
         /// Icon of the left-menu entry (drawn in code, no resource file).
         public System.Windows.Media.ImageSource PictureIcon { get; } = Logo.MenuIcon();
 
@@ -73,7 +74,8 @@ namespace StarCitizenTelemetry
             SimHub.Logging.Current.Info("SC Telemetry " + Version + ": starting, UDP 127.0.0.1:" + FeedPort);
             themeSettings = this.ReadCommonSettings("Theme", () => new ThemeSettings()) ?? new ThemeSettings();
             bridgeSettings = this.ReadCommonSettings("Bridge", () => new BridgeSettings()) ?? new BridgeSettings();
-            feed = new Feed(FeedPort);
+            feed = new Feed();
+            receiver = new Receiver(FeedPort, feed.Accept);
             GameDefinition.Install();
             gameFeed = new GameFeed(feed);
             bridge = new BridgeLauncher(bridgeSettings);
@@ -81,7 +83,7 @@ namespace StarCitizenTelemetry
             Feed f = feed;
 
             this.AttachDelegate("Version", () => Version);
-            this.AttachDelegate("Status", () => f.Status);
+            this.AttachDelegate("Status", () => ReceiverStatus);
             this.AttachDelegate("Connected", () => f.Connected ? 1 : 0);
             this.AttachDelegate("PacketsPerSec", () => f.PacketsPerSec);
             this.AttachDelegate("PacketsTotal", () => f.PacketsTotal);
@@ -117,155 +119,10 @@ namespace StarCitizenTelemetry
             bridge?.StopIfOurs();
             gameFeed?.Dispose();
             gameFeed = null;
-            feed?.Dispose();
+            receiver?.Dispose();
+            receiver = null;
             feed = null;
             SimHub.Logging.Current.Info("SC Telemetry: stopped");
-        }
-    }
-
-    /// Keeps the latest frame for the property getters. The effects that outlast a single frame are timed by Effects.
-    sealed class Feed : IDisposable
-    {
-        const double ConnectedWindow = 0.5;   // seconds without a frame -> not connected
-
-        readonly Stopwatch clock = Stopwatch.StartNew();
-        readonly Receiver receiver;
-
-        /// Frames arrive on the receiver's thread and SimHub reads from its own: every field below needs this lock.
-        readonly object gate = new object();
-        readonly Queue<double> arrivals = new Queue<double>();    // when each packet of the last second came in
-        Dictionary<string, object> snapshot = new Dictionary<string, object>();
-        long packets, unreadable;
-        double lastFrame = double.NegativeInfinity;   // last readable frame: what Connected means
-        readonly Effects effects = new Effects();
-
-        public Feed(int port)
-        {
-            receiver = new Receiver(port, Accept);
-        }
-
-        public void Dispose()
-        {
-            receiver.Dispose();
-        }
-
-        double Now => clock.Elapsed.TotalSeconds;
-
-        void Accept(byte[] packet)
-        {
-            Dictionary<string, object> frame = Frame.Read(packet);
-            lock (gate)
-            {
-                double now = Now;
-                packets++;
-                arrivals.Enqueue(now);
-                ForgetOldArrivals(now);
-                if (frame == null)
-                {
-                    unreadable++;
-                    return;
-                }
-                lastFrame = now;
-                snapshot = frame;
-                effects.Update(frame, now);
-            }
-        }
-
-        void ForgetOldArrivals(double now)
-        {
-            while (arrivals.Count > 0 && now - arrivals.Peek() > 1.0) arrivals.Dequeue();
-        }
-
-        /// What the receiver is doing, in one line.
-        public string Status => receiver.State;
-
-        /// Readable frames are arriving now. Unreadable packets do not count.
-        public bool Connected
-        {
-            get { lock (gate) return Now - lastFrame < ConnectedWindow; }
-        }
-
-        /// Packets that came in during the last second.
-        public double PacketsPerSec
-        {
-            get
-            {
-                lock (gate)
-                {
-                    ForgetOldArrivals(Now);
-                    return arrivals.Count;
-                }
-            }
-        }
-
-        public long PacketsTotal { get { lock (gate) return packets; } }
-
-        /// Packets that were not a telemetry frame.
-        public long ParseErrors { get { lock (gate) return unreadable; } }
-
-        /// 0 to 1 over four seconds, once per explosion. 0 when there is none.
-        public double Explosion { get { lock (gate) return effects.Explosion(Now); } }
-        /// 0 to 1 over one second when a quantum jump starts. 0 the rest of the time.
-        public double Jump { get { lock (gate) return effects.Jump(Now); } }
-        /// 0 to 1 over 1.2 seconds for each impact. 0 when there is none.
-        public double Hit { get { lock (gate) return effects.Hit(Now); } }
-        /// The last impact reached the hull, not only the shield.
-        public bool HitHull { get { lock (gate) return effects.HitHull; } }
-        /// front, back, left, right, or empty when the ship does not tell.
-        public string HitSide { get { lock (gate) return effects.HitSide; } }
-
-        /// Warnings, hits, force feedback and quantum travel are cleared when the feed is not connected,
-        /// so a stopped feed cannot leave a light, a shaker or the jump running (SimHub keeps the last
-        /// value it received). Levels such as hull, shields and the ship's name keep their last value.
-        static bool ClearedWhenLost(string path)
-        {
-            return path.StartsWith("vehicle.state.quantum_travel.", StringComparison.Ordinal)
-                || path.StartsWith("vehicle.state.annunciators.", StringComparison.Ordinal)
-                || path.StartsWith("force_feedback.", StringComparison.Ordinal)
-                || (path.StartsWith("derived.", StringComparison.Ordinal) && !KeptWhenLost.Contains(path));
-        }
-
-        /// The derived values that are levels, not warnings.
-        static readonly HashSet<string> KeptWhenLost = new HashSet<string> { "derived.hull_ratio", "derived.shield_level" };
-
-        /// A number field. Booleans read 1 or 0; int64 values (sent as JSON strings) are parsed.
-        public double Number(string path)
-        {
-            if (ClearedWhenLost(path) && !Connected) return 0.0;
-            object v;
-            lock (gate)
-            {
-                if (!snapshot.TryGetValue(path, out v)) return 0.0;
-            }
-            if (v is double)
-            {
-                double d = (double)v;
-                return double.IsNaN(d) || double.IsInfinity(d) ? 0.0 : d;
-            }
-            if (v is bool) return (bool)v ? 1.0 : 0.0;
-            string s = v as string;
-            double parsed;
-            // Text such as "NaN" or "Infinity" parses too: it reads as 0, like a non-finite number.
-            if (s != null && double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed))
-                return double.IsNaN(parsed) || double.IsInfinity(parsed) ? 0.0 : parsed;
-            return 0.0;
-        }
-
-        /// A text field (enum names are sent as text).
-        public string Text(string path)
-        {
-            if (ClearedWhenLost(path) && !Connected)
-            {
-                // A cleared text reads as switched off, never as a missing value.
-                if (path.StartsWith("vehicle.state.annunciators.", StringComparison.Ordinal)) return "ANNUNCIATOR_STATE_OFF";
-                return path.EndsWith(".state", StringComparison.Ordinal) ? "QUANTUM_TRAVEL_STATE_OFF" : "";
-            }
-            object v;
-            lock (gate)
-            {
-                if (!snapshot.TryGetValue(path, out v)) return "";
-            }
-            return v as string ?? "";
         }
     }
 }
