@@ -47,9 +47,9 @@ namespace StarCitizenTelemetry
         /// also makes it disappear, and that is not an explosion.
         void WatchExplosion(Dictionary<string, object> flat, double now)
         {
-            object v;
-            bool dead = IsTrue(flat, "derived.dead");
-            double health = flat.TryGetValue("vehicle.state.health", out v) && v is double ? (double)v : -1.0;
+            bool dead = Frame.Flag(flat, "derived.dead");
+            double health;
+            if (!Frame.TryNumber(flat, "vehicle.state.health", out health)) health = -1.0;
             bool start = (dead && !wasDead) || (health >= 0 && health <= 0.001 && lastHealth > 0.001);
             wasDead = dead;
             lastHealth = health;
@@ -61,8 +61,7 @@ namespace StarCitizenTelemetry
         /// middle of a jump gives no flash.
         void WatchJump(Dictionary<string, object> flat, double now)
         {
-            object v;
-            string state = flat.TryGetValue("vehicle.state.quantum_travel.state", out v) ? v as string ?? "" : "";
+            string state = Frame.Text(flat, "vehicle.state.quantum_travel.state");
             bool travelling = state.EndsWith("TRAVELING", StringComparison.Ordinal);
             if (travelling && lastQuantum.Length > 0 && !lastQuantum.EndsWith("TRAVELING", StringComparison.Ordinal)) jumpAt = now;
             lastQuantum = state;
@@ -73,8 +72,8 @@ namespace StarCitizenTelemetry
         void WatchHit(Dictionary<string, object> flat, double now)
         {
             string side = StruckSide(flat);
-            bool hull = IsTrue(flat, "derived.hit_hull"), light = IsTrue(flat, "derived.hit_annunciator_active");
-            bool damage = hull || IsTrue(flat, "derived.hit_shield");
+            bool hull = Frame.Flag(flat, "derived.hit_hull"), light = Frame.Flag(flat, "derived.hit_annunciator_active");
+            bool damage = hull || Frame.Flag(flat, "derived.hit_shield");
             bool start = damage || (light && !wasHitLight);
             wasHitLight = light;
             if (!start) return;
@@ -93,24 +92,19 @@ namespace StarCitizenTelemetry
         /// or when no side lost anything. Sides are sent as front, back, left, right, or as front, back.
         string StruckSide(Dictionary<string, object> flat)
         {
-            object v;
-            int count = flat.TryGetValue("vehicle.state.shields.faces.count", out v) && v is double ? (int)(double)v : 0;
+            int count = (int)Frame.Number(flat, "vehicle.state.shields.faces.count");
             string[] names = { "front", "back", "left", "right" };
             var faces = new double[count == 2 || count == 4 ? count : 0];
+            double face;
+            // A face with no usable number (NaN, missing, empty) names no side: NaN loses every comparison below.
             for (int i = 0; i < faces.Length; i++)
-                faces[i] = flat.TryGetValue("vehicle.state.shields.faces." + i, out v) && v is double ? (double)v : 0.0;
+                faces[i] = Frame.TryNumber(flat, "vehicle.state.shields.faces." + i, out face) ? face : double.NaN;
             string side = "";
             double most = 0.0005;
             for (int i = 0; i < faces.Length && faces.Length == lastFaces.Length; i++)
                 if (lastFaces[i] - faces[i] > most) { most = lastFaces[i] - faces[i]; side = names[i]; }
             lastFaces = faces;
             return side;
-        }
-
-        static bool IsTrue(Dictionary<string, object> flat, string path)
-        {
-            object v;
-            return flat.TryGetValue(path, out v) && v is bool && (bool)v;
         }
 
         static double Progress(double startedAt, double seconds, double now)
