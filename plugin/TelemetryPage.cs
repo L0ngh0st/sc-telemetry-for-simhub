@@ -157,12 +157,11 @@ namespace StarCitizenTelemetry
                 Content = "Start demo",
                 Padding = new Thickness(14, 5, 14, 5),
                 HorizontalAlignment = HorizontalAlignment.Left,
-                Background = PageStyle.Accent,
-                Foreground = Brushes.White,
                 BorderThickness = new Thickness(0),
                 FontWeight = FontWeights.SemiBold,
                 Cursor = System.Windows.Input.Cursors.Hand
             };
+            PageStyle.Colour(demoButton, PageStyle.Accent);
             demoButton.Click += (s, e) => ToggleDemo();
             page.Children.Add(demoButton);
             demoPick = new ComboBox { Width = 320, Margin = new Thickness(0, 6, 0, 2), HorizontalAlignment = HorizontalAlignment.Left };
@@ -485,6 +484,7 @@ namespace StarCitizenTelemetry
                 {
                     scrolls[k].Visibility = k == i ? Visibility.Visible : Visibility.Collapsed;
                     pills[k].Background = k == i ? PageStyle.Accent : PageStyle.Idle;
+                    ((TextBlock)pills[k].Child).Foreground = PageStyle.TextOn(pills[k].Background);
                 }
             };
             var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 10, 10, 4) };
@@ -542,16 +542,16 @@ namespace StarCitizenTelemetry
 
         static Button SmallButton(string text, Brush background)
         {
-            return new Button
+            var button = new Button
             {
                 Content = text,
                 Padding = new Thickness(12, 4, 12, 4),
                 Margin = new Thickness(0, 0, 8, 0),
-                Background = background,
-                Foreground = Brushes.White,
                 BorderThickness = new Thickness(0),
                 Cursor = System.Windows.Input.Cursors.Hand
             };
+            PageStyle.Colour(button, background);
+            return button;
         }
 
         /// A small value tile for the Live status tab; returns the TextBlock that shows the value.
@@ -635,7 +635,8 @@ namespace StarCitizenTelemetry
         static TextBlock Link(string text, string url)
         {
             var tb = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 6) };
-            var link = new Hyperlink(new Run(text)) { NavigateUri = new Uri(url) };
+            // Light teal, as in the tutorial: WPF's own link blue reads at 2.8 to 1 on the dark page.
+            var link = new Hyperlink(new Run(text)) { NavigateUri = new Uri(url), Foreground = PageStyle.AccentLight };
             link.RequestNavigate += (s, e) =>
             {
                 PageStyle.OpenInBrowser(e.Uri.AbsoluteUri);
