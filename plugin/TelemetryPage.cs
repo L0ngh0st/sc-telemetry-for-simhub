@@ -772,8 +772,10 @@ namespace StarCitizenTelemetry
             // While the demo runs, the values here are its samples, not the game's: say so.
             tileConn.Text = feed == null ? "Off" : demoArrives ? "Demo" : connected ? "Connected" : "Waiting";
             tilePps.Text = rate;
-            tileHull.Text = feed == null ? "-" : Percent(feed.Number("derived.hull_ratio"));
-            tileShield.Text = feed == null ? "-" : Percent(feed.Number("derived.shield_level"));
+            // Before the first frame every value reads 0: a dash, not a ship at 0 %.
+            bool levels = feed != null && feed.HasFrame;
+            tileHull.Text = levels ? Percent(feed.Number("derived.hull_ratio")) : "-";
+            tileShield.Text = levels ? Percent(feed.Number("derived.shield_level")) : "-";
             headerStatus.Text = demoArrives ? "Demo running, stage " + (Demo.Stage + 1) + " of " + DemoStages.StageCount
                 : DemoFailed(feed) ? "Demo failed: no sample data"
                 : Demo != null ? "Demo starting"
@@ -798,6 +800,11 @@ namespace StarCitizenTelemetry
                 "Bass shakers", ShakersText(),
                 "Frames received", Show(feed.PacketsTotal, "0"),
                 "Frames it could not read", Show(feed.ParseErrors, "0"));
+            if (!feed.HasFrame)
+            {
+                liveSections[1].Text = liveSections[2].Text = "No data yet.";
+                return;
+            }
             liveSections[1].Text = Table(
                 "Hull", Percent(feed.Number("derived.hull_ratio")),
                 "Hull low", YesNo(feed.Number("derived.hull_low")),

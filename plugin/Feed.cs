@@ -86,6 +86,9 @@ namespace StarCitizenTelemetry
 
         public long PacketsTotal { get { lock (gate) return packets; } }
 
+        /// A readable frame has arrived at least once. Before that, every value reads 0: a hull at 0 % would be a lie.
+        public bool HasFrame { get { lock (gate) return !double.IsNegativeInfinity(lastFrame); } }
+
         /// Packets that were not a telemetry frame.
         public long ParseErrors { get { lock (gate) return unreadable; } }
 
