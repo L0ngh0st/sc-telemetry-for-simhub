@@ -15,6 +15,8 @@ import that profile again from the new zip.
 
 ### Changed
 
+- **Start here puts the steps that need no game first:** the demo and a profile, then the game's telemetry setting, its
+  passphrase and the bridge.
 - **The demo keeps running on other SimHub pages**, so you can tune a light or a shaker effect while it plays. It stops
   by itself after 10 minutes, or when live game data arrives, so it cannot mix with a flight.
 - **The plugin's code is simpler inside.** Nothing changes for you: same properties, same page, same profiles.
