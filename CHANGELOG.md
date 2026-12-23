@@ -7,6 +7,12 @@ import that profile again from the new zip.
 
 ## Next version (unreleased)
 
+### Added
+
+- **The Demo tab says what each output needs first.** Under **Before you watch**: start the HUD, click **Force enable**
+  for the lights, and switch on one shaker effect, with Star Citizen as SimHub's game. Without them, the demo moves
+  nothing you can see or feel.
+
 ### Changed
 
 - **The plugin's code is simpler inside.** Nothing changes for you: same properties, same page, same profiles.

@@ -60,6 +60,10 @@ of the zip you installed.
 
 ## 2. Try it with the demo (no game needed)
 
+Each output needs one step before the demo can move it: start the HUD ([section 3](#3-hud-dash-studio)), click
+**Force enable** for the lights ([section 4](#4-ambient-lights)), and switch on one shaker effect, with Star Citizen as
+SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them under **Before you watch**.
+
 **Run the demo** — context: SC Telemetry page, Demo section.
 
 1. Click **Start demo**. The button changes to **Stop demo**.

@@ -135,7 +135,7 @@ namespace StarCitizenTelemetry
             return themePick;
         }
 
-        /// Demo: the start button, the stage picker, the sample-values banner, the meters and one card per stage.
+        /// Demo: what to set up first, the start button, the stage picker, the sample-values banner, the meters and one card per stage.
         StackPanel DemoTab()
         {
             var page = new StackPanel { Margin = new Thickness(16) };
@@ -144,6 +144,7 @@ namespace StarCitizenTelemetry
                 "Plays a sample flight in ten stages, " + DemoStages.SequenceSeconds + " seconds in all, so you can watch the HUD, " +
                 "the lights and the shakers react without the game. Each card says what to watch. Use it with the game closed: live game " +
                 "data and the demo arrive on the same port, " + SCTelemetry.FeedPort + ", and mix."));
+            page.Children.Add(BeforeYouWatch());
             demoButton = new Button
             {
                 Content = "Start demo",
@@ -192,6 +193,32 @@ namespace StarCitizenTelemetry
             page.Children.Add(cardGrid);
             UpdateStageCards(-1);
             return page;
+        }
+
+        /// Before you watch: the one step each output needs before the demo can move it. Without them a newcomer
+        /// runs the demo and sees or feels nothing.
+        Border BeforeYouWatch()
+        {
+            var stack = new StackPanel();
+            stack.Children.Add(new TextBlock { Text = "Before you watch", FontWeight = FontWeights.Bold, FontSize = 14, Foreground = Brushes.White });
+            stack.Children.Add(ReadyLine("HUD", "start it in Dash Studio and place it beside SimHub.", "Tutorial, 3", "3-hud-dash-studio"));
+            stack.Children.Add(ReadyLine("Lights", "on the Ambient lights page, click Force enable. Without a game, SimHub keeps them off.",
+                "Tutorial, 4", "4-ambient-lights"));
+            stack.Children.Add(ReadyLine("Shakers", "switch on at least one effect, they all start off, and choose " + GamePacket.GameTitle +
+                " as SimHub's game.", "Tutorial, 5", "5-bass-shakers-shakeit"));
+            var card = Card(stack);
+            card.Margin = new Thickness(0, 2, 0, 10);
+            return card;
+        }
+
+        /// One line of Before you watch: the output in bold, what it needs, and a link to its Tutorial section.
+        TextBlock ReadyLine(string output, string needs, string linkText, string anchor)
+        {
+            var line = new TextBlock { FontSize = 14, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Soft, Margin = new Thickness(0, 6, 0, 0) };
+            line.Inlines.Add(new Bold(new Run(output + ": ")) { Foreground = Brushes.White });
+            line.Inlines.Add(new Run(needs + "  "));
+            line.Inlines.Add(ToTutorial(linkText, anchor));
+            return line;
         }
 
         /// Live meters: the values the demo is sending right now.
@@ -484,14 +511,20 @@ namespace StarCitizenTelemetry
             into.Children.Add(row);
         }
 
-        /// A link that opens one section of the Tutorial tab.
+        /// A link on its own line that opens one section of the Tutorial tab.
         TextBlock TutorialLink(string text, string anchor)
         {
             var tb = new TextBlock { FontSize = 13, Margin = new Thickness(0, 0, 0, 10) };
+            tb.Inlines.Add(ToTutorial(text, anchor));
+            return tb;
+        }
+
+        /// The link itself, to place inside a line of text.
+        Hyperlink ToTutorial(string text, string anchor)
+        {
             var link = new Hyperlink(new Run(text)) { Foreground = PageStyle.Accent };
             link.Click += (s, e) => { if (openTutorial != null) openTutorial(anchor); };
-            tb.Inlines.Add(link);
-            return tb;
+            return link;
         }
 
         static Button SmallButton(string text, Brush background)
