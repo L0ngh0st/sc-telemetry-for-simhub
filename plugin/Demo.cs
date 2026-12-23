@@ -301,8 +301,7 @@ namespace StarCitizenTelemetry
         public static double Length(int stage) { return Stages[stage].Seconds; }
 
         public static string StageName(int i) { return i >= 0 && i < StageCount ? Stages[i].Name : "Starting"; }
-        public static string StageHint(int i) { return i >= 0 && i < StageCount ? Stages[i].Hint : ""; }
-        public static string StageExpected(int i) { return i >= 0 && i < StageCount ? Stages[i].Expected : ""; }
+        public static DemoStage Stage(int i) { return Stages[i]; }
 
         /// What stage 'stage' sends at u seconds into it, with w the wall time. 'before' is u of the previous frame
         /// in the same stage, or -1 when the stage just began or looped: a one-frame event fires on the frame that

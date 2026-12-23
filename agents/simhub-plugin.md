@@ -13,7 +13,7 @@
 | `PageStyle.cs` | The two pages' shared greys (`Soft`, `Muted`, `Panel`), frozen brushes, and `OpenInBrowser`, which never lets an error close SimHub |
 | `TutorialPage.cs` | The Tutorial tab: shows `docs/TUTORIAL.md`, built into the DLL with its pictures. Edit the Markdown, then rebuild. The header of the file lists the Markdown it understands |
 | `Logo.cs` | The logo, same shapes as `docs/images/logo.svg` |
-| `TelemetryPage.cs` | The page in SimHub |
+| `TelemetryPage.cs` | The page in SimHub: one builder per tab, in the order players see them (`StartTab`, `DemoTab`, `LiveTab`, `BuildYourOwnTab`), then the refresh |
 | `Demo.cs` | The demo: the scenario (`DemoStages`, one record per stage), one frame and its JSON (`DemoFrame`), the 20 Hz sender (`DemoSender`). No SimHub: tested in `plugin.Tests` |
 | `Fields.g.cs` | Generated property list |
 
