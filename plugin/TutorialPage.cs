@@ -25,10 +25,6 @@ namespace StarCitizenTelemetry
         }
 
         const double TextSize = 14;
-        static readonly Brush Soft = PageStyle.Soft;
-        static readonly Brush Line = PageStyle.Solid(0x44, 0x48, 0x4E);
-        static readonly Brush Panel = PageStyle.Panel;
-        static readonly Brush LinkColour = PageStyle.Solid(0x4F, 0xD3, 0xC7);
 
         static readonly Regex ListItem = new Regex(@"^(\s*)(\d+\.|-) (.*)$");
         static readonly Regex Picture = new Regex(@"^!\[(.*)\]\((.*)\)$");
@@ -154,7 +150,7 @@ namespace StarCitizenTelemetry
         UIElement ItemBlock(string marker, string text, bool nested)
         {
             var row = new DockPanel { Margin = new Thickness(nested ? 32 : 4, 2, 0, 4) };
-            var number = new TextBlock { Text = marker == "-" ? "\u2022" : marker, Width = 24, FontSize = TextSize, Foreground = LinkColour };
+            var number = new TextBlock { Text = marker == "-" ? "\u2022" : marker, Width = 24, FontSize = TextSize, Foreground = PageStyle.AccentLight };
             SetDock(number, Dock.Left);
             row.Children.Add(number);
             row.Children.Add(Text(text, new Thickness(0)));
@@ -173,8 +169,8 @@ namespace StarCitizenTelemetry
             RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
             System.Windows.Automation.AutomationProperties.SetName(image, caption);
             var block = new StackPanel { Margin = new Thickness(0, 8, 0, 14) };
-            block.Children.Add(new Border { BorderBrush = Line, BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Left, Child = image });
-            block.Children.Add(new TextBlock { Text = caption, FontSize = 12.5, Foreground = Soft, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
+            block.Children.Add(new Border { BorderBrush = PageStyle.Line, BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Left, Child = image });
+            block.Children.Add(new TextBlock { Text = caption, FontSize = 12.5, Foreground = PageStyle.Soft, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
             return block;
         }
 
@@ -192,7 +188,7 @@ namespace StarCitizenTelemetry
                 {
                     TextBlock text = Text(cells[c].Trim(), new Thickness(10, 6, 10, 6));
                     if (shown == 0) text.FontWeight = FontWeights.Bold;
-                    var cell = new Border { BorderBrush = Line, BorderThickness = new Thickness(0, 0, 0, 1), Background = shown == 0 ? Panel : null, Child = text };
+                    var cell = new Border { BorderBrush = PageStyle.Line, BorderThickness = new Thickness(0, 0, 0, 1), Background = shown == 0 ? PageStyle.Panel : null, Child = text };
                     Grid.SetRow(cell, shown);
                     Grid.SetColumn(cell, c);
                     grid.Children.Add(cell);
@@ -228,10 +224,10 @@ namespace StarCitizenTelemetry
 
         static void AddCode(TextBlock block, string code)
         {
-            block.Inlines.Add(new Run(code) { FontFamily = new FontFamily("Consolas"), Background = Panel, Foreground = LinkColour });
+            block.Inlines.Add(new Run(code) { FontFamily = new FontFamily("Consolas"), Background = PageStyle.Panel, Foreground = PageStyle.AccentLight });
             // Commands are there to be pasted somewhere else.
             if (!code.StartsWith("python ", StringComparison.Ordinal) && !code.StartsWith("$env:", StringComparison.Ordinal)) return;
-            var copy = new Hyperlink(new Run("Copy")) { Foreground = LinkColour };
+            var copy = new Hyperlink(new Run("Copy")) { Foreground = PageStyle.AccentLight };
             copy.Click += (s, e) =>
             {
                 try
@@ -257,7 +253,7 @@ namespace StarCitizenTelemetry
             if (index >= 0) open = () => Open(index);
             else if (target.StartsWith("https://", StringComparison.Ordinal)) open = () => PageStyle.OpenInBrowser(target);
             else return new Run(text);
-            var link = new Hyperlink(new Run(text)) { Foreground = LinkColour };
+            var link = new Hyperlink(new Run(text)) { Foreground = PageStyle.AccentLight };
             link.Click += (s, e) => open();
             return link;
         }
@@ -280,9 +276,9 @@ namespace StarCitizenTelemetry
             border.AppendChild(label);
             var template = new ControlTemplate(typeof(ListBoxItem)) { VisualTree = border };
             var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
-            hover.Setters.Add(new Setter(Border.BackgroundProperty, Panel, "Back"));
+            hover.Setters.Add(new Setter(Border.BackgroundProperty, PageStyle.Panel, "Back"));
             var selected = new Trigger { Property = ListBoxItem.IsSelectedProperty, Value = true };
-            selected.Setters.Add(new Setter(Border.BackgroundProperty, PageStyle.Solid(0x13, 0x6F, 0x69), "Back"));
+            selected.Setters.Add(new Setter(Border.BackgroundProperty, PageStyle.AccentDark, "Back"));
             template.Triggers.Add(hover);
             template.Triggers.Add(selected);
             var style = new Style(typeof(ListBoxItem));
