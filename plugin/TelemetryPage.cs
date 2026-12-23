@@ -157,12 +157,11 @@ namespace StarCitizenTelemetry
                 Content = "Start demo",
                 Padding = new Thickness(14, 5, 14, 5),
                 HorizontalAlignment = HorizontalAlignment.Left,
-                Background = PageStyle.Accent,
-                Foreground = PageStyle.TextOn(PageStyle.Accent),
                 BorderThickness = new Thickness(0),
                 FontWeight = FontWeights.SemiBold,
                 Cursor = System.Windows.Input.Cursors.Hand
             };
+            PageStyle.Colour(demoButton, PageStyle.Accent);
             demoButton.Click += (s, e) => ToggleDemo();
             page.Children.Add(demoButton);
             demoPick = new ComboBox { Width = 320, Margin = new Thickness(0, 6, 0, 2), HorizontalAlignment = HorizontalAlignment.Left };
@@ -543,16 +542,16 @@ namespace StarCitizenTelemetry
 
         static Button SmallButton(string text, Brush background)
         {
-            return new Button
+            var button = new Button
             {
                 Content = text,
                 Padding = new Thickness(12, 4, 12, 4),
                 Margin = new Thickness(0, 0, 8, 0),
-                Background = background,
-                Foreground = PageStyle.TextOn(background),
                 BorderThickness = new Thickness(0),
                 Cursor = System.Windows.Input.Cursors.Hand
             };
+            PageStyle.Colour(button, background);
+            return button;
         }
 
         /// A small value tile for the Live status tab; returns the TextBlock that shows the value.

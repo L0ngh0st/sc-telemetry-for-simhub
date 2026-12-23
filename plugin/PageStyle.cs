@@ -1,6 +1,7 @@
 // What the two SimHub pages (TelemetryPage, TutorialPage) share: their colours and a safe way to open the browser.
 using System;
 using System.Diagnostics;
+using System.Windows.Controls;
 using System.Windows.Media;
 
 namespace StarCitizenTelemetry
@@ -37,6 +38,17 @@ namespace StarCitizenTelemetry
         public static Brush TextOn(Brush background)
         {
             return background == Accent ? Ink : Brushes.White;
+        }
+
+        /// Colours a button so its text reads in both of its states. SimHub's button style turns every button grey
+        /// (#454545) under the mouse and keeps the text colour: Ink on that grey reads at 2.2 to 1, white at 9.6 to 1.
+        /// So the text turns white while the mouse is over the button, and goes back when it leaves.
+        public static void Colour(Button button, Brush background)
+        {
+            button.Background = background;
+            button.Foreground = TextOn(background);
+            button.MouseEnter += (s, e) => button.Foreground = Brushes.White;
+            button.MouseLeave += (s, e) => button.Foreground = TextOn(background);
         }
 
         /// A brush that never changes, so WPF can share it between threads and elements.
