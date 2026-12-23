@@ -581,9 +581,9 @@ namespace StarCitizenTelemetry
                 bool on = i == current;
                 stageBorders[i].BorderBrush = on ? PillSelected : null;
                 stageBorders[i].BorderThickness = on ? new Thickness(2) : new Thickness(0);
-                // On the quantum card, the NOW line also names the sub-phase (Align, Travel, Cool down).
+                // On the quantum card, the NOW line also names the sub-phase (Align, Travel, Cool down) of the frame it sent.
                 DemoFrame last = demo != null ? demo.Last : null;
-                string phaseTag = on && last != null && i == 1 && last.Phase.Length > 0 ? ": " + last.Phase : "";
+                string phaseTag = on && last != null && last.Stage == i && last.Phase.Length > 0 ? ": " + last.Phase : "";
                 stageTitles[i].Text = (i + 1) + ". " + DemoStages.StageName(i) + (on && demo != null ? "   -  NOW" + phaseTag : "");
             }
             banner.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
