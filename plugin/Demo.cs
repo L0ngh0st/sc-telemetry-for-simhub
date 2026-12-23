@@ -1,11 +1,12 @@
 // The demo: a sample flight in ten stages, sent to the plugin's own UDP port in the bridge's JSON shape.
-//   DemoStages  the scenario: what each stage sends at a given moment, its name, what to watch, what is sent
+//   DemoStages  the scenario: one record per stage, with its name, what to watch, what is sent and its frames
 //   DemoFrame   the values of one frame, and the bridge-shaped JSON they make
 //   DemoSender  the clock, the 20 Hz timer and the UDP socket
 // Uses nothing from SimHub, so plugin.Tests compiles this file on its own.
 using System;
 using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -15,17 +16,28 @@ namespace StarCitizenTelemetry
     /// The values of one demo frame. The page reads the latest one to move its meters.
     sealed class DemoFrame
     {
+        public const string Nominal = "ANNUNCIATOR_STATE_NOMINAL", Minor = "ANNUNCIATOR_STATE_MINOR_ON", Major = "ANNUNCIATOR_STATE_MAJOR_ON",
+            Flashing = "ANNUNCIATOR_STATE_MAJOR_FLASHING";
+        /// The stage that made the frame, so the page tags only that stage's card.
         public int Stage;
         public double U, W;   // seconds into the stage; wall time, for oscillations and bursts
         public double Speed, GForce = 1.0, BoostOut, Spool, ResX, Gunfire, Shaker;
         public double Hull = 1.0, Shield = 1.0, ActorHealth = 100;
         public bool BoostOn, Missile, Hit, Dead, Downed;
         public double HitShield, HitHull;
-        public string Annunciator = "ANNUNCIATOR_STATE_NOMINAL";
+        public string Annunciator = Nominal;
         public string QState = "IDLE";
         public double Calib, Eta, Remain;
-        /// Sub-phase of the quantum jump (stage 2): "Align", "Travel", "Cool down", or "" outside it.
+        /// Sub-phase of the quantum jump: "Align", "Travel", "Cool down", or "" outside it.
         public string Phase = "";
+        /// The front and left shield faces, when a hit sets them apart from the shield level. Null follows the level.
+        public double? Front, Left;
+        /// The warning panel's power and shield lights. The hit and missile lights follow Annunciator and Missile.
+        public string PowerLight = Nominal, ShieldLight = Nominal;
+        /// Every system lost: power off, and every panel light at major.
+        public bool Lost;
+        /// Navigation mode, for quantum travel, instead of SCM.
+        public bool Navigation;
 
         /// The bridge's rule (sc_official_bridge.ACTIVE_ANNUNCIATOR_STATES): a minor or major hit light is an active warning.
         public bool HitActive { get { return Annunciator.Contains("_MINOR_") || Annunciator.Contains("_MAJOR_"); } }
@@ -34,16 +46,15 @@ namespace StarCitizenTelemetry
         /// The frame as the bridge sends it: schema names, and the derived block.
         public string ToJson(long sequence)
         {
-            int st = Stage;
             string json = "{"
                 + "\"header\":{\"sequence\":\"" + sequence + "\",\"game_time_unix_ms\":\"0\"},"
                 + "\"game\":{\"state\":\"GAME_STATE_IN_GAME\",\"menu_open\":false},"
                 + "\"vehicle\":{\"state\":{\"name\":\"DEMO\",\"health\":" + N(Hull)
-                + ",\"shields\":{\"level\":" + N(Shield) + ",\"faces\":[" + N(st == 4 ? Shield * 0.4 : Shield) + "," + N(Shield)
-                + "," + N(st == 4 && U >= 2.0 ? 0.1 : Shield) + "," + N(Shield) + "]}"
-                + ",\"annunciators\":{\"hit\":\"" + Annunciator + "\"" + Panel(st, Missile) + "}"
-                + ",\"power\":" + Power(st != 8 && st != 9)
-                + ",\"master_mode\":{\"mode\":\"VEHICLE_MASTER_MODE_" + (st == 1 ? "NAVIGATION" : "SCM") + "\"}"
+                + ",\"shields\":{\"level\":" + N(Shield) + ",\"faces\":[" + N(Front ?? Shield) + "," + N(Shield)
+                + "," + N(Left ?? Shield) + "," + N(Shield) + "]}"
+                + ",\"annunciators\":{\"hit\":\"" + Annunciator + "\"" + Panel() + "}"
+                + ",\"power\":" + Power(!Lost)
+                + ",\"master_mode\":{\"mode\":\"VEHICLE_MASTER_MODE_" + (Navigation ? "NAVIGATION" : "SCM") + "\"}"
                 + ",\"flight\":{\"instruments\":{\"speed\":" + N(Speed)
                 + ",\"heading\":" + N(W * 6 % 360) + ",\"hydrogen_fuel\":0.82,\"quantum_fuel\":0.64"
                 + ",\"g_meter\":{\"current\":" + N(GForce) + ",\"max\":2.5}"
@@ -71,16 +82,14 @@ namespace StarCitizenTelemetry
             return json;
         }
 
-        /// The ship's warning panel, apart from the hit light: calm, with the lights that fit the stage.
-        static string Panel(int st, bool missile)
+        /// The ship's warning panel, apart from the hit light.
+        string Panel()
         {
-            const string ok = "ANNUNCIATOR_STATE_NOMINAL", minor = "ANNUNCIATOR_STATE_MINOR_ON", major = "ANNUNCIATOR_STATE_MAJOR_ON";
-            bool lost = st == 8 || st == 9;
             var sb = new StringBuilder();
             foreach (string code in new[] { "pwr", "wpn", "thr", "cool", "qdrv", "radr", "prox" })
-                sb.Append(",\"" + code + "\":\"" + (lost ? major : st == 7 && code == "pwr" ? minor : ok) + "\"");
-            sb.Append(",\"shld\":\"" + (lost || st == 7 ? major : st == 4 || st == 6 ? minor : ok) + "\"");
-            sb.Append(",\"misl\":\"" + (missile ? "ANNUNCIATOR_STATE_MAJOR_FLASHING" : ok) + "\"");
+                sb.Append(",\"" + code + "\":\"" + (Lost ? Major : code == "pwr" ? PowerLight : Nominal) + "\"");
+            sb.Append(",\"shld\":\"" + (Lost ? Major : ShieldLight) + "\"");
+            sb.Append(",\"misl\":\"" + (Missile ? Flashing : Nominal) + "\"");
             return sb.ToString();
         }
 
@@ -96,11 +105,23 @@ namespace StarCitizenTelemetry
         static string B(bool v) { return v ? "true" : "false"; }
     }
 
-    /// The scenario: ten stages of five seconds, twenty for the quantum jump.
-    /// Adding or changing a stage means updating Names, Hints, Expected and the switch in At() together.
+    /// One stage of the demo, read in one place: its name, what to watch, the values it sends, and the frames it makes.
+    sealed class DemoStage
+    {
+        public string Name;
+        /// What to watch with the ready-made profiles. Shaker effects are named as in the ShakeIt profile; all start off.
+        public string Hint;
+        /// The values sent, for the Show the values sent link.
+        public string Expected;
+        public double Seconds = DemoStages.StageSeconds;
+        /// Fills a frame whose stage time (U) and wall time (W) are set. 'before' is U of the previous frame in the
+        /// same stage, or -1 when the stage just began or looped.
+        public Action<DemoFrame, double> Fill;
+    }
+
+    /// The scenario: ten stages of five seconds, twenty for the quantum jump. Each stage is one record in Stages.
     static class DemoStages
     {
-        public const int StageCount = 10;
         public const double StageSeconds = 5.0;
         /// The bridge's default hull-low limit (sc_official_bridge.HULL_LOW). check_paths.py compares the two.
         public const double HullLow = 0.40;
@@ -108,144 +129,193 @@ namespace StarCitizenTelemetry
         /// into the stage before), or the plugin would fold the death into that explosion and play none.
         const double DeadAt = 3.5;
         const double AlignSeconds = 6.0, TravelSeconds = 8.0, CoolSeconds = 6.0;
-        const double JumpSeconds = AlignSeconds + TravelSeconds + CoolSeconds;
-        public const int SequenceSeconds = (int)((StageCount - 1) * StageSeconds + JumpSeconds);
 
-        /// The quantum jump has three phases to watch, so it lasts longer than the other stages.
-        public static double Length(int stage) { return stage == 1 ? JumpSeconds : StageSeconds; }
-
-        static readonly string[] Names =
+        static readonly DemoStage[] Stages =
         {
-            "Take-off", "Quantum jump", "Enemy alert", "Flight moves", "Hit taken", "Hit given",
-            "Low shield", "Low hull", "Ship destruction", "Death"
-        };
-
-        // What to watch with the ready-made profiles. Shaker effects are named as in the ShakeIt profile; all start off.
-        static readonly string[] Hints =
-        {
-            "HUD: the speed climbs from rest. Shakers: Speed rumble and G-load grow. The lights keep your ambient colour.",
-            "Align (6 s): the HUD ring fills, the strip fades in teal. Travel (8 s): one white flash on the HUD, the centre counts " +
-                "down, a slow teal wave on the strip, Boost push on the shakers. Cool down (6 s): the teal fades out.",
-            "HUD: amber brackets pulse. Strip: an amber wave, one per second. Shakers: Missile warning.",
-            "Shakers: Manoeuvre resistance and G-load swing back and forth. The HUD's G-load moves with them.",
-            "HUD: the front lights up, then the left. Strip: solid red while the hit warning lasts, 4 s. " +
-                "Shakers: Hull hit, then Shield hit, and Hit warning.",
-            "Shakers: Gunfire, in short bursts.",
-            "HUD: the shield falls to 15 percent. Shakers: Shield drop grows as the shield falls.",
-            "HUD: hull at 30 percent, and the whole HUD turns red. Shakers: Hull low pulse, steady.",
-            "HUD: the hit warning flashes and the hull runs to 0, then the ship explodes. Strip: red for the hit warning, then one " +
-                "white flash, a fireball, then dark. Shakers: Stick shaker at full, Hull hit twice a second, and Hit warning.",
-            "Downed, then dead at 3.5 s: the explosion plays again. Shakers: Downed, a short jolt, then Dead, fading over 4 s."
-        };
-
-        // The values sent, for the Show the values sent link.
-        static readonly string[] Expected =
-        {
-            "speed 0 to 200, G-load 1.0 to 1.3, stick resistance 0.2",
-            "Align 0 to 6 s: spool 0 to 1, boost 0.5. Travel 6 to 14 s: boost 1.0, eta counting down from 8. Cool down 14 to 20 s: spool 1 to 0.",
-            "missile warning on, speed 250",
-            "stick resistance 0.1 to 0.9, G-load 1.0 to 2.5",
-            "two one-frame hits: front and hull at 0 s (shield 0.5, hull 0.8), left shield at 2 s (shield 0.4). Hit warning on for 4 s",
-            "gunfire bursts at 0.6",
-            "shield 0.5 down to 0.15",
-            "hull 0.3, hull-low on",
-            "hull 0.3 down to 0 in 4 s, hull hit on every frame of it, hit warning on, stick shaker 1.0, then the explosion",
-            "downed at 0 s, dead at 3.5 s, one frame each: the explosion runs 0 to 1 in 4 s"
-        };
-
-        public static string StageName(int i) { return i >= 0 && i < StageCount ? Names[i] : "Starting"; }
-        public static string StageHint(int i) { return i >= 0 && i < StageCount ? Hints[i] : ""; }
-        public static string StageExpected(int i) { return i >= 0 && i < StageCount ? Expected[i] : ""; }
-
-        /// What stage 'stage' sends at u seconds into it, with w the wall time. 'before' is u of the previous frame
-        /// in the same stage, or -1 when the stage just began or looped: a one-frame event fires on the frame that
-        /// reaches its time, exactly once, as from the bridge.
-        public static DemoFrame At(int stage, double u, double w, double before)
-        {
-            // Defaults: a healthy ship, at rest, no warnings. Quantum drive OFF on take-off, IDLE otherwise.
-            var f = new DemoFrame { Stage = stage, U = u, W = w, QState = stage == 0 ? "OFF" : "IDLE" };
-            // True on the one frame that reaches 'at' seconds into the stage.
-            Func<double, bool> reached = at => before < at && u >= at;
-
-            switch (stage)
+            new DemoStage
             {
-                case 0: // Take-off: speed rises from rest, G-load builds
-                    f.Speed = 200 * u / StageSeconds;
-                    f.GForce = 1.0 + 0.3 * u / StageSeconds;
+                Name = "Take-off",
+                Hint = "HUD: the speed climbs from rest. Shakers: Speed rumble and G-load grow. The lights keep your ambient colour.",
+                Expected = "speed 0 to 200, G-load 1.0 to 1.3, stick resistance 0.2",
+                Fill = (f, before) =>
+                {
+                    f.QState = "OFF";   // the quantum drive is off on take-off, idle in every other stage
+                    f.Speed = 200 * f.U / StageSeconds;
+                    f.GForce = 1.0 + 0.3 * f.U / StageSeconds;
                     f.ResX = 0.2;
-                    break;
-                case 1: // Quantum jump, all phases: align, travel, cool down
+                }
+            },
+            new DemoStage
+            {
+                // The quantum jump has three phases to watch, so it lasts longer than the other stages.
+                Name = "Quantum jump",
+                Hint = "Align (6 s): the HUD ring fills, the strip fades in teal. Travel (8 s): one white flash on the HUD, the centre counts " +
+                    "down, a slow teal wave on the strip, Boost push on the shakers. Cool down (6 s): the teal fades out.",
+                Expected = "Align 0 to 6 s: spool 0 to 1, boost 0.5. Travel 6 to 14 s: boost 1.0, eta counting down from 8. Cool down 14 to 20 s: spool 1 to 0.",
+                Seconds = AlignSeconds + TravelSeconds + CoolSeconds,
+                Fill = (f, before) =>
+                {
                     f.Speed = 300;
                     f.BoostOn = true;
-                    if (u < AlignSeconds)
+                    f.Navigation = true;
+                    if (f.U < AlignSeconds)
                     {
                         f.QState = "ALIGNING"; f.Phase = "Align";
-                        f.Spool = u / AlignSeconds; f.Calib = f.Spool; f.BoostOut = 0.5;
+                        f.Spool = f.U / AlignSeconds; f.Calib = f.Spool; f.BoostOut = 0.5;
                     }
-                    else if (u < AlignSeconds + TravelSeconds)
+                    else if (f.U < AlignSeconds + TravelSeconds)
                     {
                         f.QState = "TRAVELING"; f.Phase = "Travel";
                         f.Spool = 1.0; f.Calib = 1.0; f.BoostOut = 1.0;
-                        f.Eta = AlignSeconds + TravelSeconds - u; f.Remain = f.Eta * 20000.0;
+                        f.Eta = AlignSeconds + TravelSeconds - f.U; f.Remain = f.Eta * 20000.0;
                     }
                     else
                     {
                         f.QState = "COOLDOWN"; f.Phase = "Cool down";
-                        f.Spool = Math.Max(0.0, 1.0 - (u - AlignSeconds - TravelSeconds) / CoolSeconds); f.BoostOut = 0.2;
+                        f.Spool = Math.Max(0.0, 1.0 - (f.U - AlignSeconds - TravelSeconds) / CoolSeconds); f.BoostOut = 0.2;
                     }
                     f.Shaker = f.Spool > 0.8 ? 0.3 : 0;
-                    break;
-                case 2: // Enemy alert: missile warning on
+                }
+            },
+            new DemoStage
+            {
+                Name = "Enemy alert",
+                Hint = "HUD: amber brackets pulse. Strip: an amber wave, one per second. Shakers: Missile warning.",
+                Expected = "missile warning on, speed 250",
+                Fill = (f, before) =>
+                {
                     f.Speed = 250; f.GForce = 1.1;
                     f.Missile = true;
                     f.ResX = 0.3;
-                    break;
-                case 3: // Flight moves: stick resistance and G-load swing
+                }
+            },
+            new DemoStage
+            {
+                Name = "Flight moves",
+                Hint = "Shakers: Manoeuvre resistance and G-load swing back and forth. The HUD's G-load moves with them.",
+                Expected = "stick resistance 0.1 to 0.9, G-load 1.0 to 2.5",
+                Fill = (f, before) =>
+                {
                     f.Speed = 250;
-                    f.ResX = 0.5 + 0.4 * Math.Sin(w * 2 * Math.PI / 2.5);
-                    f.GForce = 1.0 + 1.5 * (0.5 + 0.5 * Math.Sin(w * 2 * Math.PI / 2.5));
-                    break;
-                case 4: // Hit taken, twice: from the front through to the hull, then on the left shield at 2 s
+                    f.ResX = 0.5 + 0.4 * Math.Sin(f.W * 2 * Math.PI / 2.5);
+                    f.GForce = 1.0 + 1.5 * (0.5 + 0.5 * Math.Sin(f.W * 2 * Math.PI / 2.5));
+                }
+            },
+            new DemoStage
+            {
+                // Twice: from the front through to the hull, then on the left shield at 2 s.
+                Name = "Hit taken",
+                Hint = "HUD: the front lights up, then the left. Strip: solid red while the hit warning lasts, 4 s. " +
+                    "Shakers: Hull hit, then Shield hit, and Hit warning.",
+                Expected = "two one-frame hits: front and hull at 0 s (shield 0.5, hull 0.8), left shield at 2 s (shield 0.4). Hit warning on for 4 s",
+                Fill = (f, before) =>
+                {
                     f.Speed = 250; f.GForce = 1.2;
-                    f.Shield = u < 2.0 ? 0.5 : 0.4; f.Hull = 0.8;
+                    f.Shield = f.U < 2.0 ? 0.5 : 0.4; f.Hull = 0.8;
                     // Each hit lasts one frame, as from the bridge; the plugin makes it last.
-                    bool first = reached(0.0), second = reached(2.0);
+                    bool first = Reached(f.U, before, 0.0), second = Reached(f.U, before, 2.0);
                     f.Hit = first || second;
                     f.HitShield = first ? 0.5 : second ? 0.1 : 0;
                     f.HitHull = first ? 0.2 : 0;
-                    if (u < 4.0) f.Annunciator = "ANNUNCIATOR_STATE_MAJOR_FLASHING";
-                    break;
-                case 5: // Hit given: gunfire bursts
+                    if (f.U < 4.0) f.Annunciator = DemoFrame.Flashing;
+                    f.Front = f.Shield * 0.4;
+                    if (f.U >= 2.0) f.Left = 0.1;
+                    f.ShieldLight = DemoFrame.Minor;
+                }
+            },
+            new DemoStage
+            {
+                Name = "Hit given",
+                Hint = "Shakers: Gunfire, in short bursts.",
+                Expected = "gunfire bursts at 0.6",
+                Fill = (f, before) =>
+                {
                     f.Speed = 250; f.Shield = 0.5; f.Hull = 0.8;
-                    f.Gunfire = (w * 2.0) % 1.0 < 0.3 ? 0.6 : 0;
-                    break;
-                case 6: // Low shield: shields fall from 50 to 15 percent
+                    f.Gunfire = (f.W * 2.0) % 1.0 < 0.3 ? 0.6 : 0;
+                }
+            },
+            new DemoStage
+            {
+                Name = "Low shield",
+                Hint = "HUD: the shield falls to 15 percent. Shakers: Shield drop grows as the shield falls.",
+                Expected = "shield 0.5 down to 0.15",
+                Fill = (f, before) =>
+                {
                     f.Speed = 250; f.Hull = 0.8;
-                    f.Shield = 0.5 - 0.35 * (u / StageSeconds);
-                    break;
-                case 7: // Low hull: hull at 30 percent
+                    f.Shield = 0.5 - 0.35 * (f.U / StageSeconds);
+                    f.ShieldLight = DemoFrame.Minor;
+                }
+            },
+            new DemoStage
+            {
+                Name = "Low hull",
+                Hint = "HUD: hull at 30 percent, and the whole HUD turns red. Shakers: Hull low pulse, steady.",
+                Expected = "hull 0.3, hull-low on",
+                Fill = (f, before) =>
+                {
                     f.Speed = 200; f.Shield = 0.15;
                     f.Hull = 0.3;
-                    break;
-                case 8: // Ship destruction: hull runs to zero, stick shaker full
-                    f.Speed = 200 * (1 - u / StageSeconds);
+                    f.PowerLight = DemoFrame.Minor; f.ShieldLight = DemoFrame.Major;
+                }
+            },
+            new DemoStage
+            {
+                Name = "Ship destruction",
+                Hint = "HUD: the hit warning flashes and the hull runs to 0, then the ship explodes. Strip: red for the hit warning, then one " +
+                    "white flash, a fireball, then dark. Shakers: Stick shaker at full, Hull hit twice a second, and Hit warning.",
+                Expected = "hull 0.3 down to 0 in 4 s, hull hit on every frame of it, hit warning on, stick shaker 1.0, then the explosion",
+                Fill = (f, before) =>
+                {
+                    f.Speed = 200 * (1 - f.U / StageSeconds);
                     f.Shield = 0;
-                    f.Hull = Math.Max(0, 0.3 * (1 - u / 4.0));   // zero at 4 s: the explosion starts
+                    f.Hull = Math.Max(0, 0.3 * (1 - f.U / 4.0));   // zero at 4 s: the explosion starts
                     // The hull lost since the frame before, as the bridge works it out: a hull hit, not a shield hit.
                     f.HitHull = Math.Max(0, 0.3 * (1 - Math.Max(0, before) / 4.0)) - f.Hull;
                     f.Shaker = 1.0;
-                    f.Annunciator = "ANNUNCIATOR_STATE_MAJOR_FLASHING";
-                    break;
-                case 9: // Death: downed, then dead
+                    f.Annunciator = DemoFrame.Flashing;
+                    f.Lost = true;
+                }
+            },
+            new DemoStage
+            {
+                Name = "Death",
+                Hint = "Downed, then dead at 3.5 s: the explosion plays again. Shakers: Downed, a short jolt, then Dead, fading over 4 s.",
+                Expected = "downed at 0 s, dead at 3.5 s, one frame each: the explosion runs 0 to 1 in 4 s",
+                Fill = (f, before) =>
+                {
                     f.Speed = 0; f.Shield = 0; f.Hull = 0;
                     f.ActorHealth = 0;
+                    f.Lost = true;
                     // One frame each, as from the bridge.
-                    f.Downed = reached(0.0);
-                    f.Dead = reached(DeadAt);
-                    break;
-            }
+                    f.Downed = Reached(f.U, before, 0.0);
+                    f.Dead = Reached(f.U, before, DeadAt);
+                }
+            },
+        };
+
+        public static int StageCount { get { return Stages.Length; } }
+
+        /// The whole sequence, every stage once.
+        public static int SequenceSeconds { get { return (int)Stages.Sum(s => s.Seconds); } }
+
+        public static double Length(int stage) { return Stages[stage].Seconds; }
+
+        public static string StageName(int i) { return i >= 0 && i < StageCount ? Stages[i].Name : "Starting"; }
+        public static string StageHint(int i) { return i >= 0 && i < StageCount ? Stages[i].Hint : ""; }
+        public static string StageExpected(int i) { return i >= 0 && i < StageCount ? Stages[i].Expected : ""; }
+
+        /// What stage 'stage' sends at u seconds into it, with w the wall time. 'before' is u of the previous frame
+        /// in the same stage, or -1 when the stage just began or looped: a one-frame event fires on the frame that
+        /// reaches its time, exactly once, as from the bridge. Defaults: a healthy ship, at rest, no warnings.
+        public static DemoFrame At(int stage, double u, double w, double before)
+        {
+            var f = new DemoFrame { Stage = stage, U = u, W = w };
+            Stages[stage].Fill(f, before);
             return f;
         }
+
+        /// True on the one frame that reaches 'at' seconds into the stage.
+        static bool Reached(double u, double before, double at) { return before < at && u >= at; }
     }
 
     /// Sends the demo at 20 Hz to our own UDP port: the whole sequence in a loop, or one stage held on repeat.
