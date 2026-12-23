@@ -15,6 +15,8 @@ import that profile again from the new zip.
 
 ### Changed
 
+- **The demo keeps running on other SimHub pages**, so you can tune a light or a shaker effect while it plays. It stops
+  by itself after 10 minutes, or when live game data arrives, so it cannot mix with a flight.
 - **The plugin's code is simpler inside.** Nothing changes for you: same properties, same page, same profiles.
 
 ## 0.3.0 (2026-12-22, pre-release)

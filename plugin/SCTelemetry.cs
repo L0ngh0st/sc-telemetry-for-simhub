@@ -36,6 +36,7 @@ namespace StarCitizenTelemetry
         BridgeSettings bridgeSettings = new BridgeSettings();
         BridgeLauncher bridge;
         GameFeed gameFeed;
+        DemoSender demo;
 
         /// Starts and stops SC-Telemetry-Bridge.exe with SimHub. Read by the left-menu page.
         internal BridgeLauncher Bridge { get { return bridge; } }
@@ -53,6 +54,23 @@ namespace StarCitizenTelemetry
 
         /// Feed of the current Init/End cycle (null between End and Init). Read by the left-menu page.
         internal Feed CurrentFeed { get { return feed; } }
+
+        /// The running demo, or null. The plugin holds it, not the page, so it keeps running while the player
+        /// tunes effects on other SimHub pages; it stops by itself (DemoSender).
+        internal DemoSender Demo { get { return demo; } }
+
+        /// Starts the demo, holding stage 'hold' or, at -1, playing the whole sequence.
+        internal void StartDemo(int hold)
+        {
+            StopDemo();
+            demo = new DemoSender(FeedPort, hold, () => { Feed f = feed; return f == null ? 0 : f.PacketsPerSec; });
+        }
+
+        internal void StopDemo()
+        {
+            demo?.Dispose();
+            demo = null;
+        }
 
         /// What the receiver is doing, in one line. Read by the left-menu page.
         internal string ReceiverStatus { get { return receiver == null ? "Stopped" : receiver.State; } }
@@ -116,6 +134,7 @@ namespace StarCitizenTelemetry
 
         public void End(PluginManager pluginManager)
         {
+            StopDemo();
             bridge?.StopIfOurs();
             gameFeed?.Dispose();
             gameFeed = null;

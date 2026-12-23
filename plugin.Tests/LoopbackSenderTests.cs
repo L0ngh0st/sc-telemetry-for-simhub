@@ -85,7 +85,7 @@ namespace StarCitizenTelemetry.Tests
             using (UdpClient listener = Listener())
             {
                 var sequences = new List<string>();
-                using (new DemoSender(PortOf(listener), -1))
+                using (new DemoSender(PortOf(listener), -1, () => 20))
                     for (int i = 0; i < 5; i++)
                     {
                         byte[] packet = Receive(listener);
@@ -94,6 +94,29 @@ namespace StarCitizenTelemetry.Tests
                     }
                 Assert.Equal(new[] { "1", "2", "3", "4", "5" }, sequences);
             }
+        }
+
+        [Fact]
+        public void The_demo_sends_nothing_once_live_game_data_arrives()
+        {
+            using (UdpClient listener = Listener())
+            using (var demo = new DemoSender(PortOf(listener), -1, () => 40))
+            {
+                Assert.Null(Receive(listener));
+                Assert.StartsWith("Demo stopped: live game data", demo.StoppedBecause);
+            }
+        }
+
+        [Theory]
+        [InlineData(20, 0, null)]                   // the demo alone, just started
+        [InlineData(30, 9.9, null)]                 // at the limit, not above it
+        [InlineData(31, 0, "Demo stopped: live")]   // the game's data on the port too
+        [InlineData(20, 10, "Demo stopped after")]  // forgotten for ten minutes
+        public void The_demo_stops_by_itself_for_live_data_or_after_ten_minutes(double framesPerSec, double minutes, string start)
+        {
+            string why = DemoSender.StopReason(framesPerSec, minutes);
+            if (start == null) Assert.Null(why);
+            else Assert.StartsWith(start, why);
         }
     }
 }

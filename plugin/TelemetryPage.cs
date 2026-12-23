@@ -24,7 +24,6 @@ namespace StarCitizenTelemetry
         TextBlock demoStatus;
         Button demoButton;
         readonly DispatcherTimer refreshTimer;
-        DemoSender demo;
         Border[] stageBorders;
         TextBlock[] stageTitles;
         ProgressBar[] meters;
@@ -33,8 +32,8 @@ namespace StarCitizenTelemetry
         TextBlock tileConn, tilePps, tileHull, tileShield;
         TextBlock bridgeStatus, bridgeMessage;
         ComboBox demoPick;
-        long demoBase;
-        DateTime demoStart;
+        /// The running demo, or null. The plugin holds it, so it outlives this page.
+        DemoSender Demo { get { return plugin.Demo; } }
         /// Opens the Tutorial tab at a section, by its anchor. Set once the tabs exist.
         Action<string> openTutorial;
 
@@ -63,7 +62,6 @@ namespace StarCitizenTelemetry
                 refreshTimer.IsEnabled = IsVisible;
                 if (IsVisible) Refresh();
             };
-            Unloaded += (s, e) => StopDemo();
         }
 
         /// Start here: the four steps, the ready-made profiles with the dashboard theme, and motion platforms.
@@ -142,8 +140,9 @@ namespace StarCitizenTelemetry
             page.Children.Add(Heading("Demo"));
             page.Children.Add(Body(
                 "Plays a sample flight in ten stages, " + DemoStages.SequenceSeconds + " seconds in all, so you can watch the HUD, " +
-                "the lights and the shakers react without the game. Each card says what to watch. Use it with the game closed: live game " +
-                "data and the demo arrive on the same port, " + SCTelemetry.FeedPort + ", and mix."));
+                "the lights and the shakers react without the game. Each card says what to watch. It keeps running while you tune effects " +
+                "on other SimHub pages, and stops by itself after " + DemoSender.MaxMinutes + " minutes. Use it with the game closed: live " +
+                "game data arrives on the same port, " + SCTelemetry.FeedPort + ", so the demo stops when it does."));
             page.Children.Add(BeforeYouWatch());
             demoButton = new Button
             {
@@ -165,7 +164,7 @@ namespace StarCitizenTelemetry
             demoPick.SelectedIndex = 0;
             demoPick.SelectionChanged += (s, e) =>
             {
-                if (demo != null) demo.Hold = demoPick.SelectedIndex - 1;
+                if (Demo != null) Demo.Hold = demoPick.SelectedIndex - 1;
             };
             page.Children.Add(demoPick);
             demoStatus = Body("Demo: stopped");
@@ -192,6 +191,12 @@ namespace StarCitizenTelemetry
                 cardGrid.Children.Add(stageBorders[i] = StageCard(i));
             page.Children.Add(cardGrid);
             UpdateStageCards(-1);
+            // A demo started earlier may still run: SimHub can build this page again when you come back to it.
+            if (Demo != null)
+            {
+                demoPick.SelectedIndex = Demo.Hold + 1;
+                demoButton.Content = "Stop demo";
+            }
             return page;
         }
 
@@ -293,7 +298,7 @@ namespace StarCitizenTelemetry
             tryButton.Click += (s, e) =>
             {
                 demoPick.SelectedIndex = i + 1;
-                if (demo == null) ToggleDemo();
+                if (Demo == null) ToggleDemo();
             };
             stack.Children.Add(tryButton);
             var card = Card(stack);
@@ -587,29 +592,24 @@ namespace StarCitizenTelemetry
 
         void ToggleDemo()
         {
-            if (demo == null) StartDemo(); else StopDemo();
+            if (Demo == null) StartDemo(); else StopDemo();
         }
 
         void StartDemo()
         {
-            demoBase = plugin.CurrentFeed == null ? 0 : plugin.CurrentFeed.PacketsTotal;
-            demoStart = DateTime.UtcNow;
-            demo = new DemoSender(SCTelemetry.FeedPort, demoPick.SelectedIndex - 1);
+            plugin.StartDemo(demoPick.SelectedIndex - 1);
             demoButton.Content = "Stop demo";
             demoStatus.Text = "Demo: starting, checking that sample data arrives...";
         }
 
-        void StopDemo()
+        /// Stops the demo. 'why' is the line shown under the button.
+        void StopDemo(string why = "Demo: stopped")
         {
-            if (demo != null) demo.Dispose();
-            demo = null;
+            plugin.StopDemo();
             demoButton.Content = "Start demo";
-            demoStatus.Text = "Demo: stopped";
+            demoStatus.Text = why;
             UpdateStageCards(-1);
         }
-
-        /// Frames per second above which the demo (20 a second) is not alone on the port.
-        const double LiveMixRate = 30;
 
         static Border Pill(string text)
         {
@@ -649,12 +649,12 @@ namespace StarCitizenTelemetry
                 stageBorders[i].BorderBrush = on ? PageStyle.Accent : null;
                 stageBorders[i].BorderThickness = on ? new Thickness(2) : new Thickness(0);
                 // On the quantum card, the NOW line also names the sub-phase (Align, Travel, Cool down) of the frame it sent.
-                DemoFrame last = demo != null ? demo.Last : null;
+                DemoFrame last = Demo != null ? Demo.Last : null;
                 string phaseTag = on && last != null && last.Stage == i && last.Phase.Length > 0 ? ": " + last.Phase : "";
-                stageTitles[i].Text = (i + 1) + ". " + DemoStages.StageName(i) + (on && demo != null ? "   -  NOW" + phaseTag : "");
+                stageTitles[i].Text = (i + 1) + ". " + DemoStages.StageName(i) + (on && Demo != null ? "   -  NOW" + phaseTag : "");
             }
             banner.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
-            DemoFrame sent = demo != null ? demo.Last : null;
+            DemoFrame sent = Demo != null ? Demo.Last : null;
             if (running && sent != null)
             {
                 meters[0].Value = sent.Speed;
@@ -717,29 +717,32 @@ namespace StarCitizenTelemetry
             }
         }
 
-        /// The demo's data reaches SimHub: ten packets since it started. Banner, tile, header and status agree on it.
+        /// The demo's data reaches SimHub: its frames arrive now. Banner, tile, header and status agree on it.
         bool DemoArrives(Feed feed)
         {
-            return demo != null && feed != null && feed.PacketsTotal - demoBase >= 10;
+            return Demo != null && feed != null && feed.Connected && feed.Text("vehicle.state.name") == DemoFrame.VehicleName;
         }
 
         /// The demo runs but nothing of it arrived in three seconds.
         bool DemoFailed(Feed feed)
         {
-            return demo != null && !DemoArrives(feed) && (DateTime.UtcNow - demoStart).TotalSeconds > 3;
+            return Demo != null && !DemoArrives(feed) && Demo.SecondsRunning > 3;
         }
 
         void ShowDemo(Feed feed)
         {
-            if (demo == null || feed == null) return;
+            if (Demo == null || feed == null) return;
+            // It stopped by itself: live game data arrived, or it ran too long.
+            if (Demo.StoppedBecause != null)
+            {
+                StopDemo(Demo.StoppedBecause);
+                return;
+            }
             if (DemoArrives(feed))
             {
-                int st = demo.Stage;
-                string mode = demo.Hold >= 0 ? "Holding stage " + (st + 1) + " on repeat (test only). " : "Now stage " + (st + 1) + " of " + DemoStages.StageCount + ". ";
+                int st = Demo.Stage;
+                string mode = Demo.Hold >= 0 ? "Holding stage " + (st + 1) + " on repeat (test only). " : "Now stage " + (st + 1) + " of " + DemoStages.StageCount + ". ";
                 demoStatus.Text = "Demo running: sample data is reaching SimHub. " + mode + DemoStages.StageName(st) + ".";
-                // The demo sends 20 frames a second; more means the game's live data arrives too, through the bridge.
-                if (feed.PacketsPerSec > LiveMixRate)
-                    demoStatus.Text += "\nLive game data is arriving too, and it mixes with the demo. Stop the demo while you play.";
                 if (!GameDefinition.IsSelected(pm?.GameName))
                     demoStatus.Text += "\nBass shakers stay silent: choose " + GamePacket.GameTitle + " on SimHub's Home page, Change active game.";
                 UpdateStageCards(st);
@@ -762,9 +765,9 @@ namespace StarCitizenTelemetry
             tilePps.Text = rate;
             tileHull.Text = feed == null ? "-" : Percent(feed.Number("derived.hull_ratio"));
             tileShield.Text = feed == null ? "-" : Percent(feed.Number("derived.shield_level"));
-            headerStatus.Text = demoArrives ? "Demo running, stage " + (demo.Stage + 1) + " of " + DemoStages.StageCount
+            headerStatus.Text = demoArrives ? "Demo running, stage " + (Demo.Stage + 1) + " of " + DemoStages.StageCount
                 : DemoFailed(feed) ? "Demo failed: no sample data"
-                : demo != null ? "Demo starting"
+                : Demo != null ? "Demo starting"
                 : connected ? "Connected  " + rate + " packets/s" : "No data";
         }
 
