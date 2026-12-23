@@ -6,9 +6,6 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Net;
-using System.Net.Sockets;
-using System.Threading;
 
 namespace StarCitizenTelemetry
 {
@@ -52,76 +49,51 @@ namespace StarCitizenTelemetry
         const int PeriodMs = 15;
 
         readonly Feed feed;
-        readonly UdpClient client = new UdpClient();
-        readonly IPEndPoint simHub = new IPEndPoint(IPAddress.Loopback, GamePacket.Port);
         readonly Stopwatch session = new Stopwatch();
         readonly ulong emitter = NewId();
-        readonly Timer timer;
-        readonly object gate = new object();
+        readonly LoopbackSender sender;
         ulong sessionId, counter;
-        bool disposed;
 
         public GameFeed(Feed feed)
         {
             this.feed = feed;
-            timer = new Timer(_ => Tick(), null, 0, PeriodMs);
+            sender = new LoopbackSender(GamePacket.Port, PeriodMs, Next);
         }
 
         static ulong NewId() { return BitConverter.ToUInt64(Guid.NewGuid().ToByteArray(), 0); }
 
-        void Tick()
+        /// The packet for this tick: the game runs while frames arrive. Once it has said the game stopped, nothing.
+        byte[] Next()
         {
-            // A late tick is skipped, never queued.
-            if (!Monitor.TryEnter(gate)) return;
-            try
+            if (!feed.Connected)
+                return session.IsRunning ? Stopped() : null;
+            if (!session.IsRunning)
             {
-                if (disposed) return;
-                if (!feed.Connected)
-                {
-                    if (session.IsRunning) SendStopped();
-                    return;
-                }
-                if (!session.IsRunning)
-                {
-                    sessionId = NewId();
-                    session.Start();
-                }
-                // The game reports metres per second.
-                Send(true, feed.Number("vehicle.state.flight.instruments.speed") * 3.6);
+                sessionId = NewId();
+                session.Start();
             }
-            catch (SocketException)
-            {
-                // Nobody listens while another game is selected in SimHub: try again on the next tick.
-            }
-            finally
-            {
-                Monitor.Exit(gate);
-            }
+            // The game reports metres per second.
+            return Packet(true, feed.Number("vehicle.state.flight.instruments.speed") * 3.6);
         }
 
-        void Send(bool running, double kmh)
+        byte[] Packet(bool running, double kmh)
         {
-            byte[] packet = GamePacket.Build(emitter, sessionId, ++counter, session.Elapsed.TotalSeconds, running, kmh);
-            client.Send(packet, packet.Length, simHub);
+            return GamePacket.Build(emitter, sessionId, ++counter, session.Elapsed.TotalSeconds, running, kmh);
         }
 
         /// Without this, SimHub keeps the last speed for ten seconds after the data stops. It still counts the game as
         /// running for that long, whatever it is sent, but the speed is 0 and the effects read SCTelemetry values.
-        void SendStopped()
+        byte[] Stopped()
         {
             session.Stop();
-            Send(false, 0);
+            byte[] packet = Packet(false, 0);
             session.Reset();
+            return packet;
         }
 
         public void Dispose()
         {
-            timer.Dispose();
-            lock (gate)
-            {
-                disposed = true;
-                client.Close();
-            }
+            sender.Dispose();
         }
     }
 }

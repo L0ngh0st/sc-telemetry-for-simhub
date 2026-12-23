@@ -561,16 +561,14 @@ namespace StarCitizenTelemetry
         {
             demoBase = plugin.CurrentFeed == null ? 0 : plugin.CurrentFeed.PacketsTotal;
             demoStart = DateTime.UtcNow;
-            demo = new DemoSender(SCTelemetry.FeedPort);
-            demo.Hold = demoPick.SelectedIndex - 1;
-            demo.Start();
+            demo = new DemoSender(SCTelemetry.FeedPort, demoPick.SelectedIndex - 1);
             demoButton.Content = "Stop demo";
             demoStatus.Text = "Demo: starting, checking that sample data arrives...";
         }
 
         void StopDemo()
         {
-            if (demo != null) demo.Stop();
+            if (demo != null) demo.Dispose();
             demo = null;
             demoButton.Content = "Start demo";
             demoStatus.Text = "Demo: stopped";
