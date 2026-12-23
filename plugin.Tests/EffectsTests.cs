@@ -111,5 +111,21 @@ namespace StarCitizenTelemetry.Tests
             Assert.True(f.ContainsKey("a.c.7"));
             Assert.False(f.ContainsKey("a.c.8"));
         }
+
+        [Fact]
+        public void Effects_and_properties_read_values_the_same_way()
+        {
+            var f = Frame.Read(Encoding.UTF8.GetBytes("{\"yes\":true,\"one\":1,\"no\":false,\"nan\":NaN,\"big\":\"12\",\"word\":\"ON\"}"));
+            double v;
+            Assert.True(Frame.Flag(f, "yes"));
+            Assert.True(Frame.Flag(f, "one"));
+            Assert.False(Frame.Flag(f, "no"));
+            Assert.False(Frame.Flag(f, "missing"));
+            Assert.False(Frame.TryNumber(f, "nan", out v));    // not a number: an effect ignores it, a property reads 0
+            Assert.Equal(0.0, Frame.Number(f, "nan"));
+            Assert.Equal(12.0, Frame.Number(f, "big"));
+            Assert.Equal("ON", Frame.Text(f, "word"));
+            Assert.Equal("", Frame.Text(f, "one"));
+        }
     }
 }

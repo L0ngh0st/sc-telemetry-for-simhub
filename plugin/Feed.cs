@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Globalization;
 
 namespace StarCitizenTelemetry
 {
@@ -19,6 +18,7 @@ namespace StarCitizenTelemetry
         /// Frames arrive on the receiver's thread and SimHub reads from its own: every field below needs this lock.
         readonly object gate = new object();
         readonly Queue<double> arrivals = new Queue<double>();    // when each packet of the last second came in
+        /// A frame is never changed once read, so the one taken under the lock can be read after it.
         Dictionary<string, object> snapshot = new Dictionary<string, object>();
         long packets, unreadable;
         double lastFrame = double.NegativeInfinity;   // last readable frame: what Connected means
@@ -114,27 +114,13 @@ namespace StarCitizenTelemetry
         /// The derived values that are levels, not warnings.
         static readonly HashSet<string> KeptWhenLost = new HashSet<string> { "derived.hull_ratio", "derived.shield_level" };
 
-        /// A number field. Booleans read 1 or 0; int64 values (sent as JSON strings) are parsed.
+        Dictionary<string, object> Latest { get { lock (gate) return snapshot; } }
+
+        /// A number field, read as Frame.Number reads it.
         public double Number(string path)
         {
             if (ClearedWhenLost(path) && !Connected) return 0.0;
-            object v;
-            lock (gate)
-            {
-                if (!snapshot.TryGetValue(path, out v)) return 0.0;
-            }
-            if (v is double)
-            {
-                double d = (double)v;
-                return double.IsNaN(d) || double.IsInfinity(d) ? 0.0 : d;
-            }
-            if (v is bool) return (bool)v ? 1.0 : 0.0;
-            string s = v as string;
-            double parsed;
-            // Text such as "NaN" or "Infinity" parses too: it reads as 0, like a non-finite number.
-            if (s != null && double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed))
-                return double.IsNaN(parsed) || double.IsInfinity(parsed) ? 0.0 : parsed;
-            return 0.0;
+            return Frame.Number(Latest, path);
         }
 
         /// A text field (enum names are sent as text).
@@ -146,12 +132,7 @@ namespace StarCitizenTelemetry
                 if (path.StartsWith("vehicle.state.annunciators.", StringComparison.Ordinal)) return "ANNUNCIATOR_STATE_OFF";
                 return path.EndsWith(".state", StringComparison.Ordinal) ? "QUANTUM_TRAVEL_STATE_OFF" : "";
             }
-            object v;
-            lock (gate)
-            {
-                if (!snapshot.TryGetValue(path, out v)) return "";
-            }
-            return v as string ?? "";
+            return Frame.Text(Latest, path);
         }
     }
 }
