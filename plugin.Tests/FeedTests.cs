@@ -44,6 +44,17 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
+        public void A_feed_has_no_frame_until_a_readable_one_arrives()
+        {
+            Assert.False(feed.HasFrame);
+            Send("not a frame");
+            Assert.False(feed.HasFrame);
+            Send(UnderFire);
+            now = 5;
+            Assert.True(feed.HasFrame);    // still true once the frames stop: the levels keep their last value
+        }
+
+        [Fact]
         public void Garbage_after_the_game_stops_does_not_keep_the_connection()
         {
             Send(UnderFire);

@@ -24,6 +24,11 @@ import that profile again from the new zip.
   by itself after 10 minutes, or when live game data arrives, so it cannot mix with a flight.
 - **The plugin's code is simpler inside.** Nothing changes for you: same properties, same page, same profiles.
 
+### Fixed
+
+- **Live status no longer shows Hull 0 % and Shield 0 % before any data arrives**, which read as a destroyed ship. It
+  shows a dash, and *No data yet* in the hull and quantum panels, until the first frame.
+
 ## 0.3.0 (2026-12-22, pre-release)
 
 **To update from 0.2.1:** exit SimHub from the tray, then replace both `SCTelemetryUnofficial.dll` and
