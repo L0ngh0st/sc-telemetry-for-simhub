@@ -100,39 +100,49 @@ namespace StarCitizenTelemetry
         /// front, back, left, right, or empty when the ship does not tell.
         public string HitSide { get { lock (gate) return effects.HitSide; } }
 
-        /// Warnings, hits, force feedback and quantum travel are cleared when the feed is not connected,
-        /// so a stopped feed cannot leave a light, a shaker or the jump running (SimHub keeps the last
-        /// value it received). Levels such as hull, shields and the ship's name keep their last value.
-        static bool ClearedWhenLost(string path)
+        /// What a value reads while no frame arrives. A line ending in a dot covers every path that starts with it,
+        /// any other line one path; the first line that matches wins.
+        /// Warnings, hits, force feedback and quantum travel are cleared, so a stopped feed cannot leave a light, a
+        /// shaker or the jump running (SimHub keeps the last value it received). A cleared number reads 0, and a cleared
+        /// text reads as switched off, never as a missing value. A null text, or no line at all, keeps the last value:
+        /// levels such as hull, shields and the ship's name.
+        internal static readonly string[][] WhenLost =
         {
-            return path.StartsWith("vehicle.state.quantum_travel.", StringComparison.Ordinal)
-                || path.StartsWith("vehicle.state.annunciators.", StringComparison.Ordinal)
-                || path.StartsWith("force_feedback.", StringComparison.Ordinal)
-                || (path.StartsWith("derived.", StringComparison.Ordinal) && !KeptWhenLost.Contains(path));
+            new[] { "derived.hull_ratio", null },
+            new[] { "derived.shield_level", null },
+            new[] { "derived.", "" },
+            new[] { "force_feedback.", "" },
+            new[] { "vehicle.state.annunciators.", "ANNUNCIATOR_STATE_OFF" },
+            new[] { "vehicle.state.quantum_travel.state", "QUANTUM_TRAVEL_STATE_OFF" },
+            new[] { "vehicle.state.quantum_travel.", "" },
+        };
+
+        /// The text the value reads once the feed is lost, or null when it keeps its last value.
+        internal static string Lost(string path)
+        {
+            foreach (string[] line in WhenLost)
+                if (Covers(line[0], path)) return line[1];
+            return null;
         }
 
-        /// The derived values that are levels, not warnings.
-        static readonly HashSet<string> KeptWhenLost = new HashSet<string> { "derived.hull_ratio", "derived.shield_level" };
+        internal static bool Covers(string line, string path)
+        {
+            return line.EndsWith(".", StringComparison.Ordinal) ? path.StartsWith(line, StringComparison.Ordinal) : path == line;
+        }
 
         Dictionary<string, object> Latest { get { lock (gate) return snapshot; } }
 
         /// A number field, read as Frame.Number reads it.
         public double Number(string path)
         {
-            if (ClearedWhenLost(path) && !Connected) return 0.0;
-            return Frame.Number(Latest, path);
+            return Lost(path) != null && !Connected ? 0.0 : Frame.Number(Latest, path);
         }
 
         /// A text field (enum names are sent as text).
         public string Text(string path)
         {
-            if (ClearedWhenLost(path) && !Connected)
-            {
-                // A cleared text reads as switched off, never as a missing value.
-                if (path.StartsWith("vehicle.state.annunciators.", StringComparison.Ordinal)) return "ANNUNCIATOR_STATE_OFF";
-                return path.EndsWith(".state", StringComparison.Ordinal) ? "QUANTUM_TRAVEL_STATE_OFF" : "";
-            }
-            return Frame.Text(Latest, path);
+            string lost = Lost(path);
+            return lost != null && !Connected ? lost : Frame.Text(Latest, path);
         }
     }
 }
