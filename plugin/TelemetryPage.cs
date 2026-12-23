@@ -70,10 +70,18 @@ namespace StarCitizenTelemetry
             var page = new StackPanel { Margin = new Thickness(16) };
             var steps = new StackPanel();
             steps.Children.Add(new TextBlock { Text = "Get started", FontWeight = FontWeights.Bold, FontSize = 15, Foreground = Brushes.White });
-            steps.Children.Add(new TextBlock { Text = "1. In Star Citizen: Options > Comms, FOIP, VR & Head Tracking > Game Telemetry = Yes.", Margin = new Thickness(0, 6, 0, 2), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, FontSize = 14 });
-            steps.Children.Add(new TextBlock { Text = "2. Try it without the game: open the Demo tab and press Start demo. Each stage card shows what should happen.", Margin = new Thickness(0, 2, 0, 2), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, FontSize = 14 });
-            steps.Children.Add(new TextBlock { Text = "3. Import a ready-made profile (listed below), then run the demo again to see or feel it.", Margin = new Thickness(0, 2, 0, 2), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, FontSize = 14 });
-            steps.Children.Add(new TextBlock { Text = "4. For live data: the bridge (" + BridgeLauncher.ExeName + ", in the SimHub folder) starts with SimHub, in the tray. Check the Live status tab.", Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, FontSize = 14 });
+            // The steps that need no game come first: a newcomer sees it work before going into the game.
+            string[] lines =
+            {
+                "1. Try it without the game: open the Demo tab and press Start demo. Each stage card shows what should happen.",
+                "2. Import a ready-made profile (listed below), then run the demo again to see or feel it.",
+                "3. For live data, in Star Citizen: Options > Comms, FOIP, VR & Head Tracking > Game Telemetry = Yes. Copy the " +
+                    "Game Telemetry Passphrase shown there.",
+                "4. The bridge (" + BridgeLauncher.ExeName + ", in the SimHub folder) starts with SimHub, in the tray. The first time, " +
+                    "its window asks for that passphrase. Then check the Live status tab.",
+            };
+            foreach (string line in lines)
+                steps.Children.Add(new TextBlock { Text = line, Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, FontSize = 14 });
             page.Children.Add(Card(steps));
             page.Children.Add(Body(
                 "Unofficial: not made or endorsed by RSI or Cloud Imperium Games. It only reads the game's telemetry; nothing is sent to the game."));
