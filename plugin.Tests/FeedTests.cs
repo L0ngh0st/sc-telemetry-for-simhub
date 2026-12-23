@@ -1,5 +1,6 @@
 // The feed's rules, with a clock chosen by the test: what counts as a connection, and what each value reads
 // once the frames stop. These pin fixes players asked for, so a cleanup cannot undo them in silence.
+using System.Linq;
 using System.Text;
 using Xunit;
 
@@ -126,6 +127,15 @@ namespace StarCitizenTelemetry.Tests
             now = 0.6;
             Assert.InRange(feed.Hit, 0.49, 0.51);   // halfway through its 1.2 s
             Assert.True(feed.HitHull);
+        }
+
+        [Fact]
+        public void Every_line_of_the_feed_stop_rule_still_names_a_property()
+        {
+            // A path renamed in the game's schema would otherwise keep its last value in silence.
+            var all = Fields.Numbers.Concat(Fields.Strings).ToList();
+            foreach (string[] line in Feed.WhenLost)
+                Assert.True(all.Any(path => Feed.Covers(line[0], path)), line[0] + " names no property");
         }
 
         [Fact]
