@@ -23,7 +23,7 @@ Run from the repo root. Python needs `bridge/requirements.txt`.
 ```powershell
 dotnet build plugin/SCTelemetry.csproj -c Release    # needs SimHub installed
 python bridge/test_bridge.py                        # bridge against a fake game server
-dotnet test plugin.Tests                            # plugin's frame reader, feed and effects, no SimHub needed
+dotnet test plugin.Tests                            # plugin's frame reader, feed, effects and senders, no SimHub needed
 python tools/check_paths.py                         # every bridge value has a SimHub property
 python tools/build_light_profile.py                 # after editing profiles/ambient-lights/src
 python tools/build_profiles.py                      # ShakeIt profile

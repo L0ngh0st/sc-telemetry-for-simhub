@@ -1,14 +1,12 @@
 // The demo: a sample flight in ten stages, sent to the plugin's own UDP port in the bridge's JSON shape.
 //   DemoStages  the scenario: one record per stage, with its name, what to watch, what is sent and its frames
 //   DemoFrame   the values of one frame, and the bridge-shaped JSON they make
-//   DemoSender  the clock, the 20 Hz timer and the UDP socket
+//   DemoSender  the clock and the stage it is in, 20 frames a second (LoopbackSender sends them)
 // Uses nothing from SimHub, so plugin.Tests compiles this file on its own.
 using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
-using System.Net;
-using System.Net.Sockets;
 using System.Text;
 
 namespace StarCitizenTelemetry
@@ -318,12 +316,11 @@ namespace StarCitizenTelemetry
     }
 
     /// Sends the demo at 20 Hz to our own UDP port: the whole sequence in a loop, or one stage held on repeat.
-    sealed class DemoSender
+    sealed class DemoSender : IDisposable
     {
-        readonly int port;
+        const int PeriodMs = 50;
         readonly Stopwatch clock = Stopwatch.StartNew();
-        System.Threading.Timer timer;
-        UdpClient client;
+        readonly LoopbackSender sender;
         long sequence;
         int lastHold = -1;
         // Where the previous frame was, so a one-frame event is sent exactly once.
@@ -336,29 +333,21 @@ namespace StarCitizenTelemetry
         /// The last frame sent, so the page can show the meters move. Null before the first.
         public volatile DemoFrame Last;
 
-        public DemoSender(int port)
+        /// Starts sending at once. 'hold' as in Hold, set before the first frame.
+        public DemoSender(int port, int hold)
         {
-            this.port = port;
+            Hold = hold;
+            sender = new LoopbackSender(port, PeriodMs, Next);
         }
 
-        public void Start()
+        public void Dispose()
         {
-            client = new UdpClient();
-            timer = new System.Threading.Timer(_ => Send(), null, 0, 50);
+            sender.Dispose();
         }
 
-        public void Stop()
+        /// The next frame, as bytes.
+        byte[] Next()
         {
-            try { if (timer != null) timer.Dispose(); } catch (Exception) { }
-            try { if (client != null) client.Close(); } catch (Exception) { }
-            timer = null;
-            client = null;
-        }
-
-        void Send()
-        {
-            UdpClient c = client;
-            if (c == null) return;
             int hold = Hold;
             // A stage picked by hand starts from its beginning.
             if (hold != lastHold) { lastHold = hold; clock.Restart(); }
@@ -374,9 +363,7 @@ namespace StarCitizenTelemetry
 
             DemoFrame frame = DemoStages.At(st, u, w, before);
             Last = frame;
-            byte[] data = Encoding.UTF8.GetBytes(frame.ToJson(++sequence));
-            try { c.Send(data, data.Length, new IPEndPoint(IPAddress.Loopback, port)); }
-            catch (Exception) { }
+            return Encoding.UTF8.GetBytes(frame.ToJson(++sequence));
         }
     }
 }
