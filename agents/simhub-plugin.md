@@ -2,7 +2,8 @@
 
 | File | Holds |
 |---|---|
-| `SCTelemetry.cs` | Plugin entry, latest values (`Feed`), property getters |
+| `SCTelemetry.cs` | Plugin entry and property getters; wires the receiver to the feed |
+| `Feed.cs` | Latest values (`Feed`): what counts as connected, and what each value reads when the frames stop. No SimHub: tested in `plugin.Tests` |
 | `Effects.cs` | Effect timing: explosion, impact, jump. No lock, no clock, no SimHub: tested in `plugin.Tests` |
 | `Receiver.cs` | UDP receiver (`Receiver`) |
 | `GameFeed.cs` | Adds Star Citizen to SimHub's games (`GameDefinition`), and tells SimHub it runs while frames arrive (`GameFeed`) |

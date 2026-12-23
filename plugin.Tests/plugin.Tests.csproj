@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Tests for the plugin's frame reader and effect timing, without SimHub.
+  <!-- Tests for the plugin's frame reader, feed rules and effect timing, without SimHub.
        Run: dotnet test plugin.Tests
        It compiles the plugin files it tests by link; none of them uses SimHub, so no SimHub DLL is needed. -->
 
@@ -14,6 +14,7 @@
   <ItemGroup>
     <Compile Include="../plugin/Effects.cs" Link="Plugin/Effects.cs" />
     <Compile Include="../plugin/Frame.cs" Link="Plugin/Frame.cs" />
+    <Compile Include="../plugin/Feed.cs" Link="Plugin/Feed.cs" />
     <Compile Include="../plugin/Demo.cs" Link="Plugin/Demo.cs" />
     <Compile Include="../plugin/Fields.g.cs" Link="Plugin/Fields.g.cs" />
     <Compile Include="../plugin/GamePacket.cs" Link="Plugin/GamePacket.cs" />

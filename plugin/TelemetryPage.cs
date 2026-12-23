@@ -715,7 +715,7 @@ namespace StarCitizenTelemetry
             }
             const string drive = "vehicle.state.quantum_travel.";
             liveSections[0].Text = Table(
-                "Receiver", feed.Status,
+                "Receiver", plugin.ReceiverStatus,
                 "Bass shakers", ShakersText(),
                 "Frames received", Show(feed.PacketsTotal, "0"),
                 "Frames it could not read", Show(feed.ParseErrors, "0"));

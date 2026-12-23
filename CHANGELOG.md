@@ -5,6 +5,12 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
+## Next version (unreleased)
+
+### Changed
+
+- **The plugin's code is simpler inside.** Nothing changes for you: same properties, same page, same profiles.
+
 ## 0.3.0 (2026-12-22, pre-release)
 
 **To update from 0.2.1:** exit SimHub from the tray, then replace both `SCTelemetryUnofficial.dll` and
