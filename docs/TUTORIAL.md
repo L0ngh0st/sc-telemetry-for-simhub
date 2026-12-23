@@ -73,12 +73,13 @@ SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them un
      program, then start the demo again, or check the SimHub log.
 3. Watch the cards. The sequence has ten stages: five seconds each, and twenty for the quantum jump. The running stage is outlined and
    marked NOW. To repeat one stage, click **Try this stage** on its card.
-4. Use the demo with the game closed. Live game data arrives on the same port and mixes with it; the demo line warns you
-   when that happens. Click **Stop demo** to end it.
+4. Use the demo with the game closed. Live game data arrives on the same port, so the demo stops by itself when it
+   does. Click **Stop demo** to end it.
 
 ![The demo, holding the quantum jump](images/page-demo.jpg)
 
-The demo stops when you leave the SC Telemetry page. Keep that page open while you watch your lights, shakers or HUD.
+The demo keeps running when you go to another SimHub page, so you can tune a light or a shaker effect while it plays.
+It stops by itself after 10 minutes, or when live game data arrives.
 
 ## 3. HUD (Dash Studio)
 

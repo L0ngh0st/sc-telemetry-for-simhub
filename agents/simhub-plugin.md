@@ -33,7 +33,8 @@
 
 - WPF built in code. No XAML, no SimHub theme library, so a SimHub update cannot break it.
 - Found under **Additional plugins**, tab **SC Telemetry (unofficial)**. Refreshes 4 times a second.
-- Leaving the page stops the demo (`Unloaded`). Changing tab inside the page does not.
+- The plugin holds the demo, not the page, so it keeps running on other SimHub pages while effects are tuned. It stops
+  by itself when more than 30 frames a second reach the port (live data too) or after 10 minutes (`DemoSender.StopReason`).
 - Status text above the cards stays on **one line**. Detail goes on the stage card, after `NOW:`.
 
 ## The demo

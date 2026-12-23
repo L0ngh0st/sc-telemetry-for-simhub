@@ -16,6 +16,8 @@ namespace StarCitizenTelemetry
     {
         public const string Nominal = "ANNUNCIATOR_STATE_NOMINAL", Minor = "ANNUNCIATOR_STATE_MINOR_ON", Major = "ANNUNCIATOR_STATE_MAJOR_ON",
             Flashing = "ANNUNCIATOR_STATE_MAJOR_FLASHING";
+        /// The vehicle name every demo frame carries, so the page can tell that the demo's frames arrive.
+        public const string VehicleName = "DEMO";
         /// The stage that made the frame, so the page tags only that stage's card.
         public int Stage;
         public double U, W;   // seconds into the stage; wall time, for oscillations and bursts
@@ -47,7 +49,7 @@ namespace StarCitizenTelemetry
             string json = "{"
                 + "\"header\":{\"sequence\":\"" + sequence + "\",\"game_time_unix_ms\":\"0\"},"
                 + "\"game\":{\"state\":\"GAME_STATE_IN_GAME\",\"menu_open\":false},"
-                + "\"vehicle\":{\"state\":{\"name\":\"DEMO\",\"health\":" + N(Hull)
+                + "\"vehicle\":{\"state\":{\"name\":\"" + VehicleName + "\",\"health\":" + N(Hull)
                 + ",\"shields\":{\"level\":" + N(Shield) + ",\"faces\":[" + N(Front ?? Shield) + "," + N(Shield)
                 + "," + N(Left ?? Shield) + "," + N(Shield) + "]}"
                 + ",\"annunciators\":{\"hit\":\"" + Annunciator + "\"" + Panel() + "}"
@@ -316,10 +318,18 @@ namespace StarCitizenTelemetry
     }
 
     /// Sends the demo at 20 Hz to our own UDP port: the whole sequence in a loop, or one stage held on repeat.
+    /// It keeps sending while the player tunes effects on other SimHub pages, and stops by itself when live game
+    /// data arrives or after MaxMinutes, so a forgotten demo cannot mix with a flight or play on for hours.
     sealed class DemoSender : IDisposable
     {
         const int PeriodMs = 50;
+        /// The demo sends 20 frames a second. More on the port means the game's live data arrives too.
+        public const double LiveRate = 30;
+        public const int MaxMinutes = 10;
         readonly Stopwatch clock = Stopwatch.StartNew();
+        /// Since the start: the clock above restarts when the player picks a stage.
+        readonly Stopwatch running = Stopwatch.StartNew();
+        readonly Func<double> framesPerSec;
         readonly LoopbackSender sender;
         long sequence;
         int lastHold = -1;
@@ -332,11 +342,15 @@ namespace StarCitizenTelemetry
         public volatile int Hold = -1;
         /// The last frame sent, so the page can show the meters move. Null before the first.
         public volatile DemoFrame Last;
+        /// Null while it sends. Once it stopped by itself, the sentence that says why; it sends nothing more.
+        public volatile string StoppedBecause;
 
-        /// Starts sending at once. 'hold' as in Hold, set before the first frame.
-        public DemoSender(int port, int hold)
+        /// Starts sending at once. 'hold' as in Hold, set before the first frame. 'framesPerSec' reads how many
+        /// frames reach the plugin's port each second, the demo's included.
+        public DemoSender(int port, int hold, Func<double> framesPerSec)
         {
             Hold = hold;
+            this.framesPerSec = framesPerSec;
             sender = new LoopbackSender(port, PeriodMs, Next);
         }
 
@@ -345,9 +359,23 @@ namespace StarCitizenTelemetry
             sender.Dispose();
         }
 
-        /// The next frame, as bytes.
+        /// Seconds since the demo started.
+        public double SecondsRunning { get { return running.Elapsed.TotalSeconds; } }
+
+        /// Why the demo should stop by itself now, or null to go on.
+        internal static string StopReason(double framesPerSec, double minutesRunning)
+        {
+            if (framesPerSec > LiveRate) return "Demo stopped: live game data arrived, and the two would mix.";
+            if (minutesRunning >= MaxMinutes) return "Demo stopped after " + MaxMinutes + " minutes. Start it again to go on.";
+            return null;
+        }
+
+        /// The next frame, as bytes, or null once the demo stopped by itself.
         byte[] Next()
         {
+            if (StoppedBecause != null) return null;
+            StoppedBecause = StopReason(framesPerSec(), running.Elapsed.TotalMinutes);
+            if (StoppedBecause != null) return null;
             int hold = Hold;
             // A stage picked by hand starts from its beginning.
             if (hold != lastHold) { lastHold = hold; clock.Restart(); }
