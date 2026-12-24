@@ -474,6 +474,22 @@ def closing_in():
     return out
 
 
+def low_air():
+    """Out of the ship, in air nobody can breathe, with little oxygen left: the edges breathe and a banner says it.
+    Amber, then red: the limits of the oxygen ring, and of profiles/ambient-lights/src/6-low-air.js."""
+    now, top = N("actor.vitals.oxygen.current"), N("actor.vitals.oxygen.max")
+    alarm = f"({LIVE} && {OUTSIDE} && !({N('actor.environment.breathable_atmosphere')} > 0) && {top} > 0 && {now} / {top} < 0.5)"
+    last = f"({now} / {top} < 0.25)"
+    slab = '<polygon points="0,0 328,0 312,40 16,40" fill="{}"/>'
+    out = []   # ten pixels above the ship's banners: the suit drifts, and its helmet must stay clear
+    for name, file, color, condition in (("Low", "missile", W, f"({alarm} && !{last})"), ("Last", "hit", C, f"({alarm} && {last})")):
+        out += [svg(f"Air{name}Edges", f"edges_{file}.svg", edges_svg(color), bindings=js(
+                    "Opacity", f"{CLOCK} return {condition} ? 25 + 45 * wave : 0;"), Opacity=0.0),
+                svg(f"Air{name}Banner", f"banner_{file}.svg", slab.format(color), 476, 94, 328, 40, show(condition))]
+    return out + [text("AirText", 476, 94, 328, 40, "", 25, BG, 1, "Bold", {
+        **js("Text", f"{last} ? '▲  AIR VERY LOW' : '▲  LOW AIR'"), **show(alarm)})]
+
+
 def alerts(rings):
     """Edge glow, corner brackets and one banner, all in a soft wave. A hit wins over a missile, and both win
     over low hull. rings: this tab has the rings, so impacts and the missile lock are drawn around them."""
@@ -955,7 +971,7 @@ def screen(index, title, build):
     return {"InGameScreen": True, "IdleScreen": True, "PitScreen": False, "ScreenId": screen_id(title),
             "ForegroundLayerScreenId": gid("screen:fg:" + title), "BackgroundLayerScreenId": gid("screen:bg:" + title),
             "IsForegroundLayer": False, "IsBackgroundLayer": False, "BackgroundColor": BG, "IsSelected": index == 0,
-            "Items": [*map(apply_theme, [*body, *navigation(index), *alerts(title != "SYSTEMS"), *jump_flash(), *explosion(), *tab_buttons()])],
+            "Items": [*map(apply_theme, [*body, *navigation(index), *low_air(), *alerts(title != "SYSTEMS"), *jump_flash(), *explosion(), *tab_buttons()])],
             "Id": screen_id(title), "Name": title, "Sid": 0}
 
 

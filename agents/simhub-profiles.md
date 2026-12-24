@@ -20,7 +20,7 @@ Ids are fixed (uuid5, or the template), so a rebuild updates the same profile in
 - Warnings are waves with a 15% floor, not hard blinks. This was the author's choice after seeing both.
 - One effect per warning, so each gets its own switch. Quantum is **one** effect for all its phases.
 - SimHub titles every row "Scripted content". The **first line of the script is the only name the user sees** when the
-  row is open, so it must be a comment that names the effect. Keep the order: hit, missile, quantum, explosion.
+  row is open, so it must be a comment that names the effect. Keep the order: hit, missile, quantum, explosion, G-force, low air.
 - In screenshots, show the rows open, so the names are visible.
 
 ## Ambient lights page
@@ -68,6 +68,8 @@ Learned by testing:
 - `Heartbeat` (0 to 1 through each beat) drives the visor, the pulse and the heartbeat line. The plugin keeps the place in the beat, because
   a formula working it out from the clock would jump each time the heart rate changes.
 - The limits of the body (amber under 50%, red under 25%, heartbeat amber from 100 to 130 a minute) are ours: the game sends no warning for it.
+- The low air alarm has the oxygen limits in three places: `6-low-air.js`, `low_air` in the builder, and `LowAir` in `plugin/Demo.cs`.
+- Out of the ship the player is on mouse and keyboard: screen and lights only, no shaker or motion effect (the author's choice).
 - Themes: the plugin publishes `SCTelemetry.Theme` (an id, or `default`). The builder turns every teal into a formula that
   follows it, so write plain teal and let `apply_theme` do the rest. Amber, red and the quantum tunnel never change.
 - SimHub recolours a drawing with `UseFillColor` and `FillColor` and keeps its transparency. That needs a one-colour
