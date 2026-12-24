@@ -6,7 +6,7 @@ See and feel your Star Citizen ship on your own hardware: a HUD on a second scre
 
 > **Unofficial community project.** Independent, and not made, endorsed or supported by RSI or Cloud Imperium Games.
 >
-> **Version 0.3.1, for testers.** Everything below works with the built-in demo, and SimHub runs the bridge for live data.
+> **Version 0.4.0, for testers.** Everything below works with the built-in demo, and SimHub runs the bridge for live data.
 > Live-game testing is under way: [status](agents/status.md). Found something? [Report it](../../issues/new/choose), with a [recorded flight](docs/TUTORIAL.md#6-connect-the-game-live-data) if you can.
 
 ![The HUD during a quantum jump](docs/images/hud-quantum.jpg)
@@ -112,7 +112,7 @@ what to do when something stays amber, and ends with a [troubleshooting table](d
 
 ## Build your own
 
-The plugin publishes 207 values, named `SCTelemetry.<path>`: 194 from the game and the bridge, and 13 of its own,
+The plugin publishes 210 values, named `SCTelemetry.<path>`: 194 from the game and the bridge, and 16 of its own,
 to use in your own dashboards and effects. The
 [property list](docs/PROPERTIES.md) has them all, and the plugin's **Build your own** tab explains the main families.
 

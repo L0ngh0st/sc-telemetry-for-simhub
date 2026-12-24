@@ -104,7 +104,9 @@ namespace StarCitizenTelemetry
             profileRows.Children.Add(TutorialLink("How to import it: Tutorial, 5. Bass shakers", "5-bass-shakers-shakeit"));
             AddFeatureRow(profileRows, "Dashboard: SC Telemetry",
                 "A ship HUD with five tabs: Main, Systems, Quantum, Flight, Combat. It draws the ship you fly (88 models) in its maker's colour, " +
-                "warns of missiles, shows which side was hit, and turns red as the hull fails. Open it in SimHub, on a second screen or on a phone.");
+                "warns of missiles, shows which side was hit, and turns red as the hull fails. " +
+                "On foot or on a spacewalk (EVA), a spaceman takes the ship's place, with your oxygen, health and heartbeat. " +
+                "Open it in SimHub, on a second screen or on a phone.");
             profileRows.Children.Add(TutorialLink("How to import it: Tutorial, 3. HUD", "3-hud-dash-studio"));
             // The dashboard's one setting sits under the dashboard it changes.
             profileRows.Children.Add(new TextBlock

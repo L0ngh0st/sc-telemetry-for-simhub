@@ -16,12 +16,15 @@ body:
         **New in 0.3.0:** Star Citizen is in SimHub's game list and the bass shakers play; hits and deaths last long enough to feel.
         **New in 0.3.1:** the demo keeps running on other SimHub pages and stops when live game data arrives; after a SimHub crash,
         the next SimHub receives data again.
+        **New in 0.4.0:** leave your seat, then go on a spacewalk: does the HUD change to the spaceman, and are oxygen, health and
+        heartbeat right? Do the lights warn when your air runs low, and darken or turn red in hard pulls and pushes?
   - type: dropdown
     id: version
     attributes:
       label: Plugin version
       description: Shown at the top of the plugin's page in SimHub. For another version, say which in "Anything else".
       options:
+        - "0.4.0"
         - "0.3.1"
         - "0.3.0"
         - "0.2.1"

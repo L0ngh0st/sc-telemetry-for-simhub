@@ -5,7 +5,15 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
-## Next version (unreleased)
+## 0.4.0 (2026-12-25, pre-release)
+
+**The HUD and the lights now follow you out of the ship**, on foot and on a spacewalk.
+
+**To update from 0.3.1:** exit SimHub from the tray, then replace `SCTelemetryUnofficial.dll`. Then **import two profiles again**
+from the new zip: the ambient lights and the dashboard. The bridge and the bass shaker profile have not changed.
+
+**Worth trying again:** play demo stages 5 (High G) and 12 (Out of the ship). Then, in the game: hard pulls and pushes, a walk
+out of your seat, and a spacewalk. None of this has been checked with live game data yet, so a report on it helps most.
 
 ### Added
 
@@ -17,10 +25,11 @@ import that profile again from the new zip.
   switch when you leave the seat. `SCTelemetry.StanceChange` runs once from 0 to 1 at each change, for a transition.
   Not yet checked with live game data.
 - **A spaceman on the HUD when you leave the seat.** On the Main tab an armoured suit takes the ship's place, inside a helmet
-  visor: an outer ring for oxygen, an inner ring for health, each with its number and a still icon, a live heartbeat line that turns amber when your heart races, and the air, pressure, gravity and
-  temperature around you. On a spacewalk (**EVA**) it is smaller and glides among stars; the game sends no direction, so it does
-  not follow your own movement. Its outline turns amber, then red, as your health falls. Back in the seat, the
-  ship returns. Not yet checked with live game data. **Import the dashboard again to get it, with this version of the plugin.**
+  visor: an outer ring for oxygen, an inner ring for health, each with its number and a still icon, a live heartbeat line that
+  turns amber when your heart races, and the air, pressure, gravity and temperature around you. On a spacewalk (**EVA**) the suit
+  is smaller and glides among stars; the game sends no direction, so it does not follow your own movement. Its outline turns
+  amber, then red, as your health falls. Back in the seat, the ship returns. Not yet checked with live game
+  data. **Import the dashboard again to get it, with this version of the plugin.**
 - **A low air alarm, on the lights and the HUD.** Out of the ship, where you cannot breathe, a slow amber wave starts under half
   your oxygen and turns red under a quarter, with **LOW AIR** on every HUD tab. The light has its own switch. The limits are ours,
   not yet checked with live game data. **Import the lights profile and the dashboard again to get it.**
