@@ -1,6 +1,6 @@
 # Status
 
-What is proven, and how. Update the row when you test something. As of 2026-12-22, version 0.3.0.
+What is proven, and how. Update the row when you test something. As of 2026-12-24, version 0.3.1.
 
 | Item | State | Evidence |
 |---|---|---|
