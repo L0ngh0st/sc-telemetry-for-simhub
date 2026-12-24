@@ -786,7 +786,7 @@ def suit_screen():
     o2 = f'<ellipse cx="14.5" cy="20" rx="11" ry="14.5" {line}/><path d="M31,30 Q31,25.5 35.7,25.5 Q40.4,25.5 40.4,29.6 Q40.4,32.5 31,40.5 H41" {line}/>'
     cross = f'<path d="M16,5 H28 V16 H39 V28 H28 V39 H16 V28 H5 V16 H16 Z" {line}/>'
 
-    left = 103   # the column sits in the middle of the space between the visor and the ring, its lines aligned left
+    left = 103   # the column, LOW lines included, sits in the middle of the space between the visor and the ring
 
     def vital(name, y, label, value, known, fine, icon):
         draw(f"icon_{name.lower()}.svg", icon, 44, 44)
@@ -799,8 +799,8 @@ def suit_screen():
                 text(name + "Low", left + 2, y + 104, 250, 26, "", 20, WARNING, 0, "Bold", {
                     **js("Text", f"!{known} || {value} >= 0.5 ? '' : {value} < 0.25 ? '▲ VERY LOW' : '▲ LOW'"),
                     **js("TextColor", f"{value} < 0.25 ? '{CRITICAL}' : '{WARNING}'")})]
-    out += vital("Oxygen", 210, "OXYGEN  ·  OUTER RING", oxygen, has_oxygen, ACCENT, o2)
-    out += vital("Health", 440, "HEALTH  ·  INNER RING", health, has_health, TEXT, cross)
+    out += vital("Oxygen", 173, "OXYGEN  ·  OUTER RING", oxygen, has_oxygen, ACCENT, o2)
+    out += vital("Health", 403, "HEALTH  ·  INNER RING", health, has_health, TEXT, cross)
     # The heartbeat line: the shape of one beat, drawn again at each one. Flat without a heart rate.
     # The peak is cut at 1 and wider than a real one: a chart point every 30 ms would miss a sharp peak now and then.
     wave = " + ".join(f"{a} * Math.exp(-Math.pow((q - {c}) / {w}, 2))" for c, w, a in (
