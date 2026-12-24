@@ -88,6 +88,10 @@ Lights stay off without a game until you click **Force enable** on SimHub's Ambi
 
 ![Missile warning, hit, hull failing and ship destroyed](docs/images/hud-warnings.jpg)
 
+Leave the seat, and a spaceman takes the ship's place (demo stage 12, not yet checked with live game data):
+
+![On foot, on a spacewalk, low air, air very low](docs/images/hud-on-foot.jpg)
+
 ## 4. Connect the game
 
 1. In Star Citizen, open **Options › Comms, FOIP, VR & Head Tracking**, set **Game Telemetry** to **Yes**, and copy the

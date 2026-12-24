@@ -64,7 +64,7 @@ Learned by testing:
   Out of the ship the game sends no `vehicle.*` at all: a tab for the ship has nothing to show, `actor.*` goes on.
 - Out of the ship, `suit_screen` replaces the ship on the MAIN tab: `only()` adds the rule to each item's `Visible`. `boarding` uncovers the
   new screen under one line, driven by `StanceChange`. A plugin without `Stance` keeps the ship.
-- The spaceman is `profiles/dashboard/src/suit.json`: one generic suit, drawn by hand. The same rule as the ships: never trace a game armour.
+- The spaceman is `profiles/dashboard/src/suit.json`: one generic suit, drawn by hand. The spacewalk pose is the same drawing, its limbs turned at the joints (`GLIDING` in `tools/build_dashboard.py`). The same rule as the ships: never trace a game armour.
 - `Heartbeat` (0 to 1 through each beat) drives the visor, the pulse and the heartbeat line. The plugin keeps the place in the beat, because
   a formula working it out from the clock would jump each time the heart rate changes.
 - The limits of the body (amber under 50%, red under 25%, heartbeat amber from 100 to 130 a minute) are ours: the game sends no warning for it.
