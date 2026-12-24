@@ -299,7 +299,7 @@ Not supported yet. The plugin drives no motion output, and no motion platform pr
 
 ## Property reference
 
-The plugin publishes 207 properties: 194 from the game and the bridge (155 numbers, 39 text), and 13 of its own.
+The plugin publishes 210 properties: 194 from the game and the bridge (155 numbers, 39 text), and 16 of its own.
 Twelve of the numbers are values the bridge computes.
 The full list is in [PROPERTIES.md](PROPERTIES.md), one row per property, with:
 
