@@ -72,7 +72,8 @@ SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them un
    - `Demo failed: no sample data arrived` means another program may use port 61710. Stop the demo, close that
      program, then start the demo again, or check the SimHub log.
 3. Watch the cards. The sequence has ten stages: five seconds each, and twenty for the quantum jump. The running stage is outlined and
-   marked NOW. To repeat one stage, click **Try this stage** on its card.
+   marked NOW. Each card says what the HUD, the lights and the bass shakers should do, or *nothing here*. A line lights up
+   while the demo drives it. To repeat one stage, click **Try this stage**, at the bottom right of its card.
 4. Use the demo with the game closed. Live game data arrives on the same port, so the demo stops by itself when it
    does. Click **Stop demo** to end it.
 

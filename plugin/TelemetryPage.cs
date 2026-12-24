@@ -26,6 +26,8 @@ namespace StarCitizenTelemetry
         readonly DispatcherTimer refreshTimer;
         Border[] stageBorders;
         TextBlock[] stageTitles;
+        /// Each card's three output lines: HUD, lights, bass shakers. Null where nothing reacts.
+        Reaction[][] stageReactions;
         ProgressBar[] meters;
         TextBlock banner;
         TextBlock headerStatus;
@@ -89,10 +91,10 @@ namespace StarCitizenTelemetry
             page.Children.Add(Heading("Ready-made profiles"));
             var profileRows = new StackPanel();
             AddFeatureRow(profileRows, "Ambient lights: SC Telemetry - ambient warnings",
-                "Four effects for an LED strip, each with its own on/off switch. Hit: solid red while the hit warning is on. " +
+                "Four effects for your lights, each with its own on/off switch. Hit: solid red while the hit warning is on. " +
                 "Missile: amber wave, one cycle per second. Quantum: teal fades in while the drive aligns, a slow teal wave while " +
                 "it travels, teal fades out as it cools down. Explosion: one white flash, then a fireball that dies to dark, when you die " +
-                "or the hull reaches zero. The strip keeps its ambient light the rest of the time.");
+                "or the hull reaches zero. Your lights keep their ambient colour the rest of the time.");
             profileRows.Children.Add(TutorialLink("How to import it: Tutorial, 4. Ambient lights", "4-ambient-lights"));
             AddFeatureRow(profileRows, "ShakeIt Bass Shakers: SC Telemetry - default (all effects off)",
                 "Fourteen effects in three groups: Movements, Fights feedback, Ship alerts. Every effect starts off and at low gain. " +
@@ -148,7 +150,7 @@ namespace StarCitizenTelemetry
             page.Children.Add(Heading("Demo"));
             page.Children.Add(Body(
                 "Plays a sample flight in ten stages, " + DemoStages.SequenceSeconds + " seconds in all, so you can watch the HUD, " +
-                "the lights and the shakers react without the game. Each card says what to watch. It keeps running while you tune effects " +
+                "the lights and the shakers react without the game. Each card says what should react. It keeps running while you tune effects " +
                 "on other SimHub pages, and stops by itself after " + DemoSender.MaxMinutes + " minutes. Use it with the game closed: live " +
                 "game data arrives on the same port, " + SCTelemetry.FeedPort + ", so the demo stops when it does."));
             page.Children.Add(BeforeYouWatch());
@@ -167,7 +169,7 @@ namespace StarCitizenTelemetry
             demoPick = new ComboBox { Width = 320, Margin = new Thickness(0, 6, 0, 2), HorizontalAlignment = HorizontalAlignment.Left };
             demoPick.Items.Add("Whole sequence (all 10 stages)");
             for (int i = 0; i < DemoStages.StageCount; i++)
-                demoPick.Items.Add("Test only: " + (i + 1) + ". " + DemoStages.StageName(i));
+                demoPick.Items.Add("Repeat one stage: " + (i + 1) + ". " + DemoStages.StageName(i));
             demoPick.SelectedIndex = 0;
             demoPick.SelectionChanged += (s, e) =>
             {
@@ -193,6 +195,7 @@ namespace StarCitizenTelemetry
 
             stageBorders = new Border[DemoStages.StageCount];
             stageTitles = new TextBlock[DemoStages.StageCount];
+            stageReactions = new Reaction[DemoStages.StageCount][];
             var cardGrid = new WrapPanel();
             for (int i = 0; i < DemoStages.StageCount; i++)
                 cardGrid.Children.Add(stageBorders[i] = StageCard(i));
@@ -251,7 +254,43 @@ namespace StarCitizenTelemetry
             return meterRow;
         }
 
-        /// One stage's card: its name, what to watch, the values sent behind a small link, and a Try button.
+        /// One output's line on a stage card: a dot, the output, and what it should do. While the stage drives that
+        /// output the dot fills and the line brightens, so the change does not rest on colour alone.
+        sealed class Reaction
+        {
+            readonly Run dot = new Run("\u25CB ");
+            readonly Run name;
+            public readonly TextBlock Line;
+
+            public Reaction(string output, string text)
+            {
+                name = new Run(output + ": ") { FontWeight = FontWeights.SemiBold, Foreground = Brushes.White };
+                Line = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) };
+                Line.Inlines.Add(dot);
+                Line.Inlines.Add(name);
+                Line.Inlines.Add(new Run(text));
+                Show(false);
+            }
+
+            public void Show(bool driven)
+            {
+                dot.Text = driven ? "\u25CF " : "\u25CB ";
+                dot.Foreground = driven ? PageStyle.AccentLight : PageStyle.Muted;
+                name.Foreground = driven ? PageStyle.AccentLight : Brushes.White;
+                Line.Foreground = driven ? Brushes.White : PageStyle.Soft;
+            }
+        }
+
+        /// Adds one output's line to a card. An output that does nothing in this stage says so, and returns null.
+        static Reaction AddReaction(StackPanel into, string output, string text)
+        {
+            var reaction = new Reaction(output, text ?? "nothing here.");
+            if (text == null) reaction.Line.Foreground = PageStyle.Muted;
+            into.Children.Add(reaction.Line);
+            return text == null ? null : reaction;
+        }
+
+        /// One stage's card: its name, what each output should do, and at the bottom the values link and the Try button.
         Border StageCard(int i)
         {
             DemoStage stage = DemoStages.Stage(i);
@@ -264,13 +303,14 @@ namespace StarCitizenTelemetry
                 Foreground = Brushes.White
             };
             stack.Children.Add(stageTitles[i]);
-            stack.Children.Add(new TextBlock
+            // "Should": the plugin knows what it sends, not whether a lamp is set up or a shaker effect is on.
+            stack.Children.Add(new TextBlock { Text = "Should react", FontSize = 12, Foreground = PageStyle.Muted, Margin = new Thickness(0, 4, 0, 0) });
+            stageReactions[i] = new[]
             {
-                Text = stage.Hint,
-                TextWrapping = TextWrapping.Wrap,
-                Foreground = PageStyle.Soft,
-                Margin = new Thickness(0, 4, 0, 4)
-            });
+                AddReaction(stack, "HUD", stage.Hud),
+                AddReaction(stack, "Lights", stage.Lights),
+                AddReaction(stack, "Bass shakers", stage.Shakers)
+            };
             // The exact values are for profile makers: hidden behind a small link. SimHub's own Expander style is a
             // full-width teal bar, too loud to repeat on ten cards.
             var values = new TextBlock
@@ -280,7 +320,7 @@ namespace StarCitizenTelemetry
                 FontSize = 12,
                 Foreground = PageStyle.Quiet,
                 TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 2, 0, 0),
+                Margin = new Thickness(0, 6, 0, 0),
                 Visibility = Visibility.Collapsed
             };
             var toggleText = new Run("Show the values sent");
@@ -291,24 +331,30 @@ namespace StarCitizenTelemetry
                 values.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
                 toggleText.Text = show ? "Hide the values sent" : "Show the values sent";
             };
-            var toggleLine = new TextBlock { FontSize = 12 };
+            var toggleLine = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
             toggleLine.Inlines.Add(toggle);
-            stack.Children.Add(toggleLine);
             stack.Children.Add(values);
             var tryButton = new Button
             {
                 Content = "Try this stage",
-                Padding = new Thickness(10, 3, 10, 3),
-                Margin = new Thickness(0, 6, 0, 0),
-                HorizontalAlignment = HorizontalAlignment.Left
+                Padding = new Thickness(10, 3, 10, 3)
             };
             tryButton.Click += (s, e) =>
             {
                 demoPick.SelectedIndex = i + 1;
                 if (Demo == null) ToggleDemo();
             };
-            stack.Children.Add(tryButton);
-            var card = Card(stack);
+            // The footer sits at the card's bottom edge, the button always on the right. Cards of one row share the
+            // tallest one's height, so their buttons line up.
+            var footer = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 10, 0, 0) };
+            DockPanel.SetDock(tryButton, Dock.Right);
+            footer.Children.Add(tryButton);
+            footer.Children.Add(toggleLine);
+            var layout = new DockPanel();
+            DockPanel.SetDock(footer, Dock.Bottom);
+            layout.Children.Add(footer);
+            layout.Children.Add(stack);
+            var card = Card(layout);
             card.Width = 330;
             card.Margin = new Thickness(0, 6, 10, 6);
             return card;
@@ -651,7 +697,10 @@ namespace StarCitizenTelemetry
         {
             if (stageBorders == null) return;
             // Only count as running once real packets arrive, so the banner never shows before data.
-            bool running = DemoArrives(plugin.CurrentFeed);
+            Feed feed = plugin.CurrentFeed;
+            bool running = DemoArrives(feed);
+            // The explosion outlasts its stage: the plugin's own value says whether it still plays.
+            bool exploding = running && feed.Explosion > 0;
             for (int i = 0; i < stageBorders.Length; i++)
             {
                 bool on = i == current;
@@ -661,6 +710,11 @@ namespace StarCitizenTelemetry
                 DemoFrame last = Demo != null ? Demo.Last : null;
                 string phaseTag = on && last != null && last.Stage == i && last.Phase.Length > 0 ? ": " + last.Phase : "";
                 stageTitles[i].Text = (i + 1) + ". " + DemoStages.StageName(i) + (on && Demo != null ? "   -  NOW" + phaseTag : "");
+                bool drives = on && running && last != null && last.Stage == i;
+                Reaction[] outputs = stageReactions[i];
+                outputs[0]?.Show(drives);
+                outputs[1]?.Show(drives && (last.LightsOn || exploding));
+                outputs[2]?.Show(drives && (DemoStages.Stage(i).ShakersOn(last.U) || exploding));
             }
             banner.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
             DemoFrame sent = Demo != null ? Demo.Last : null;
@@ -750,7 +804,7 @@ namespace StarCitizenTelemetry
             if (DemoArrives(feed))
             {
                 int st = Demo.Stage;
-                string mode = Demo.Hold >= 0 ? "Holding stage " + (st + 1) + " on repeat (test only). " : "Now stage " + (st + 1) + " of " + DemoStages.StageCount + ". ";
+                string mode = Demo.Hold >= 0 ? "Repeating stage " + (st + 1) + ". " : "Now stage " + (st + 1) + " of " + DemoStages.StageCount + ". ";
                 demoStatus.Text = "Demo running: sample data is reaching SimHub. " + mode + DemoStages.StageName(st) + ".";
                 if (!GameDefinition.IsSelected(pm?.GameName))
                     demoStatus.Text += "\nBass shakers stay silent: choose " + GamePacket.GameTitle + " on SimHub's Home page, Change active game.";

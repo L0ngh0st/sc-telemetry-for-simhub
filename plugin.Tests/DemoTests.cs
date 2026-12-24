@@ -1,7 +1,9 @@
 // The demo's frames, without a timer or a socket: every stage reads as a frame, with real property paths only.
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
+using Newtonsoft.Json.Linq;
 using Xunit;
 
 namespace StarCitizenTelemetry.Tests
@@ -23,6 +25,38 @@ namespace StarCitizenTelemetry.Tests
                     foreach (string path in frame.Keys)
                         Assert.True(known.Contains(path), "stage " + (stage + 1) + " sends " + path + ", which no property has");
                 }
+            }
+        }
+
+        [Fact]
+        public void The_cards_name_every_shaker_effect_of_the_profile_and_no_other()
+        {
+            string json;
+            using (var stream = typeof(DemoTests).Assembly.GetManifestResourceStream("shakeit.siprofile"))
+            using (var reader = new StreamReader(stream))
+                json = reader.ReadToEnd();
+            // The groups hold the effects: one level of containers inside another.
+            var inProfile = JObject.Parse(json)["EffectsContainers"]
+                .SelectMany(group => group["EffectsContainers"])
+                .Select(effect => ((string)effect["Description"]).Replace(", centre", ""));   // the shaker's place
+            var onCards = Enumerable.Range(0, DemoStages.StageCount).SelectMany(i => DemoStages.Stage(i).ShakerEffects).Distinct();
+            Assert.Equal(inProfile.OrderBy(name => name), onCards.OrderBy(name => name));
+        }
+
+        [Fact]
+        public void A_card_says_the_lights_react_only_where_they_do()
+        {
+            for (int stage = 0; stage < DemoStages.StageCount; stage++)
+            {
+                bool lit = false;
+                double before = -1.0;
+                for (double u = 0.0; u < DemoStages.Length(stage); u += 0.05)
+                {
+                    var frame = DemoStages.At(stage, u, u, before);
+                    lit |= frame.LightsOn || frame.Dead;   // a death lights them through the explosion
+                    before = u;
+                }
+                Assert.True(lit == (DemoStages.Stage(stage).Lights != null), "stage " + (stage + 1));
             }
         }
 

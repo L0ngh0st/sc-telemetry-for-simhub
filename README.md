@@ -65,8 +65,8 @@ with pictures, **Demo** plays sample data, **Live status** checks the connection
 
 ## 2. Try the demo
 
-On the plugin's **Demo** tab, click **Start demo**, or **Try this stage** to repeat one situation. The running card is
-outlined and marked **NOW**. The demo keeps running on other SimHub pages, so you can tune an effect while it plays,
+On the plugin's **Demo** tab, click **Start demo**, or **Try this stage** to repeat one situation. Each card says what the HUD, the lights and
+the bass shakers should do. The running card is outlined and marked **NOW**. The demo keeps running on other SimHub pages, so you can tune an effect while it plays,
 and stops by itself after 10 minutes or when live game data arrives.
 
 ![The Demo tab, holding the quantum jump](docs/images/page-demo.jpg)
