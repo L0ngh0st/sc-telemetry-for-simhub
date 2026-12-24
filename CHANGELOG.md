@@ -5,7 +5,12 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
-## Next version (unreleased)
+## 0.3.1 (2026-12-24, pre-release)
+
+**To update from 0.3.0:** exit SimHub from the tray, then replace `SCTelemetryUnofficial.dll`. The bridge works as before,
+and no profile changed: nothing to import again.
+
+**Worth trying again:** start the demo, then tune a light or a shaker effect on its own SimHub page while it plays.
 
 ### Added
 
