@@ -109,6 +109,8 @@ A ship HUD for a second screen, a tablet or a phone.
 inner ring your health, with your heartbeat on the right. Try it with stage **12. Out of the ship**. When the oxygen runs low where you
 cannot breathe, a banner says **LOW AIR**. It is not yet checked with the live game.
 
+![On foot, on a spacewalk, low air, air very low](images/hud-on-foot.jpg)
+
 **Quantum jump.** The ring fills while the drive aligns. One white flash marks the start of the jump, then the centre
 counts down to arrival.
 
