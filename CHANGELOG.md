@@ -5,7 +5,7 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
-## 0.4.0 (2026-12-24, pre-release)
+## 0.4.0 (2026-12-25, pre-release)
 
 **The HUD and the lights now follow you out of the ship**, on foot and on a spacewalk.
 
