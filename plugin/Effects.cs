@@ -26,6 +26,7 @@ namespace StarCitizenTelemetry
 
         string stance = "", nextStance = "";
         double nextStanceAt, stanceSeenAt = -1.0, stanceChangedAt = -1.0;
+        double beat, beatsPerSecond, beatAt = -1.0;
         double strain, strainAt = -1.0;
         double jumpAt = -1.0;
         string lastQuantum = "";
@@ -45,6 +46,7 @@ namespace StarCitizenTelemetry
             WatchJump(frame, now);
             WatchStrain(frame, now);
             WatchStance(frame, now);
+            WatchHeart(frame, now);
         }
 
         /// 0 to 1 over four seconds, once per explosion. 0 when there is none.
@@ -82,6 +84,26 @@ namespace StarCitizenTelemetry
             // From or to an unknown stance (a menu, a loading screen), nobody stood up or sat down.
             if (stance.Length > 0 && found.Length > 0) stanceChangedAt = now;
             stance = found;
+        }
+
+        /// 0 to 1 through each heartbeat, again and again at the player's heart rate. The beat is at 0. 0 without a heart rate.
+        public double Heartbeat(double now) { return beatsPerSecond > 0 ? Beat(now) : 0.0; }
+
+        double Beat(double now)
+        {
+            // Never further than one gap past the last frame, as for the strain.
+            double at = beat + Math.Min(0.25, Math.Max(0.0, now - beatAt)) * beatsPerSecond;
+            return at - Math.Floor(at);
+        }
+
+        /// Keeps the place in the beat while the rate changes, so a faster heart never skips or stutters.
+        void WatchHeart(Dictionary<string, object> flat, double now)
+        {
+            double rate;
+            beat = beatAt < 0 ? 0.0 : Beat(now);
+            beatAt = now;
+            // Over 240 a minute is not a heart: a wrong value must not become a strobe.
+            beatsPerSecond = Frame.TryNumber(flat, "actor.vitals.heart_rate", out rate) && rate > 0 ? Math.Min(rate, 240.0) / 60.0 : 0.0;
         }
 
         /// Moves the strain towards what the present G asks for, slowly. No G in the frame (out of the ship) asks for none.

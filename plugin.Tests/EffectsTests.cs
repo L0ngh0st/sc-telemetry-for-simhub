@@ -108,6 +108,41 @@ namespace StarCitizenTelemetry.Tests
             Assert.Equal("seated", e.Stance);
         }
 
+        static Dictionary<string, object> Heart(string rate)
+        {
+            return F("{\"actor\":{\"vitals\":{\"heart_rate\":" + rate + "}}}");
+        }
+
+        [Fact]
+        public void The_heart_beats_at_its_rate_and_never_jumps_when_the_rate_changes()
+        {
+            var e = new Effects();
+            int beats = 0;
+            double last = 0;
+            // A minute at a rate that climbs from 60 to 120: 90 beats.
+            for (int i = 0; i <= 1200; i++)
+            {
+                double t = i * 0.05;
+                e.Update(Heart((60 + t).ToString(System.Globalization.CultureInfo.InvariantCulture)), t);
+                double p = e.Heartbeat(t), step = p - last;
+                if (step < 0) { beats++; step += 1; }
+                Assert.InRange(step, 0, 0.11);
+                last = p;
+            }
+            Assert.InRange(beats, 89, 90);
+        }
+
+        [Fact]
+        public void No_heart_rate_is_no_heartbeat_and_a_mad_one_is_no_strobe()
+        {
+            var e = new Effects();
+            e.Update(F("{}"), 0);
+            Assert.Equal(0.0, e.Heartbeat(0.1));
+            e.Update(Heart("6000"), 1);
+            e.Update(Heart("6000"), 1.05);
+            Assert.InRange(e.Heartbeat(1.05), 0.19, 0.21);   // 240 a minute, not 6000
+        }
+
         static Dictionary<string, object> G(string g)
         {
             return F("{\"vehicle\":{\"state\":{\"flight\":{\"instruments\":{\"g_meter\":{\"current\":" + g + "}}}}}}");

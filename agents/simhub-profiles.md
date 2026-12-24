@@ -62,6 +62,12 @@ Learned by testing:
   to go, never a flash.
 - `Stance` (`seated`, `foot`, `eva`, or empty) says where the player is, and `StanceChange` (0 to 1 in 1.5 seconds) plays when it changes.
   Out of the ship the game sends no `vehicle.*` at all: a tab for the ship has nothing to show, `actor.*` goes on.
+- Out of the ship, `suit_screen` replaces the ship on the MAIN tab: `only()` adds the rule to each item's `Visible`. `boarding` uncovers the
+  new screen under one line, driven by `StanceChange`. A plugin without `Stance` keeps the ship.
+- The spaceman is `profiles/dashboard/src/suit.json`: one generic suit, drawn by hand. The same rule as the ships: never trace a game armour.
+- `Heartbeat` (0 to 1 through each beat) drives the visor, the pulse and the heartbeat line. The plugin keeps the place in the beat, because
+  a formula working it out from the clock would jump each time the heart rate changes.
+- The limits of the body (amber under 50%, red under 25%, heartbeat amber from 100 to 130 a minute) are ours: the game sends no warning for it.
 - Themes: the plugin publishes `SCTelemetry.Theme` (an id, or `default`). The builder turns every teal into a formula that
   follows it, so write plain teal and let `apply_theme` do the rest. Amber, red and the quantum tunnel never change.
 - SimHub recolours a drawing with `UseFillColor` and `FillColor` and keeps its transparency. That needs a one-colour
