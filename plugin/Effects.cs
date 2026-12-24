@@ -1,4 +1,4 @@
-// The effects that outlast a single frame: explosion, impact and quantum jump.
+// The effects that outlast a single frame: explosion, impact, quantum jump and G strain.
 // No lock and no clock here: Feed calls these under its own lock, with its own time. Tests give their own time.
 // Uses nothing from SimHub, so plugin.Tests compiles this file on its own.
 using System;
@@ -13,6 +13,14 @@ namespace StarCitizenTelemetry
         const double HitSeconds = 1.2;        // length of the impact effect
         const double HitGap = 0.5;            // steady fire restarts the effect twice a second at most, never a strobe
 
+        // Where the pilot's sight starts to go, and where it is gone. The game does not send this, so these are guesses
+        // until a recorded flight; 5 G is where the HUD's G dial turns amber.
+        public const double DarkFrom = 5.0, DarkFull = 8.0;
+        public const double RedFrom = -2.0, RedFull = -4.0;
+        const double StrainSeconds = 1.0;     // from normal sight to none, at the fastest: a fade, never a flash
+        const double RecoverSeconds = 2.0;    // and back
+
+        double strain, strainAt = -1.0;
         double jumpAt = -1.0;
         string lastQuantum = "";
         double explodedAt = -1.0;
@@ -29,6 +37,7 @@ namespace StarCitizenTelemetry
             WatchExplosion(frame, now);
             WatchHit(frame, now);
             WatchJump(frame, now);
+            WatchStrain(frame, now);
         }
 
         /// 0 to 1 over four seconds, once per explosion. 0 when there is none.
@@ -41,6 +50,26 @@ namespace StarCitizenTelemetry
         public bool HitHull { get { return hitHull; } }
         /// front, back, left, right, or empty when the ship does not tell.
         public string HitSide { get { return hitSide; } }
+
+        /// What the G-force does to the pilot's sight, an estimate: 0 to 1 darkens (blackout), 0 to -1 reddens (redout).
+        public double GStrain { get { return strain; } }
+
+        /// Moves the strain towards what the present G asks for, slowly. No G in the frame (out of the ship) asks for none.
+        void WatchStrain(Dictionary<string, object> flat, double now)
+        {
+            double g;
+            if (!Frame.TryNumber(flat, "vehicle.state.flight.instruments.g_meter.current", out g)) g = 0.0;
+            double target = g > DarkFrom ? Math.Min(1.0, (g - DarkFrom) / (DarkFull - DarkFrom))
+                : g < RedFrom ? -Math.Min(1.0, (RedFrom - g) / (RedFrom - RedFull)) : 0.0;
+            // A gap in the feed must not turn into one big step.
+            double elapsed = strainAt < 0 ? 0.0 : Math.Min(0.25, Math.Max(0.0, now - strainAt));
+            strainAt = now;
+            bool worse = target * strain >= 0 && Math.Abs(target) > Math.Abs(strain);
+            double step = elapsed / (worse ? StrainSeconds : RecoverSeconds);
+            // From dark to red the sight first comes back to normal.
+            if (target * strain < 0) target = 0.0;
+            strain = strain < target ? Math.Min(target, strain + step) : Math.Max(target, strain - step);
+        }
 
         /// Starts the explosion when the pilot dies, or when the hull falls to zero. The death flag lasts a
         /// single frame, so it is remembered here. The hull must be present in the frame: leaving the ship

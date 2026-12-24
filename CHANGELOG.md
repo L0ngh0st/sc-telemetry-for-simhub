@@ -7,6 +7,15 @@ import that profile again from the new zip.
 
 ## Next version (unreleased)
 
+### Added
+
+- **A G-force light effect.** Your lights darken in a hard pull, as in a blackout, and turn deep red in a hard push, as in a
+  redout. It is an estimate: the game sends the G-force, not the pilot's sight, and the limits are not yet checked against
+  a real flight. It fades slowly, has its own switch, and gives way to hits, missiles and explosions.
+  **Import the lights profile again to get it.**
+- **A High G stage in the demo**, the fifth of eleven, to see that light without the game.
+- **`SCTelemetry.GStrain`**, the value behind it, for your own profiles.
+
 ### Changed
 
 - **Each demo card says what should react:** one line each for the HUD, the lights and the bass shakers, or *nothing here*

@@ -98,6 +98,8 @@ namespace StarCitizenTelemetry
         public double Jump { get { lock (gate) return effects.Jump(Now); } }
         /// 0 to 1 over 1.2 seconds for each impact. 0 when there is none.
         public double Hit { get { lock (gate) return effects.Hit(Now); } }
+        /// 0 to 1 as too much G darkens the pilot's sight, 0 to -1 as negative G reddens it. 0 without data.
+        public double GStrain { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.GStrain : 0.0; } }
         /// The last impact reached the hull, not only the shield.
         public bool HitHull { get { lock (gate) return effects.HitHull; } }
         /// front, back, left, right, or empty when the ship does not tell.

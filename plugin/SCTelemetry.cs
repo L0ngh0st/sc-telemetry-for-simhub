@@ -113,6 +113,7 @@ namespace StarCitizenTelemetry
             this.AttachDelegate("Hit", () => f.Hit);
             this.AttachDelegate("HitHull", () => f.HitHull ? 1 : 0);
             this.AttachDelegate("HitSide", () => f.HitSide);
+            this.AttachDelegate("GStrain", () => f.GStrain);
             this.AttachDelegate("Theme", () => Themes.Pick(themeSettings.Theme, f.Text("vehicle.state.class_name")));
 
             foreach (string p in Fields.Numbers)

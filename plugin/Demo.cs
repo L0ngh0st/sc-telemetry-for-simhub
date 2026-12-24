@@ -1,4 +1,4 @@
-// The demo: a sample flight in ten stages, sent to the plugin's own UDP port in the bridge's JSON shape.
+// The demo: a sample flight in eleven stages, sent to the plugin's own UDP port in the bridge's JSON shape.
 //   DemoStages  the scenario: one record per stage, with its name, what should react, what is sent and its frames
 //   DemoFrame   the values of one frame, and the bridge-shaped JSON they make
 //   DemoSender  the clock and the stage it is in, 20 frames a second (LoopbackSender sends them)
@@ -22,6 +22,8 @@ namespace StarCitizenTelemetry
         public int Stage;
         public double U, W;   // seconds into the stage; wall time, for oscillations and bursts
         public double Speed, GForce = 1.0, BoostOut, Spool, ResX, Gunfire, Shaker;
+        /// The highest G so far, as the ship's G meter keeps it.
+        public double PeakG = 2.5;
         public double Hull = 1.0, Shield = 1.0, ActorHealth = 100;
         public bool BoostOn, Missile, Hit, Dead, Downed;
         public double HitShield, HitHull;
@@ -41,8 +43,10 @@ namespace StarCitizenTelemetry
 
         /// The bridge's rule (sc_official_bridge.ACTIVE_ANNUNCIATOR_STATES): a minor or major hit light is an active warning.
         public bool HitActive { get { return Annunciator.Contains("_MINOR_") || Annunciator.Contains("_MAJOR_"); } }
-        /// This frame alone turns the ready-made lights on. The explosion lasts longer than a frame: the page adds it.
-        public bool LightsOn { get { return HitActive || Missile || QState == "ALIGNING" || QState == "TRAVELING" || QState == "COOLDOWN"; } }
+        /// This frame alone turns the ready-made lights on. The explosion and the G-force fade last longer: the page adds them.
+        public bool LightsOn { get { return HitActive || Missile || TooMuchG || QState == "ALIGNING" || QState == "TRAVELING" || QState == "COOLDOWN"; } }
+        /// Enough G, either way, to dim or redden the pilot's sight.
+        public bool TooMuchG { get { return GForce > Effects.DarkFrom || GForce < Effects.RedFrom; } }
         public bool HullLow { get { return Hull < DemoStages.HullLow; } }
 
         /// The frame as the bridge sends it: schema names, and the derived block.
@@ -59,7 +63,7 @@ namespace StarCitizenTelemetry
                 + ",\"master_mode\":{\"mode\":\"VEHICLE_MASTER_MODE_" + (Navigation ? "NAVIGATION" : "SCM") + "\"}"
                 + ",\"flight\":{\"instruments\":{\"speed\":" + N(Speed)
                 + ",\"heading\":" + N(W * 6 % 360) + ",\"hydrogen_fuel\":0.82,\"quantum_fuel\":0.64"
-                + ",\"g_meter\":{\"current\":" + N(GForce) + ",\"max\":2.5}"
+                + ",\"g_meter\":{\"current\":" + N(GForce) + ",\"max\":" + N(PeakG) + "}"
                 + ",\"boost\":{\"engaged\":" + B(BoostOn) + ",\"output\":" + N(BoostOut)
                 + ",\"reserves\":" + N(1 - 0.5 * BoostOut) + "}}}"
                 + ",\"quantum_travel\":{\"state\":\"QUANTUM_TRAVEL_STATE_" + QState + "\""
@@ -137,7 +141,7 @@ namespace StarCitizenTelemetry
         public Action<DemoFrame, double> Fill;
     }
 
-    /// The scenario: ten stages of five seconds, twenty for the quantum jump. Each stage is one record in Stages.
+    /// The scenario: eleven stages of five seconds, twenty for the quantum jump and ten for High G. Each stage is one record in Stages.
     static class DemoStages
     {
         public const double StageSeconds = 5.0;
@@ -225,6 +229,28 @@ namespace StarCitizenTelemetry
                     f.Speed = 250;
                     f.ResX = 0.5 + 0.4 * Math.Sin(f.W * 2 * Math.PI / 2.5);
                     f.GForce = 1.0 + 1.5 * (0.5 + 0.5 * Math.Sin(f.W * 2 * Math.PI / 2.5));
+                }
+            },
+            new DemoStage
+            {
+                // A hard pull, then a hard push, with time for the lights to come back after each.
+                Name = "High G",
+                Hud = "the G-load climbs past 8, then falls below zero.",
+                Lights = "they darken in the hard pull, then a deep red comes up in the hard push.",
+                ShakerEffects = new[] { "G-load" },
+                ShakerNote = "at full in the pull",
+                ShakersOn = u => u < 5.2,
+                Expected = "G-load 1.0 up to 8.5, held to 4.3 s, then down to -4.5, held to 7.5 s, and back to 1.0",
+                Seconds = 10.0,
+                Fill = (f, before) =>
+                {
+                    f.Speed = 250;
+                    f.PeakG = 8.5;
+                    f.GForce = f.U < 2.5 ? Between(1.0, 8.5, f.U / 2.5)
+                        : f.U < 4.3 ? 8.5
+                        : f.U < 5.8 ? Between(8.5, -4.5, (f.U - 4.3) / 1.5)
+                        : f.U < 7.5 ? -4.5
+                        : Between(-4.5, 1.0, (f.U - 7.5) / 0.5);
                 }
             },
             new DemoStage
@@ -353,6 +379,9 @@ namespace StarCitizenTelemetry
             return f;
         }
 
+        /// From a to b as k goes from 0 to 1, then b.
+        static double Between(double a, double b, double k) { return a + (b - a) * Math.Min(1.0, k); }
+
         /// True on the one frame that reaches 'at' seconds into the stage.
         static bool Reached(double u, double before, double at) { return before < at && u >= at; }
     }
@@ -378,7 +407,7 @@ namespace StarCitizenTelemetry
         double prevU;
 
         public volatile int Stage;
-        /// -1 = run the whole sequence; 0..9 = hold one stage on repeat.
+        /// -1 = run the whole sequence; 0 to 10 = hold one stage on repeat.
         public volatile int Hold = -1;
         /// The last frame sent, so the page can show the meters move. Null before the first.
         public volatile DemoFrame Last;

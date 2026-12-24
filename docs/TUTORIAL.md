@@ -71,7 +71,7 @@ SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them un
    - `Demo running: sample data is reaching SimHub` means the plugin works.
    - `Demo failed: no sample data arrived` means another program may use port 61710. Stop the demo, close that
      program, then start the demo again, or check the SimHub log.
-3. Watch the cards. The sequence has ten stages: five seconds each, and twenty for the quantum jump. The running stage is outlined and
+3. Watch the cards. The sequence has eleven stages: five seconds each, twenty for the quantum jump and ten for High G. The running stage is outlined and
    marked NOW. Each card says what the HUD, the lights and the bass shakers should do, or *nothing here*. A line lights up
    while the demo drives it. To repeat one stage, click **Try this stage**, at the bottom right of its card.
 4. Use the demo with the game closed. Live game data arrives on the same port, so the demo stops by itself when it
@@ -99,7 +99,7 @@ A ship HUD for a second screen, a tablet or a phone.
 **Try it** — context: the SC Telemetry page, tab **Demo**.
 
 1. Place the HUD window beside SimHub.
-2. Click **Try this stage** on **2. Quantum jump**, **3. Enemy alert**, **5. Hit taken** and **9. Ship destruction**.
+2. Click **Try this stage** on **2. Quantum jump**, **3. Enemy alert**, **6. Hit taken** and **10. Ship destruction**.
 
 **The five tabs.** Click or touch a name at the bottom right. Main is the one to keep on screen.
 
@@ -129,7 +129,7 @@ know shows its maker's best known ship. Without a ship name, as in the demo, it 
 
 ## 4. Ambient lights
 
-The profile adds four effects on top of your ambient light. Between effects it is transparent, so
+The profile adds five effects on top of your ambient light. Between effects it is transparent, so
 your normal light shows.
 
 | Row in the editor | Effect | What you see |
@@ -138,6 +138,13 @@ your normal light shows.
 | 2 | Missile | Amber wave, one cycle per second, while a missile warning is on |
 | 3 | Quantum | Teal fades in while aligning, a slow teal wave while travelling, teal fades out while cooling down |
 | 4 | Explosion | One white flash, a fireball that burns down to red, then dark, when you die or the hull reaches zero |
+| 5 | G-force | The light darkens in a hard pull, and a deep red comes up in a hard push. Always a slow fade |
+
+The G-force effect is an **estimate**. The game sends the G-force, not whether your pilot is blacking out, so the light starts to
+darken above 5 G and to redden below -2 G. Those limits are not yet checked against a real flight. A hit, a missile
+warning or an explosion always shows over it.
+
+Coming from version 0.3.1 or older? Import the profile again to get this effect.
 
 **Import the profile** — context: SimHub main window, **Ambient lights**, tab **Bluetooth/Hue/Govee lights**.
 
@@ -155,9 +162,9 @@ your normal light shows.
 2. Click the arrow on the left of an effect to open it. SimHub titles them all *Scripted content*; the first line of the script is the real name.
 3. Use the green switch on the right.
 
-From top to bottom: hit, missile, quantum, explosion.
+From top to bottom: hit, missile, quantum, explosion, G-force.
 
-![The four effects and their switches](images/lights-editor.jpg)
+![The effects and their switches](images/lights-editor.jpg)
 
 **Test it without the game** — context: the Ambient lights page, then the SC Telemetry page.
 
@@ -165,8 +172,9 @@ From top to bottom: hit, missile, quantum, explosion.
 2. On the SC Telemetry page, open **Demo** and click **Try this stage** on a card:
    - **2. Quantum jump**: align (6 s), travel (8 s), cool down (6 s). The card names the phase.
    - **3. Enemy alert**: the amber wave.
-   - **5. Hit taken**: red for 4 seconds of every 5.
-   - **9. Ship destruction** or **10. Death**: the explosion.
+   - **5. High G**: the light darkens, comes back, then turns deep red.
+   - **6. Hit taken**: red for 4 seconds of every 5.
+   - **10. Ship destruction** or **11. Death**: the explosion.
 3. Click **Stop demo**.
 
 The scripts are in `profiles/ambient-lights/src`, one commented file per effect.
@@ -280,7 +288,7 @@ Not supported yet. The plugin drives no motion output, and no motion platform pr
 
 ## Property reference
 
-The plugin publishes 206 properties: 194 from the game and the bridge (155 numbers, 39 text), and 12 of its own.
+The plugin publishes 207 properties: 194 from the game and the bridge (155 numbers, 39 text), and 13 of its own.
 Twelve of the numbers are values the bridge computes.
 The full list is in [PROPERTIES.md](PROPERTIES.md), one row per property, with:
 
@@ -292,7 +300,8 @@ The plugin adds a few of its own: `SCTelemetry.Connected` (1 while data arrives)
 once from 0 to 1 in four seconds when the pilot dies or the hull reaches zero. `SCTelemetry.Hit` runs once
 from 0 to 1 in 1.2 seconds for each impact, with `SCTelemetry.HitHull` (1 when it reached the hull) and `SCTelemetry.HitSide`
 (`front`, `back`, `left`, `right`, or empty when the ship does not tell). `SCTelemetry.Jump` goes from 0 to 1 in one second when a quantum
-jump starts. `SCTelemetry.Theme` names the maker of your
+jump starts. `SCTelemetry.GStrain` estimates the pilot's sight from the G-force: up to 1 as it goes dark, down to -1 as it goes
+red, 0 in normal flight. `SCTelemetry.Theme` names the maker of your
 ship (`origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc`) or `default`, unless you lock one on the Start here tab.
 
 Groups, for orientation:

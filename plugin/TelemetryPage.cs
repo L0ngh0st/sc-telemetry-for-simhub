@@ -91,10 +91,11 @@ namespace StarCitizenTelemetry
             page.Children.Add(Heading("Ready-made profiles"));
             var profileRows = new StackPanel();
             AddFeatureRow(profileRows, "Ambient lights: SC Telemetry - ambient warnings",
-                "Four effects for your lights, each with its own on/off switch. Hit: solid red while the hit warning is on. " +
+                "Five effects for your lights, each with its own on/off switch. Hit: solid red while the hit warning is on. " +
                 "Missile: amber wave, one cycle per second. Quantum: teal fades in while the drive aligns, a slow teal wave while " +
                 "it travels, teal fades out as it cools down. Explosion: one white flash, then a fireball that dies to dark, when you die " +
-                "or the hull reaches zero. Your lights keep their ambient colour the rest of the time.");
+                "or the hull reaches zero. G-force: the lights darken in a hard pull and turn deep red in a hard push, an estimate, " +
+                "since the game does not send blackout or redout. Your lights keep their ambient colour the rest of the time.");
             profileRows.Children.Add(TutorialLink("How to import it: Tutorial, 4. Ambient lights", "4-ambient-lights"));
             AddFeatureRow(profileRows, "ShakeIt Bass Shakers: SC Telemetry - default (all effects off)",
                 "Fourteen effects in three groups: Movements, Fights feedback, Ship alerts. Every effect starts off and at low gain. " +
@@ -149,7 +150,7 @@ namespace StarCitizenTelemetry
             var page = new StackPanel { Margin = new Thickness(16) };
             page.Children.Add(Heading("Demo"));
             page.Children.Add(Body(
-                "Plays a sample flight in ten stages, " + DemoStages.SequenceSeconds + " seconds in all, so you can watch the HUD, " +
+                "Plays a sample flight in " + DemoStages.StageCount + " stages, " + DemoStages.SequenceSeconds + " seconds in all, so you can watch the HUD, " +
                 "the lights and the shakers react without the game. Each card says what should react. It keeps running while you tune effects " +
                 "on other SimHub pages, and stops by itself after " + DemoSender.MaxMinutes + " minutes. Use it with the game closed: live " +
                 "game data arrives on the same port, " + SCTelemetry.FeedPort + ", so the demo stops when it does."));
@@ -167,7 +168,7 @@ namespace StarCitizenTelemetry
             demoButton.Click += (s, e) => ToggleDemo();
             page.Children.Add(demoButton);
             demoPick = new ComboBox { Width = 320, Margin = new Thickness(0, 6, 0, 2), HorizontalAlignment = HorizontalAlignment.Left };
-            demoPick.Items.Add("Whole sequence (all 10 stages)");
+            demoPick.Items.Add("Whole sequence (all " + DemoStages.StageCount + " stages)");
             for (int i = 0; i < DemoStages.StageCount; i++)
                 demoPick.Items.Add("Repeat one stage: " + (i + 1) + ". " + DemoStages.StageName(i));
             demoPick.SelectedIndex = 0;
@@ -313,7 +314,7 @@ namespace StarCitizenTelemetry
                 AddReaction(stack, "Bass shakers", stage.Shakers)
             };
             // The exact values are for profile makers: hidden behind a small link. SimHub's own Expander style is a
-            // full-width teal bar, too loud to repeat on ten cards.
+            // full-width teal bar, too loud to repeat on every card.
             var values = new TextBlock
             {
                 Text = stage.Expected,
@@ -472,7 +473,8 @@ namespace StarCitizenTelemetry
                 "hit_damage_hull, hit_annunciator_active, missile_warning_active, dead, downed. Worked out by the bridge, ready to bind.");
             AddFeatureRow(featureRows, "Timed effects",
                 "SCTelemetry.Explosion, Hit, Jump run once from 0 to 1 (4 s, 1.2 s, 1 s), so an effect lasts longer than the one frame " +
-                "that started it. HitHull says the hit reached the hull; HitSide says front, back, left or right.");
+                "that started it. HitHull says the hit reached the hull; HitSide says front, back, left or right. " +
+                "GStrain estimates blackout (up to 1) and redout (down to -1) from the G-force, and moves slowly.");
             AddFeatureRow(featureRows, "Dashboard theme",
                 "SCTelemetry.Theme: origin, rsi, aegis, anvil, drake, crusader, misc or default. Follows the ship, or the theme picked on Start here.");
             AddFeatureRow(featureRows, "Every game value",
@@ -700,8 +702,9 @@ namespace StarCitizenTelemetry
             // Only count as running once real packets arrive, so the banner never shows before data.
             Feed feed = plugin.CurrentFeed;
             bool running = DemoArrives(feed);
-            // The explosion outlasts its stage: the plugin's own value says whether it still plays.
+            // The explosion and the G-force fade outlast their frames: the plugin's own values say whether they still play.
             bool exploding = running && feed.Explosion > 0;
+            bool strained = running && feed.GStrain != 0;
             for (int i = 0; i < stageBorders.Length; i++)
             {
                 bool on = i == current;
@@ -714,7 +717,7 @@ namespace StarCitizenTelemetry
                 bool drives = on && running && last != null && last.Stage == i;
                 Reaction[] outputs = stageReactions[i];
                 outputs[0]?.Show(drives);
-                outputs[1]?.Show(drives && (last.LightsOn || exploding));
+                outputs[1]?.Show(drives && (last.LightsOn || exploding || strained));
                 outputs[2]?.Show(drives && (DemoStages.Stage(i).ShakersOn(last.U) || exploding));
             }
             banner.Visibility = running ? Visibility.Visible : Visibility.Collapsed;

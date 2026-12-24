@@ -63,15 +63,32 @@ namespace StarCitizenTelemetry.Tests
         [Fact]
         public void A_hit_is_sent_on_one_frame_only()
         {
-            Assert.True(DemoStages.At(4, 0.0, 0, -1.0).Hit);      // the first frame of the stage
-            Assert.False(DemoStages.At(4, 0.05, 0, 0.0).Hit);     // the next one
-            Assert.True(DemoStages.At(4, 2.02, 0, 1.97).Hit);     // the frame that reaches 2 s
+            Assert.True(DemoStages.At(5, 0.0, 0, -1.0).Hit);      // the first frame of the stage
+            Assert.False(DemoStages.At(5, 0.05, 0, 0.0).Hit);     // the next one
+            Assert.True(DemoStages.At(5, 2.02, 0, 1.97).Hit);     // the frame that reaches 2 s
+        }
+
+        [Fact]
+        public void High_g_darkens_then_reddens_and_the_lights_are_back_at_its_end()
+        {
+            var effects = new Effects();
+            double most = 0, least = 0, before = -1.0;
+            for (double u = 0.0; u < DemoStages.Length(4); u += 0.05)
+            {
+                effects.Update(Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(4, u, u, before).ToJson(1))), u);
+                most = System.Math.Max(most, effects.GStrain);
+                least = System.Math.Min(least, effects.GStrain);
+                before = u;
+            }
+            Assert.InRange(most, 0.99, 1.0);
+            Assert.InRange(least, -1.0, -0.99);
+            Assert.Equal(0.0, effects.GStrain, 6);
         }
 
         [Fact]
         public void Ship_destruction_turns_the_hit_warning_on_like_the_bridge()
         {
-            var f = DemoStages.At(8, 1.0, 0, 0.95);
+            var f = DemoStages.At(9, 1.0, 0, 0.95);
             Assert.Contains("_MAJOR_", f.Annunciator);
             Assert.True(f.HitActive);
         }
@@ -83,7 +100,7 @@ namespace StarCitizenTelemetry.Tests
             double before = -1.0;
             for (double u = 0.01; u < DemoStages.StageSeconds; u += 0.05)
             {
-                var frame = DemoStages.At(8, u, u, before);
+                var frame = DemoStages.At(9, u, u, before);
                 effects.Update(Frame.Read(Encoding.UTF8.GetBytes(frame.ToJson(1))), u);
                 if (effects.Hit(u) > 0) Assert.True(effects.HitHull, "a shield hit at " + u + " s");
                 if (before >= 4.0) Assert.Equal(0.0, frame.HitHull);   // nothing left to lose

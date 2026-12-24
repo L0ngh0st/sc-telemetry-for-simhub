@@ -58,6 +58,8 @@ Learned by testing:
 - The plugin sends 0 for a number the game left out. To know if there is a ship, test `vehicle.state.name`.
 - The web view keeps the old dashboard when only the part after `#` changes: open another page first.
 - `Explosion` (0 to 1 in four seconds) drives the explosion on the dashboard and the lights. One flash, never a strobe.
+- `GStrain` (-1 to 1) drives the G-force light: an estimate, limits in `plugin/Effects.cs`. It takes a second at least to come and two
+  to go, never a flash.
 - Themes: the plugin publishes `SCTelemetry.Theme` (an id, or `default`). The builder turns every teal into a formula that
   follows it, so write plain teal and let `apply_theme` do the rest. Amber, red and the quantum tunnel never change.
 - SimHub recolours a drawing with `UseFillColor` and `FillColor` and keeps its transparency. That needs a one-colour
