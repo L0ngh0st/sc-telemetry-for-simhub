@@ -16,11 +16,13 @@
     <Compile Include="../plugin/Frame.cs" Link="Plugin/Frame.cs" />
     <Compile Include="../plugin/Feed.cs" Link="Plugin/Feed.cs" />
     <Compile Include="../plugin/Demo.cs" Link="Plugin/Demo.cs" />
+    <Compile Include="../plugin/Localization.cs" Link="Plugin/Localization.cs" />
     <Compile Include="../plugin/Fields.g.cs" Link="Plugin/Fields.g.cs" />
     <Compile Include="../plugin/GamePacket.cs" Link="Plugin/GamePacket.cs" />
     <Compile Include="../plugin/LoopbackSender.cs" Link="Plugin/LoopbackSender.cs" />
     <Compile Include="../plugin/ChildProcess.cs" Link="Plugin/ChildProcess.cs" />
     <EmbeddedResource Include="../plugin/StarCitizen.simdef" LogicalName="StarCitizen.simdef" />
+    <EmbeddedResource Include="../locales/*.ini" LogicalName="locales/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

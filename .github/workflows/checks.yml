@@ -28,5 +28,7 @@ jobs:
       - run: python bridge/test_bridge.py
       # Every value the bridge sends has a SimHub property.
       - run: python tools/check_paths.py
+      # Every language file has the same keys and placeholders as English, and every key used by the code exists.
+      - run: python tools/check_localization.py
       # The plugin's frame reader and effect timing. Compiles without SimHub.
       - run: dotnet test plugin.Tests -c Release

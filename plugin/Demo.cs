@@ -28,7 +28,8 @@ namespace StarCitizenTelemetry
         public string Annunciator = Nominal;
         public string QState = "IDLE";
         public double Calib, Eta, Remain;
-        /// Sub-phase of the quantum jump: "Align", "Travel", "Cool down", or "" outside it.
+        /// Sub-phase of the quantum jump: "align", "travel", "cooldown", or "" outside it.
+        /// A code, not a text: the page shows Loc.T("demo.phase." + Phase).
         public string Phase = "";
         /// The front and left shield faces, when a hit sets them apart from the shield level. Null follows the level.
         public double? Front, Left;
@@ -108,11 +109,14 @@ namespace StarCitizenTelemetry
     /// One stage of the demo, read in one place: its name, what to watch, the values it sends, and the frames it makes.
     sealed class DemoStage
     {
-        public string Name;
+        /// The number of the stage in the language files: demo.stage.<Key>.name, .hint and .expected.
+        /// A key, not a text: the stage's texts come from the plugin's language files (locales/*.ini).
+        public string Key;
+        public string Name { get { return Loc.T("demo.stage." + Key + ".name"); } }
         /// What to watch with the ready-made profiles. Shaker effects are named as in the ShakeIt profile; all start off.
-        public string Hint;
+        public string Hint { get { return Loc.T("demo.stage." + Key + ".hint"); } }
         /// The values sent, for the Show the values sent link.
-        public string Expected;
+        public string Expected { get { return Loc.T("demo.stage." + Key + ".expected"); } }
         public double Seconds = DemoStages.StageSeconds;
         /// Fills a frame whose stage time (U) and wall time (W) are set. 'before' is U of the previous frame in the
         /// same stage, or -1 when the stage just began or looped.
@@ -134,9 +138,7 @@ namespace StarCitizenTelemetry
         {
             new DemoStage
             {
-                Name = "Take-off",
-                Hint = "HUD: the speed climbs from rest. Shakers: Speed rumble and G-load grow. The lights keep your ambient colour.",
-                Expected = "speed 0 to 200, G-load 1.0 to 1.3, stick resistance 0.2",
+                Key = "1",
                 Fill = (f, before) =>
                 {
                     f.QState = "OFF";   // the quantum drive is off on take-off, idle in every other stage
@@ -148,10 +150,7 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 // The quantum jump has three phases to watch, so it lasts longer than the other stages.
-                Name = "Quantum jump",
-                Hint = "Align (6 s): the HUD ring fills, the strip fades in teal. Travel (8 s): one white flash on the HUD, the centre counts " +
-                    "down, a slow teal wave on the strip, Boost push on the shakers. Cool down (6 s): the teal fades out.",
-                Expected = "Align 0 to 6 s: spool 0 to 1, boost 0.5. Travel 6 to 14 s: boost 1.0, eta counting down from 8. Cool down 14 to 20 s: spool 1 to 0.",
+                Key = "2",
                 Seconds = AlignSeconds + TravelSeconds + CoolSeconds,
                 Fill = (f, before) =>
                 {
@@ -160,18 +159,18 @@ namespace StarCitizenTelemetry
                     f.Navigation = true;
                     if (f.U < AlignSeconds)
                     {
-                        f.QState = "ALIGNING"; f.Phase = "Align";
+                        f.QState = "ALIGNING"; f.Phase = "align";
                         f.Spool = f.U / AlignSeconds; f.Calib = f.Spool; f.BoostOut = 0.5;
                     }
                     else if (f.U < AlignSeconds + TravelSeconds)
                     {
-                        f.QState = "TRAVELING"; f.Phase = "Travel";
+                        f.QState = "TRAVELING"; f.Phase = "travel";
                         f.Spool = 1.0; f.Calib = 1.0; f.BoostOut = 1.0;
                         f.Eta = AlignSeconds + TravelSeconds - f.U; f.Remain = f.Eta * 20000.0;
                     }
                     else
                     {
-                        f.QState = "COOLDOWN"; f.Phase = "Cool down";
+                        f.QState = "COOLDOWN"; f.Phase = "cooldown";
                         f.Spool = Math.Max(0.0, 1.0 - (f.U - AlignSeconds - TravelSeconds) / CoolSeconds); f.BoostOut = 0.2;
                     }
                     f.Shaker = f.Spool > 0.8 ? 0.3 : 0;
@@ -179,9 +178,7 @@ namespace StarCitizenTelemetry
             },
             new DemoStage
             {
-                Name = "Enemy alert",
-                Hint = "HUD: amber brackets pulse. Strip: an amber wave, one per second. Shakers: Missile warning.",
-                Expected = "missile warning on, speed 250",
+                Key = "3",
                 Fill = (f, before) =>
                 {
                     f.Speed = 250; f.GForce = 1.1;
@@ -191,9 +188,7 @@ namespace StarCitizenTelemetry
             },
             new DemoStage
             {
-                Name = "Flight moves",
-                Hint = "Shakers: Manoeuvre resistance and G-load swing back and forth. The HUD's G-load moves with them.",
-                Expected = "stick resistance 0.1 to 0.9, G-load 1.0 to 2.5",
+                Key = "4",
                 Fill = (f, before) =>
                 {
                     f.Speed = 250;
@@ -204,10 +199,7 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 // Twice: from the front through to the hull, then on the left shield at 2 s.
-                Name = "Hit taken",
-                Hint = "HUD: the front lights up, then the left. Strip: solid red while the hit warning lasts, 4 s. " +
-                    "Shakers: Hull hit, then Shield hit, and Hit warning.",
-                Expected = "two one-frame hits: front and hull at 0 s (shield 0.5, hull 0.8), left shield at 2 s (shield 0.4). Hit warning on for 4 s",
+                Key = "5",
                 Fill = (f, before) =>
                 {
                     f.Speed = 250; f.GForce = 1.2;
@@ -225,9 +217,7 @@ namespace StarCitizenTelemetry
             },
             new DemoStage
             {
-                Name = "Hit given",
-                Hint = "Shakers: Gunfire, in short bursts.",
-                Expected = "gunfire bursts at 0.6",
+                Key = "6",
                 Fill = (f, before) =>
                 {
                     f.Speed = 250; f.Shield = 0.5; f.Hull = 0.8;
@@ -236,9 +226,7 @@ namespace StarCitizenTelemetry
             },
             new DemoStage
             {
-                Name = "Low shield",
-                Hint = "HUD: the shield falls to 15 percent. Shakers: Shield drop grows as the shield falls.",
-                Expected = "shield 0.5 down to 0.15",
+                Key = "7",
                 Fill = (f, before) =>
                 {
                     f.Speed = 250; f.Hull = 0.8;
@@ -248,9 +236,7 @@ namespace StarCitizenTelemetry
             },
             new DemoStage
             {
-                Name = "Low hull",
-                Hint = "HUD: hull at 30 percent, and the whole HUD turns red. Shakers: Hull low pulse, steady.",
-                Expected = "hull 0.3, hull-low on",
+                Key = "8",
                 Fill = (f, before) =>
                 {
                     f.Speed = 200; f.Shield = 0.15;
@@ -260,10 +246,7 @@ namespace StarCitizenTelemetry
             },
             new DemoStage
             {
-                Name = "Ship destruction",
-                Hint = "HUD: the hit warning flashes and the hull runs to 0, then the ship explodes. Strip: red for the hit warning, then one " +
-                    "white flash, a fireball, then dark. Shakers: Stick shaker at full, Hull hit twice a second, and Hit warning.",
-                Expected = "hull 0.3 down to 0 in 4 s, hull hit on every frame of it, hit warning on, stick shaker 1.0, then the explosion",
+                Key = "9",
                 Fill = (f, before) =>
                 {
                     f.Speed = 200 * (1 - f.U / StageSeconds);
@@ -278,9 +261,7 @@ namespace StarCitizenTelemetry
             },
             new DemoStage
             {
-                Name = "Death",
-                Hint = "Downed, then dead at 3.5 s: the explosion plays again. Shakers: Downed, a short jolt, then Dead, fading over 4 s.",
-                Expected = "downed at 0 s, dead at 3.5 s, one frame each: the explosion runs 0 to 1 in 4 s",
+                Key = "10",
                 Fill = (f, before) =>
                 {
                     f.Speed = 0; f.Shield = 0; f.Hull = 0;
@@ -300,7 +281,7 @@ namespace StarCitizenTelemetry
 
         public static double Length(int stage) { return Stages[stage].Seconds; }
 
-        public static string StageName(int i) { return i >= 0 && i < StageCount ? Stages[i].Name : "Starting"; }
+        public static string StageName(int i) { return i >= 0 && i < StageCount ? Stages[i].Name : Loc.T("demo.stage.starting"); }
         public static DemoStage Stage(int i) { return Stages[i]; }
 
         /// What stage 'stage' sends at u seconds into it, with w the wall time. 'before' is u of the previous frame
@@ -363,6 +344,8 @@ namespace StarCitizenTelemetry
         public double SecondsRunning { get { return running.Elapsed.TotalSeconds; } }
 
         /// Why the demo should stop by itself now, or null to go on.
+        /// The sentence stays English: plugin.Tests (LoopbackSenderTests) pins its start. The page shows
+        /// the chosen language's sentence for the same reason instead of this one.
         internal static string StopReason(double framesPerSec, double minutesRunning)
         {
             if (framesPerSec > LiveRate) return "Demo stopped: live game data arrived, and the two would mix.";

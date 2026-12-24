@@ -22,8 +22,14 @@
 
   <!-- The Tutorial tab shows this file and its pictures, so the plugin and the repo share one tutorial. -->
   <ItemGroup>
-    <EmbeddedResource Include="../docs/TUTORIAL.md" LogicalName="TUTORIAL.md" />
+    <!-- TUTORIAL.md is the English guide; TUTORIAL.<code>.md is its translation (docs/TUTORIAL.ru.md). -->
+    <EmbeddedResource Include="../docs/TUTORIAL*.md" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="../docs/images/*.jpg;../docs/images/*.png" Exclude="../docs/images/page-features.jpg" LogicalName="images/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- The plugin's own texts: plain key=value language files, English and Russian, embedded in the DLL. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../locales/*.ini" LogicalName="locales/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Star Citizen as a game in SimHub's list: GameFeed.cs writes it where SimHub looks for games. -->

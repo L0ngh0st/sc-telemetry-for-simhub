@@ -34,6 +34,7 @@ namespace StarCitizenTelemetry
 
         ThemeSettings themeSettings = new ThemeSettings();
         BridgeSettings bridgeSettings = new BridgeSettings();
+        LanguageSettings languageSettings = new LanguageSettings();
         BridgeLauncher bridge;
         GameFeed gameFeed;
         DemoSender demo;
@@ -50,6 +51,19 @@ namespace StarCitizenTelemetry
         {
             get { return themeSettings.Theme; }
             set { themeSettings.Theme = value; this.SaveCommonSettings("Theme", themeSettings); }
+        }
+
+        /// The language chosen in the page header: "en" (default), "ru" or "auto" (Windows' UI language).
+        /// Setting it saves the choice and switches the texts at once. The page rebuilds itself after a change.
+        internal string LanguageChoice
+        {
+            get { return languageSettings.Language; }
+            set
+            {
+                languageSettings.Language = value;
+                Loc.Use(value);
+                this.SaveCommonSettings("Language", languageSettings);
+            }
         }
 
         /// Feed of the current Init/End cycle (null between End and Init). Read by the left-menu page.
@@ -92,6 +106,9 @@ namespace StarCitizenTelemetry
             SimHub.Logging.Current.Info("SC Telemetry " + Version + ": starting, UDP 127.0.0.1:" + FeedPort);
             themeSettings = this.ReadCommonSettings("Theme", () => new ThemeSettings()) ?? new ThemeSettings();
             bridgeSettings = this.ReadCommonSettings("Bridge", () => new BridgeSettings()) ?? new BridgeSettings();
+            // English unless the player picked another language on the plugin's page (or "auto": Windows' UI language).
+            languageSettings = this.ReadCommonSettings("Language", () => new LanguageSettings()) ?? new LanguageSettings();
+            Loc.Use(languageSettings.Language);
             feed = new Feed();
             receiver = new Receiver(FeedPort, feed.Accept);
             GameDefinition.Install();

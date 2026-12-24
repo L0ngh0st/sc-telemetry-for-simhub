@@ -18,8 +18,23 @@ namespace StarCitizenTelemetry
         readonly CancellationTokenSource cancel = new CancellationTokenSource();
         readonly Task loop;
 
-        /// One line for the user: what the receiver is doing now.
-        public volatile string State = "Starting";
+        // The state is kept as a code and turned into text on every read, so changing the language on the page
+        // also changes this line. The SimHub log lines below stay in English: they are for support reports.
+        volatile string state = "starting";
+        volatile string lastProblem = "";
+
+        /// One line for the user: what the receiver is doing now, in the chosen language.
+        public string State
+        {
+            get
+            {
+                string code = state;
+                if (code == "listening") return Loc.T("receiver.listening", address.Port);
+                if (code == "unavailable") return Loc.T("receiver.unavailable", address.Port, lastProblem ?? "");
+                if (code == "stopped") return Loc.T("receiver.stopped");
+                return Loc.T("receiver.starting");
+            }
+        }
 
         public Receiver(int port, Action<byte[]> onPacket)
         {
@@ -37,7 +52,7 @@ namespace StarCitizenTelemetry
                     using (var client = new UdpClient(address))
                     using (cancel.Token.Register(client.Close))
                     {
-                        State = "Listening on UDP port " + address.Port;
+                        state = "listening";
                         SimHub.Logging.Current.Info("SC Telemetry: listening on " + address);
                         while (true)
                             onPacket((await client.ReceiveAsync().ConfigureAwait(false)).Buffer);
@@ -47,11 +62,12 @@ namespace StarCitizenTelemetry
                 {
                     // Closing the client is also how Dispose ends the wait for a packet.
                     if (cancel.IsCancellationRequested) break;
-                    State = "UDP port " + address.Port + " is not available, trying again: " + problem.Message;
+                    lastProblem = problem.Message;
+                    state = "unavailable";
                 }
                 await Task.WhenAny(Task.Delay(RetryDelay, cancel.Token)).ConfigureAwait(false);
             }
-            State = "Stopped";
+            state = "stopped";
         }
 
         /// Waits for the loop to end, so the port is free again when SimHub restarts the plugin.

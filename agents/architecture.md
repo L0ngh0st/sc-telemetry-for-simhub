@@ -42,6 +42,15 @@ SimHub plugin (GameFeed)  --UDP, SimHub's external-game format, 127.0.0.1:61711-
   "stopped" packet. SimHub still reports the game as running for about 10 s after that. The definition holds speed only:
   the game sends no attitude or turn rates, so nothing is invented for motion.
 - **Profiles**: plain SimHub files. They only read properties, so they work the same from demo or game.
+- **Languages** (`locales/*.ini`, `plugin/Localization.cs`, `bridge/i18n.py`): plain UTF-8 `key=value`
+  catalogs shared by the plugin and the bridge, English as the fallback, no third-party library. The
+  plugin embeds `locales/*.ini` and `docs/TUTORIAL*.md`; the bridge reads the repo `locales/` folder and
+  `tools/build_bridge.ps1` packs it into the `.exe`. The plugin selector sits in the page header and
+  saves `Language` in SimHub's common settings; the bridge selector saves `"language"` in
+  `bridge-settings.json` (`SC_BRIDGE_LANG` overrides it for one run). The player-facing texts of
+  `TelemetryPage`, `TutorialPage`, `Themes`, `Demo`, `Receiver`, `BridgeLauncher` and the bridge window
+  come from the catalogs; SimHub log lines and generated profile texts stay English. Details:
+  `docs/LOCALIZATION.md`.
 
 ## Why a separate bridge
 

@@ -25,6 +25,7 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | Receiver and frame reader | Works in SimHub with the demo: 20 packets a second, none unreadable. Broken packets are refused and counted | SimHub and a test outside it, 2026-12-20 |
 | Tutorial tab and logo | All 13 sections open. Introduction and Ambient lights seen in SimHub | The Copy links and the menu icon are not checked |
 | Start here page | Seen in SimHub with the HUD row and the theme list | Saving a chosen theme is not checked |
+| Languages (English + Русский) | Catalogs complete and identical in keys (254, 0.3.1 texts included), parser/fallback/placeholder/choice covered, bridge status and log texts checked in Russian; every key used in code exists | `plugin.Tests` 52 tests and `bridge/test_bridge.py` 39 tests, `tools/check_localization.py`; a hidden Tk window was built and switched to Russian in a smoke test (labels and saved settings checked); **not checked**: switching the language in a running SimHub or rebuilding the whole plugin (SimHub is not installed here) |
 
 ## Known issues
 

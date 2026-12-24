@@ -1,4 +1,5 @@
-// The Tutorial tab: shows docs/TUTORIAL.md, which is built into the plugin together with its pictures.
+// The Tutorial tab: shows docs/TUTORIAL.md (English) or docs/TUTORIAL.<lang>.md (for example TUTORIAL.ru.md),
+// built into the plugin together with their pictures. English is shown when the chosen language has no translation.
 // It understands the parts of Markdown that file uses: ## sections, paragraphs, numbered and bulleted lists, tables,
 // pictures, bold, italic, code and links. Other Markdown shows as plain text.
 using System;
@@ -47,7 +48,7 @@ namespace StarCitizenTelemetry
                 ItemContainerStyle = MenuItemStyle()
             };
             ScrollViewer.SetHorizontalScrollBarVisibility(menu, ScrollBarVisibility.Disabled);
-            System.Windows.Automation.AutomationProperties.SetName(menu, "Tutorial sections");
+            System.Windows.Automation.AutomationProperties.SetName(menu, Loc.T("tutorial.sections"));
             menu.SelectionChanged += (s, e) => Show(menu.SelectedItem as Section);
             SetDock(menu, Dock.Left);
             Children.Add(menu);
@@ -59,8 +60,15 @@ namespace StarCitizenTelemetry
 
         static List<Section> ReadSections()
         {
-            var list = new List<Section> { new Section { Title = "Introduction" } };
-            using (var text = new StreamReader(Resource("TUTORIAL.md")))
+            string resource = "TUTORIAL." + Loc.Language + ".md";
+            if (Assembly.GetExecutingAssembly().GetManifestResourceInfo(resource) == null) resource = "TUTORIAL.md";
+            return ReadSections(resource);
+        }
+
+        static List<Section> ReadSections(string resource)
+        {
+            var list = new List<Section> { new Section { Title = Loc.T("tutorial.introduction") } };
+            using (var text = new StreamReader(Resource(resource)))
             {
                 string line;
                 while ((line = text.ReadLine()) != null)
@@ -83,7 +91,7 @@ namespace StarCitizenTelemetry
             var page = new StackPanel { Margin = new Thickness(16, 12, 24, 24), MaxWidth = 1000, HorizontalAlignment = HorizontalAlignment.Left };
             int index = sections.IndexOf(section);
             if (index == 0) page.Children.Add(new Image { Source = Logo.Full(), Height = 150, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 12) });
-            page.Children.Add(new TextBlock { Text = index == 0 ? "SC Telemetry: tutorial" : section.Title, FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
+            page.Children.Add(new TextBlock { Text = index == 0 ? Loc.T("tutorial.title") : section.Title, FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
             foreach (UIElement block in Blocks(section.Lines)) page.Children.Add(block);
             if (index + 1 < sections.Count) page.Children.Add(NextButton(index + 1));
             reader.Content = page;
@@ -92,15 +100,24 @@ namespace StarCitizenTelemetry
 
         Button NextButton(int index)
         {
-            var next = new Button { Content = "Next: " + sections[index].Title, Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 18, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+            var next = new Button { Content = Loc.T("tutorial.next", sections[index].Title), Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 18, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
             next.Click += (s, e) => Open(index);
             return next;
         }
 
         /// Opens the section whose GitHub anchor is given, such as 4-ambient-lights. Does nothing for an unknown one.
+        /// The anchors handed over by the Start here tab are the English guide's: a translated guide keeps the same
+        /// sections in the same order, so an anchor that is not found in it is looked up in the English guide and the
+        /// section at that place is opened.
         public void OpenAnchor(string anchor)
         {
             int index = sections.FindIndex(section => Anchor(section.Title) == anchor);
+            if (index < 0)
+            {
+                List<Section> english = ReadSections("TUTORIAL.md");
+                int englishIndex = english.FindIndex(section => Anchor(section.Title) == anchor);
+                if (englishIndex >= 0 && englishIndex < sections.Count) index = englishIndex;
+            }
             if (index >= 0) Open(index);
         }
 
@@ -141,8 +158,8 @@ namespace StarCitizenTelemetry
                 // A paragraph or list item goes on until an empty line, or until something else starts.
                 for (i++; i < lines.Count && lines[i].Length > 0 && lines[i][0] != '|' && !ListItem.IsMatch(lines[i]) && !Picture.IsMatch(lines[i]); i++)
                     text += " " + lines[i].Trim();
-                // The on-this-page line duplicates the menu.
-                if (text.StartsWith("**On this page:**", StringComparison.Ordinal)) continue;
+                // The on-this-page line duplicates the menu. Its marker is translated with the rest of the guide.
+                if (text.StartsWith(Loc.T("tutorial.on_this_page"), StringComparison.Ordinal)) continue;
                 yield return item.Success ? ItemBlock(item.Groups[2].Value, text, item.Groups[1].Length > 0) : Text(text, new Thickness(0, 4, 0, 8));
             }
         }
@@ -227,17 +244,17 @@ namespace StarCitizenTelemetry
             block.Inlines.Add(new Run(code) { FontFamily = new FontFamily("Consolas"), Background = PageStyle.Panel, Foreground = PageStyle.AccentLight });
             // Commands are there to be pasted somewhere else.
             if (!code.StartsWith("python ", StringComparison.Ordinal) && !code.StartsWith("$env:", StringComparison.Ordinal)) return;
-            var copy = new Hyperlink(new Run("Copy")) { Foreground = PageStyle.AccentLight };
+            var copy = new Hyperlink(new Run(Loc.T("tutorial.copy"))) { Foreground = PageStyle.AccentLight };
             copy.Click += (s, e) =>
             {
                 try
                 {
                     Clipboard.SetText(code);
-                    ((Run)copy.Inlines.FirstInline).Text = "Copied";
+                    ((Run)copy.Inlines.FirstInline).Text = Loc.T("tutorial.copied");
                 }
                 catch (System.Runtime.InteropServices.ExternalException)
                 {
-                    ((Run)copy.Inlines.FirstInline).Text = "The clipboard is busy, try again";
+                    ((Run)copy.Inlines.FirstInline).Text = Loc.T("tutorial.clipboard_busy");
                 }
             };
             block.Inlines.Add(new Run("  "));

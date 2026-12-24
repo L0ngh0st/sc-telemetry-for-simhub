@@ -30,6 +30,8 @@ import time
 import grpc
 from google.protobuf import json_format
 
+import i18n
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "gen"))
 
@@ -154,7 +156,7 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
     control = control or Control()
     if not usable(passphrase):
         # gRPC would refuse it with an error that quotes it. Never show the value itself.
-        log("bridge: the passphrase has a character the game cannot accept (an accent or a line break?).")
+        log(i18n.t("log.bridge.bad_passphrase"))
         status("passphrase", "refused")
         return 2
     target = "127.0.0.1:%d" % grpc_port
@@ -166,7 +168,7 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
     sent = 0
     backoff = 1.0
     last_check = 0.0
-    log("bridge: telemetry %s -> UDP 127.0.0.1:%d (hull low < %.2f)" % (target, udp_port, hull_low_threshold))
+    log(i18n.t("log.bridge.telemetry", target, udp_port, hull_low_threshold))
     try:
         while not control.stop.is_set():
             status("game", "waiting")
@@ -182,7 +184,7 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
                 first = True
                 for response in stream:
                     if first:
-                        log("bridge: stream open")
+                        log(i18n.t("log.bridge.stream_open"))
                         status("passphrase", "accepted")
                         status("game", "connected")
                         first = False
@@ -211,20 +213,19 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
                 code = e.code()
                 if code == grpc.StatusCode.UNAUTHENTICATED:
                     # Wrong or regenerated passphrase: retrying cannot help. Say so and stop.
-                    log("bridge: UNAUTHENTICATED. The game refused the passphrase.")
+                    log(i18n.t("log.bridge.refused"))
                     status("passphrase", "refused")
                     return 2
                 if control.stop.is_set():
                     break
-                log("bridge: stream ended (%s), retrying in %.0f s" % (code.name, backoff))
+                log(i18n.t("log.bridge.stream_ended", code.name, backoff))
             finally:
                 control.stream = None
                 channel.close()
             prev = None
             control.stop.wait(backoff)
             backoff = min(backoff * 2, 10.0)
-        log("bridge: stopped.")
+        log(i18n.t("log.bridge.stopped"))
         return 0
     finally:
         udp.close()
-

@@ -24,9 +24,15 @@ import passphrase_store  # noqa: E402
 import bridge_app  # noqa: E402
 import bridge_session  # noqa: E402
 import recording  # noqa: E402
+import i18n  # noqa: E402
 from sc.game.telemetry.v1 import api_pb2, api_pb2_grpc, types_pb2  # noqa: E402
 
 PASS = "test-passphrase"
+
+
+def setUpModule():
+    # The tests' expectations below are the English texts. Language tests switch the language and restore it.
+    i18n.reset()
 
 
 def scripted_frames():
@@ -390,13 +396,20 @@ class WindowLogicTests(unittest.TestCase):
         self.assertEqual(lines["SimHub"], "Not listening: is SimHub running?")
         self.assertEqual(dict((l, t) for l, t, _ in s.lines(10))["Telemetry"], "No data: in a menu or loading?")
 
-    def test_settings_keep_only_the_close_choice(self):
+    def test_settings_keep_only_close_and_language(self):
         path = os.path.join(tempfile.mkdtemp(), "sub", "bridge-settings.json")
         self.assertEqual(bridge_app.load_settings(path)["close"], "ask")
+        self.assertEqual(bridge_app.load_settings(path)["language"], "en")
         bridge_app.save_settings({"close": "tray", "passphrase": "never"}, path)
         with open(path, encoding="utf-8") as f:
-            self.assertEqual(json.load(f), {"close": "tray"})
+            self.assertEqual(json.load(f), {"close": "tray", "language": "en"})
         self.assertEqual(bridge_app.load_settings(path)["close"], "tray")
+        # A saved choice survives a reload; an unknown language never stops the window: it reads as English.
+        bridge_app.save_settings({"close": "stop", "language": "ru"}, path)
+        self.assertEqual(bridge_app.load_settings(path), {"close": "stop", "language": "ru"})
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"close": "ask", "language": "klingon"}, f)
+        self.assertEqual(bridge_app.load_settings(path)["language"], "en")
 
 
 class RecordingTests(unittest.TestCase):
@@ -606,6 +619,105 @@ class CredentialManagerTests(unittest.TestCase):
         self.assertTrue(passphrase_store.delete(self.TARGET))
         self.assertIsNone(passphrase_store.read(self.TARGET))
         self.assertFalse(passphrase_store.delete(self.TARGET))
+
+
+class LocalizationTests(unittest.TestCase):
+    """The language files and the bridge's language choice, without a window."""
+
+    def tearDown(self):
+        i18n.configure("en")
+
+    def test_parser_reads_game_style_key_value(self):
+        catalog = i18n.parse("\ufeff# comment\r\n; другой комментарий\r\n\r\n  bridge.key  =  value with = sign  \r\n"
+                             "line without equals\n=no key\nkey=first\nkey=second\n")
+        self.assertEqual(catalog, {"bridge.key": "value with = sign", "key": "second"})
+
+    def test_parser_keeps_hashes_and_semicolons_inside_values(self):
+        catalog = i18n.parse("a=x # y ; z\nb=Пример чтения\ntrail=ok   \n")
+        self.assertEqual(catalog["a"], "x # y ; z")
+        self.assertEqual(catalog["b"], "Пример чтения")
+        self.assertEqual(catalog["trail"], "ok")
+
+    def test_english_is_the_fallback_and_a_missing_key_reads_as_the_key(self):
+        folder = tempfile.mkdtemp()
+        with open(os.path.join(folder, "en.ini"), "w", encoding="utf-8") as f:
+            f.write("only.en=English text\nboth=English {0}\n")
+        with open(os.path.join(folder, "ru.ini"), "w", encoding="utf-8") as f:
+            f.write("both=Русский {0}\nbroken=Bad {1}\n")
+        translator = i18n.Translator(folder, "ru")
+        self.assertEqual(translator.languages, ["en", "ru"])
+        self.assertEqual(translator.language, "ru")
+        self.assertEqual(translator.t("both", 7), "Русский 7")
+        self.assertEqual(translator.t("only.en"), "English text")        # missing in Russian: English
+        self.assertEqual(translator.t("nowhere"), "nowhere")             # missing everywhere: the key
+        self.assertEqual(translator.t("both"), "Русский {0}")            # no arguments: template as written
+        self.assertEqual(translator.t("broken", "x"), "Bad {1}")         # broken placeholder: no exception
+        self.assertEqual(i18n.normalize("RU-ru"), "ru")
+        self.assertEqual(i18n.normalize("en_US"), "en")
+        self.assertEqual(i18n.normalize(None), "")
+
+    def test_shipped_catalogs_have_the_same_keys_and_no_empty_values(self):
+        root = os.path.dirname(HERE)
+
+        def read(code):
+            with open(os.path.join(root, "locales", code + ".ini"), encoding="utf-8") as f:
+                return i18n.parse(f.read())
+
+        english, russian = read("en"), read("ru")
+        self.assertGreater(len(english), 150)
+        self.assertEqual(set(english), set(russian))
+        for key, value in list(english.items()) + list(russian.items()):
+            self.assertTrue(value.strip(), "empty value for " + key)
+
+    def test_russian_status_lines_follow_the_choice(self):
+        i18n.configure("ru")
+        self.assertEqual(i18n.current_language(), "ru")
+        lines = bridge_session.Status(61710).lines(0)
+        self.assertEqual([label for label, _, _ in lines], ["Кодовая фраза", "Игра", "Телеметрия", "SimHub"])
+        self.assertEqual(lines[0][1], "Не задана: вставьте её ниже")
+        i18n.configure("en")
+        self.assertEqual(bridge_session.Status(61710).lines(0)[0][0], "Passphrase")
+
+    def test_russian_telemetry_line_with_ship(self):
+        i18n.configure("ru")
+        s = bridge_session.Status(61710)
+        s.report("game", "connected", 0)
+        s.report("frame", "Drake Cutlass Black", 0)
+        s.report("simhub", True, 0)
+        lines = dict((label, text) for label, text, _ in s.lines(0))
+        self.assertEqual(lines["Телеметрия"], "1 в секунду · Drake Cutlass Black")
+        self.assertEqual(lines["SimHub"], "Отправка на порт 61710")
+
+    def test_russian_messages_from_the_session(self):
+        i18n.configure("ru")
+        session = bridge_session.BridgeSession(FakeStore("good"), {}, lambda *a, **k: 2)
+        self.assertEqual(session.use_passphrase("  "), "Сначала вставьте кодовую фразу.")
+        self.assertIn("Игра отклонила", i18n.t("status.session.refused_saved"))
+        self.assertIn("диспетчере учётных данных Windows", i18n.t("status.session.log.saved"))
+
+    def test_the_bridge_logs_in_the_chosen_language(self):
+        lines = []
+        i18n.configure("ru")
+        code = bridge.run("pé", 1, 1, 0.40, log=lines.append)
+        self.assertEqual(code, 2)
+        self.assertEqual(lines, ["bridge: в кодовой фразе есть символ, который игра не может принять "
+                                 "(ударение или перенос строки?)."])
+
+    def test_unknown_language_falls_back_to_english_and_auto_lands_on_a_catalog(self):
+        self.assertEqual(i18n.configure("klingon"), "en")
+        self.assertEqual(i18n.current_choice(), "klingon")
+        self.assertIn(i18n.configure("auto"), i18n.languages())
+        self.assertEqual(i18n.configure("ru-RU"), "ru")
+        self.assertEqual(i18n.configure("en"), "en")
+
+    def test_language_names_for_the_selector(self):
+        i18n.configure("en")
+        self.assertEqual(i18n.choices(), ["en", "ru", "auto"])
+        self.assertEqual(i18n.language_name("en"), "English")
+        self.assertEqual(i18n.language_name("ru"), "Русский")
+        self.assertEqual(i18n.language_name("auto"), "Auto (Windows)")
+        i18n.configure("ru")
+        self.assertEqual(i18n.language_name("auto"), "Авто (язык Windows)")
 
 
 if __name__ == "__main__":
