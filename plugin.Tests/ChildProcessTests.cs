@@ -91,6 +91,36 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
+        public void A_running_program_is_known_again_only_by_its_number_and_start_time()
+        {
+            using (ChildProcess first = ChildProcess.Start(Ping, PingFiveSeconds, null))
+            {
+                try
+                {
+                    // Another start time: Windows gave the number to another program.
+                    Assert.Null(ChildProcess.Open(first.Id, first.StartedAt + 1));
+                    // Nothing noted yet.
+                    Assert.Null(ChildProcess.Open(0, 0));
+                    using (ChildProcess again = ChildProcess.Open(first.Id, first.StartedAt))
+                    {
+                        Assert.NotNull(again);
+                        Assert.False(again.HasExited);
+                        using (Process p = Process.GetProcessById(first.Id)) p.Kill();
+                        // Its end is seen through the second hold too.
+                        Assert.True(again.WaitForExit(10000));
+                    }
+                    // Ended: not taken over, though 'first' still keeps its number from being reused.
+                    Assert.Null(ChildProcess.Open(first.Id, first.StartedAt));
+                }
+                finally
+                {
+                    // Only when a check above failed before the kill.
+                    if (!first.HasExited) using (Process p = Process.GetProcessById(first.Id)) p.Kill();
+                }
+            }
+        }
+
+        [Fact]
         public void No_folder_runs_the_child_in_ours_as_Process_Start_does()
         {
             // Path.GetDirectoryName gives "" for a bare file name: Windows itself would refuse "".

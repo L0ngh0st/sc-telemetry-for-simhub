@@ -30,7 +30,8 @@ import that profile again from the new zip.
   shows a dash, and *No data yet* in the hull and quantum panels, until the first frame.
 - **After SimHub crashed, the next SimHub could not use its ports.** It warned *Another application is (or was) already
   using UDP port 61711*, and the plugin received nothing. The bridge that SimHub had started kept SimHub's two UDP ports
-  when SimHub ended without closing (a crash, or ended from Task Manager). It now gets none of them. Replace the plugin
+  when SimHub ended without closing (a crash, or ended from Task Manager). It now gets none of them, and the next SimHub
+  takes that bridge over: it stops when SimHub closes. A bridge you started yourself is left alone. Replace the plugin
   DLL. If you see the warning once more, quit the bridge from its tray icon, then start SimHub again.
 
 ## 0.3.0 (2026-12-22, pre-release)
