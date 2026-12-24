@@ -258,7 +258,8 @@ namespace StarCitizenTelemetry
         /// output the dot fills and the line brightens, so the change does not rest on colour alone.
         sealed class Reaction
         {
-            readonly Run dot = new Run("\u25CB ");
+            // Segoe UI Symbol draws both dots at one size: in Segoe UI the full one is smaller, and the line would shift.
+            readonly Run dot = new Run("\u25CB ") { FontFamily = new FontFamily("Segoe UI Symbol") };
             readonly Run name;
             public readonly TextBlock Line;
 
