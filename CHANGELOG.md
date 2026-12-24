@@ -17,6 +17,13 @@ import that profile again from the new zip.
   see `docs/LOCALIZATION.md`. Not translated yet: the labels inside the generated HUD / ShakeIt / lights
   profile files and the screenshots (they still show the English UI).
 
+### Changed
+
+- **Russian game terms follow the game's Russian localization.** The Russian catalog and guide now say
+  «квантовый двигатель» (Quantum Drive), «заряд» (Spooling), «перемещение» (Quantum Travel) and «отказ тела»
+  (the Downed state), matching the community VERSiKit translation in the game's `global.ini`. English texts
+  and profiles are unchanged. The checked terms and their game keys are in `docs/GAME_GLOSSARY.ru.md`.
+
 ### Tests
 
 - **`python tools/check_localization.py`** checks the catalogs against English and against the code

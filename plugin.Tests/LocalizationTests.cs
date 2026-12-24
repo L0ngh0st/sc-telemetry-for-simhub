@@ -64,6 +64,11 @@ namespace StarCitizenTelemetry.Tests
                 Assert.Equal("1. Взлёт", Loc.T("page.demo.stage_title", 1, DemoStages.StageName(0)));
                 Assert.Equal("Взлёт", DemoStages.StageName(0));
                 Assert.Equal("Выравнивание", Loc.T("demo.phase.align"));
+                // Game terms checked against global.ini, see docs/GAME_GLOSSARY.ru.md.
+                Assert.Equal("Квантовый двигатель", Loc.T("page.live.section.quantum"));
+                Assert.Equal("Заряд", Loc.T("page.details.spool"));
+                Assert.Equal("Отказ тела", Loc.T("page.details.downed"));
+                Assert.Equal("Перемещение", Loc.T("demo.phase.travel"));
                 // Texts added by upstream 0.3.1: Before you watch, the demo's self-stop, and the dash before data.
                 Assert.Equal("Перед просмотром", Loc.T("page.demo.before.heading"));
                 Assert.Equal("Демо остановлено: поступили живые данные игры, и они смешались бы с демо.", Loc.T("page.demo.stop.live"));

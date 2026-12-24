@@ -15,6 +15,7 @@ selector looks exactly as it did before: the English catalog repeats the previou
 | [`locales/ru.ini`](../locales/ru.ini) | Russian catalog: the same 254 keys |
 | [`locales/README.md`](../locales/README.md) | Short guide for translators |
 | [`docs/TUTORIAL.md`](TUTORIAL.md) / [`docs/TUTORIAL.ru.md`](TUTORIAL.ru.md) | The Tutorial tab: English and Russian guides |
+| [`docs/GAME_GLOSSARY.ru.md`](GAME_GLOSSARY.ru.md) | Russian glossary: game terms checked against the English `global.ini` and the VERSiKit Russian translation (reference only, not read at runtime) |
 | [`plugin/Localization.cs`](../plugin/Localization.cs) | C# loader (`Loc`), parser, English fallback; no SimHub, no WPF |
 | [`bridge/i18n.py`](../bridge/i18n.py) | Python loader, parser, English fallback; only the standard library |
 | [`tools/check_localization.py`](../tools/check_localization.py) | Checks catalog parity, placeholders, empty values and that every key used in code exists |
@@ -54,7 +55,10 @@ Rules, implemented identically by `Loc.Parse` (C#) and `i18n.parse` (Python):
 
 This is the game's *style* of language file, not a drop-in parser for the game's own `global.ini`:
 different keys, and game-only syntax is not supported. The project never reads or modifies the game's
-files, and no text from the game is included.
+files at runtime, and does not distribute them. The Russian game terms were checked by hand against
+the game's `global.ini`; the short table and sources are in
+[GAME_GLOSSARY.ru.md](GAME_GLOSSARY.ru.md), while the game files themselves are not part of the
+repository or the download.
 
 ## How the files reach the program
 
