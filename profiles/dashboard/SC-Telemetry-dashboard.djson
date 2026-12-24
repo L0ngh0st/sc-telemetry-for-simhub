@@ -5584,12 +5584,50 @@
      "FillColor": "#FF2EC4B6"
     },
     {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 54.0,
+     "Width": 54.0,
+     "Left": 46.0,
+     "Top": 185.0,
+     "Visible": true,
+     "Id": "b52fd179-a3a5-59f5-95dc-339a91d87721",
+     "Name": "OxygenIcon",
+     "Sid": 0,
+     "SVGFile": "icon_oxygen.svg",
+     "SVGPath": "",
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6",
+     "Bindings": {
+      "FillColor": {
+       "Formula": {
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
      "BackgroundColor": "#00FFFFFF",
      "BorderStyle": {},
      "Height": 84.0,
      "Width": 250.0,
-     "Left": 60.0,
+     "Left": 114.0,
      "Top": 170.0,
      "Visible": true,
      "Id": "8da1b552-0eeb-5bb5-bb39-be2c07f9d920",
@@ -5642,7 +5680,7 @@
      "BorderStyle": {},
      "Height": 22.0,
      "Width": 250.0,
-     "Left": 62.0,
+     "Left": 116.0,
      "Top": 250.0,
      "Visible": true,
      "Id": "87f0341b-324d-5c71-91b5-34e6f2e5be7f",
@@ -5677,7 +5715,7 @@
      "BorderStyle": {},
      "Height": 26.0,
      "Width": 250.0,
-     "Left": 62.0,
+     "Left": 116.0,
      "Top": 274.0,
      "Visible": true,
      "Id": "d2d12c88-548f-51cd-b223-ec46dbbbbda3",
@@ -5725,12 +5763,50 @@
      }
     },
     {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 54.0,
+     "Width": 54.0,
+     "Left": 46.0,
+     "Top": 385.0,
+     "Visible": true,
+     "Id": "9d9ff704-6175-56b7-93e5-d8b78932d0d2",
+     "Name": "HealthIcon",
+     "Sid": 0,
+     "SVGFile": "icon_health.svg",
+     "SVGPath": "",
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FFE6EDF3",
+     "Bindings": {
+      "FillColor": {
+       "Formula": {
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : '#FFE6EDF3';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
      "BackgroundColor": "#00FFFFFF",
      "BorderStyle": {},
      "Height": 84.0,
      "Width": 250.0,
-     "Left": 60.0,
+     "Left": 114.0,
      "Top": 370.0,
      "Visible": true,
      "Id": "2d70b2d5-1156-5331-a831-210fa6647506",
@@ -5783,7 +5859,7 @@
      "BorderStyle": {},
      "Height": 22.0,
      "Width": 250.0,
-     "Left": 62.0,
+     "Left": 116.0,
      "Top": 450.0,
      "Visible": true,
      "Id": "713e90ff-ff8e-593c-94cd-98385f846fd1",
@@ -5818,7 +5894,7 @@
      "BorderStyle": {},
      "Height": 26.0,
      "Width": 250.0,
-     "Left": 62.0,
+     "Left": 116.0,
      "Top": 474.0,
      "Visible": true,
      "Id": "45abe546-95fb-5cf1-ab22-28c280152122",
