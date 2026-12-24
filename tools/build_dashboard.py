@@ -45,6 +45,7 @@ SHIPS = json.loads((FOLDER / "src" / "ships.json").read_text(encoding="utf-8"))
 SHIPS.pop("_about")
 SHIP_MODELS = json.loads((FOLDER / "src" / "models.json").read_text(encoding="utf-8"))
 SHIP_MODELS.pop("_about")
+SUIT = json.loads((FOLDER / "src" / "suit.json").read_text(encoding="utf-8"))
 SVGS = {}
 TAG = {"tag": ""}
 
@@ -78,6 +79,10 @@ HULL_COLOR = (f"if (!{HAS_SHIP}) return '{MUTED}'; var h = {HULL}; "
               f"return {N('derived.hull_low')} > 0 ? '{CRITICAL}' : h < 0.7 ? '{WARNING}' : '{TEXT}';")
 SHIELD_COLOR = f"if (!{HAS_SHIP}) return '{MUTED}'; return {SHIELD} < 0.25 ? '{WARNING}' : '{ACCENT}';"
 
+
+# Out of the ship, on foot or on a spacewalk. An older plugin has no Stance: the ship stays.
+EVA = f"({P('Stance')} == 'eva')"
+OUTSIDE = f"({P('Stance')} == 'foot' || {EVA})"
 
 # 0 while the hull is fine, 1 at 0% and during the explosion: how red the whole HUD is. Never under a visible tint
 # while hull_low is on, so a limit set above the default (SC_HULL_LOW) turns the HUD red with the banner.
@@ -302,6 +307,22 @@ def ship_svg(ship, outline):
                    for kind, d in ship["half"] if kind in style)
     whole = "".join(f'<path d="{d}" {style[kind]}/>' for kind, d in ship.get("whole", []) if kind in style)
     return f'<g transform="translate(80,90)"><g>{half}</g><g transform="scale(-1,1)">{half}</g>{whole}</g>'
+
+
+def suit_svg(layer):
+    """The spaceman of profiles/dashboard/src/suit.json, in three drawings of one colour each, so SimHub can recolour
+    them: the body and the visor in the theme's colour, the outline in the colour of the player's health."""
+    line = f'fill="none" stroke="{TX}" stroke-width="2.4" stroke-linejoin="round"'
+    faint = f'fill="{T}" fill-opacity="0.26"'
+    style = {"body": {"plate": faint, "fill": faint,
+                      "detail": f'fill="none" stroke="{T}" stroke-opacity="0.55" stroke-width="1.3"',
+                      "glow": f'fill="none" stroke="{T}" stroke-width="4" stroke-linecap="round"'},
+             "line": {"plate": line, "line": line, "solid": f'fill="{TX}"',
+                      "hose": f'fill="none" stroke="{TX}" stroke-width="5"'},
+             "visor": {"visor": f'fill="{T}"'}}[layer]
+    half, whole = ("".join(f'<path d="{d}" {style[kind]}/>' for kind, d in SUIT[part] if kind in style)
+                   for part in ("half", "whole"))
+    return f'<g transform="translate(130,5)"><g>{half}</g><g transform="scale(-1,1)">{half}</g>{whole}</g>'
 
 
 def ship_file(start, end=""):
@@ -676,6 +697,104 @@ def main_screen():
     return out + phases()
 
 
+def only(condition, items):
+    """Show these items only while the condition holds, on top of their own rule."""
+    for entry in items:
+        bindings = entry.setdefault("Bindings", {})
+        own = bindings["Visible"]["Formula"]["Expression"] if "Visible" in bindings else "return 1;"
+        bindings.update(js("Visible", f"if (!({condition})) return 0; {own}"))
+    return items
+
+
+def suit_screen():
+    """On the MAIN tab, in the ship's place while the player is out of it."""
+    def gauge(name):
+        now, top = N(f"actor.vitals.{name}.current"), N(f"actor.vitals.{name}.max")
+        return f"({top} > 0 ? {now} / {top} : 0)", f"({LIVE} && {top} > 0)"
+
+    def state(value, known, fine):
+        # The limits are ours: the game sends no warning for the body.
+        return f"if (!{known}) return '{MUTED}'; return {value} < 0.25 ? '{CRITICAL}' : {value} < 0.5 ? '{WARNING}' : '{fine}';"
+    (oxygen, has_oxygen), (health, has_health) = gauge("oxygen"), gauge("health")
+    rate, beat = N("actor.vitals.heart_rate"), N("Heartbeat")
+    out = [text("Stance", CX - 150, 22, 300, 32, "", 24, BRIGHT, 1, "Bold", js("Text", f"{EVA} ? 'SPACEWALK' : 'ON FOOT'")),
+           arc("OxygenRing", CX, CY, 270, 18, 0, 360, oxygen, ACCENT, state(oxygen, has_oxygen, ACCENT), 60),
+           arc("HealthRing", CX, CY, 248, 8, 0, 360, health, TEXT, state(health, has_health, TEXT), 60),
+           svg("SuitTracks", "suit_tracks.svg", unlit(270, 18, 0, 359.9) + unlit(248, 8, 0, 359.9)),
+           svg("SuitGaps", "suit_gaps.svg", spokes(CX, CY, 270, 18, 0, 360, 60, .14) + spokes(CX, CY, 248, 8, 0, 360, 60, .14))]
+    # Light around the suit, in stacked faint circles rather than a gradient, so SimHub can recolour it.
+    halo = "".join(f'<circle cx="240" cy="240" r="{r}" fill="{T}" fill-opacity="0.022"/>' for r in range(60, 240, 12))
+    soft = f"{rate} > 0 ? Math.pow(1 - {beat}, 2) : 0"
+    ripple = "".join(f'<circle cx="240" cy="240" r="{r}" fill="none" stroke="{T}" stroke-width="{w}" stroke-opacity="{o}"/>'
+                     for r, w, o in ((226, 22, .1), (226, 11, .2), (226, 3, .9)))
+    size = f"(90 + 390 * (1 - Math.pow(1 - {beat}, 2)))"   # out of the chest, up to the rings
+    out += [svg("SuitHalo", "suit_halo.svg", halo, CX - 240, CY - 240, 480, 480, js("Opacity", f"60 + 40 * ({soft})")),
+            svg("SuitRipple", "suit_ripple.svg", ripple, CX - 240, CY - 240, 480, 480, {
+                **js("Width", size), **js("Height", size), **js("Left", f"{CX} - {size} / 2"),
+                **js("Top", f"{CY} - 70 + 70 * {beat} - {size} / 2"), **js("Opacity", f"70 * ({soft})")}, Opacity=0.0)]
+    # On foot, a lit floor. On a spacewalk there is none, and the suit drifts.
+    floor = "".join(f'<ellipse cx="170" cy="30" rx="{rx}" ry="{rx * .16:.0f}" fill="{T}" fill-opacity="0.07"/>' for rx in (134, 106, 78, 50))
+    floor += f'<ellipse cx="170" cy="30" rx="126" ry="19" fill="none" stroke="{T}" stroke-opacity="0.8" stroke-width="2"/>'
+    out.append(svg("SuitFloor", "suit_floor.svg", floor, CX - 170, CY + 168, 340, 60, js("Opacity", f"{EVA} ? 0 : 100")))
+    drift = f"{EVA} ? 7 * Math.sin(Date.now() / 1000 % 6 * Math.PI / 3) : 0"
+    # The visor you look out of, around the whole screen.
+    visor = "M150,14 H1130 Q1262,14 1262,130 V480 Q1262,626 1120,638 L820,654 H460 L160,638 Q18,626 18,480 V130 Q18,14 150,14 Z"
+    out.append(svg("VisorFrame", "visor_frame.svg", "".join(
+        f'<path d="{visor}" fill="none" stroke="{T}" stroke-width="{w}" stroke-opacity="{o}"/>'
+        for w, o in ((30, .04), (16, .07), (7, .12), (2, .7)))))
+    # The spaceman. Its visor and chest light glow with each beat: a soft change, on a small area.
+    for layer, bindings in (("body", None), ("line", js("FillColor", state(health, has_health, ACCENT))),
+                            ("visor", js("Opacity", f"{rate} > 0 ? 55 + 45 * Math.pow(1 - {beat}, 2) : 55"))):
+        draw(f"suit_{layer}.svg", suit_svg(layer), 260, 440)
+        more = dict(UseFillColor=True, FillMode=0, FillColor=ACCENT) if layer == "line" else {}
+        out.append(item("SVGItem", "Suit" + layer.title(), CX - 121, CY - 205, 242, 410, {**(bindings or {}), **js("Top", f"{CY - 205} + ({drift})")},
+                        SVGFile=f"suit_{layer}.svg", SVGPath="", **more))
+
+    def vital(name, y, label, value, known, fine):
+        return [text(name, 60, y, 250, 84, "--", 70, fine, 0, "Bold", {
+                    **js("Text", f"{known} ? Math.round({value} * 100) + '%' : '--'"), **js("TextColor", state(value, known, fine))}),
+                text(name + "Label", 62, y + 80, 250, 22, label, 16, MUTED),
+                # Low is a word too, so the colour is never the only sign.
+                text(name + "Low", 62, y + 104, 250, 26, "", 20, WARNING, 0, "Bold", {
+                    **js("Text", f"!{known} || {value} >= 0.5 ? '' : {value} < 0.25 ? '▲ VERY LOW' : '▲ LOW'"),
+                    **js("TextColor", f"{value} < 0.25 ? '{CRITICAL}' : '{WARNING}'")})]
+    out += vital("Oxygen", 170, "OXYGEN  ·  OUTER RING", oxygen, has_oxygen, ACCENT)
+    out += vital("Health", 370, "HEALTH  ·  INNER RING", health, has_health, TEXT)
+    # The heartbeat line: the shape of one beat, drawn again at each one. Flat without a heart rate.
+    # The peak is cut at 1 and wider than a real one: a chart point every 30 ms would miss a sharp peak now and then.
+    wave = " + ".join(f"{a} * Math.exp(-Math.pow((q - {c}) / {w}, 2))" for c, w, a in (
+        (.14, .04, .13), (.29, .02, -.14), (.35, .055, 1.5), (.42, .025, -.3), (.64, .06, .24)))
+    out += [text("HeartLabel", 950, 92, 180, 22, "HEARTBEAT", 16, MUTED),
+            svg("HeartFrame", "heart_frame.svg", f'<path d="M1,124 V14 L14,1 H290" fill="none" stroke="{T}" '
+                'stroke-opacity="0.5" stroke-width="1.5"/>', 940, 84, 290, 126),
+            item("ChartItem", "Heart", 948, 118, 280, 88,
+                 js("CurrentValue", f"var q = ({beat} + .35) % 1; return {rate} > 0 ? Math.min(1, {wave}) : 0;"),
+                 ChartSuspended=False, ChartEnabled=True, CurrentValue=0.0, Minimum=-0.4, Maximum=1.1, UseMinimum=True,
+                 UseMaximum=True, LineColor=ACCENT, LineTickness=2, PointsCount=100.0, MinimumRefreshIntervalMS=30.0),
+            text("HeartValue", 940, 214, 190, 84, "--", 70, TEXT, 0, "Bold", js("Text", f"{rate} > 0 ? Math.round({rate}) : '--'")),
+            text("HeartUnit", 942, 294, 190, 22, "BEATS A MINUTE", 16, MUTED)]
+    out += heading("AroundHead", 940, 372, 290, "AROUND YOU")
+    air = f"{N('actor.environment.breathable_atmosphere')} > 0"
+    rows = (("Air", "AIR", f"{air} ? 'BREATHABLE' : '▲ NOT BREATHABLE'", f"{LIVE} && !({air}) ? '{WARNING}' : '{TEXT}'"),
+            ("Pressure", "PRESSURE", f"{N('actor.vitals.pressure')}.toFixed(1) + ' atm'", None),
+            ("Gravity", "GRAVITY", f"{N('actor.vitals.gravity')}.toFixed(1) + ' G'", None),
+            ("Outside", "OUTSIDE", f"{N('actor.environment.external_temperature')}.toFixed(0) + ' °C'", None))
+    for i, (name, label, value, color) in enumerate(rows):
+        y = 404 + i * 40
+        out += [text(name + "Label", 940, y, 110, 30, label, 16, MUTED),
+                text(name, 1030, y, 200, 30, "--", 21, TEXT, 2, "Bold", {**js("Text", value), **(js("TextColor", color) if color else {})})]
+    return out
+
+
+def boarding():
+    """Leaving or taking the seat: the new screen is uncovered from top to bottom under one bright line, once."""
+    c = f"var c = Math.min(1, {N('StanceChange')} / .7);"   # done after a second
+    return [rect("StanceVeil", 0, 0, 1280, 720, BG, {**js("Top", f"{c} return 660 * c;"), **js("Height", f"{c} return 660 * (1 - c);"),
+                 **js("Opacity", f"{c} return c > 0 && c < 1 ? 100 : 0;")}, Opacity=0.0),
+            rect("StanceLine", 0, 0, 1280, 3, ACCENT, {**js("Top", f"{c} return 660 * c;"),
+                 **js("Opacity", f"{c} return c > 0 && c < 1 ? 90 : 0;")}, Opacity=0.0)]
+
+
 def systems_screen():
     out = heading("PowerHead", 60, 70, 520, "POWER")
     groups = (("POWER PLANTS", "powerplants"), ("ENGINES", "engines"), ("WEAPONS", "weapons"),
@@ -813,10 +932,13 @@ TABS = [("MAIN", main_screen), ("SYSTEMS", systems_screen), ("QUANTUM", quantum_
 def screen(index, title, build):
     TAG["tag"] = title + ":"
     back = tunnel() if title in ("MAIN", "QUANTUM") else []
+    body = [*back, *build()]
+    if title == "MAIN":
+        body = only(f"!{OUTSIDE}", body) + only(OUTSIDE, suit_screen()) + boarding()
     return {"InGameScreen": True, "IdleScreen": True, "PitScreen": False, "ScreenId": screen_id(title),
             "ForegroundLayerScreenId": gid("screen:fg:" + title), "BackgroundLayerScreenId": gid("screen:bg:" + title),
             "IsForegroundLayer": False, "IsBackgroundLayer": False, "BackgroundColor": BG, "IsSelected": index == 0,
-            "Items": [*map(apply_theme, [*back, *build(), *navigation(index), *alerts(title != "SYSTEMS"), *jump_flash(), *explosion(), *tab_buttons()])],
+            "Items": [*map(apply_theme, [*body, *navigation(index), *alerts(title != "SYSTEMS"), *jump_flash(), *explosion(), *tab_buttons()])],
             "Id": screen_id(title), "Name": title, "Sid": 0}
 
 

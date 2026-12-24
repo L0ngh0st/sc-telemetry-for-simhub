@@ -104,6 +104,8 @@ namespace StarCitizenTelemetry
         public string Stance { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.Stance : ""; } }
         /// 0 to 1 over 1.5 seconds when the stance changes. 0 the rest of the time.
         public double StanceChange { get { lock (gate) return effects.StanceChange(Now); } }
+        /// 0 to 1 through each heartbeat, at the player's heart rate. 0 without data.
+        public double Heartbeat { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.Heartbeat(Now) : 0.0; } }
         /// The last impact reached the hull, not only the shield.
         public bool HitHull { get { lock (gate) return effects.HitHull; } }
         /// front, back, left, right, or empty when the ship does not tell.

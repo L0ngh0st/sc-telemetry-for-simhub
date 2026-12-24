@@ -16,6 +16,11 @@ import that profile again from the new zip.
 - **`SCTelemetry.Stance`: in the ship, on foot or on a spacewalk.** It reads `seated`, `foot` or `eva`, so your own dashboards can
   switch when you leave the seat. `SCTelemetry.StanceChange` runs once from 0 to 1 at each change, for a transition.
   Not yet checked with live game data.
+- **A spaceman on the HUD when you leave the seat.** On the Main tab an armoured suit takes the ship's place, inside a helmet
+  visor: an outer ring for oxygen, an inner ring for health, a live heartbeat line, and the air, pressure, gravity and
+  temperature around you. The suit drifts on a spacewalk and turns amber, then red, as your health falls. Back in the seat, the
+  ship returns. Not yet checked with live game data. **Import the dashboard again to get it, with this version of the plugin.**
+- **`SCTelemetry.Heartbeat`** runs from 0 to 1 through each beat of your heart, for your own effects.
 - **An Out of the ship stage in the demo**, the last of twelve: a walk, a spacewalk, then back in the seat.
 - **A High G stage in the demo**, the fifth, to see that light without the game.
 - **`SCTelemetry.GStrain`**, the value behind it, for your own profiles.

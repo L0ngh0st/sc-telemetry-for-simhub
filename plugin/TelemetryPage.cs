@@ -477,6 +477,7 @@ namespace StarCitizenTelemetry
                 "GStrain estimates blackout (up to 1) and redout (down to -1) from the G-force, and moves slowly.");
             AddFeatureRow(featureRows, "On foot or in the ship",
                 "SCTelemetry.Stance: seated, foot, eva (a spacewalk), or empty. StanceChange runs once from 0 to 1 (1.5 s) when it changes. " +
+                "Heartbeat runs from 0 to 1 through each beat of your heart. " +
                 "The ship's values stop while you are out of it; SCTelemetry.actor.* goes on: health, oxygen, heart rate, gravity.");
             AddFeatureRow(featureRows, "Dashboard theme",
                 "SCTelemetry.Theme: origin, rsi, aegis, anvil, drake, crusader, misc or default. Follows the ship, or the theme picked on Start here.");

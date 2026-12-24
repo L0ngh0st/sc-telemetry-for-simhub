@@ -42,6 +42,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -70,6 +79,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -96,6 +114,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Left"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       },
       "FillColor": {
        "Formula": {
@@ -161,6 +188,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -214,6 +250,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -267,6 +312,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -320,6 +374,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -373,6 +436,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -426,6 +498,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -444,6 +525,15 @@
      "SVGFile": "pointer.svg",
      "SVGPath": "",
      "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
       "FillColor": {
        "Formula": {
         "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'F4F8FB',rsi:'C9E1FF',aegis:'E5E1FF',anvil:'E2EAE2',drake:'DCF2CA',crusader:'CEF3FA',misc:'C5F4E2'}[$prop('SCTelemetry.Theme')] || 'BFFFF5', 'F7C8CA');",
@@ -497,6 +587,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "CircleGaugeColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -539,6 +638,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "CircleGaugeColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -581,6 +689,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "CircleGaugeColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -623,6 +740,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "CircleGaugeColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -665,6 +791,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "CircleGaugeColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -698,6 +833,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Value"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       },
       "CircleGaugeColor": {
        "Formula": {
@@ -758,6 +902,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "MinAngle"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -803,7 +956,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -829,7 +982,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -865,6 +1018,15 @@
      "SVGFile": "ring_tracks.svg",
      "SVGPath": "",
      "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
       "FillColor": {
        "Formula": {
         "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
@@ -892,7 +1054,18 @@
      "Name": "RingGaps",
      "Sid": 0,
      "SVGFile": "ring_gaps.svg",
-     "SVGPath": ""
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
@@ -911,7 +1084,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -942,7 +1115,18 @@
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
      "TextWrapping": 1,
-     "UseMonospacedText": false
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
@@ -966,7 +1150,18 @@
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
      "TextWrapping": 1,
-     "UseMonospacedText": false
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
@@ -990,7 +1185,18 @@
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
      "TextWrapping": 1,
-     "UseMonospacedText": false
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
@@ -1014,7 +1220,18 @@
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
      "TextWrapping": 1,
-     "UseMonospacedText": false
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
@@ -1038,7 +1255,18 @@
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
      "TextWrapping": 1,
-     "UseMonospacedText": false
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
@@ -1062,7 +1290,18 @@
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
      "TextWrapping": 1,
-     "UseMonospacedText": false
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
@@ -1086,7 +1325,18 @@
      "HorizontalAlignment": 2,
      "VerticalAlignment": 1,
      "TextWrapping": 1,
-     "UseMonospacedText": false
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
@@ -1103,6 +1353,15 @@
      "SVGFile": "speed_marks.svg",
      "SVGPath": "",
      "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
       "FillColor": {
        "Formula": {
         "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
@@ -1143,7 +1402,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1202,7 +1461,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1255,7 +1514,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '' && ((Number($prop('SCTelemetry.Connected')) || 0) > 0)) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '' && ((Number($prop('SCTelemetry.Connected')) || 0) > 0)) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1308,6 +1567,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       },
       "FillColor": {
        "Formula": {
@@ -1367,7 +1635,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1402,7 +1670,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1446,7 +1714,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1499,7 +1767,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1549,6 +1817,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "TextColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -1584,6 +1861,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Text"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -1609,7 +1895,18 @@
      "HorizontalAlignment": 1,
      "VerticalAlignment": 1,
      "TextWrapping": 1,
-     "UseMonospacedText": false
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
@@ -1643,6 +1940,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Text"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -1668,7 +1974,18 @@
      "HorizontalAlignment": 1,
      "VerticalAlignment": 1,
      "TextWrapping": 1,
-     "UseMonospacedText": false
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
@@ -1685,6 +2002,15 @@
      "SVGFile": "chart_280x94.svg",
      "SVGPath": "",
      "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
       "FillColor": {
        "Formula": {
         "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
@@ -1721,7 +2047,18 @@
      "HorizontalAlignment": 0,
      "VerticalAlignment": 1,
      "TextWrapping": 1,
-     "UseMonospacedText": false
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
@@ -1755,6 +2092,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Text"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -1791,6 +2137,15 @@
        "Mode": 2,
        "TargetPropertyName": "CurrentValue"
       },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
       "LineColor": {
        "Formula": {
         "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
@@ -1817,6 +2172,15 @@
      "SVGFile": "column_off_14.svg",
      "SVGPath": "",
      "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
       "FillColor": {
        "Formula": {
         "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
@@ -1848,7 +2212,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 0) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1886,7 +2250,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 1) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 1) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1924,7 +2288,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 2) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 2) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1962,7 +2326,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 3) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 3) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2000,7 +2364,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 4) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 4) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2038,7 +2402,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 5) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 5) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2076,7 +2440,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 6) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 6) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2114,7 +2478,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 7) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 7) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2152,7 +2516,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 8) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 8) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2190,7 +2554,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 9) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 9) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2228,7 +2592,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 10) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 10) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2266,7 +2630,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 11) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 11) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2304,7 +2668,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 12) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 12) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2342,7 +2706,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 13) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 13) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2396,6 +2760,15 @@
        "Mode": 2,
        "TargetPropertyName": "Text"
       },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
       "TextColor": {
        "Formula": {
         "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
@@ -2429,7 +2802,18 @@
      "HorizontalAlignment": 1,
      "VerticalAlignment": 1,
      "TextWrapping": 1,
-     "UseMonospacedText": false
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
@@ -2446,6 +2830,15 @@
      "SVGFile": "column_off_14.svg",
      "SVGPath": "",
      "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
       "FillColor": {
        "Formula": {
         "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
@@ -2477,7 +2870,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 0) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2515,7 +2908,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 1) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 1) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2553,7 +2946,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 2) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 2) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2591,7 +2984,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 3) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 3) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2629,7 +3022,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 4) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 4) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2667,7 +3060,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 5) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 5) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2705,7 +3098,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 6) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 6) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2743,7 +3136,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 7) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 7) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2781,7 +3174,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 8) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 8) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2819,7 +3212,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 9) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 9) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2857,7 +3250,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 10) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 10) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2895,7 +3288,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 11) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 11) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2933,7 +3326,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 12) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 12) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2971,7 +3364,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 13) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 13) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3025,6 +3418,15 @@
        "Mode": 2,
        "TargetPropertyName": "Text"
       },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
       "TextColor": {
        "Formula": {
         "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
@@ -3058,7 +3460,18 @@
      "HorizontalAlignment": 1,
      "VerticalAlignment": 1,
      "TextWrapping": 1,
-     "UseMonospacedText": false
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
@@ -3075,6 +3488,15 @@
      "SVGFile": "column_off_14.svg",
      "SVGPath": "",
      "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
       "FillColor": {
        "Formula": {
         "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
@@ -3106,7 +3528,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 0) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3144,7 +3566,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 1) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 1) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3182,7 +3604,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 2) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 2) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3220,7 +3642,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 3) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 3) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3258,7 +3680,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 4) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 4) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3296,7 +3718,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 5) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 5) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3334,7 +3756,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 6) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 6) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3372,7 +3794,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 7) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 7) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3410,7 +3832,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 8) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 8) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3448,7 +3870,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 9) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 9) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3486,7 +3908,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 10) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 10) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3524,7 +3946,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 11) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 11) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3562,7 +3984,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 12) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 12) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3600,7 +4022,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 13) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 13) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3654,6 +4076,15 @@
        "Mode": 2,
        "TargetPropertyName": "Text"
       },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
       "TextColor": {
        "Formula": {
         "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
@@ -3687,7 +4118,18 @@
      "HorizontalAlignment": 1,
      "VerticalAlignment": 1,
      "TextWrapping": 1,
-     "UseMonospacedText": false
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
@@ -3739,6 +4181,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "BackgroundColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -3792,6 +4243,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "BackgroundColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -3845,6 +4305,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "BackgroundColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -3898,6 +4367,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "BackgroundColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -3951,6 +4429,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "BackgroundColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -4004,6 +4491,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "BackgroundColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -4057,6 +4553,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "BackgroundColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -4110,6 +4615,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "BackgroundColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -4135,7 +4649,18 @@
      "HorizontalAlignment": 1,
      "VerticalAlignment": 1,
      "TextWrapping": 1,
-     "UseMonospacedText": false
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
@@ -4152,6 +4677,15 @@
      "SVGFile": "phase_off.svg",
      "SVGPath": "",
      "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
       "FillColor": {
        "Formula": {
         "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
@@ -4183,7 +4717,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == 'ALIGNING') ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == 'ALIGNING') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4224,6 +4758,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "TextColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -4242,6 +4785,15 @@
      "SVGFile": "phase_off.svg",
      "SVGPath": "",
      "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
       "FillColor": {
        "Formula": {
         "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
@@ -4273,7 +4825,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == 'TRAVELING') ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == 'TRAVELING') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4326,6 +4878,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "TextColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -4344,6 +4905,15 @@
      "SVGFile": "phase_off.svg",
      "SVGPath": "",
      "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
       "FillColor": {
        "Formula": {
         "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
@@ -4375,7 +4945,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == 'COOLDOWN') ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == 'COOLDOWN') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4416,6 +4986,1573 @@
        },
        "Mode": 2,
        "TargetPropertyName": "TextColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 32.0,
+     "Width": 300.0,
+     "Left": 490.0,
+     "Top": 22.0,
+     "Visible": true,
+     "Id": "6d51d66b-cf80-54e4-ab48-c1dfda2aa1e5",
+     "Name": "Stance",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 24.0,
+     "Text": "",
+     "TextColor": "#FFBFFFF5",
+     "HorizontalAlignment": 1,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return ($prop('SCTelemetry.Stance') == 'eva') ? 'SPACEWALK' : 'ON FOOT';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
+      "TextColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'F4F8FB',rsi:'C9E1FF',aegis:'E5E1FF',anvil:'E2EAE2',drake:'DCF2CA',crusader:'CEF3FA',misc:'C5F4E2'}[$prop('SCTelemetry.Theme')] || 'BFFFF5', 'F7C8CA');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "TextColor"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.CircularGaugeItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 558.0,
+     "Width": 558.0,
+     "Left": 361.0,
+     "Top": 66.0,
+     "Visible": true,
+     "Id": "5a3cb568-5f33-529f-8652-bfa26fe11c62",
+     "Name": "OxygenRing",
+     "Sid": 0,
+     "StrokeThickness": 18.0,
+     "Value": 0.0,
+     "Steps": 60.0,
+     "MinValue": 0.0,
+     "MaxValue": 100.0,
+     "MinAngle": 0.0,
+     "MaxAngle": 360.0,
+     "CircleGaugeBackgroundColor": "#00FFFFFF",
+     "CircleGaugeColor": "#FF2EC4B6",
+     "Bindings": {
+      "Value": {
+       "Formula": {
+        "Expression": "return Math.round(Math.min(1, Math.max(0, ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0))) * 1000) / 10;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Value"
+      },
+      "CircleGaugeColor": {
+       "Formula": {
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "CircleGaugeColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.CircularGaugeItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 504.0,
+     "Width": 504.0,
+     "Left": 388.0,
+     "Top": 93.0,
+     "Visible": true,
+     "Id": "d4805c82-efef-5af9-aba7-e45c6fa6b8fa",
+     "Name": "HealthRing",
+     "Sid": 0,
+     "StrokeThickness": 8.0,
+     "Value": 0.0,
+     "Steps": 60.0,
+     "MinValue": 0.0,
+     "MaxValue": 100.0,
+     "MinAngle": 0.0,
+     "MaxAngle": 360.0,
+     "CircleGaugeBackgroundColor": "#00FFFFFF",
+     "CircleGaugeColor": "#FFE6EDF3",
+     "Bindings": {
+      "Value": {
+       "Formula": {
+        "Expression": "return Math.round(Math.min(1, Math.max(0, ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0))) * 1000) / 10;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Value"
+      },
+      "CircleGaugeColor": {
+       "Formula": {
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : '#FFE6EDF3';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "CircleGaugeColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "4255256e-0121-5245-b19a-37f66f92460d",
+     "Name": "SuitTracks",
+     "Sid": 0,
+     "SVGFile": "suit_tracks.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
+      "FillColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      }
+     },
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6"
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "f1b775dc-b61e-5953-945b-215ae119cb93",
+     "Name": "SuitGaps",
+     "Sid": 0,
+     "SVGFile": "suit_gaps.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 480.0,
+     "Width": 480.0,
+     "Left": 400.0,
+     "Top": 105.0,
+     "Visible": true,
+     "Id": "a3b402a0-5a8a-58cd-ad54-02ec98e53a75",
+     "Name": "SuitHalo",
+     "Sid": 0,
+     "SVGFile": "suit_halo.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "return 60 + 40 * ((Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) > 0 ? Math.pow(1 - (Number($prop('SCTelemetry.Heartbeat')) || 0), 2) : 0);",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
+      "FillColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      }
+     },
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6"
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 480.0,
+     "Width": 480.0,
+     "Left": 400.0,
+     "Top": 105.0,
+     "Visible": true,
+     "Id": "c44db899-478d-56d1-9fed-81f05d5de718",
+     "Name": "SuitRipple",
+     "Sid": 0,
+     "SVGFile": "suit_ripple.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Width": {
+       "Formula": {
+        "Expression": "return (90 + 390 * (1 - Math.pow(1 - (Number($prop('SCTelemetry.Heartbeat')) || 0), 2)));",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Width"
+      },
+      "Height": {
+       "Formula": {
+        "Expression": "return (90 + 390 * (1 - Math.pow(1 - (Number($prop('SCTelemetry.Heartbeat')) || 0), 2)));",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Height"
+      },
+      "Left": {
+       "Formula": {
+        "Expression": "return 640 - (90 + 390 * (1 - Math.pow(1 - (Number($prop('SCTelemetry.Heartbeat')) || 0), 2))) / 2;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Left"
+      },
+      "Top": {
+       "Formula": {
+        "Expression": "return 345 - 70 + 70 * (Number($prop('SCTelemetry.Heartbeat')) || 0) - (90 + 390 * (1 - Math.pow(1 - (Number($prop('SCTelemetry.Heartbeat')) || 0), 2))) / 2;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Top"
+      },
+      "Opacity": {
+       "Formula": {
+        "Expression": "return 70 * ((Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) > 0 ? Math.pow(1 - (Number($prop('SCTelemetry.Heartbeat')) || 0), 2) : 0);",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
+      "FillColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      }
+     },
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6"
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 60.0,
+     "Width": 340.0,
+     "Left": 470.0,
+     "Top": 513.0,
+     "Visible": true,
+     "Id": "a5297e54-af02-5d8c-9b9c-dbf40941ac09",
+     "Name": "SuitFloor",
+     "Sid": 0,
+     "SVGFile": "suit_floor.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "return ($prop('SCTelemetry.Stance') == 'eva') ? 0 : 100;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
+      "FillColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      }
+     },
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6"
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "56f2f9c6-c87a-5118-8cea-0855acc27e3c",
+     "Name": "VisorFrame",
+     "Sid": 0,
+     "SVGFile": "visor_frame.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
+      "FillColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      }
+     },
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6"
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 410.0,
+     "Width": 242.0,
+     "Left": 519.0,
+     "Top": 140.0,
+     "Visible": true,
+     "Id": "94cc4262-ce57-5a18-bf80-7c4f04a5614f",
+     "Name": "SuitBody",
+     "Sid": 0,
+     "SVGFile": "suit_body.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Top": {
+       "Formula": {
+        "Expression": "return 140 + (($prop('SCTelemetry.Stance') == 'eva') ? 7 * Math.sin(Date.now() / 1000 % 6 * Math.PI / 3) : 0);",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Top"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
+      "FillColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      }
+     },
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6"
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 410.0,
+     "Width": 242.0,
+     "Left": 519.0,
+     "Top": 140.0,
+     "Visible": true,
+     "Id": "d48f7c02-de4d-513b-a37d-8c6c3b789cf9",
+     "Name": "SuitLine",
+     "Sid": 0,
+     "SVGFile": "suit_line.svg",
+     "SVGPath": "",
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6",
+     "Bindings": {
+      "FillColor": {
+       "Formula": {
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      },
+      "Top": {
+       "Formula": {
+        "Expression": "return 140 + (($prop('SCTelemetry.Stance') == 'eva') ? 7 * Math.sin(Date.now() / 1000 % 6 * Math.PI / 3) : 0);",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Top"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 410.0,
+     "Width": 242.0,
+     "Left": 519.0,
+     "Top": 140.0,
+     "Visible": true,
+     "Id": "852e0b32-1ca3-578a-9602-68d1b10f6d65",
+     "Name": "SuitVisor",
+     "Sid": 0,
+     "SVGFile": "suit_visor.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) > 0 ? 55 + 45 * Math.pow(1 - (Number($prop('SCTelemetry.Heartbeat')) || 0), 2) : 55;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      },
+      "Top": {
+       "Formula": {
+        "Expression": "return 140 + (($prop('SCTelemetry.Stance') == 'eva') ? 7 * Math.sin(Date.now() / 1000 % 6 * Math.PI / 3) : 0);",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Top"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
+      "FillColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      }
+     },
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6"
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 84.0,
+     "Width": 250.0,
+     "Left": 60.0,
+     "Top": 170.0,
+     "Visible": true,
+     "Id": "8da1b552-0eeb-5bb5-bb39-be2c07f9d920",
+     "Name": "Oxygen",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 70.0,
+     "Text": "--",
+     "TextColor": "#FF2EC4B6",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0) ? Math.round(((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) * 100) + '%' : '--';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "TextColor": {
+       "Formula": {
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "TextColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 22.0,
+     "Width": 250.0,
+     "Left": 62.0,
+     "Top": 250.0,
+     "Visible": true,
+     "Id": "87f0341b-324d-5c71-91b5-34e6f2e5be7f",
+     "Name": "OxygenLabel",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Normal",
+     "FontStyle": "Normal",
+     "FontSize": 16.0,
+     "Text": "OXYGEN  ·  OUTER RING",
+     "TextColor": "#FF8B96A5",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 26.0,
+     "Width": 250.0,
+     "Left": 62.0,
+     "Top": 274.0,
+     "Visible": true,
+     "Id": "d2d12c88-548f-51cd-b223-ec46dbbbbda3",
+     "Name": "OxygenLow",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 20.0,
+     "Text": "",
+     "TextColor": "#FFE3A23B",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0) || ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) >= 0.5 ? '' : ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '▲ VERY LOW' : '▲ LOW';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "TextColor": {
+       "Formula": {
+        "Expression": "return ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : '#FFE3A23B';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "TextColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 84.0,
+     "Width": 250.0,
+     "Left": 60.0,
+     "Top": 370.0,
+     "Visible": true,
+     "Id": "2d70b2d5-1156-5331-a831-210fa6647506",
+     "Name": "Health",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 70.0,
+     "Text": "--",
+     "TextColor": "#FFE6EDF3",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0) ? Math.round(((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) * 100) + '%' : '--';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "TextColor": {
+       "Formula": {
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : '#FFE6EDF3';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "TextColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 22.0,
+     "Width": 250.0,
+     "Left": 62.0,
+     "Top": 450.0,
+     "Visible": true,
+     "Id": "713e90ff-ff8e-593c-94cd-98385f846fd1",
+     "Name": "HealthLabel",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Normal",
+     "FontStyle": "Normal",
+     "FontSize": 16.0,
+     "Text": "HEALTH  ·  INNER RING",
+     "TextColor": "#FF8B96A5",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 26.0,
+     "Width": 250.0,
+     "Left": 62.0,
+     "Top": 474.0,
+     "Visible": true,
+     "Id": "45abe546-95fb-5cf1-ab22-28c280152122",
+     "Name": "HealthLow",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 20.0,
+     "Text": "",
+     "TextColor": "#FFE3A23B",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0) || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) >= 0.5 ? '' : ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '▲ VERY LOW' : '▲ LOW';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "TextColor": {
+       "Formula": {
+        "Expression": "return ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : '#FFE3A23B';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "TextColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 22.0,
+     "Width": 180.0,
+     "Left": 950.0,
+     "Top": 92.0,
+     "Visible": true,
+     "Id": "6a52a805-8cbe-53dc-8b01-631aa99cb3b3",
+     "Name": "HeartLabel",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Normal",
+     "FontStyle": "Normal",
+     "FontSize": 16.0,
+     "Text": "HEARTBEAT",
+     "TextColor": "#FF8B96A5",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 126.0,
+     "Width": 290.0,
+     "Left": 940.0,
+     "Top": 84.0,
+     "Visible": true,
+     "Id": "efb2fec2-4925-568f-9424-5c02511c1b06",
+     "Name": "HeartFrame",
+     "Sid": 0,
+     "SVGFile": "heart_frame.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
+      "FillColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      }
+     },
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6"
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.ChartItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 88.0,
+     "Width": 280.0,
+     "Left": 948.0,
+     "Top": 118.0,
+     "Visible": true,
+     "Id": "7d22c771-9026-5123-be5f-81821351829a",
+     "Name": "Heart",
+     "Sid": 0,
+     "ChartSuspended": false,
+     "ChartEnabled": true,
+     "CurrentValue": 0.0,
+     "Minimum": -0.4,
+     "Maximum": 1.1,
+     "UseMinimum": true,
+     "UseMaximum": true,
+     "LineColor": "#FF2EC4B6",
+     "LineTickness": 2,
+     "PointsCount": 100.0,
+     "MinimumRefreshIntervalMS": 30.0,
+     "Bindings": {
+      "CurrentValue": {
+       "Formula": {
+        "Expression": "var q = ((Number($prop('SCTelemetry.Heartbeat')) || 0) + .35) % 1; return (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) > 0 ? Math.min(1, 0.13 * Math.exp(-Math.pow((q - 0.14) / 0.04, 2)) + -0.14 * Math.exp(-Math.pow((q - 0.29) / 0.02, 2)) + 1.5 * Math.exp(-Math.pow((q - 0.35) / 0.055, 2)) + -0.3 * Math.exp(-Math.pow((q - 0.42) / 0.025, 2)) + 0.24 * Math.exp(-Math.pow((q - 0.64) / 0.06, 2))) : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "CurrentValue"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
+      "LineColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "LineColor"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 84.0,
+     "Width": 190.0,
+     "Left": 940.0,
+     "Top": 214.0,
+     "Visible": true,
+     "Id": "387575ba-cc42-5164-b1ef-021c26da623b",
+     "Name": "HeartValue",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 70.0,
+     "Text": "--",
+     "TextColor": "#FFE6EDF3",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) > 0 ? Math.round((Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0)) : '--';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 22.0,
+     "Width": 190.0,
+     "Left": 942.0,
+     "Top": 294.0,
+     "Visible": true,
+     "Id": "1ac46fab-9ea3-5540-b93b-82a2ef359c40",
+     "Name": "HeartUnit",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Normal",
+     "FontStyle": "Normal",
+     "FontSize": 16.0,
+     "Text": "BEATS A MINUTE",
+     "TextColor": "#FF8B96A5",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 24.0,
+     "Width": 290.0,
+     "Left": 940.0,
+     "Top": 372.0,
+     "Visible": true,
+     "Id": "2865d7be-9424-5e49-952f-5e74c4aa392b",
+     "Name": "AroundHead",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Normal",
+     "FontStyle": "Normal",
+     "FontSize": 17.0,
+     "Text": "AROUND YOU",
+     "TextColor": "#FF8B96A5",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 14.0,
+     "Width": 290.0,
+     "Left": 940.0,
+     "Top": 388.0,
+     "Visible": true,
+     "Id": "409cef65-19d1-5d47-9e87-823b461bb58f",
+     "Name": "AroundHeadLine",
+     "Sid": 0,
+     "SVGFile": "rule_290.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
+      "FillColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      }
+     },
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6"
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 30.0,
+     "Width": 110.0,
+     "Left": 940.0,
+     "Top": 404.0,
+     "Visible": true,
+     "Id": "b77aaf79-1fa2-5a54-89ec-a69ac13c5ca0",
+     "Name": "AirLabel",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Normal",
+     "FontStyle": "Normal",
+     "FontSize": 16.0,
+     "Text": "AIR",
+     "TextColor": "#FF8B96A5",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 30.0,
+     "Width": 200.0,
+     "Left": 1030.0,
+     "Top": 404.0,
+     "Visible": true,
+     "Id": "8dc07bc6-225b-552a-bd55-a24f0ead7ca2",
+     "Name": "Air",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 21.0,
+     "Text": "--",
+     "TextColor": "#FFE6EDF3",
+     "HorizontalAlignment": 2,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0 ? 'BREATHABLE' : '▲ NOT BREATHABLE';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "TextColor": {
+       "Formula": {
+        "Expression": "return ((Number($prop('SCTelemetry.Connected')) || 0) > 0) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) ? '#FFE3A23B' : '#FFE6EDF3';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "TextColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 30.0,
+     "Width": 110.0,
+     "Left": 940.0,
+     "Top": 444.0,
+     "Visible": true,
+     "Id": "bda10d97-26d2-5004-b69c-fc58a1a57029",
+     "Name": "PressureLabel",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Normal",
+     "FontStyle": "Normal",
+     "FontSize": 16.0,
+     "Text": "PRESSURE",
+     "TextColor": "#FF8B96A5",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 30.0,
+     "Width": 200.0,
+     "Left": 1030.0,
+     "Top": 444.0,
+     "Visible": true,
+     "Id": "48755d6c-0f43-512f-9da2-c0745cd1fbf4",
+     "Name": "Pressure",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 21.0,
+     "Text": "--",
+     "TextColor": "#FFE6EDF3",
+     "HorizontalAlignment": 2,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.actor.vitals.pressure')) || 0).toFixed(1) + ' atm';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 30.0,
+     "Width": 110.0,
+     "Left": 940.0,
+     "Top": 484.0,
+     "Visible": true,
+     "Id": "f5c94839-5747-5703-a6ef-734ab6027669",
+     "Name": "GravityLabel",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Normal",
+     "FontStyle": "Normal",
+     "FontSize": 16.0,
+     "Text": "GRAVITY",
+     "TextColor": "#FF8B96A5",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 30.0,
+     "Width": 200.0,
+     "Left": 1030.0,
+     "Top": 484.0,
+     "Visible": true,
+     "Id": "72f609df-a206-5d23-9aea-8581005294fd",
+     "Name": "Gravity",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 21.0,
+     "Text": "--",
+     "TextColor": "#FFE6EDF3",
+     "HorizontalAlignment": 2,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.actor.vitals.gravity')) || 0).toFixed(1) + ' G';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 30.0,
+     "Width": 110.0,
+     "Left": 940.0,
+     "Top": 524.0,
+     "Visible": true,
+     "Id": "220814c7-dd85-5b98-9311-144e1d6ecb70",
+     "Name": "OutsideLabel",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Normal",
+     "FontStyle": "Normal",
+     "FontSize": 16.0,
+     "Text": "OUTSIDE",
+     "TextColor": "#FF8B96A5",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 30.0,
+     "Width": 200.0,
+     "Left": 1030.0,
+     "Top": 524.0,
+     "Visible": true,
+     "Id": "6ccc85b0-ad9a-5b2f-8fa2-2654536bae0b",
+     "Name": "Outside",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 21.0,
+     "Text": "--",
+     "TextColor": "#FFE6EDF3",
+     "HorizontalAlignment": 2,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.actor.environment.external_temperature')) || 0).toFixed(0) + ' °C';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.RectangleItem, SimHub.Plugins",
+     "BackgroundColor": "#FF05080C",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "5371b28b-bb96-5349-931d-7edc43a389ea",
+     "Name": "StanceVeil",
+     "Sid": 0,
+     "IsRectangleItem": true,
+     "Opacity": 0.0,
+     "Bindings": {
+      "Top": {
+       "Formula": {
+        "Expression": "var c = Math.min(1, (Number($prop('SCTelemetry.StanceChange')) || 0) / .7); return 660 * c;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Top"
+      },
+      "Height": {
+       "Formula": {
+        "Expression": "var c = Math.min(1, (Number($prop('SCTelemetry.StanceChange')) || 0) / .7); return 660 * (1 - c);",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Height"
+      },
+      "Opacity": {
+       "Formula": {
+        "Expression": "var c = Math.min(1, (Number($prop('SCTelemetry.StanceChange')) || 0) / .7); return c > 0 && c < 1 ? 100 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.RectangleItem, SimHub.Plugins",
+     "BackgroundColor": "#FF2EC4B6",
+     "BorderStyle": {},
+     "Height": 3.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "ee226f2b-f7d8-5f43-84d7-6cd0dbd37f00",
+     "Name": "StanceLine",
+     "Sid": 0,
+     "IsRectangleItem": true,
+     "Opacity": 0.0,
+     "Bindings": {
+      "Top": {
+       "Formula": {
+        "Expression": "var c = Math.min(1, (Number($prop('SCTelemetry.StanceChange')) || 0) / .7); return 660 * c;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Top"
+      },
+      "Opacity": {
+       "Formula": {
+        "Expression": "var c = Math.min(1, (Number($prop('SCTelemetry.StanceChange')) || 0) / .7); return c > 0 && c < 1 ? 90 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      },
+      "BackgroundColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "BackgroundColor"
       }
      }
     },

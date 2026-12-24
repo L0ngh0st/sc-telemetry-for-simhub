@@ -105,6 +105,9 @@ A ship HUD for a second screen, a tablet or a phone.
 
 ![Systems, Quantum, Flight and Combat tabs](images/hud-tabs.jpg)
 
+**Out of the ship.** Leave the seat and a spaceman takes the ship's place on the Main tab: the outer ring is your oxygen, the
+inner ring your health, with your heartbeat on the right. Try it with stage **12. Out of the ship**. It is not yet checked with the live game.
+
 **Quantum jump.** The ring fills while the drive aligns. One white flash marks the start of the jump, then the centre
 counts down to arrival.
 
@@ -302,7 +305,7 @@ from 0 to 1 in 1.2 seconds for each impact, with `SCTelemetry.HitHull` (1 when i
 (`front`, `back`, `left`, `right`, or empty when the ship does not tell). `SCTelemetry.Jump` goes from 0 to 1 in one second when a quantum
 jump starts. `SCTelemetry.GStrain` estimates the pilot's sight from the G-force: up to 1 as it goes dark, down to -1 as it goes
 red, 0 in normal flight. `SCTelemetry.Stance` says where you are: `seated`, `foot`, `eva` (a spacewalk), or empty when the game does
-not say; `SCTelemetry.StanceChange` goes from 0 to 1 in 1.5 seconds when it changes. `SCTelemetry.Theme` names the maker of your
+not say; `SCTelemetry.StanceChange` goes from 0 to 1 in 1.5 seconds when it changes. `SCTelemetry.Heartbeat` goes from 0 to 1 through each beat of your heart. `SCTelemetry.Theme` names the maker of your
 ship (`origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc`) or `default`, unless you lock one on the Start here tab.
 
 Groups, for orientation:
