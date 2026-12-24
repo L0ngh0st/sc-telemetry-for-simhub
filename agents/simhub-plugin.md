@@ -41,8 +41,8 @@
 
 ## The demo
 
-Ten stages of 5 s, 20 s for the quantum jump, sent at 20 Hz. Each stage is one record in `DemoStages.Stages`: its name, what to watch,
-the values sent, its length and the frames it makes, warning panel and shield faces included. In code, adding or changing a stage touches that record only; then update the table below and the stage names in `docs/TUTORIAL.md`.
+Ten stages of 5 s, 20 s for the quantum jump, sent at 20 Hz. Each stage is one record in `DemoStages.Stages`: its name, what should
+react (HUD, lights, shaker effects by their profile names), the values sent, its length and the frames it makes, warning panel and shield faces included. In code, adding or changing a stage touches that record only; then update the table below and the stage names in `docs/TUTORIAL.md`.
 
 | Stage | Drives |
 |---|---|

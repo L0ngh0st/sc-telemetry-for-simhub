@@ -1,5 +1,5 @@
 // The demo: a sample flight in ten stages, sent to the plugin's own UDP port in the bridge's JSON shape.
-//   DemoStages  the scenario: one record per stage, with its name, what to watch, what is sent and its frames
+//   DemoStages  the scenario: one record per stage, with its name, what should react, what is sent and its frames
 //   DemoFrame   the values of one frame, and the bridge-shaped JSON they make
 //   DemoSender  the clock and the stage it is in, 20 frames a second (LoopbackSender sends them)
 // Uses nothing from SimHub, so plugin.Tests compiles this file on its own.
@@ -41,6 +41,8 @@ namespace StarCitizenTelemetry
 
         /// The bridge's rule (sc_official_bridge.ACTIVE_ANNUNCIATOR_STATES): a minor or major hit light is an active warning.
         public bool HitActive { get { return Annunciator.Contains("_MINOR_") || Annunciator.Contains("_MAJOR_"); } }
+        /// This frame alone turns the ready-made lights on. The explosion lasts longer than a frame: the page adds it.
+        public bool LightsOn { get { return HitActive || Missile || QState == "ALIGNING" || QState == "TRAVELING" || QState == "COOLDOWN"; } }
         public bool HullLow { get { return Hull < DemoStages.HullLow; } }
 
         /// The frame as the bridge sends it: schema names, and the derived block.
@@ -105,15 +107,31 @@ namespace StarCitizenTelemetry
         static string B(bool v) { return v ? "true" : "false"; }
     }
 
-    /// One stage of the demo, read in one place: its name, what to watch, the values it sends, and the frames it makes.
+    /// One stage of the demo, read in one place: its name, what should react, the values it sends, and the frames it makes.
     sealed class DemoStage
     {
         public string Name;
-        /// What to watch with the ready-made profiles. Shaker effects are named as in the ShakeIt profile; all start off.
-        public string Hint;
+        /// What should react with the ready-made profiles, one line per output. Null: nothing does in this stage.
+        public string Hud, Lights;
+        /// The shaker effects to feel, named exactly as in the ShakeIt profile (DemoTests checks it). All start off there.
+        public string[] ShakerEffects = new string[0];
+        /// How those effects behave, or null when the names say enough.
+        public string ShakerNote;
+        /// When the stage drives those effects, by the seconds into it. The explosion's own effect comes on top.
+        public Func<double, bool> ShakersOn = u => true;
         /// The values sent, for the Show the values sent link.
         public string Expected;
         public double Seconds = DemoStages.StageSeconds;
+        /// The shaker line: the names, then how they behave.
+        public string Shakers
+        {
+            get
+            {
+                if (ShakerEffects.Length == 0) return null;
+                return string.Join(", ", ShakerEffects) + (ShakerNote == null ? "" : ": " + ShakerNote) + ".";
+            }
+        }
+
         /// Fills a frame whose stage time (U) and wall time (W) are set. 'before' is U of the previous frame in the
         /// same stage, or -1 when the stage just began or looped.
         public Action<DemoFrame, double> Fill;
@@ -135,7 +153,9 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 Name = "Take-off",
-                Hint = "HUD: the speed climbs from rest. Shakers: Speed rumble and G-load grow. The lights keep your ambient colour.",
+                Hud = "the speed climbs from rest.",
+                ShakerEffects = new[] { "Speed rumble", "G-load" },
+                ShakerNote = "both grow",
                 Expected = "speed 0 to 200, G-load 1.0 to 1.3, stick resistance 0.2",
                 Fill = (f, before) =>
                 {
@@ -149,8 +169,10 @@ namespace StarCitizenTelemetry
             {
                 // The quantum jump has three phases to watch, so it lasts longer than the other stages.
                 Name = "Quantum jump",
-                Hint = "Align (6 s): the HUD ring fills, the strip fades in teal. Travel (8 s): one white flash on the HUD, the centre counts " +
-                    "down, a slow teal wave on the strip, Boost push on the shakers. Cool down (6 s): the teal fades out.",
+                Hud = "the ring fills (Align, 6 s), one white flash, then the centre counts down (Travel, 8 s).",
+                Lights = "teal fades in, a slow teal wave while travelling, then teal fades out (Cool down, 6 s).",
+                ShakerEffects = new[] { "Boost push", "Stick shaker" },
+                ShakerNote = "strongest while travelling",
                 Expected = "Align 0 to 6 s: spool 0 to 1, boost 0.5. Travel 6 to 14 s: boost 1.0, eta counting down from 8. Cool down 14 to 20 s: spool 1 to 0.",
                 Seconds = AlignSeconds + TravelSeconds + CoolSeconds,
                 Fill = (f, before) =>
@@ -180,7 +202,9 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 Name = "Enemy alert",
-                Hint = "HUD: amber brackets pulse. Strip: an amber wave, one per second. Shakers: Missile warning.",
+                Hud = "amber brackets pulse.",
+                Lights = "an amber wave, one per second.",
+                ShakerEffects = new[] { "Missile warning" },
                 Expected = "missile warning on, speed 250",
                 Fill = (f, before) =>
                 {
@@ -192,7 +216,9 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 Name = "Flight moves",
-                Hint = "Shakers: Manoeuvre resistance and G-load swing back and forth. The HUD's G-load moves with them.",
+                Hud = "the G-load goes up and down.",
+                ShakerEffects = new[] { "Manoeuvre resistance", "G-load" },
+                ShakerNote = "both swing back and forth",
                 Expected = "stick resistance 0.1 to 0.9, G-load 1.0 to 2.5",
                 Fill = (f, before) =>
                 {
@@ -205,8 +231,11 @@ namespace StarCitizenTelemetry
             {
                 // Twice: from the front through to the hull, then on the left shield at 2 s.
                 Name = "Hit taken",
-                Hint = "HUD: the front lights up, then the left. Strip: solid red while the hit warning lasts, 4 s. " +
-                    "Shakers: Hull hit, then Shield hit, and Hit warning.",
+                Hud = "the front lights up, then the left.",
+                Lights = "solid red while the hit warning lasts, 4 s.",
+                ShakerEffects = new[] { "Hull hit", "Shield hit", "Hit warning" },
+                ShakerNote = "one hull hit, then one shield hit",
+                ShakersOn = u => u < 4.0,
                 Expected = "two one-frame hits: front and hull at 0 s (shield 0.5, hull 0.8), left shield at 2 s (shield 0.4). Hit warning on for 4 s",
                 Fill = (f, before) =>
                 {
@@ -226,7 +255,8 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 Name = "Hit given",
-                Hint = "Shakers: Gunfire, in short bursts.",
+                ShakerEffects = new[] { "Gunfire" },
+                ShakerNote = "in short bursts",
                 Expected = "gunfire bursts at 0.6",
                 Fill = (f, before) =>
                 {
@@ -237,7 +267,9 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 Name = "Low shield",
-                Hint = "HUD: the shield falls to 15 percent. Shakers: Shield drop grows as the shield falls.",
+                Hud = "the shield falls to 15 percent.",
+                ShakerEffects = new[] { "Shield drop" },
+                ShakerNote = "grows as the shield falls",
                 Expected = "shield 0.5 down to 0.15",
                 Fill = (f, before) =>
                 {
@@ -249,7 +281,9 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 Name = "Low hull",
-                Hint = "HUD: hull at 30 percent, and the whole HUD turns red. Shakers: Hull low pulse, steady.",
+                Hud = "hull at 30 percent, and the whole HUD turns red.",
+                ShakerEffects = new[] { "Hull low pulse" },
+                ShakerNote = "steady",
                 Expected = "hull 0.3, hull-low on",
                 Fill = (f, before) =>
                 {
@@ -261,8 +295,10 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 Name = "Ship destruction",
-                Hint = "HUD: the hit warning flashes and the hull runs to 0, then the ship explodes. Strip: red for the hit warning, then one " +
-                    "white flash, a fireball, then dark. Shakers: Stick shaker at full, Hull hit twice a second, and Hit warning.",
+                Hud = "the hit warning flashes, the hull runs to 0, then the ship explodes.",
+                Lights = "red for the hit warning, then one white flash, a fireball, then dark.",
+                ShakerEffects = new[] { "Stick shaker", "Hull hit", "Hit warning", "Dead" },
+                ShakerNote = "Dead starts with the explosion",
                 Expected = "hull 0.3 down to 0 in 4 s, hull hit on every frame of it, hit warning on, stick shaker 1.0, then the explosion",
                 Fill = (f, before) =>
                 {
@@ -279,7 +315,11 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 Name = "Death",
-                Hint = "Downed, then dead at 3.5 s: the explosion plays again. Shakers: Downed, a short jolt, then Dead, fading over 4 s.",
+                Hud = "the explosion again, at 3.5 s.",
+                Lights = "the explosion again, at 3.5 s.",
+                ShakerEffects = new[] { "Downed", "Dead" },
+                ShakerNote = "a short jolt, then Dead fades over 4 s",
+                ShakersOn = u => u < 0.5,   // the jolt; the page adds Dead from the explosion itself
                 Expected = "downed at 0 s, dead at 3.5 s, one frame each: the explosion runs 0 to 1 in 4 s",
                 Fill = (f, before) =>
                 {
@@ -338,7 +378,7 @@ namespace StarCitizenTelemetry
         double prevU;
 
         public volatile int Stage;
-        /// -1 = run the whole sequence; 0..9 = hold one stage on repeat (test only).
+        /// -1 = run the whole sequence; 0..9 = hold one stage on repeat.
         public volatile int Hold = -1;
         /// The last frame sent, so the page can show the meters move. Null before the first.
         public volatile DemoFrame Last;

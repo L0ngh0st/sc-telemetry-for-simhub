@@ -21,6 +21,7 @@
     <Compile Include="../plugin/LoopbackSender.cs" Link="Plugin/LoopbackSender.cs" />
     <Compile Include="../plugin/ChildProcess.cs" Link="Plugin/ChildProcess.cs" />
     <EmbeddedResource Include="../plugin/StarCitizen.simdef" LogicalName="StarCitizen.simdef" />
+    <EmbeddedResource Include="../profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile" LogicalName="shakeit.siprofile" />
   </ItemGroup>
 
   <ItemGroup>

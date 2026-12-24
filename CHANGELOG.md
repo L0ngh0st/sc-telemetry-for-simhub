@@ -5,6 +5,15 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
+## Next version (unreleased)
+
+### Changed
+
+- **Each demo card says what should react:** one line each for the HUD, the lights and the bass shakers, or *nothing here*
+  when an output stays quiet in that stage. A line lights up while the demo drives it.
+- **Try this stage is always at the bottom right of its card**, with *Show the values sent* at the bottom left.
+- **The stage list says *Repeat one stage*** instead of *Test only*.
+
 ## 0.3.1 (2026-12-24, pre-release)
 
 **To update from 0.3.0:** exit SimHub from the tray, then replace `SCTelemetryUnofficial.dll`. The bridge works as before,
