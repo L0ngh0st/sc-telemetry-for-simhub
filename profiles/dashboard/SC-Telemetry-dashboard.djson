@@ -5971,6 +5971,15 @@
        "Mode": 2,
        "TargetPropertyName": "CurrentValue"
       },
+      "LineColor": {
+       "Formula": {
+        "Expression": "var k = Math.round(10 * Math.max(0, Math.min(1, ((Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) - 100) / 30))) / 10, a = (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D'), b = '#FFE3A23B', o = '#FF', i, x; if (!k) return a; if (k == 1) return b; for (i = 3; i < 9; i += 2) { x = parseInt(a.substr(i, 2), 16); x += (parseInt(b.substr(i, 2), 16) - x) * k + 160 * k * (1 - k); o += ('0' + Math.min(255, Math.round(x)).toString(16)).slice(-2); } return o.toUpperCase();",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "LineColor"
+      },
       "Visible": {
        "Formula": {
         "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
@@ -5979,15 +5988,6 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Visible"
-      },
-      "LineColor": {
-       "Formula": {
-        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
-        "JSExt": 1,
-        "Interpreter": 1
-       },
-       "Mode": 2,
-       "TargetPropertyName": "LineColor"
       }
      }
     },
@@ -6024,9 +6024,53 @@
        "Mode": 2,
        "TargetPropertyName": "Text"
       },
+      "TextColor": {
+       "Formula": {
+        "Expression": "var k = Math.round(10 * Math.max(0, Math.min(1, ((Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) - 100) / 30))) / 10, a = '#FFE6EDF3', b = '#FFE3A23B', o = '#FF', i, x; if (!k) return a; if (k == 1) return b; for (i = 3; i < 9; i += 2) { x = parseInt(a.substr(i, 2), 16); x += (parseInt(b.substr(i, 2), 16) - x) * k + 160 * k * (1 - k); o += ('0' + Math.min(255, Math.round(x)).toString(16)).slice(-2); } return o.toUpperCase();",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "TextColor"
+      },
       "Visible": {
        "Formula": {
         "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 26.0,
+     "Width": 190.0,
+     "Left": 942.0,
+     "Top": 318.0,
+     "Visible": true,
+     "Id": "e828694a-23ea-5d96-88ba-6eac2aaf7e97",
+     "Name": "HeartHigh",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 20.0,
+     "Text": "▲ HIGH",
+     "TextColor": "#FFE3A23B",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) >= 130) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },

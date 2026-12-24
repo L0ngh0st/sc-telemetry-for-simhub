@@ -706,6 +706,20 @@ def only(condition, items):
     return items
 
 
+# A racing heart, in beats a minute: where the heartbeat starts to turn amber, and where it is amber and says HIGH.
+# Guesses: the game gives no limit, and its heart rates were never seen live.
+HEART_FROM, HEART_HIGH = 100, 130
+
+
+def racing(calm):
+    """Formula for a colour of the heartbeat: calm at rest, fading to amber as the heart races. In ten steps, so the
+    line is not rebuilt at every frame. Halfway it is lifted a little, since a plain mix of teal and amber looks dull."""
+    return (f"var k = Math.round(10 * Math.max(0, Math.min(1, ({N('actor.vitals.heart_rate')} - {HEART_FROM}) / {HEART_HIGH - HEART_FROM}))) / 10, "
+            f"a = '{calm}', b = '{WARNING}', o = '#FF', i, x; if (!k) return a; if (k == 1) return b; "
+            f"for (i = 3; i < 9; i += 2) {{ x = parseInt(a.substr(i, 2), 16); x += (parseInt(b.substr(i, 2), 16) - x) * k + 160 * k * (1 - k); "
+            f"o += ('0' + Math.min(255, Math.round(x)).toString(16)).slice(-2); }} return o.toUpperCase();")
+
+
 def suit_screen():
     """On the MAIN tab, in the ship's place while the player is out of it."""
     def gauge(name):
@@ -768,10 +782,13 @@ def suit_screen():
             svg("HeartFrame", "heart_frame.svg", f'<path d="M1,124 V14 L14,1 H290" fill="none" stroke="{T}" '
                 'stroke-opacity="0.5" stroke-width="1.5"/>', 940, 84, 290, 126),
             item("ChartItem", "Heart", 948, 118, 280, 88,
-                 js("CurrentValue", f"var q = ({beat} + .35) % 1; return {rate} > 0 ? Math.min(1, {wave}) : 0;"),
+                 {**js("CurrentValue", f"var q = ({beat} + .35) % 1; return {rate} > 0 ? Math.min(1, {wave}) : 0;"),
+                  **js("LineColor", racing(ACCENT))},
                  ChartSuspended=False, ChartEnabled=True, CurrentValue=0.0, Minimum=-0.4, Maximum=1.1, UseMinimum=True,
                  UseMaximum=True, LineColor=ACCENT, LineTickness=2, PointsCount=100.0, MinimumRefreshIntervalMS=30.0),
-            text("HeartValue", 940, 214, 190, 84, "--", 70, TEXT, 0, "Bold", js("Text", f"{rate} > 0 ? Math.round({rate}) : '--'")),
+            text("HeartValue", 940, 214, 190, 84, "--", 70, TEXT, 0, "Bold", {
+                **js("Text", f"{rate} > 0 ? Math.round({rate}) : '--'"), **js("TextColor", racing(TEXT))}),
+            text("HeartHigh", 942, 318, 190, 26, "▲ HIGH", 20, WARNING, 0, "Bold", show(f"{LIVE} && {rate} >= {HEART_HIGH}")),
             text("HeartUnit", 942, 294, 190, 22, "BEATS A MINUTE", 16, MUTED)]
     out += heading("AroundHead", 940, 372, 290, "AROUND YOU")
     air = f"{N('actor.environment.breathable_atmosphere')} > 0"
