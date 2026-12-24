@@ -100,6 +100,10 @@ namespace StarCitizenTelemetry
         public double Hit { get { lock (gate) return effects.Hit(Now); } }
         /// 0 to 1 as too much G darkens the pilot's sight, 0 to -1 as negative G reddens it. 0 without data.
         public double GStrain { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.GStrain : 0.0; } }
+        /// seated, foot, eva (a spacewalk), or empty when the game does not say. Empty without data.
+        public string Stance { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.Stance : ""; } }
+        /// 0 to 1 over 1.5 seconds when the stance changes. 0 the rest of the time.
+        public double StanceChange { get { lock (gate) return effects.StanceChange(Now); } }
         /// The last impact reached the hull, not only the shield.
         public bool HitHull { get { lock (gate) return effects.HitHull; } }
         /// front, back, left, right, or empty when the ship does not tell.

@@ -55,6 +55,59 @@ namespace StarCitizenTelemetry.Tests
             Assert.True(e.Explosion(1.1) > 0);
         }
 
+        static Dictionary<string, object> Locomotion(string state)
+        {
+            return F("{\"actor\":{\"state\":{\"locomotion\":\"ACTOR_LOCOMOTION_STATE_" + state + "\"}}}");
+        }
+
+        /// Twenty frames a second of one stance, from one time to another. Returns true when a change played.
+        static bool Stay(Effects e, string state, double from, double to)
+        {
+            bool changed = false;
+            for (double t = from; t < to; t += 0.05)
+            {
+                e.Update(Locomotion(state), t);
+                changed |= e.StanceChange(t) > 0;
+            }
+            return changed;
+        }
+
+        [Fact]
+        public void Standing_up_and_floating_out_each_play_one_change()
+        {
+            var e = new Effects();
+            Assert.False(Stay(e, "SEATED", 0, 1));   // the first stance is not a change
+            Assert.Equal("seated", e.Stance);
+            Assert.True(Stay(e, "ON_FOOT", 1, 4));
+            Assert.Equal("foot", e.Stance);
+            Assert.Equal(0.0, e.StanceChange(4));    // over
+            Assert.True(Stay(e, "EVA", 4, 7));
+            Assert.Equal("eva", e.Stance);
+        }
+
+        [Fact]
+        public void A_flicker_of_the_stance_switches_nothing()
+        {
+            var e = new Effects();
+            Stay(e, "ON_FOOT", 0, 1);
+            Assert.False(Stay(e, "EVA", 1, 1.2));    // a hop, 0.2 s
+            Assert.Equal("foot", e.Stance);
+            Assert.False(Stay(e, "ON_FOOT", 1.2, 2));
+        }
+
+        [Fact]
+        public void A_loading_screen_or_a_feed_that_comes_back_is_not_a_change()
+        {
+            var e = new Effects();
+            Stay(e, "SEATED", 0, 1);
+            Assert.False(Stay(e, "UNSPECIFIED", 1, 2));
+            Assert.Equal("", e.Stance);
+            Assert.False(Stay(e, "ON_FOOT", 2, 3));
+            Assert.Equal("foot", e.Stance);
+            Assert.False(Stay(e, "SEATED", 10, 11)); // seven seconds without a frame
+            Assert.Equal("seated", e.Stance);
+        }
+
         static Dictionary<string, object> G(string g)
         {
             return F("{\"vehicle\":{\"state\":{\"flight\":{\"instruments\":{\"g_meter\":{\"current\":" + g + "}}}}}}");

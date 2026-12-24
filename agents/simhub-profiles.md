@@ -60,6 +60,8 @@ Learned by testing:
 - `Explosion` (0 to 1 in four seconds) drives the explosion on the dashboard and the lights. One flash, never a strobe.
 - `GStrain` (-1 to 1) drives the G-force light: an estimate, limits in `plugin/Effects.cs`. It takes a second at least to come and two
   to go, never a flash.
+- `Stance` (`seated`, `foot`, `eva`, or empty) says where the player is, and `StanceChange` (0 to 1 in 1.5 seconds) plays when it changes.
+  Out of the ship the game sends no `vehicle.*` at all: a tab for the ship has nothing to show, `actor.*` goes on.
 - Themes: the plugin publishes `SCTelemetry.Theme` (an id, or `default`). The builder turns every teal into a formula that
   follows it, so write plain teal and let `apply_theme` do the rest. Amber, red and the quantum tunnel never change.
 - SimHub recolours a drawing with `UseFillColor` and `FillColor` and keeps its transparency. That needs a one-colour

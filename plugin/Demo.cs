@@ -1,4 +1,4 @@
-// The demo: a sample flight in eleven stages, sent to the plugin's own UDP port in the bridge's JSON shape.
+// The demo: a sample flight in twelve stages, sent to the plugin's own UDP port in the bridge's JSON shape.
 //   DemoStages  the scenario: one record per stage, with its name, what should react, what is sent and its frames
 //   DemoFrame   the values of one frame, and the bridge-shaped JSON they make
 //   DemoSender  the clock and the stage it is in, 20 frames a second (LoopbackSender sends them)
@@ -16,8 +16,8 @@ namespace StarCitizenTelemetry
     {
         public const string Nominal = "ANNUNCIATOR_STATE_NOMINAL", Minor = "ANNUNCIATOR_STATE_MINOR_ON", Major = "ANNUNCIATOR_STATE_MAJOR_ON",
             Flashing = "ANNUNCIATOR_STATE_MAJOR_FLASHING";
-        /// The vehicle name every demo frame carries, so the page can tell that the demo's frames arrive.
-        public const string VehicleName = "DEMO";
+        /// The player name every demo frame carries, ship or not, so the page can tell that the demo's frames arrive.
+        public const string PlayerName = "DEMO";
         /// The stage that made the frame, so the page tags only that stage's card.
         public int Stage;
         public double U, W;   // seconds into the stage; wall time, for oscillations and bursts
@@ -30,7 +30,7 @@ namespace StarCitizenTelemetry
         public string Annunciator = Nominal;
         public string QState = "IDLE";
         public double Calib, Eta, Remain;
-        /// Sub-phase of the quantum jump: "Align", "Travel", "Cool down", or "" outside it.
+        /// The part of a stage that has several, for its card: "Align", "On foot"... Empty in the others.
         public string Phase = "";
         /// The front and left shield faces, when a hit sets them apart from the shield level. Null follows the level.
         public double? Front, Left;
@@ -43,6 +43,11 @@ namespace StarCitizenTelemetry
 
         /// The bridge's rule (sc_official_bridge.ACTIVE_ANNUNCIATOR_STATES): a minor or major hit light is an active warning.
         public bool HitActive { get { return Annunciator.Contains("_MINOR_") || Annunciator.Contains("_MAJOR_"); } }
+        /// Where the player is, in the game's words: SEATED, ON_FOOT or EVA.
+        public string Locomotion = "SEATED";
+        /// The game sends the ship only while the player controls one.
+        public bool Aboard { get { return Locomotion == "SEATED"; } }
+        public double Oxygen = 100, HeartRate = 72, Gravity = 1.0, Pressure = 1.0;
         /// This frame alone turns the ready-made lights on. The explosion and the G-force fade last longer: the page adds them.
         public bool LightsOn { get { return HitActive || Missile || TooMuchG || QState == "ALIGNING" || QState == "TRAVELING" || QState == "COOLDOWN"; } }
         /// Enough G, either way, to dim or redden the pilot's sight.
@@ -55,7 +60,7 @@ namespace StarCitizenTelemetry
             string json = "{"
                 + "\"header\":{\"sequence\":\"" + sequence + "\",\"game_time_unix_ms\":\"0\"},"
                 + "\"game\":{\"state\":\"GAME_STATE_IN_GAME\",\"menu_open\":false},"
-                + "\"vehicle\":{\"state\":{\"name\":\"" + VehicleName + "\",\"health\":" + N(Hull)
+                + (Aboard ? "\"vehicle\":{\"state\":{\"name\":\"DEMO\",\"health\":" + N(Hull)
                 + ",\"shields\":{\"level\":" + N(Shield) + ",\"faces\":[" + N(Front ?? Shield) + "," + N(Shield)
                 + "," + N(Left ?? Shield) + "," + N(Shield) + "]}"
                 + ",\"annunciators\":{\"hit\":\"" + Annunciator + "\"" + Panel() + "}"
@@ -70,13 +75,17 @@ namespace StarCitizenTelemetry
                 + ",\"spool_ratio\":" + N(Spool) + ",\"calibration_ratio\":" + N(Calib)
                 + (QState == "TRAVELING" ? ",\"eta_seconds\":" + N(Eta) + ",\"remaining_distance_m\":" + N(Remain) : "")
                 + "}"
-                + "}},"
-                + "\"actor\":{\"vitals\":{\"health\":{\"current\":" + N(ActorHealth) + ",\"max\":100}}},"
+                + "}}," : "")
+                + "\"actor\":{\"vitals\":{\"health\":{\"current\":" + N(ActorHealth) + ",\"max\":100}"
+                + ",\"oxygen\":{\"current\":" + N(Oxygen) + ",\"max\":100},\"heart_rate\":" + N(HeartRate)
+                + ",\"gravity\":" + N(Gravity) + ",\"pressure\":" + N(Pressure) + "}"
+                + ",\"state\":{\"locomotion\":\"ACTOR_LOCOMOTION_STATE_" + Locomotion + "\",\"player_name\":\"" + PlayerName + "\"}"
+                + ",\"environment\":{\"breathable_atmosphere\":" + B(Pressure > 0.5) + "}},"
                 + "\"force_feedback\":{\"angular\":{\"x\":{\"resistance\":" + N(ResX) + "}},"
                 + "\"gunfire\":" + N(Gunfire) + ",\"stick_shaker\":" + N(Shaker) + "},"
-                + "\"derived\":{\"hull_ratio\":" + N(Hull)
-                + ",\"hull_low\":" + B(HullLow)
-                + ",\"shield_level\":" + N(Shield) + ",\"has_shields\":true"
+                + "\"derived\":{\"hull_ratio\":" + (Aboard ? N(Hull) : "null")   // no ship: no level, as from the bridge
+                + ",\"hull_low\":" + B(Aboard && HullLow)
+                + ",\"shield_level\":" + (Aboard ? N(Shield) : "null") + ",\"has_shields\":" + B(Aboard)
                 + ",\"hit_shield\":" + B(Hit)
                 + ",\"hit_hull\":" + B(HitHull > 0)
                 + ",\"hit_damage_shield\":" + N(HitShield)
@@ -141,7 +150,7 @@ namespace StarCitizenTelemetry
         public Action<DemoFrame, double> Fill;
     }
 
-    /// The scenario: eleven stages of five seconds, twenty for the quantum jump and ten for High G. Each stage is one record in Stages.
+    /// The scenario: twelve stages of five seconds, twenty for the quantum jump, ten for High G and twenty out of the ship. Each stage is one record in Stages.
     static class DemoStages
     {
         public const double StageSeconds = 5.0;
@@ -150,6 +159,7 @@ namespace StarCitizenTelemetry
         /// When the pilot dies in the Death stage. Later than the end of the Ship destruction explosion (4 s from 4 s
         /// into the stage before), or the plugin would fold the death into that explosion and play none.
         const double DeadAt = 3.5;
+        const double FootSeconds = 8.0, EvaSeconds = 8.0, BackSeconds = 4.0;
         const double AlignSeconds = 6.0, TravelSeconds = 8.0, CoolSeconds = 6.0;
 
         static readonly DemoStage[] Stages =
@@ -357,6 +367,37 @@ namespace StarCitizenTelemetry
                     f.Dead = Reached(f.U, before, DeadAt);
                 }
             },
+            new DemoStage
+            {
+                // Out of the seat, out of the airlock, and back: what the game sends about the player, with no ship in it.
+                Name = "Out of the ship",
+                ShakersOn = u => false,
+                Expected = "On foot 0 to 8 s: heart rate 75 to 110. Spacewalk 8 to 16 s: no gravity, no air, oxygen 100 to 30, heart rate to 140. Then back in the seat",
+                Seconds = FootSeconds + EvaSeconds + BackSeconds,
+                Fill = (f, before) =>
+                {
+                    if (f.U < FootSeconds)
+                    {
+                        f.Locomotion = "ON_FOOT"; f.Phase = "On foot";
+                        f.HeartRate = Between(75, 110, f.U / FootSeconds);
+                    }
+                    else if (f.U < FootSeconds + EvaSeconds)
+                    {
+                        double k = (f.U - FootSeconds) / EvaSeconds;
+                        f.Locomotion = "EVA"; f.Phase = "Spacewalk";
+                        f.Gravity = 0; f.Pressure = 0;
+                        f.Oxygen = Between(100, 30, k);
+                        f.HeartRate = Between(110, 140, k);
+                    }
+                    else
+                    {
+                        double k = (f.U - FootSeconds - EvaSeconds) / BackSeconds;
+                        f.Phase = "Back in the seat";
+                        f.Oxygen = Between(30, 100, k);
+                        f.HeartRate = Between(140, 80, k);
+                    }
+                }
+            },
         };
 
         public static int StageCount { get { return Stages.Length; } }
@@ -407,7 +448,7 @@ namespace StarCitizenTelemetry
         double prevU;
 
         public volatile int Stage;
-        /// -1 = run the whole sequence; 0 to 10 = hold one stage on repeat.
+        /// -1 = run the whole sequence; 0 to 11 = hold one stage on repeat.
         public volatile int Hold = -1;
         /// The last frame sent, so the page can show the meters move. Null before the first.
         public volatile DemoFrame Last;
