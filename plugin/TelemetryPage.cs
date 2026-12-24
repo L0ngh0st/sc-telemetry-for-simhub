@@ -475,6 +475,9 @@ namespace StarCitizenTelemetry
                 "SCTelemetry.Explosion, Hit, Jump run once from 0 to 1 (4 s, 1.2 s, 1 s), so an effect lasts longer than the one frame " +
                 "that started it. HitHull says the hit reached the hull; HitSide says front, back, left or right. " +
                 "GStrain estimates blackout (up to 1) and redout (down to -1) from the G-force, and moves slowly.");
+            AddFeatureRow(featureRows, "On foot or in the ship",
+                "SCTelemetry.Stance: seated, foot, eva (a spacewalk), or empty. StanceChange runs once from 0 to 1 (1.5 s) when it changes. " +
+                "The ship's values stop while you are out of it; SCTelemetry.actor.* goes on: health, oxygen, heart rate, gravity.");
             AddFeatureRow(featureRows, "Dashboard theme",
                 "SCTelemetry.Theme: origin, rsi, aegis, anvil, drake, crusader, misc or default. Follows the ship, or the theme picked on Start here.");
             AddFeatureRow(featureRows, "Every game value",
@@ -724,10 +727,11 @@ namespace StarCitizenTelemetry
             DemoFrame sent = Demo != null ? Demo.Last : null;
             if (running && sent != null)
             {
-                meters[0].Value = sent.Speed;
-                meters[1].Value = sent.GForce;
-                meters[2].Value = sent.Shield;
-                meters[3].Value = sent.Hull;
+                // Out of the ship, the game sends none of these.
+                meters[0].Value = sent.Aboard ? sent.Speed : 0;
+                meters[1].Value = sent.Aboard ? sent.GForce : 0;
+                meters[2].Value = sent.Aboard ? sent.Shield : 0;
+                meters[3].Value = sent.Aboard ? sent.Hull : 0;
             }
             else
             {
@@ -787,7 +791,7 @@ namespace StarCitizenTelemetry
         /// The demo's data reaches SimHub: its frames arrive now. Banner, tile, header and status agree on it.
         bool DemoArrives(Feed feed)
         {
-            return Demo != null && feed != null && feed.Connected && feed.Text("vehicle.state.name") == DemoFrame.VehicleName;
+            return Demo != null && feed != null && feed.Connected && feed.Text("actor.state.player_name") == DemoFrame.PlayerName;
         }
 
         /// The demo runs but nothing of it arrived in three seconds.
@@ -830,8 +834,8 @@ namespace StarCitizenTelemetry
             // While the demo runs, the values here are its samples, not the game's: say so.
             tileConn.Text = feed == null ? "Off" : demoArrives ? "Demo" : connected ? "Connected" : "Waiting";
             tilePps.Text = rate;
-            // Before the first frame every value reads 0: a dash, not a ship at 0 %.
-            bool levels = feed != null && feed.HasFrame;
+            // Before the first frame, or out of the ship, every ship value reads 0: a dash, not a ship at 0 %.
+            bool levels = feed != null && feed.HasFrame && feed.Text("vehicle.state.name").Length > 0;
             tileHull.Text = levels ? Percent(feed.Number("derived.hull_ratio")) : "-";
             tileShield.Text = levels ? Percent(feed.Number("derived.shield_level")) : "-";
             headerStatus.Text = demoArrives ? "Demo running, stage " + (Demo.Stage + 1) + " of " + DemoStages.StageCount

@@ -13,7 +13,11 @@ import that profile again from the new zip.
   redout. It is an estimate: the game sends the G-force, not the pilot's sight, and the limits are not yet checked against
   a real flight. It fades slowly, has its own switch, and gives way to hits, missiles and explosions.
   **Import the lights profile again to get it.**
-- **A High G stage in the demo**, the fifth of eleven, to see that light without the game.
+- **`SCTelemetry.Stance`: in the ship, on foot or on a spacewalk.** It reads `seated`, `foot` or `eva`, so your own dashboards can
+  switch when you leave the seat. `SCTelemetry.StanceChange` runs once from 0 to 1 at each change, for a transition.
+  Not yet checked with live game data.
+- **An Out of the ship stage in the demo**, the last of twelve: a walk, a spacewalk, then back in the seat.
+- **A High G stage in the demo**, the fifth, to see that light without the game.
 - **`SCTelemetry.GStrain`**, the value behind it, for your own profiles.
 
 ### Changed
@@ -22,6 +26,7 @@ import that profile again from the new zip.
   when an output stays quiet in that stage. A line lights up while the demo drives it.
 - **Try this stage is always at the bottom right of its card**, with *Show the values sent* at the bottom left.
 - **The stage list says *Repeat one stage*** instead of *Test only*.
+- **Live status shows a dash for hull and shields while you are out of the ship**, not 0 %.
 
 ## 0.3.1 (2026-12-24, pre-release)
 

@@ -71,7 +71,7 @@ SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them un
    - `Demo running: sample data is reaching SimHub` means the plugin works.
    - `Demo failed: no sample data arrived` means another program may use port 61710. Stop the demo, close that
      program, then start the demo again, or check the SimHub log.
-3. Watch the cards. The sequence has eleven stages: five seconds each, twenty for the quantum jump and ten for High G. The running stage is outlined and
+3. Watch the cards. The sequence has twelve stages: five seconds each, twenty for the quantum jump, ten for High G and twenty out of the ship. The running stage is outlined and
    marked NOW. Each card says what the HUD, the lights and the bass shakers should do, or *nothing here*. A line lights up
    while the demo drives it. To repeat one stage, click **Try this stage**, at the bottom right of its card.
 4. Use the demo with the game closed. Live game data arrives on the same port, so the demo stops by itself when it
@@ -301,7 +301,8 @@ once from 0 to 1 in four seconds when the pilot dies or the hull reaches zero. `
 from 0 to 1 in 1.2 seconds for each impact, with `SCTelemetry.HitHull` (1 when it reached the hull) and `SCTelemetry.HitSide`
 (`front`, `back`, `left`, `right`, or empty when the ship does not tell). `SCTelemetry.Jump` goes from 0 to 1 in one second when a quantum
 jump starts. `SCTelemetry.GStrain` estimates the pilot's sight from the G-force: up to 1 as it goes dark, down to -1 as it goes
-red, 0 in normal flight. `SCTelemetry.Theme` names the maker of your
+red, 0 in normal flight. `SCTelemetry.Stance` says where you are: `seated`, `foot`, `eva` (a spacewalk), or empty when the game does
+not say; `SCTelemetry.StanceChange` goes from 0 to 1 in 1.5 seconds when it changes. `SCTelemetry.Theme` names the maker of your
 ship (`origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc`) or `default`, unless you lock one on the Start here tab.
 
 Groups, for orientation:

@@ -224,4 +224,6 @@ Computed by the plugin itself, for effects that last longer than one frame.
 | `SCTelemetry.HitSide` | text | `front`, `back`, `left`, `right`, or empty when the ship does not tell |
 | `SCTelemetry.GStrain` | number | An estimate from the G-force: 0 to 1 as too much G darkens the pilot's sight, 0 to -1 as negative G reddens it; 0 in normal flight |
 | `SCTelemetry.Jump` | number | 0 to 1 over one second when a quantum jump starts; 0 otherwise |
+| `SCTelemetry.Stance` | text | Where the player is: `seated`, `foot`, `eva` (a spacewalk), or empty when the game does not say |
+| `SCTelemetry.StanceChange` | number | 0 to 1 over 1.5 seconds when the player goes from one to another; 0 otherwise |
 | `SCTelemetry.Theme` | text | The dashboard theme: `origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc` or `default` |

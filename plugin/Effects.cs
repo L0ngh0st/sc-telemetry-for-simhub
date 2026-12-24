@@ -1,4 +1,4 @@
-// The effects that outlast a single frame: explosion, impact, quantum jump and G strain.
+// The effects that outlast a single frame: explosion, impact, quantum jump, G strain and leaving or taking a seat.
 // No lock and no clock here: Feed calls these under its own lock, with its own time. Tests give their own time.
 // Uses nothing from SimHub, so plugin.Tests compiles this file on its own.
 using System;
@@ -20,6 +20,12 @@ namespace StarCitizenTelemetry
         const double StrainSeconds = 1.0;     // from normal sight to none, at the fastest: a fade, never a flash
         const double RecoverSeconds = 2.0;    // and back
 
+        const double StanceSeconds = 1.5;     // length of the change from ship to foot to spacewalk
+        const double StanceHold = 0.3;        // a new stance must last this long, so a flicker does not switch the screens
+        const double StanceGap = 0.5;         // after this long without a frame, the stance is taken as found, with no change
+
+        string stance = "", nextStance = "";
+        double nextStanceAt, stanceSeenAt = -1.0, stanceChangedAt = -1.0;
         double strain, strainAt = -1.0;
         double jumpAt = -1.0;
         string lastQuantum = "";
@@ -38,6 +44,7 @@ namespace StarCitizenTelemetry
             WatchHit(frame, now);
             WatchJump(frame, now);
             WatchStrain(frame, now);
+            WatchStance(frame, now);
         }
 
         /// 0 to 1 over four seconds, once per explosion. 0 when there is none.
@@ -53,6 +60,29 @@ namespace StarCitizenTelemetry
 
         /// What the G-force does to the pilot's sight, an estimate: 0 to 1 darkens (blackout), 0 to -1 reddens (redout).
         public double GStrain { get { return strain; } }
+
+        /// seated, foot, eva (a spacewalk), or empty when the game does not say.
+        public string Stance { get { return stance; } }
+        /// 0 to 1 over 1.5 seconds when the stance changes. 0 the rest of the time.
+        public double StanceChange(double now) { return Progress(stanceChangedAt, StanceSeconds, now); }
+
+        /// Follows the player from the seat to the ground to open space. The first stance of a feed is not a change.
+        void WatchStance(Dictionary<string, object> flat, double now)
+        {
+            string sent = Frame.Text(flat, "actor.state.locomotion");
+            string found = sent.EndsWith("_SEATED", StringComparison.Ordinal) ? "seated"
+                : sent.EndsWith("_ON_FOOT", StringComparison.Ordinal) ? "foot"
+                : sent.EndsWith("_EVA", StringComparison.Ordinal) ? "eva" : "";
+            bool fresh = stanceSeenAt < 0 || now - stanceSeenAt > StanceGap;
+            stanceSeenAt = now;
+            if (found != nextStance) { nextStance = found; nextStanceAt = now; }
+            if (found == stance) return;
+            if (fresh) { stance = found; return; }
+            if (now - nextStanceAt < StanceHold) return;
+            // From or to an unknown stance (a menu, a loading screen), nobody stood up or sat down.
+            if (stance.Length > 0 && found.Length > 0) stanceChangedAt = now;
+            stance = found;
+        }
 
         /// Moves the strain towards what the present G asks for, slowly. No G in the frame (out of the ship) asks for none.
         void WatchStrain(Dictionary<string, object> flat, double now)

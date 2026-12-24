@@ -86,6 +86,26 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
+        public void Out_of_the_ship_walks_floats_and_comes_back_without_a_ship_in_between()
+        {
+            var effects = new Effects();
+            var seen = new List<string>();
+            double before = -1.0;
+            for (double u = 0.0; u < DemoStages.Length(11); u += 0.05)
+            {
+                var frame = Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(11, u, u, before).ToJson(1)));
+                effects.Update(frame, u);
+                if (seen.Count == 0 || seen[seen.Count - 1] != effects.Stance) seen.Add(effects.Stance);
+                Assert.Equal(u >= 16.0, frame.ContainsKey("vehicle.state.name"));
+                Assert.False(Frame.Flag(frame, "derived.has_shields") && u < 16.0);
+                Assert.Equal(0.0, effects.Explosion(u));   // a ship left behind did not explode
+                Assert.Equal(0.0, effects.Hit(u));
+                before = u;
+            }
+            Assert.Equal(new[] { "foot", "eva", "seated" }, seen);
+        }
+
+        [Fact]
         public void Ship_destruction_turns_the_hit_warning_on_like_the_bridge()
         {
             var f = DemoStages.At(9, 1.0, 0, 0.95);

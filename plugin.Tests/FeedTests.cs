@@ -141,6 +141,15 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
+        public void The_stance_is_unknown_once_the_feed_stops()
+        {
+            Send("{\"actor\":{\"state\":{\"locomotion\":\"ACTOR_LOCOMOTION_STATE_ON_FOOT\"}}}");
+            Assert.Equal("foot", feed.Stance);
+            now = 1.0;
+            Assert.Equal("", feed.Stance);
+        }
+
+        [Fact]
         public void Every_line_of_the_feed_stop_rule_still_names_a_property()
         {
             // A path renamed in the game's schema would otherwise keep its last value in silence.

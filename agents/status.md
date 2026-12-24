@@ -8,6 +8,7 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | Ambient lights: hit, missile, quantum | Works with the demo | Seen on a real strip by the author |
 | Ambient lights: explosion | Works on real lights | Author's confirmation with the demo, 2026-12-20 |
 | Ambient lights: G-force | Seen on real Hue lamps with the demo, and in SimHub's preview | Not checked with live game data. Its limits (5 to 8 G, -2 to -4 G) are guesses, and whether the game's G-force goes below zero is not known: both need a recorded flight |
+| `Stance` and `StanceChange` | Checked by tests with the demo's frames only | Not seen in SimHub yet. Whether the game really fills `actor.state.locomotion`, and how fast it changes, needs a recorded walk and spacewalk |
 | `Explosion` value | Works in SimHub: one death frame plays the whole HUD explosion once | Web view, 2026-12-20 |
 | Dashboard, HUD | Shipped. All five tabs, tab clicks, quantum jump, missile, hit, red shift and explosion seen in SimHub's own window, with the real demo and sample flights | Not checked: importing the package through SimHub's button, a phone, the jump flash in motion |
 | HUD hit and missile warnings | Work in SimHub with the installed plugin and the demo | 2026-12-20 |
