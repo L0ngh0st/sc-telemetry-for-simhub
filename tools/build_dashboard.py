@@ -780,7 +780,7 @@ def suit_screen():
         out.append(item("SVGItem", "Suit" + layer.title(), CX - 121, CY - 205, 242, 410, {**(bindings or {}), **js("Top", f"{CY - 205} + ({drift})")},
                         SVGFile=f"suit_{layer}.svg", SVGPath="", **more))
 
-    # A still icon beside each number, in the number's colour: the rings already move. Two outlines of the same weight.
+    # A still icon above each number, in the number's colour: the rings already move. Two outlines of the same weight.
     # TX, not T: the theme leaves it alone.
     line = f'fill="none" stroke="{TX}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"'
     o2 = f'<ellipse cx="14.5" cy="20" rx="11" ry="14.5" {line}/><path d="M31,30 Q31,25.5 35.7,25.5 Q40.4,25.5 40.4,29.6 Q40.4,32.5 31,40.5 H41" {line}/>'
@@ -788,17 +788,17 @@ def suit_screen():
 
     def vital(name, y, label, value, known, fine, icon):
         draw(f"icon_{name.lower()}.svg", icon, 44, 44)
-        return [item("SVGItem", name + "Icon", 46, y + 15, 54, 54, js("FillColor", state(value, known, fine)),
+        return [item("SVGItem", name + "Icon", 58, y - 58, 54, 54, js("FillColor", state(value, known, fine)),
                      SVGFile=f"icon_{name.lower()}.svg", SVGPath="", UseFillColor=True, FillMode=0, FillColor=fine),
-                text(name, 114, y, 250, 84, "--", 70, fine, 0, "Bold", {
+                text(name, 60, y, 250, 84, "--", 70, fine, 0, "Bold", {
                     **js("Text", f"{known} ? Math.round({value} * 100) + '%' : '--'"), **js("TextColor", state(value, known, fine))}),
-                text(name + "Label", 116, y + 80, 250, 22, label, 16, MUTED),
+                text(name + "Label", 62, y + 80, 250, 22, label, 16, MUTED),
                 # Low is a word too, so the colour is never the only sign.
-                text(name + "Low", 116, y + 104, 250, 26, "", 20, WARNING, 0, "Bold", {
+                text(name + "Low", 62, y + 104, 250, 26, "", 20, WARNING, 0, "Bold", {
                     **js("Text", f"!{known} || {value} >= 0.5 ? '' : {value} < 0.25 ? '▲ VERY LOW' : '▲ LOW'"),
                     **js("TextColor", f"{value} < 0.25 ? '{CRITICAL}' : '{WARNING}'")})]
     out += vital("Oxygen", 170, "OXYGEN  ·  OUTER RING", oxygen, has_oxygen, ACCENT, o2)
-    out += vital("Health", 370, "HEALTH  ·  INNER RING", health, has_health, TEXT, cross)
+    out += vital("Health", 400, "HEALTH  ·  INNER RING", health, has_health, TEXT, cross)
     # The heartbeat line: the shape of one beat, drawn again at each one. Flat without a heart rate.
     # The peak is cut at 1 and wider than a real one: a chart point every 30 ms would miss a sharp peak now and then.
     wave = " + ".join(f"{a} * Math.exp(-Math.pow((q - {c}) / {w}, 2))" for c, w, a in (
