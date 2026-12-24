@@ -6924,6 +6924,156 @@
      "Left": 0.0,
      "Top": 0.0,
      "Visible": true,
+     "Id": "f9e127b6-d7c9-584c-8554-9fb50a056398",
+     "Name": "AirLowEdges",
+     "Sid": 0,
+     "SVGFile": "edges_missile.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && !((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25)) ? 25 + 45 * wave : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "6ef00232-453e-560c-86ec-bdb2c56e715d",
+     "Name": "AirLowBanner",
+     "Sid": 0,
+     "SVGFile": "banner_missile.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "return (((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && !((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25))) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "d0f54069-10c5-5100-ba6d-f7de1312f2db",
+     "Name": "AirLastEdges",
+     "Sid": 0,
+     "SVGFile": "edges_hit.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25)) ? 25 + 45 * wave : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "6b3ba670-58cc-5cdb-b6ef-a07228c43527",
+     "Name": "AirLastBanner",
+     "Sid": 0,
+     "SVGFile": "banner_hit.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "return (((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25))) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "f6ac16a2-8bdc-57c2-8fc3-dc71657d616d",
+     "Name": "AirText",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 25.0,
+     "Text": "",
+     "TextColor": "#FF05080C",
+     "HorizontalAlignment": 1,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25) ? '▲  AIR VERY LOW' : '▲  LOW AIR';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5)) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
      "Id": "54df3e56-90b5-59cc-8989-01b7c1460f4d",
      "Name": "HitEdges",
      "Sid": 0,
@@ -12725,6 +12875,156 @@
      "Left": 0.0,
      "Top": 0.0,
      "Visible": true,
+     "Id": "8e31f835-7fbd-5742-baad-b5c1287fc104",
+     "Name": "AirLowEdges",
+     "Sid": 0,
+     "SVGFile": "edges_missile.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && !((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25)) ? 25 + 45 * wave : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "54448f79-f283-59f1-b339-7b2ee7db7534",
+     "Name": "AirLowBanner",
+     "Sid": 0,
+     "SVGFile": "banner_missile.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "return (((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && !((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25))) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "b8b0195f-e80f-52ca-b103-3dca7f0e2ab7",
+     "Name": "AirLastEdges",
+     "Sid": 0,
+     "SVGFile": "edges_hit.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25)) ? 25 + 45 * wave : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "7bec8c81-65a0-52cb-b3dc-b4e0ff697ff2",
+     "Name": "AirLastBanner",
+     "Sid": 0,
+     "SVGFile": "banner_hit.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "return (((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25))) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "4c216a6e-5638-57f3-a0f2-a3bfceaae1d1",
+     "Name": "AirText",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 25.0,
+     "Text": "",
+     "TextColor": "#FF05080C",
+     "HorizontalAlignment": 1,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25) ? '▲  AIR VERY LOW' : '▲  LOW AIR';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5)) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
      "Id": "bafa07fd-59e2-5cbd-86fd-aee5b77d33fa",
      "Name": "HitEdges",
      "Sid": 0,
@@ -16675,6 +16975,156 @@
       "Visible": {
        "Formula": {
         "Expression": "return (!((Number($prop('SCTelemetry.Connected')) || 0) > 0)) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "0f97a3de-38b2-533a-99b5-ac0331eb22c5",
+     "Name": "AirLowEdges",
+     "Sid": 0,
+     "SVGFile": "edges_missile.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && !((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25)) ? 25 + 45 * wave : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "4e257f18-a4de-5920-8088-bbbb3c89a94b",
+     "Name": "AirLowBanner",
+     "Sid": 0,
+     "SVGFile": "banner_missile.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "return (((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && !((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25))) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "ab307ec7-e7d0-5351-bd56-5b341cb48b4b",
+     "Name": "AirLastEdges",
+     "Sid": 0,
+     "SVGFile": "edges_hit.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25)) ? 25 + 45 * wave : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "214c29fb-9413-5e12-bc01-c7ea3d8ec102",
+     "Name": "AirLastBanner",
+     "Sid": 0,
+     "SVGFile": "banner_hit.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "return (((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25))) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "7194d8ab-265a-5d36-b664-f7b8a3f00bb3",
+     "Name": "AirText",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 25.0,
+     "Text": "",
+     "TextColor": "#FF05080C",
+     "HorizontalAlignment": 1,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25) ? '▲  AIR VERY LOW' : '▲  LOW AIR';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5)) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -23452,6 +23902,156 @@
      "Left": 0.0,
      "Top": 0.0,
      "Visible": true,
+     "Id": "20a24b9b-327a-5b71-b7d4-59a9af07df08",
+     "Name": "AirLowEdges",
+     "Sid": 0,
+     "SVGFile": "edges_missile.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && !((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25)) ? 25 + 45 * wave : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "b21c812b-ce18-5deb-8646-b2033712e95c",
+     "Name": "AirLowBanner",
+     "Sid": 0,
+     "SVGFile": "banner_missile.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "return (((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && !((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25))) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "170460d8-7784-5811-bc53-63147aa02b9e",
+     "Name": "AirLastEdges",
+     "Sid": 0,
+     "SVGFile": "edges_hit.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25)) ? 25 + 45 * wave : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "214836c7-4648-5fe4-9619-2f3b8e2afee5",
+     "Name": "AirLastBanner",
+     "Sid": 0,
+     "SVGFile": "banner_hit.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "return (((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25))) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "4ca00260-d53b-5c66-874f-bdf947c63926",
+     "Name": "AirText",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 25.0,
+     "Text": "",
+     "TextColor": "#FF05080C",
+     "HorizontalAlignment": 1,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25) ? '▲  AIR VERY LOW' : '▲  LOW AIR';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5)) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
      "Id": "0f97582c-718f-58ca-9b6d-e1aa00e0a32c",
      "Name": "HitEdges",
      "Sid": 0,
@@ -28487,6 +29087,156 @@
       "Visible": {
        "Formula": {
         "Expression": "return (!((Number($prop('SCTelemetry.Connected')) || 0) > 0)) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "30b14732-2d42-5142-9b06-dd434bdf5bfa",
+     "Name": "AirLowEdges",
+     "Sid": 0,
+     "SVGFile": "edges_missile.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && !((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25)) ? 25 + 45 * wave : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "a299d0f6-2367-5dd3-a916-8f73db2a97ff",
+     "Name": "AirLowBanner",
+     "Sid": 0,
+     "SVGFile": "banner_missile.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "return (((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && !((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25))) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "5c284420-8c20-5604-b873-90b3cfecea69",
+     "Name": "AirLastEdges",
+     "Sid": 0,
+     "SVGFile": "edges_hit.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25)) ? 25 + 45 * wave : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "8030e1c9-2376-52f2-8564-2f7279185b71",
+     "Name": "AirLastBanner",
+     "Sid": 0,
+     "SVGFile": "banner_hit.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "return (((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5) && ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25))) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 94.0,
+     "Visible": true,
+     "Id": "82e8c5a8-7768-5fca-8d44-3a2aed215d20",
+     "Name": "AirText",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 25.0,
+     "Text": "",
+     "TextColor": "#FF05080C",
+     "HorizontalAlignment": 1,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return ((Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.25) ? '▲  AIR VERY LOW' : '▲  LOW AIR';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5)) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },

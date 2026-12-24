@@ -53,6 +53,15 @@
       },
       "LedCount": 8,
       "ContainerType": "ScriptedContent"
+    },
+    {
+      "ContentFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "// SC Telemetry - low air (one effect, its own switch)\r\n// Output contract: return an array of colours, one per LED. '#00000000' is fully transparent.\r\n// Out of the ship, in air you cannot breathe, with little oxygen left. The game sends no such warning: the limits are ours.\r\n\r\n// Converts a brightness from 0 to 1 into the two hex digits of the alpha channel.\r\nfunction alphaHex(a) {\r\n  // Keep the value inside the range 0 to 1.\r\n  a = Math.max(0, Math.min(1, a));\r\n  // Scale to 0-255, write as hex, and pad to two digits.\r\n  return ('0' + Math.round(a * 255).toString(16)).slice(-2).toUpperCase();\r\n}\r\n\r\n// An explosion has its own effect: step aside while it plays.\r\nif ($prop('SCTelemetry.Explosion') > 0) return ['#00000000'];\r\n\r\n// Where you are. Empty without data, and with an older plugin: no alarm then.\r\nvar stance = $prop('SCTelemetry.Stance');\r\n// In the seat, the ship gives you air.\r\nif (stance != 'foot' && stance != 'eva') return ['#00000000'];\r\n// Air you can breathe: no alarm, even with an empty tank.\r\nif ($prop('SCTelemetry.actor.environment.breathable_atmosphere') > 0) return ['#00000000'];\r\n\r\n// The size of your oxygen supply. 0 means the game does not send it.\r\nvar full = Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0;\r\n// Unknown oxygen is not low oxygen.\r\nif (full <= 0) return ['#00000000'];\r\n// What is left of it, from 0 to 1.\r\nvar left = (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / full;\r\n// Half or more left: transparent.\r\nif (left >= 0.5) return ['#00000000'];\r\n\r\n// Sine wave from 0 to 1, with a 1-second period.\r\nvar alarm = 0.5 + 0.5 * Math.sin(2 * Math.PI * Date.now() / 1000);\r\n// Amber under half, red under a quarter. A 15% floor so the colour never disappears completely.\r\nreturn ['#' + alphaHex(0.15 + 0.85 * alarm) + (left < 0.25 ? 'E5484D' : 'E3A23B')];"
+      },
+      "LedCount": 8,
+      "ContainerType": "ScriptedContent"
     }
   ],
   "TestLedsGameData": {

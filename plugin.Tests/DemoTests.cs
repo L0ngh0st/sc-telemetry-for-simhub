@@ -61,6 +61,19 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
+        public void The_low_air_alarm_plays_on_the_spacewalk_only_amber_then_red()
+        {
+            int last = DemoStages.StageCount - 1;
+            Assert.False(DemoStages.At(last, 7.9, 0, 7.8).LowAir);     // on foot, in good air
+            Assert.False(DemoStages.At(last, 10.0, 0, 9.9).LowAir);    // no air outside, plenty in the suit
+            var low = DemoStages.At(last, 14.0, 0, 13.9);
+            Assert.True(low.LowAir && low.Oxygen >= 25);
+            var veryLow = DemoStages.At(last, 15.8, 0, 15.7);
+            Assert.True(veryLow.LowAir && veryLow.Oxygen < 25);
+            Assert.False(DemoStages.At(last, 16.1, 0, 16.0).LowAir);   // back in the seat, still short of oxygen
+        }
+
+        [Fact]
         public void A_hit_is_sent_on_one_frame_only()
         {
             Assert.True(DemoStages.At(5, 0.0, 0, -1.0).Hit);      // the first frame of the stage

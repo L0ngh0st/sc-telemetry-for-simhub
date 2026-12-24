@@ -20,6 +20,9 @@ import that profile again from the new zip.
   visor: an outer ring for oxygen, an inner ring for health, a live heartbeat line that turns amber when your heart races, and the air, pressure, gravity and
   temperature around you. The suit drifts on a spacewalk and turns amber, then red, as your health falls. Back in the seat, the
   ship returns. Not yet checked with live game data. **Import the dashboard again to get it, with this version of the plugin.**
+- **A low air alarm, on the lights and the HUD.** Out of the ship, where you cannot breathe, a slow amber wave starts under half
+  your oxygen and turns red under a quarter, with **LOW AIR** on every HUD tab. The light has its own switch. The limits are ours,
+  not yet checked with live game data. **Import the lights profile and the dashboard again to get it.**
 - **`SCTelemetry.Heartbeat`** runs from 0 to 1 through each beat of your heart, for your own effects.
 - **An Out of the ship stage in the demo**, the last of twelve: a walk, a spacewalk, then back in the seat.
 - **A High G stage in the demo**, the fifth, to see that light without the game.

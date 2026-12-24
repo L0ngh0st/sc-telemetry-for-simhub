@@ -106,7 +106,8 @@ A ship HUD for a second screen, a tablet or a phone.
 ![Systems, Quantum, Flight and Combat tabs](images/hud-tabs.jpg)
 
 **Out of the ship.** Leave the seat and a spaceman takes the ship's place on the Main tab: the outer ring is your oxygen, the
-inner ring your health, with your heartbeat on the right. Try it with stage **12. Out of the ship**. It is not yet checked with the live game.
+inner ring your health, with your heartbeat on the right. Try it with stage **12. Out of the ship**. When the oxygen runs low where you
+cannot breathe, a banner says **LOW AIR**. It is not yet checked with the live game.
 
 **Quantum jump.** The ring fills while the drive aligns. One white flash marks the start of the jump, then the centre
 counts down to arrival.
@@ -132,7 +133,7 @@ know shows its maker's best known ship. Without a ship name, as in the demo, it 
 
 ## 4. Ambient lights
 
-The profile adds five effects on top of your ambient light. Between effects it is transparent, so
+The profile adds six effects on top of your ambient light. Between effects it is transparent, so
 your normal light shows.
 
 | Row in the editor | Effect | What you see |
@@ -142,12 +143,15 @@ your normal light shows.
 | 3 | Quantum | Teal fades in while aligning, a slow teal wave while travelling, teal fades out while cooling down |
 | 4 | Explosion | One white flash, a fireball that burns down to red, then dark, when you die or the hull reaches zero |
 | 5 | G-force | The light darkens in a hard pull, and a deep red comes up in a hard push. Always a slow fade |
+| 6 | Low air | A slow amber wave when you are out of the ship, cannot breathe the air, and have under half your oxygen. Red under a quarter |
 
 The G-force effect is an **estimate**. The game sends the G-force, not whether your pilot is blacking out, so the light starts to
 darken above 5 G and to redden below -2 G. Those limits are not yet checked against a real flight. A hit, a missile
 warning or an explosion always shows over it.
 
-Coming from version 0.3.1 or older? Import the profile again to get this effect.
+The low air limits are ours too: the game sends the oxygen level, not a warning. Not yet checked with the live game.
+
+Coming from version 0.3.1 or older? Import the profile again to get effects 5 and 6.
 
 **Import the profile** — context: SimHub main window, **Ambient lights**, tab **Bluetooth/Hue/Govee lights**.
 
@@ -165,7 +169,7 @@ Coming from version 0.3.1 or older? Import the profile again to get this effect.
 2. Click the arrow on the left of an effect to open it. SimHub titles them all *Scripted content*; the first line of the script is the real name.
 3. Use the green switch on the right.
 
-From top to bottom: hit, missile, quantum, explosion, G-force.
+From top to bottom: hit, missile, quantum, explosion, G-force, low air.
 
 ![The effects and their switches](images/lights-editor.jpg)
 
@@ -178,6 +182,7 @@ From top to bottom: hit, missile, quantum, explosion, G-force.
    - **5. High G**: the light darkens, comes back, then turns deep red.
    - **6. Hit taken**: red for 4 seconds of every 5.
    - **10. Ship destruction** or **11. Death**: the explosion.
+   - **12. Out of the ship**: the amber wave, then red, near the end of the spacewalk.
 3. Click **Stop demo**.
 
 The scripts are in `profiles/ambient-lights/src`, one commented file per effect.

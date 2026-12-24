@@ -48,8 +48,10 @@ namespace StarCitizenTelemetry
         /// The game sends the ship only while the player controls one.
         public bool Aboard { get { return Locomotion == "SEATED"; } }
         public double Oxygen = 100, HeartRate = 72, Gravity = 1.0, Pressure = 1.0, Outside = 20;
+        /// Out of the ship, no air to breathe, and under half the oxygen: the rule of the lights and the HUD (6-low-air.js).
+        public bool LowAir { get { return !Aboard && Pressure <= 0.5 && Oxygen < 50; } }
         /// This frame alone turns the ready-made lights on. The explosion and the G-force fade last longer: the page adds them.
-        public bool LightsOn { get { return HitActive || Missile || TooMuchG || QState == "ALIGNING" || QState == "TRAVELING" || QState == "COOLDOWN"; } }
+        public bool LightsOn { get { return HitActive || Missile || TooMuchG || LowAir || QState == "ALIGNING" || QState == "TRAVELING" || QState == "COOLDOWN"; } }
         /// Enough G, either way, to dim or redden the pilot's sight.
         public bool TooMuchG { get { return GForce > Effects.DarkFrom || GForce < Effects.RedFrom; } }
         public bool HullLow { get { return Hull < DemoStages.HullLow; } }
@@ -371,9 +373,10 @@ namespace StarCitizenTelemetry
             {
                 // Out of the seat, out of the airlock, and back: what the game sends about the player, with no ship in it.
                 Name = "Out of the ship",
-                Hud = "a spaceman takes the ship's place, with rings for oxygen and health, and your heartbeat.",
+                Hud = "a spaceman takes the ship's place, with rings for oxygen and health, and your heartbeat. Then a low air warning.",
+                Lights = "a slow amber wave when the oxygen runs low on the spacewalk, then red.",
                 ShakersOn = u => false,
-                Expected = "On foot 0 to 8 s: heart rate 75 to 110. Spacewalk 8 to 16 s: no gravity, no air, -120 degrees outside, oxygen 100 to 30, heart rate to 140. Then back in the seat",
+                Expected = "On foot 0 to 8 s: heart rate 75 to 110. Spacewalk 8 to 16 s: no gravity, no air, -120 degrees outside, oxygen 100 to 10, heart rate to 140. Then back in the seat",
                 Seconds = FootSeconds + EvaSeconds + BackSeconds,
                 Fill = (f, before) =>
                 {
@@ -387,14 +390,14 @@ namespace StarCitizenTelemetry
                         double k = (f.U - FootSeconds) / EvaSeconds;
                         f.Locomotion = "EVA"; f.Phase = "Spacewalk";
                         f.Gravity = 0; f.Pressure = 0; f.Outside = -120;
-                        f.Oxygen = Between(100, 30, k);
+                        f.Oxygen = Between(100, 10, k);
                         f.HeartRate = Between(110, 140, k);
                     }
                     else
                     {
                         double k = (f.U - FootSeconds - EvaSeconds) / BackSeconds;
                         f.Phase = "Back in the seat";
-                        f.Oxygen = Between(30, 100, k);
+                        f.Oxygen = Between(10, 100, k);
                         f.HeartRate = Between(140, 80, k);
                     }
                 }

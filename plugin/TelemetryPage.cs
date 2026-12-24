@@ -91,11 +91,11 @@ namespace StarCitizenTelemetry
             page.Children.Add(Heading("Ready-made profiles"));
             var profileRows = new StackPanel();
             AddFeatureRow(profileRows, "Ambient lights: SC Telemetry - ambient warnings",
-                "Five effects for your lights, each with its own on/off switch. Hit: solid red while the hit warning is on. " +
+                "Six effects for your lights, each with its own on/off switch. Hit: solid red while the hit warning is on. " +
                 "Missile: amber wave, one cycle per second. Quantum: teal fades in while the drive aligns, a slow teal wave while " +
                 "it travels, teal fades out as it cools down. Explosion: one white flash, then a fireball that dies to dark, when you die " +
                 "or the hull reaches zero. G-force: the lights darken in a hard pull and turn deep red in a hard push, an estimate, " +
-                "since the game does not send blackout or redout. Your lights keep their ambient colour the rest of the time.");
+                "since the game does not send blackout or redout. Low air: a slow amber wave, then red, when your oxygen runs low out of the ship. Your lights keep their ambient colour the rest of the time.");
             profileRows.Children.Add(TutorialLink("How to import it: Tutorial, 4. Ambient lights", "4-ambient-lights"));
             AddFeatureRow(profileRows, "ShakeIt Bass Shakers: SC Telemetry - default (all effects off)",
                 "Fourteen effects in three groups: Movements, Fights feedback, Ship alerts. Every effect starts off and at low gain. " +
