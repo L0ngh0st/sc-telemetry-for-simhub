@@ -1,6 +1,9 @@
 // Starts SC-Telemetry-Bridge.exe with SimHub, in its tray, and stops it when SimHub closes.
 // The bridge is a separate program (bridge/bridge_app.py): this file only finds it, starts it and stops it.
 // A bridge the player started by hand is left alone: it is not ours to stop.
+// It starts with none of SimHub's handles (ChildProcess.cs), so a bridge that outlives SimHub holds none of its ports.
+// SimHub notes which bridge it started (BridgeMark). After a crash, the next SimHub knows that bridge by the note, takes it
+// over, and stops it when it closes.
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -17,6 +20,16 @@ namespace StarCitizenTelemetry
         public string Path = "";
     }
 
+    /// The last bridge SimHub started, saved at once so that it survives a crash of SimHub.
+    /// Never cleared: once that bridge has ended, no program matches its number and start time.
+    public class BridgeMark
+    {
+        /// Its number in Windows.
+        public int Id;
+        /// When it started (ChildProcess.StartedAt).
+        public long StartedAt;
+    }
+
     sealed class BridgeLauncher
     {
         public const string ExeName = "SC-Telemetry-Bridge.exe";
@@ -25,11 +38,16 @@ namespace StarCitizenTelemetry
         const string QuitSignal = @"Local\SCTelemetryForSimHubBridge.Quit";
 
         readonly BridgeSettings settings;
-        Process started;
+        readonly BridgeMark mark;
+        readonly Action<BridgeMark> saveMark;
+        ChildProcess started;
 
-        public BridgeLauncher(BridgeSettings settings)
+        /// mark: the bridge noted by the last SimHub. saveMark: saves the note, called when a bridge is started.
+        public BridgeLauncher(BridgeSettings settings, BridgeMark mark, Action<BridgeMark> saveMark)
         {
             this.settings = settings;
+            this.mark = mark;
+            this.saveMark = saveMark;
         }
 
         /// The bridge program to use: the chosen path, or the one next to SimHub. Null when there is none.
@@ -50,8 +68,11 @@ namespace StarCitizenTelemetry
 
         bool StartedByUs()
         {
-            try { return started != null && !started.HasExited; }
-            catch (InvalidOperationException) { return false; }
+            // Read once: the page asks 4 times a second while SimHub may be closing it.
+            ChildProcess bridge = started;
+            try { return bridge != null && !bridge.HasExited; }
+            // Already let go of by StopIfOurs.
+            catch (ObjectDisposedException) { return false; }
         }
 
         /// One line for the plugin's page.
@@ -66,7 +87,27 @@ namespace StarCitizenTelemetry
         /// Called when SimHub starts the plugin.
         public void StartIfWanted()
         {
+            if (TakeOver()) return;
             if (settings.StartWithSimHub) Start(true);
+        }
+
+        /// Takes over the bridge that a crashed SimHub left running, so it stops with this one. True when there was one.
+        /// A bridge the player started by hand never matches the note.
+        bool TakeOver()
+        {
+            started = ChildProcess.Open(mark.Id, mark.StartedAt);
+            if (started == null) return false;
+            SimHub.Logging.Current.Info("SC Telemetry: took over the bridge that the last SimHub left running");
+            return true;
+        }
+
+        /// Notes the bridge just started. Failing to save only means that no later SimHub can take it over.
+        void Note(ChildProcess bridge)
+        {
+            mark.Id = bridge.Id;
+            mark.StartedAt = bridge.StartedAt;
+            try { saveMark(mark); }
+            catch (Exception e) { SimHub.Logging.Current.Warn("SC Telemetry: could not note the bridge: " + e.Message); }
         }
 
         /// Starts the bridge, in its tray when quiet is true. When it already runs, opens its window instead
@@ -79,15 +120,15 @@ namespace StarCitizenTelemetry
             if (quiet && wasRunning) return "The bridge already runs.";
             try
             {
-                var info = new ProcessStartInfo(exe, quiet ? "--tray" : "")
-                {
-                    UseShellExecute = false,
-                    WorkingDirectory = System.IO.Path.GetDirectoryName(exe)
-                };
-                Process p = Process.Start(info);
+                // Not Process.Start: it would hand the bridge SimHub's UDP ports (ChildProcess.cs says why).
+                ChildProcess p = ChildProcess.Start(exe, quiet ? "--tray" : "", System.IO.Path.GetDirectoryName(exe));
                 // A copy started while one runs only opens that one's window, then exits: not ours to track.
                 if (wasRunning) p.Dispose();
-                else started = p;
+                else
+                {
+                    started = p;
+                    Note(p);
+                }
                 SimHub.Logging.Current.Info("SC Telemetry: started the bridge, " + exe);
                 return null;
             }

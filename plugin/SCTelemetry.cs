@@ -96,7 +96,8 @@ namespace StarCitizenTelemetry
             receiver = new Receiver(FeedPort, feed.Accept);
             GameDefinition.Install();
             gameFeed = new GameFeed(feed);
-            bridge = new BridgeLauncher(bridgeSettings);
+            BridgeMark mark = this.ReadCommonSettings("BridgeMark", () => new BridgeMark()) ?? new BridgeMark();
+            bridge = new BridgeLauncher(bridgeSettings, mark, m => this.SaveCommonSettings("BridgeMark", m));
             bridge.StartIfWanted();
             Feed f = feed;
 
