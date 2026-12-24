@@ -9,6 +9,7 @@ import queue
 import threading
 import time
 
+import i18n
 import passphrase_store
 import sc_official_bridge as bridge
 
@@ -46,34 +47,37 @@ class Status:
             self.frame_times = [t for t in self.frame_times if now - t <= 1.0]
 
     def lines(self, now):
-        """[(label, text, colour)] for passphrase, game, telemetry and SimHub."""
+        """[(label, text, colour)] for passphrase, game, telemetry and SimHub, in the chosen language."""
         p = {
-            "none": ("Not set: paste it below", AMBER),
-            "saved": ("Saved, waiting for the game", MUTED),
-            "given": ("Set for this run", MUTED),
-            "accepted": ("Accepted by the game", TEAL),
-            "refused": ("Refused by the game: paste the current one", RED),
+            "none": (i18n.t("status.passphrase.none"), AMBER),
+            "saved": (i18n.t("status.passphrase.saved"), MUTED),
+            "given": (i18n.t("status.passphrase.given"), MUTED),
+            "accepted": (i18n.t("status.passphrase.accepted"), TEAL),
+            "refused": (i18n.t("status.passphrase.refused"), RED),
         }[self.passphrase]
         g = {
-            "stopped": ("Stopped", DIM),
-            "waiting": ("Waiting for the game", AMBER),
-            "connected": ("Connected", TEAL),
+            "stopped": (i18n.t("status.game.stopped"), DIM),
+            "waiting": (i18n.t("status.game.waiting"), AMBER),
+            "connected": (i18n.t("status.game.connected"), TEAL),
         }[self.game]
         fresh = self.last_frame is not None and now - self.last_frame <= NO_DATA_AFTER
         if self.game != "connected":
-            t = ("No data", DIM)
+            t = (i18n.t("status.telemetry.nodata"), DIM)
         elif not fresh:
-            t = ("No data: in a menu or loading?", AMBER)
+            t = (i18n.t("status.telemetry.stale"), AMBER)
         else:
             rate = len([x for x in self.frame_times if now - x <= 1.0])
-            t = ("%d per second%s" % (rate, " · " + self.ship if self.ship else ""), TEAL)
+            # One complete sentence per case: a translator never has to guess where the ship name goes.
+            text = i18n.t("status.telemetry.rate_with_ship", rate, self.ship) if self.ship else i18n.t("status.telemetry.rate", rate)
+            t = (text, TEAL)
         if self.game != "connected" or self.simhub is None:
-            s = ("Port %d" % self.udp_port, DIM)
+            s = (i18n.t("status.simhub.port", self.udp_port), DIM)
         elif self.simhub:
-            s = ("Sending to port %d" % self.udp_port, TEAL)
+            s = (i18n.t("status.simhub.sending", self.udp_port), TEAL)
         else:
-            s = ("Not listening: is SimHub running?", AMBER)
-        return [("Passphrase",) + p, ("Game",) + g, ("Telemetry",) + t, ("SimHub",) + s]
+            s = (i18n.t("status.simhub.not_listening"), AMBER)
+        return [(i18n.t("status.passphrase.label"),) + p, (i18n.t("status.game.label"),) + g,
+                (i18n.t("status.telemetry.label"),) + t, (i18n.t("status.simhub.label"),) + s]
 
 
 class BridgeSession:
@@ -123,18 +127,18 @@ class BridgeSession:
         cannot be one; the running bridge and the saved passphrase are then left alone."""
         passphrase = text.strip()
         if not passphrase:
-            return "Paste the passphrase first."
+            return i18n.t("status.session.paste_first")
         if not bridge.usable(passphrase):
-            return "This has an accent or a line break. Copy the passphrase from the game again."
+            return i18n.t("status.session.accent")
         self.stop()
         try:
             self.store.write(passphrase)
             saved = True
-            self.events.put(("log", "bridge: passphrase saved in Windows Credential Manager."))
+            self.events.put(("log", i18n.t("status.session.log.saved")))
         except OSError:
             # An older passphrase may still be saved: a refusal of this one must not delete it.
             saved = False
-            self.events.put(("log", "bridge: could not save the passphrase; it is used for this run only."))
+            self.events.put(("log", i18n.t("status.session.log.not_saved")))
         self.status.passphrase = "saved" if saved else "given"
         self._start(passphrase, saved=saved)
         return None
@@ -164,13 +168,13 @@ class BridgeSession:
             return None
         self.status.passphrase = "refused"
         if not self.passphrase_saved:
-            return "The game refused the passphrase. Copy the current one from the game."
+            return i18n.t("status.session.refused")
         # Most likely Regenerate was clicked in the game: the saved one is useless now.
         try:
             self.store.delete()
         except OSError:
             pass
-        return "The game refused the saved passphrase. Copy the current one from the game."
+        return i18n.t("status.session.refused_saved")
 
     def _start(self, passphrase, saved=True):
         self.passphrase_saved = saved
@@ -187,7 +191,7 @@ class BridgeSession:
                                    control=control)
             except Exception as problem:
                 # Only the kind of error: its message could carry the passphrase.
-                self.events.put(("log", "bridge: stopped by an unexpected error (%s)." % type(problem).__name__))
+                self.events.put(("log", i18n.t("status.session.log.unexpected", type(problem).__name__)))
             finally:
                 # Always said, so the window never shows a bridge that is no longer running.
                 self.events.put(("ended", (control, code)))

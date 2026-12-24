@@ -14,14 +14,16 @@ $work = "$root/dist/bridge-build"
 # --onefile:   one .exe that carries Python, grpc, protobuf and the tray icon library inside it.
 # --windowed:  the bridge has its own window (bridge_app.py), so no console window.
 # --add-data:  the icon, for the window and the tray.
+# --add-data:  the language files (locales/*.ini) the window and its log read through bridge/i18n.py.
 # --paths:    where the code generated from the game's schema lives.
 # --icon:     the plugin's logo (tools/make_icon.ps1 draws it), on the file and on the bridge's window.
 & $Python -m PyInstaller "$root/bridge/bridge_app.py" `
     --name SC-Telemetry-Bridge `
     --onefile --windowed --noconfirm --clean `
     --paths "$root/bridge" --paths "$root/bridge/gen" `
-    --hidden-import passphrase_store --hidden-import sc_official_bridge --hidden-import bridge_session --hidden-import pystray._win32 `
+    --hidden-import passphrase_store --hidden-import sc_official_bridge --hidden-import bridge_session --hidden-import i18n --hidden-import pystray._win32 `
     --add-data "$root/bridge/SC-Telemetry-Bridge.ico;." `
+    --add-data "$root/locales;locales" `
     --icon "$root/bridge/SC-Telemetry-Bridge.ico" `
     --distpath $out --workpath $work --specpath $work
 if ($LASTEXITCODE -ne 0) { throw 'Bridge build failed.' }

@@ -5,6 +5,23 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
+## Unreleased
+
+### Added
+
+- **Russian interface and a language selector.** The plugin page (all five tabs, new texts of 0.3.1 included, demo
+  stages and hints, tables), the Tutorial tab (a translated guide), and the bridge window, tray menu, status lines and
+  log can now speak Russian. Pick **Русский** or **Auto (Windows)** in the plugin page header or the bridge window
+  header; English stays the default and the fallback for every missing text. The bridge also reads `SC_BRIDGE_LANG`.
+  All texts live in editable `locales/*.ini` files, in the spirit of Star Citizen's `global.ini`:
+  see `docs/LOCALIZATION.md`. Not translated yet: the labels inside the generated HUD / ShakeIt / lights
+  profile files and the screenshots (they still show the English UI).
+
+### Tests
+
+- **`python tools/check_localization.py`** checks the catalogs against English and against the code
+  (same keys, same placeholders, no empty values, every used key defined) and is part of the PR checks.
+
 ## 0.3.1 (2026-12-24, pre-release)
 
 **To update from 0.3.0:** exit SimHub from the tray, then replace `SCTelemetryUnofficial.dll`. The bridge works as before,

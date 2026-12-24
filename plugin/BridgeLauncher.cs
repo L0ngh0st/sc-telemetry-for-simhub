@@ -75,13 +75,13 @@ namespace StarCitizenTelemetry
             catch (ObjectDisposedException) { return false; }
         }
 
-        /// One line for the plugin's page.
+        /// One line for the plugin's page, in the chosen language. The SimHub log keeps its English lines.
         public string Status()
         {
-            if (StartedByUs()) return "Running, started by SimHub";
-            if (Running()) return "Running, started outside SimHub";
-            if (Find() == null) return "Not found: put " + ExeName + " next to SimHub, or choose where it is";
-            return settings.StartWithSimHub ? "Not running" : "Not running (starting with SimHub is off)";
+            if (StartedByUs()) return Loc.T("launcher.status.running_by_simhub");
+            if (Running()) return Loc.T("launcher.status.running_outside");
+            if (Find() == null) return Loc.T("launcher.status.not_found", ExeName);
+            return settings.StartWithSimHub ? Loc.T("launcher.status.not_running") : Loc.T("launcher.status.not_running_auto_off");
         }
 
         /// Called when SimHub starts the plugin.
@@ -115,9 +115,9 @@ namespace StarCitizenTelemetry
         public string Start(bool quiet)
         {
             string exe = Find();
-            if (exe == null) return "The bridge was not found.";
+            if (exe == null) return Loc.T("launcher.start.not_found");
             bool wasRunning = Running();
-            if (quiet && wasRunning) return "The bridge already runs.";
+            if (quiet && wasRunning) return Loc.T("launcher.start.already_running");
             try
             {
                 // Not Process.Start: it would hand the bridge SimHub's UDP ports (ChildProcess.cs says why).
@@ -135,7 +135,7 @@ namespace StarCitizenTelemetry
             catch (Exception e)
             {
                 SimHub.Logging.Current.Warn("SC Telemetry: could not start the bridge: " + e.Message);
-                return "Could not start the bridge: " + e.Message;
+                return Loc.T("launcher.start.failed", e.Message);
             }
         }
 

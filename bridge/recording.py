@@ -12,6 +12,8 @@ import os
 import threading
 import time
 
+import i18n
+
 # Left out of every recording, because testers attach it to public issues: the player's in-game name, the server
 # they played on, their money, crime stat, location, quantum destination, tracked contract, and the game's clock (each line has its own
 # time in "t"). A replay therefore shows no contract and no destination on the HUD.
@@ -85,7 +87,7 @@ class Recorder:
                 self.file.write(json.dumps(line, separators=(",", ":")) + "\n")
             except OSError as problem:
                 # The bridge must keep sending to SimHub: give up the recording, not the frame.
-                self.error = "Recording stopped: could not write %s (%s)." % (self.path, problem.strerror or problem)
+                self.error = i18n.t("log.recording.write_failed", self.path, problem.strerror or problem)
                 self._close()
                 return
             self.frames += 1
@@ -102,8 +104,7 @@ class Recorder:
         try:
             file.close()
         except OSError as problem:
-            self.error = self.error or "Recording may be incomplete: could not close %s (%s)." % (
-                self.path, problem.strerror or problem)
+            self.error = self.error or i18n.t("log.recording.close_failed", self.path, problem.strerror or problem)
 
     def elapsed(self):
         return self.clock() - self.started if self.file is not None else 0.0

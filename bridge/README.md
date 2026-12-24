@@ -23,6 +23,7 @@ Only one bridge runs at a time: a second start opens the window of the one runni
 | `sc_official_bridge.py` | Connects to the game, derives hull and shield values, sends frames: `run()`, started by the window |
 | `passphrase_store.py` | Keeps the passphrase in Windows Credential Manager |
 | `recording.py` | Saves a flight to a file, without the player's name or server |
+| `i18n.py` | Reads the shared `locales/*.ini` language files; the window calls it for every text and log line |
 | `test_bridge.py` | Tests against a stand-in game: `python bridge/test_bridge.py` |
 | `proto/`, `gen/` | The game's telemetry schema, and the code generated from it |
 
@@ -36,5 +37,12 @@ Only one bridge runs at a time: a second start opens the window of the one runni
 | `SC_HULL_LOW` | 0.40 | Hull ratio below which `derived.hull_low` is 1 |
 | `SC_RECORDINGS_DIR` | Documents\SC Telemetry recordings | Where recordings go |
 | `SC_BRIDGE_NAME` | none | Gives a test copy its own name, so it never meets the player's bridge |
+| `SC_BRIDGE_LANG` | the saved choice, else `en` | Window language for this run: `en`, `ru` or `auto` (Windows' UI language) |
+| `SC_BRIDGE_LOCALES_DIR` | the repo / bundle `locales` folder | Another folder of `.ini` catalogs (tests, translators) |
 
 Building the `.exe`: `pwsh tools/build_bridge.ps1 -Python <python.exe>`. How it fits: [`agents/architecture.md`](../agents/architecture.md).
+
+The window's language selector (top right: English, Русский, Auto) saves `"language"` in
+`%APPDATA%\SC Telemetry for SimHub\bridge-settings.json` next to `"close"`. The texts are the repo-root
+`locales/*.ini` files, the same ones the plugin embeds; `tools/build_bridge.ps1` packs them into the
+`.exe`. See [`docs/LOCALIZATION.md`](../docs/LOCALIZATION.md).

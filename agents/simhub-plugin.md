@@ -19,6 +19,7 @@
 | `TelemetryPage.cs` | The page in SimHub: one builder per tab, in the order players see them (`StartTab`, `DemoTab`, `LiveTab`, `BuildYourOwnTab`), then the refresh |
 | `Demo.cs` | The demo: the scenario (`DemoStages`, one record per stage), one frame and its JSON (`DemoFrame`), the 20 Hz clock and stage (`DemoSender`). No SimHub: tested in `plugin.Tests` |
 | `Fields.g.cs` | Generated property list |
+| `Localization.cs` | `Loc`: reads the embedded `locales/*.ini` catalogs, parser, English fallback, the saved language (`LanguageSettings`). No SimHub, no WPF: tested in `plugin.Tests` |
 
 ## Build
 
@@ -41,8 +42,10 @@
 
 ## The demo
 
-Ten stages of 5 s, 20 s for the quantum jump, sent at 20 Hz. Each stage is one record in `DemoStages.Stages`: its name, what to watch,
-the values sent, its length and the frames it makes, warning panel and shield faces included. In code, adding or changing a stage touches that record only; then update the table below and the stage names in `docs/TUTORIAL.md`.
+Ten stages of 5 s, 20 s for the quantum jump, sent at 20 Hz. Each stage is one record in `DemoStages.Stages`: its catalog key, its length
+and the frames it makes, warning panel and shield faces included. The name, what to watch and the values sent are the
+`demo.stage.<N>.name`, `.hint` and `.expected` keys of `locales/*.ini` (`Key` says which N). In code, adding or changing a stage touches
+that record and those keys in English and every other catalog; then update the table below and `docs/TUTORIAL.md`.
 
 | Stage | Drives |
 |---|---|

@@ -17,7 +17,7 @@ foreach ($file in 'README.md', '.github/ISSUE_TEMPLATE/tester-report.yml') {
 
 # The zip copies docs, profiles and bridge whole: stop if they hold a file git does not track (a .env, a test
 # recording), so nothing private is published by mistake. Python's caches are removed from the zip below.
-$stray = git -C $root status --porcelain --ignored -- docs profiles bridge | Where-Object { $_ -notmatch '__pycache__' }
+$stray = git -C $root status --porcelain --ignored -- docs profiles bridge locales | Where-Object { $_ -notmatch '__pycache__' }
 if ($stray) { throw "Files git does not track would go into the zip. Remove or commit them first:`n$($stray -join "`n")" }
 
 dotnet build "$root/plugin/SCTelemetry.csproj" -c Release --no-incremental "-p:SimHubDir=$SimHubDir"
@@ -36,6 +36,9 @@ Copy-Item "$root/README.md", "$root/LICENSE" $stage
 Copy-Item "$root/plugin/StarCitizen.simdef" $stage
 Copy-Item "$root/docs" $stage -Recurse
 Copy-Item "$root/profiles/*" "$stage/profiles" -Recurse
+# The shared language files: the bridge reads them from <root>/locales when run from source, and the plugin
+# carries its own embedded copy. translators edit them here, in the repo root.
+Copy-Item "$root/locales" $stage -Recurse
 # Of the dashboard, users only need the import file; the rest are its sources.
 Get-ChildItem "$stage/profiles/dashboard" -Exclude '*.simhubdash' | Remove-Item -Recurse -Force
 # The bridge as one program for players, and its Python sources for anyone who prefers them.

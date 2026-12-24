@@ -114,6 +114,18 @@ to use in your own dashboards and effects. The
 
 ![The Build your own tab](docs/images/page-features.jpg)
 
+## Language
+
+The plugin page, the tutorial and the bridge window are available in **English** (the default) and
+**Русский**. The language selector is in the plugin page header and in the bridge window header; both also
+offer **Auto (Windows)**, which follows the Windows interface language. The plugin saves its choice with
+SimHub's plugin settings, the bridge in `bridge-settings.json` (for one run, `SC_BRIDGE_LANG=en|ru|auto`
+overrides it). The texts live in plain `locales/*.ini` files, in the spirit of Star Citizen's
+`Data\Localization\<lang>\global.ini`. To add a language or fix a translation, read
+[docs/LOCALIZATION.md](docs/LOCALIZATION.md) (по-русски: [docs/LOCALIZATION.ru.md](docs/LOCALIZATION.ru.md)).
+Everything else - the README, the logs in SimHub.txt, the generated HUD and shaker profile labels - stays
+English for now; the localization guide lists what is translated and what is not.
+
 ## Privacy
 
 Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. A recording stays in your Documents folder until you share it, and leaves out your in-game name, server, aUEC balance, crime stat, location, quantum destination, tracked contract and the game's clock. The passphrase is never logged. The bridge presents it to whatever program listens on the game's telemetry port (127.0.0.1:2942), as the game's own service expects; it cannot check that this program is the game. It is saved only in Windows Credential Manager, encrypted for your Windows account; **Change passphrase** replaces it, and `SC-Telemetry-Bridge.exe --forget` removes it. The window's own settings file, `%APPDATA%\SC Telemetry for SimHub\bridge-settings.json`, holds only the close choice. Questions about privacy: [Issues](../../issues).
@@ -125,6 +137,7 @@ Telemetry stays on your computer, between the game, the bridge and SimHub. Nothi
 | [`plugin/`](plugin) | The SimHub plugin (C#) |
 | [`bridge/`](bridge) | The link between the game and the plugin (Python), built into `SC-Telemetry-Bridge.exe` for releases. Developers can run it from source: see its README. |
 | [`profiles/`](profiles) | Files to import in SimHub, and their sources |
+| [`locales/`](locales) | Language files (English, Russian) shared by the plugin and the bridge; how to add one: [docs/LOCALIZATION.md](docs/LOCALIZATION.md) |
 | [`docs/`](docs) | Tutorial, property list, design notes |
 | [`tools/`](tools) | Scripts that build the profiles and the release |
 | [`agents/`](agents) | Project knowledge for AI coding agents, starting at [`AGENTS.md`](AGENTS.md) |

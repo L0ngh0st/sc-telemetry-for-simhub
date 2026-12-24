@@ -25,6 +25,7 @@ dotnet build plugin/SCTelemetry.csproj -c Release    # needs SimHub installed
 python bridge/test_bridge.py                        # bridge against a fake game server
 dotnet test plugin.Tests                            # plugin's frame reader, feed, effects and senders, no SimHub needed
 python tools/check_paths.py                         # every bridge value has a SimHub property
+python tools/check_localization.py                  # language files match English; every key used exists
 python tools/build_light_profile.py                 # after editing profiles/ambient-lights/src
 python tools/build_profiles.py                      # ShakeIt profile
 python tools/build_dashboard.py                     # dashboard
@@ -33,8 +34,12 @@ powershell -File tools/simdef_signatures.ps1        # after changing plugin/Star
 pwsh tools/package.ps1                              # release zip in dist/
 ```
 
-On every pull request, `.github/workflows/checks.yml` runs `test_bridge.py`, `check_paths.py` and
-`plugin.Tests` on Windows.
+On every pull request, `.github/workflows/checks.yml` runs `test_bridge.py`, `check_paths.py`,
+`check_localization.py` and `plugin.Tests` on Windows.
+
+Player-facing texts live in `locales/*.ini` (read by `plugin/Localization.cs` and `bridge/i18n.py`),
+not in code: add a key to `locales/en.ini` and every other catalog first. The Tutorial tab reads
+`docs/TUTORIAL.md` or `docs/TUTORIAL.<lang>.md`. See [docs/LOCALIZATION.md](docs/LOCALIZATION.md).
 
 ## Rules
 

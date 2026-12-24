@@ -24,9 +24,8 @@ sys.path.insert(0, HERE)
 
 import passphrase_store  # noqa: E402
 import recording  # noqa: E402
+import i18n  # noqa: E402
 from bridge_session import AMBER, DIM, MUTED, RED, TEAL, BridgeSession  # noqa: E402
-
-TITLE = "SC Telemetry bridge"
 
 # The logo's colours (plugin/Logo.cs) and the HUD's dark panels.
 PLATE, PANEL, LINE = "#0B1116", "#111A21", "#24313A"
@@ -34,11 +33,19 @@ WHITE = "#F2F6F8"
 
 # What closing the window does. "ask" asks once, with a box to remember the answer.
 CLOSE_ASK, CLOSE_TRAY, CLOSE_STOP = "ask", "tray", "stop"
-CLOSE_LABELS = {
-    CLOSE_ASK: "Ask me",
-    CLOSE_TRAY: "Keep running in the tray",
-    CLOSE_STOP: "Stop the bridge",
+CLOSE_CHOICES = (CLOSE_ASK, CLOSE_TRAY, CLOSE_STOP)
+# The settings keep the keys; the labels come from the language files on every use.
+CLOSE_LABEL_KEYS = {
+    CLOSE_ASK: "bridge.close_label.ask",
+    CLOSE_TRAY: "bridge.close_label.tray",
+    CLOSE_STOP: "bridge.close_label.stop",
 }
+
+
+def close_label(key):
+    return i18n.t(CLOSE_LABEL_KEYS[key])
+
+
 # The name other programs use to find the running bridge. SC_BRIDGE_NAME changes it, so a test copy
 # (or a second bridge on other ports) does not meet the player's own.
 INSTANCE = "SCTelemetryForSimHubBridge" + os.environ.get("SC_BRIDGE_NAME", "")
@@ -55,16 +62,21 @@ def load_settings(path=None):
             data = json.load(f)
     except (OSError, ValueError):
         data = {}
-    if data.get("close") not in CLOSE_LABELS:
+    if data.get("close") not in CLOSE_CHOICES:
         data["close"] = CLOSE_ASK
+    # "language": "en" (default), "ru", or "auto" (Windows' UI language). An unknown value means English.
+    language = i18n.normalize(data.get("language"))
+    data["language"] = language if language in i18n.choices() else i18n.DEFAULT_CHOICE
     return data
 
 
 def save_settings(data, path=None):
     path = path or settings_path()
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    # Only these two choices are kept: never a passphrase, never anything else a caller put in the dict.
     with open(path, "w", encoding="utf-8") as f:
-        json.dump({"close": data.get("close", CLOSE_ASK)}, f)
+        json.dump({"close": data.get("close", CLOSE_ASK),
+                   "language": data.get("language", i18n.DEFAULT_CHOICE)}, f)
 
 
 def set_icon(window):
@@ -115,9 +127,9 @@ class Tray:
         from PIL import Image
         ico = os.path.join(getattr(sys, "_MEIPASS", HERE), "SC-Telemetry-Bridge.ico")
         image = Image.open(ico)
-        menu = pystray.Menu(pystray.MenuItem("Open window", lambda: self.on_open(), default=True),
-                            pystray.MenuItem("Stop the bridge", lambda: self.on_quit()))
-        self.icon = pystray.Icon("sc-telemetry-bridge", image, TITLE + ": running", menu)
+        menu = pystray.Menu(pystray.MenuItem(i18n.t("bridge.tray.open"), lambda: self.on_open(), default=True),
+                            pystray.MenuItem(i18n.t("bridge.tray.stop"), lambda: self.on_quit()))
+        self.icon = pystray.Icon("sc-telemetry-bridge", image, i18n.t("bridge.running_title"), menu)
         self.icon.run_detached()
 
     def hide(self):
@@ -133,6 +145,9 @@ class BridgeWindow:
         self.env = os.environ if env is None else env
         self.settings_file = settings_file
         self.settings = load_settings(settings_file)
+        # The environment variable wins for this run; otherwise the saved choice; English when there is none.
+        i18n.configure(self.env.get("SC_BRIDGE_LANG") or self.settings.get("language", i18n.DEFAULT_CHOICE))
+        self.saved = None   # (file name, frames) of the last saved recording, for retranslate
         self.recorder = recording.Recorder(self.env.get("SC_RECORDINGS_DIR") or None)
         self.session = BridgeSession(store, self.env, runner, self.recorder)
         self.status = self.session.status
@@ -150,7 +165,7 @@ class BridgeWindow:
     # ---- layout ------------------------------------------------------------------------------
     def build(self):
         r = self.root
-        r.title(TITLE)
+        r.title(i18n.t("bridge.title"))
         r.configure(bg=PLATE)
         r.resizable(False, True)
         r.protocol("WM_DELETE_WINDOW", self.on_close)
@@ -167,7 +182,23 @@ class BridgeWindow:
         words = tk.Frame(head, bg=PANEL)
         words.pack(side="left")
         tk.Label(words, text="SC Telemetry", font=("Segoe UI Semibold", 12), fg=WHITE, bg=PANEL).pack(anchor="w")
-        tk.Label(words, text="Star Citizen to SimHub bridge", font=small, fg=MUTED, bg=PANEL).pack(anchor="w")
+        self.subtitle = tk.Label(words, text=i18n.t("bridge.subtitle"), font=small, fg=MUTED, bg=PANEL)
+        self.subtitle.pack(anchor="w")
+
+        # Language selector, on the right of the header: a menu of every language that has a catalog, plus
+        # "auto" (Windows' UI language). A change is saved in bridge-settings.json and shown at once.
+        lang = tk.Frame(head, bg=PANEL)
+        lang.pack(side="right", padx=(0, 12))
+        self.lang_button = tk.Label(lang, font=small, bg=PANEL, fg=WHITE, padx=8, pady=2,
+                                    highlightthickness=1, highlightbackground=LINE, cursor="hand2")
+        self.lang_menu = tk.Menu(self.lang_button, tearoff=False, font=small, bg=PANEL, fg=WHITE,
+                                 activebackground=LINE, activeforeground=WHITE)
+        self.lang_button.bind("<Button-1>", lambda e: self.lang_menu.tk_popup(
+            self.lang_button.winfo_rootx(), self.lang_button.winfo_rooty() + self.lang_button.winfo_height()))
+        self.lang_button.pack(side="right")
+        self.fill_language_menu()
+        self.show_language_choice()
+
         tk.Frame(r, bg=LINE, height=1).pack(fill="x")
 
         body = tk.Frame(r, bg=PLATE, padx=14, pady=10)
@@ -175,7 +206,8 @@ class BridgeWindow:
         self.rows = []
         for i in range(4):
             dot = tk.Label(body, text="●", font=font, fg=DIM, bg=PLATE)
-            name = tk.Label(body, text="", font=font, fg=WHITE, bg=PLATE, anchor="w", width=11)
+            # Wide enough for the longest translated name ("Кодовая фраза").
+            name = tk.Label(body, text="", font=font, fg=WHITE, bg=PLATE, anchor="w", width=14)
             value = tk.Label(body, text="", font=font, fg=MUTED, bg=PLATE, anchor="w", width=36)
             dot.grid(row=i, column=0, sticky="w")
             name.grid(row=i, column=1, sticky="w", padx=(6, 0))
@@ -185,8 +217,7 @@ class BridgeWindow:
         # Passphrase box: shown when there is none, when the game refuses it, or on request.
         self.ask = tk.Frame(r, bg=PANEL, padx=14, pady=10)
         self.ask_text = tk.Label(self.ask, font=small, fg=MUTED, bg=PANEL, justify="left", wraplength=440,
-                                 text="Paste the Game Telemetry Passphrase from Star Citizen "
-                                      "(Options > Comms, FOIP, VR & Head Tracking). It stays hidden.")
+                                 text=i18n.t("bridge.ask"))
         self.ask_text.pack(anchor="w")
         line = tk.Frame(self.ask, bg=PANEL)
         line.pack(fill="x", pady=(6, 0))
@@ -194,36 +225,39 @@ class BridgeWindow:
                               relief="flat", highlightthickness=1, highlightbackground=LINE, highlightcolor=TEAL)
         self.entry.pack(side="left", fill="x", expand=True, ipady=3)
         self.entry.bind("<Return>", lambda e: self.save_passphrase())
-        self.button(line, "Save and connect", self.save_passphrase, accent=True).pack(side="left", padx=(8, 0))
+        self.save_button = self.button(line, i18n.t("bridge.save_connect"), self.save_passphrase, accent=True)
+        self.save_button.pack(side="left", padx=(8, 0))
         self.ask_error = tk.Label(self.ask, font=small, fg=RED, bg=PANEL, text="")
         self.ask_error.pack(anchor="w")
 
         bar = tk.Frame(r, bg=PLATE, padx=14)
         bar.pack(fill="x", pady=(0, 8))
-        self.log_button = self.button(bar, "Show log", self.toggle_log, accent=True)
+        self.log_button = self.button(bar, i18n.t("bridge.show_log"), self.toggle_log, accent=True)
         self.log_button.pack(side="left")
-        self.record_button = self.button(bar, "Record", self.toggle_record)
+        self.record_button = self.button(bar, i18n.t("bridge.record"), self.toggle_record)
         self.record_button.pack(side="left", padx=(8, 0))
-        self.button(bar, "Change passphrase", self.change_passphrase).pack(side="left", padx=(8, 0))
+        self.change_button = self.button(bar, i18n.t("bridge.change_passphrase"), self.change_passphrase)
+        self.change_button.pack(side="left", padx=(8, 0))
 
         self.saved_frame = tk.Frame(r, bg=PLATE, padx=14)
         self.saved_text = tk.Label(self.saved_frame, font=small, fg=MUTED, bg=PLATE, text="")
         self.saved_text.pack(side="left")
-        opener = tk.Label(self.saved_frame, font=small, fg=TEAL, bg=PLATE, text="Open folder", cursor="hand2")
-        opener.bind("<Button-1>", lambda e: self.open_recordings())
-        opener.pack(side="left", padx=(8, 0))
+        self.open_button = tk.Label(self.saved_frame, font=small, fg=TEAL, bg=PLATE,
+                                    text=i18n.t("bridge.open_folder"), cursor="hand2")
+        self.open_button.bind("<Button-1>", lambda e: self.open_recordings())
+        self.open_button.pack(side="left", padx=(8, 0))
 
         closing = tk.Frame(r, bg=PLATE, padx=14)
         closing.pack(fill="x", pady=(0, 10))
-        tk.Label(closing, text="Closing the window:", font=small, fg=MUTED, bg=PLATE).pack(side="left")
+        self.closing_label = tk.Label(closing, text=i18n.t("bridge.closing_window"), font=small, fg=MUTED, bg=PLATE)
+        self.closing_label.pack(side="left")
         # A label, not a Menubutton: Windows draws Menubuttons light whatever colour they are given.
         self.close_button = tk.Label(closing, font=small, bg=PLATE, fg=WHITE, padx=8, pady=2,
                                      highlightthickness=1, highlightbackground=LINE, cursor="hand2")
-        choices = tk.Menu(self.close_button, tearoff=False, font=small, bg=PANEL, fg=WHITE,
-                          activebackground=LINE, activeforeground=WHITE)
-        for key, label in CLOSE_LABELS.items():
-            choices.add_command(label=label, command=lambda k=key: self.set_close_choice(k))
-        self.close_button.bind("<Button-1>", lambda e: choices.tk_popup(
+        self.close_menu = tk.Menu(self.close_button, tearoff=False, font=small, bg=PANEL, fg=WHITE,
+                                  activebackground=LINE, activeforeground=WHITE)
+        self.fill_close_menu()
+        self.close_button.bind("<Button-1>", lambda e: self.close_menu.tk_popup(
             self.close_button.winfo_rootx(), self.close_button.winfo_rooty() + self.close_button.winfo_height()))
         self.close_button.pack(side="left", padx=(4, 0))
         self.show_close_choice()
@@ -232,6 +266,51 @@ class BridgeWindow:
         self.log = tk.Text(self.log_frame, height=10, width=60, font=("Consolas", 9), bg="#060A0D", fg=MUTED,
                            relief="flat", highlightthickness=1, highlightbackground=LINE, state="disabled", wrap="word")
         self.log.pack(fill="both", expand=True, pady=(0, 12))
+        self.refresh()
+
+    # ---- language ----------------------------------------------------------------------------
+    def fill_language_menu(self):
+        """One entry per language that has a catalog, then Automatic (Windows' UI language)."""
+        self.lang_menu.delete(0, "end")
+        for code in i18n.choices():
+            self.lang_menu.add_command(label=i18n.language_name(code), command=lambda c=code: self.set_language(c))
+
+    def fill_close_menu(self):
+        """The closing choices in the current language. The stored value stays the key (ask/tray/stop)."""
+        self.close_menu.delete(0, "end")
+        for key in CLOSE_CHOICES:
+            self.close_menu.add_command(label=close_label(key), command=lambda k=key: self.set_close_choice(k))
+
+    def show_language_choice(self):
+        self.lang_button.configure(text=i18n.language_name(i18n.current_choice()) + "  ▾")
+
+    def set_language(self, code):
+        """Switches every text of the window at once and saves the choice in bridge-settings.json."""
+        self.settings["language"] = i18n.normalize(code) or i18n.DEFAULT_CHOICE
+        i18n.configure(self.settings["language"])
+        self.retranslate()
+        try:
+            save_settings(self.settings, self.settings_file)
+        except OSError:
+            pass
+
+    def retranslate(self):
+        """Puts the current language on every widget (set_language calls it after configuring i18n)."""
+        self.root.title(i18n.t("bridge.title"))
+        self.subtitle.configure(text=i18n.t("bridge.subtitle"))
+        self.ask_text.configure(text=i18n.t("bridge.ask"))
+        self.save_button.configure(text=i18n.t("bridge.save_connect"))
+        self.log_button.configure(text=i18n.t("bridge.hide_log") if self.log_frame.winfo_manager() else i18n.t("bridge.show_log"))
+        self.change_button.configure(text=i18n.t("bridge.change_passphrase"))
+        self.open_button.configure(text=i18n.t("bridge.open_folder"))
+        self.closing_label.configure(text=i18n.t("bridge.closing_window"))
+        self.fill_language_menu()
+        self.show_language_choice()
+        self.fill_close_menu()
+        self.show_close_choice()
+        self.show_recording()
+        if self.saved:
+            self.saved_text.configure(text=i18n.t("bridge.saved_text", self.saved[0], self.saved[1]))
         self.refresh()
 
     def button(self, parent, text, command, accent=False):
@@ -327,17 +406,18 @@ class BridgeWindow:
                 self.add_log(error)
                 self.show_recording()
                 return
-            self.add_log("Recording saved: %d frames, %s" % (frames, path))
-            self.saved_text.configure(text="Saved %s, %d frames." % (os.path.basename(path), frames))
+            self.add_log(i18n.t("bridge.recording_saved", frames, path))
+            self.saved = (os.path.basename(path), frames)
+            self.saved_text.configure(text=i18n.t("bridge.saved_text", self.saved[0], self.saved[1]))
             self.saved_frame.pack(fill="x", pady=(0, 8), after=self.record_button.master)
             self.show_recording()
             return
         try:
             path = self.recorder.start()
         except OSError as problem:
-            self.add_log("Could not start recording: %s" % problem)
+            self.add_log(i18n.t("bridge.recording_failed", problem))
             return
-        self.add_log("Recording to " + path)
+        self.add_log(i18n.t("bridge.recording_to", path))
         self.saved_frame.pack_forget()
         self.show_recording()
 
@@ -345,10 +425,11 @@ class BridgeWindow:
         if self.recorder.recording:
             seconds = int(self.recorder.elapsed())
             self.record_button.configure(fg=RED, activeforeground=RED, highlightbackground=RED,
-                                         text="\u25A0 Stop recording  %d:%02d, %d frames"
-                                              % (seconds // 60, seconds % 60, self.recorder.frames))
+                                         text=i18n.t("bridge.stop_recording", seconds // 60, seconds % 60,
+                                                     self.recorder.frames))
         else:
-            self.record_button.configure(fg=WHITE, activeforeground=WHITE, highlightbackground=LINE, text="Record")
+            self.record_button.configure(fg=WHITE, activeforeground=WHITE, highlightbackground=LINE,
+                                         text=i18n.t("bridge.record"))
 
     def open_recordings(self):
         folder = self.recorder.folder
@@ -358,14 +439,14 @@ class BridgeWindow:
     def toggle_log(self):
         if self.log_frame.winfo_manager():
             self.log_frame.pack_forget()
-            self.log_button.configure(text="Show log")
+            self.log_button.configure(text=i18n.t("bridge.show_log"))
         else:
             self.log_frame.pack(fill="both", expand=True)
-            self.log_button.configure(text="Hide log")
+            self.log_button.configure(text=i18n.t("bridge.hide_log"))
 
     # ---- closing -----------------------------------------------------------------------------
     def show_close_choice(self):
-        self.close_button.configure(text=CLOSE_LABELS[self.settings["close"]] + "  ▾")
+        self.close_button.configure(text=close_label(self.settings["close"]) + "  ▾")
 
     def set_close_choice(self, key):
         self.settings["close"] = key
@@ -390,18 +471,18 @@ class BridgeWindow:
     def ask_close(self):
         """Ask once what closing does. Returns tray, stop, or None to cancel."""
         box = tk.Toplevel(self.root, bg=PLATE, padx=16, pady=14)
-        box.title(TITLE)
+        box.title(i18n.t("bridge.title"))
         box.transient(self.root)
         box.resizable(False, False)
         set_icon(box)
         dark_title_bar(box)
-        tk.Label(box, text="Keep the bridge running in the background?", font=("Segoe UI Semibold", 10),
+        tk.Label(box, text=i18n.t("bridge.ask_close.title"), font=("Segoe UI Semibold", 10),
                  fg=WHITE, bg=PLATE).pack(anchor="w")
-        tk.Label(box, text="It keeps sending telemetry to SimHub from an icon next to the clock.\n"
-                           "Click the icon to open this window again.",
+        # Two lines, joined here: language files hold single-line values.
+        tk.Label(box, text=i18n.t("bridge.ask_close.line1") + "\n" + i18n.t("bridge.ask_close.line2"),
                  font=("Segoe UI", 9), fg=MUTED, bg=PLATE, justify="left").pack(anchor="w", pady=(4, 8))
         remember = tk.BooleanVar(value=True)
-        tk.Checkbutton(box, text="Remember my choice", variable=remember, font=("Segoe UI", 9), fg=WHITE,
+        tk.Checkbutton(box, text=i18n.t("bridge.ask_close.remember"), variable=remember, font=("Segoe UI", 9), fg=WHITE,
                        bg=PLATE, selectcolor=PANEL, activebackground=PLATE, activeforeground=WHITE).pack(anchor="w")
         answer = {"value": None}
 
@@ -411,9 +492,9 @@ class BridgeWindow:
 
         row = tk.Frame(box, bg=PLATE)
         row.pack(fill="x", pady=(10, 0))
-        self.button(row, "Keep running", lambda: pick(CLOSE_TRAY), accent=True).pack(side="left")
-        self.button(row, "Stop the bridge", lambda: pick(CLOSE_STOP)).pack(side="left", padx=(8, 0))
-        self.button(row, "Cancel", lambda: pick(None)).pack(side="right")
+        self.button(row, i18n.t("bridge.ask_close.keep"), lambda: pick(CLOSE_TRAY), accent=True).pack(side="left")
+        self.button(row, i18n.t("bridge.tray.stop"), lambda: pick(CLOSE_STOP)).pack(side="left", padx=(8, 0))
+        self.button(row, i18n.t("bridge.ask_close.cancel"), lambda: pick(None)).pack(side="right")
         box.protocol("WM_DELETE_WINDOW", lambda: pick(None))
         box.grab_set()
         self.root.wait_window(box)
@@ -517,8 +598,11 @@ def main(argv=None):
     if "--forget" in argv:
         root.withdraw()
         from tkinter import messagebox
+        # No window is built here, so pick the language the window would have used.
+        i18n.configure(os.environ.get("SC_BRIDGE_LANG") or load_settings().get("language", i18n.DEFAULT_CHOICE))
         removed = passphrase_store.delete()
-        messagebox.showinfo(TITLE, "Saved passphrase removed." if removed else "There was no saved passphrase.")
+        messagebox.showinfo(i18n.t("bridge.title"),
+                            i18n.t("bridge.forget.removed") if removed else i18n.t("bridge.forget.none"))
         return 0
     if already_running():
         # Open the running bridge's window instead of starting a second one.

@@ -32,9 +32,11 @@ namespace StarCitizenTelemetry
         public static string[][] Choices()
         {
             var all = new string[Makers.Length + 2][];
-            all[0] = new[] { Auto, "Automatic: follow the ship I fly" };
-            all[1] = new[] { Default, "Always teal" };
-            for (int i = 0; i < Makers.Length; i++) all[i + 2] = new[] { Makers[i][0], "Always " + Makers[i][1] };
+            // Only the text is translated. The ids, the maker names and the class-name prefixes stay as they are:
+            // saved settings and the dashboard's ships.json use the ids, the game uses the prefixes.
+            all[0] = new[] { Auto, Loc.T("theme.auto") };
+            all[1] = new[] { Default, Loc.T("theme.always_teal") };
+            for (int i = 0; i < Makers.Length; i++) all[i + 2] = new[] { Makers[i][0], Loc.T("theme.always", Makers[i][1]) };
             return all;
         }
 
