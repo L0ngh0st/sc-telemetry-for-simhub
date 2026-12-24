@@ -55,6 +55,46 @@ namespace StarCitizenTelemetry.Tests
             Assert.True(e.Explosion(1.1) > 0);
         }
 
+        static Dictionary<string, object> G(string g)
+        {
+            return F("{\"vehicle\":{\"state\":{\"flight\":{\"instruments\":{\"g_meter\":{\"current\":" + g + "}}}}}}");
+        }
+
+        [Fact]
+        public void Normal_flying_never_strains_the_sight()
+        {
+            var e = new Effects();
+            for (int i = 0; i < 100; i++) e.Update(G(i % 2 == 0 ? "4.9" : "-1.9"), i * 0.05);
+            Assert.Equal(0.0, e.GStrain);
+        }
+
+        [Fact]
+        public void A_sudden_pull_fades_the_sight_and_never_flashes()
+        {
+            var e = new Effects();
+            e.Update(G("1"), 0.0);
+            double last = 0;
+            for (int i = 1; i <= 80; i++)
+            {
+                // Two seconds of 12 G, then an instant -12 G.
+                e.Update(G(i <= 40 ? "12" : "-12"), i * 0.05);
+                Assert.InRange(System.Math.Abs(e.GStrain - last), 0.0, 0.0501);
+                last = e.GStrain;
+                if (i == 40) Assert.Equal(1.0, last, 6);
+            }
+        }
+
+        [Fact]
+        public void A_gap_in_the_feed_or_a_missing_g_makes_no_jump()
+        {
+            var e = new Effects();
+            e.Update(G("12"), 0.0);
+            e.Update(G("12"), 60.0);
+            Assert.InRange(e.GStrain, 0.2, 0.26);
+            for (int i = 1; i <= 20; i++) e.Update(F("{\"vehicle\":{\"state\":{}}}"), 60.0 + i * 0.05);   // out of the ship
+            Assert.Equal(0.0, e.GStrain, 6);
+        }
+
         [Fact]
         public void Two_impacts_within_half_a_second_are_one_impact()
         {

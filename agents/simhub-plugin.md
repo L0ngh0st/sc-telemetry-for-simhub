@@ -41,11 +41,12 @@
 
 ## The demo
 
-Ten stages of 5 s, 20 s for the quantum jump, sent at 20 Hz. Each stage is one record in `DemoStages.Stages`: its name, what should
+Eleven stages of 5 s, 20 s for the quantum jump and 10 s for High G, sent at 20 Hz. Each stage is one record in `DemoStages.Stages`: its name, what should
 react (HUD, lights, shaker effects by their profile names), the values sent, its length and the frames it makes, warning panel and shield faces included. In code, adding or changing a stage touches that record only; then update the table below and the stage names in `docs/TUTORIAL.md`.
 
 | Stage | Drives |
 |---|---|
 | 2 Quantum jump | Align 0 to 6 s, Travel 6 to 14 s, Cool down 14 to 20 s |
 | 3 Enemy alert | `missile_warning_active` on |
-| 5 Hit taken | hit flags for one frame each (0 s and 2 s), `hit_annunciator_active` for 4 s |
+| 5 High G | G-load to 8.5, then to -4.5: `GStrain` runs to 1, then to -1, and is back at 0 |
+| 6 Hit taken | hit flags for one frame each (0 s and 2 s), `hit_annunciator_active` for 4 s |

@@ -40,7 +40,7 @@ You need none of this hardware to start: the HUD runs in a window on your own sc
 No game, no passphrase and no extra hardware needed.
 
 1. [Install the plugin](#1-install-the-plugin).
-2. [Start the demo](#2-try-the-demo): ten ship situations in 65 seconds.
+2. [Start the demo](#2-try-the-demo): eleven ship situations in 75 seconds.
 3. [Import the HUD](#3-pick-a-profile) and open it on your phone or a second window. Watch it react to the demo.
 
 Then connect the game when you are ready.
@@ -108,7 +108,7 @@ what to do when something stays amber, and ends with a [troubleshooting table](d
 
 ## Build your own
 
-The plugin publishes 206 values, named `SCTelemetry.<path>`: 194 from the game and the bridge, and 12 of its own,
+The plugin publishes 207 values, named `SCTelemetry.<path>`: 194 from the game and the bridge, and 13 of its own,
 to use in your own dashboards and effects. The
 [property list](docs/PROPERTIES.md) has them all, and the plugin's **Build your own** tab explains the main families.
 

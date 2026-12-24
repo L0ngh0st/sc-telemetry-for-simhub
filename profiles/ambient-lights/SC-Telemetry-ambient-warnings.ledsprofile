@@ -44,6 +44,15 @@
       },
       "LedCount": 8,
       "ContainerType": "ScriptedContent"
+    },
+    {
+      "ContentFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "// SC Telemetry - G-force (one effect, its own switch)\r\n// Output contract: return an array of colours, one per LED. '#00000000' is fully transparent.\r\n// An estimate: the game sends the G-force, not the pilot's blackout or redout. The plugin turns it into GStrain.\r\n\r\n// Converts a brightness from 0 to 1 into the two hex digits of the alpha channel.\r\nfunction alphaHex(a) {\r\n  // Keep the value inside the range 0 to 1.\r\n  a = Math.max(0, Math.min(1, a));\r\n  // Scale to 0-255, write as hex, and pad to two digits.\r\n  return ('0' + Math.round(a * 255).toString(16)).slice(-2).toUpperCase();\r\n}\r\n\r\n// Warnings come first: step aside while an explosion, a hit or a missile warning plays.\r\nif ($prop('SCTelemetry.Explosion') > 0) return ['#00000000'];\r\nif ($prop('SCTelemetry.derived.hit_annunciator_active') > 0) return ['#00000000'];\r\nif ($prop('SCTelemetry.derived.missile_warning_active') > 0) return ['#00000000'];\r\n\r\n// From -1 (redout) to 1 (blackout), 0 in normal flight. It moves slowly, so the light never flashes.\r\n// An older plugin does not send it: read that as 0.\r\nvar strain = Number($prop('SCTelemetry.GStrain')) || 0;\r\n\r\n// Too much G: the light goes dark, up to 95%.\r\nif (strain > 0) return ['#' + alphaHex(0.95 * strain) + '000000'];\r\n// Too much negative G: a deep red comes up, darker than the hit warning's red.\r\nif (strain < 0) return ['#' + alphaHex(-0.95 * strain) + '8C0A08'];\r\n// Normal flight: transparent, so the ambient light shows.\r\nreturn ['#00000000'];"
+      },
+      "LedCount": 8,
+      "ContainerType": "ScriptedContent"
     }
   ],
   "TestLedsGameData": {
