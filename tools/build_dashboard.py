@@ -309,10 +309,41 @@ def ship_svg(ship, outline):
     return f'<g transform="translate(80,90)"><g>{half}</g><g transform="scale(-1,1)">{half}</g>{whole}</g>'
 
 
-def suit_svg(layer):
+# Out in space nobody stands: the suit glides, tilted, one arm ahead. Degrees away from the body for the arm, the hand, the
+# leg and the foot; then how long the lower leg looks, shorter when the knee bends away from you. First the side on the right.
+JOINTS = {"arm": (86, 112), "hand": (97, 192), "leg": (32, 240), "foot": (40, 322)}
+GLIDING = (dict(arm=128, hand=18, leg=6, foot=-8, shin=1), dict(arm=26, hand=-12, leg=16, foot=-38, shin=.8))
+GLIDE_TILT = 38
+# The stars behind it, from the centre of the rings: x, y, radius, strength. Scattered once, by chance, then kept.
+STARS = ((-78, -155, 1.4, 0.4), (37, 182, 1.4, 0.4), (-184, -36, 1.4, 0.4), (23, -196, 1.4, 0.4), (58, 37, 1.4, 0.9),
+         (-124, 25, 1.4, 0.6), (-36, 18, 2, 0.9), (140, -142, 1.4, 0.6), (-179, 94, 1.4, 0.9), (-131, 80, 2.8, 0.6),
+         (-15, 188, 2, 0.6), (-112, -142, 1.4, 0.4), (33, 11, 2, 0.9), (-23, 48, 1.4, 0.4), (5, -149, 2, 0.4),
+         (192, -35, 1.4, 0.9), (-83, 87, 2.8, 0.9), (-180, -102, 1.4, 0.4), (103, -85, 2.8, 0.6), (96, 172, 2, 0.4),
+         (196, -64, 1.4, 0.6), (-48, 165, 1.4, 0.4), (170, 142, 2, 0.9), (-38, -63, 2.8, 0.4), (-155, -144, 1.4, 0.9),
+         (-118, -7, 1.4, 0.6), (15, 49, 2, 0.4), (85, 7, 1.4, 0.6), (-176, 60, 1.4, 0.4), (-150, -71, 1.4, 0.4),
+         (51, -156, 2, 0.6), (-171, -5, 2.8, 0.6), (-7, -184, 1.4, 0.9), (-70, -104, 1.4, 0.9), (12, 212, 1.4, 0.9),
+         (153, 8, 1.4, 0.6), (121, 14, 2, 0.9), (-123, 138, 1.4, 0.4), (141, 107, 1.4, 0.4), (8, -64, 1.4, 0.4),
+         (129, -12, 1.4, 0.9), (47, -69, 2, 0.6), (64, 149, 1.4, 0.6), (128, -74, 2.8, 0.6), (-44, 198, 1.4, 0.4),
+         (40, -15, 1.4, 0.9))
+
+
+def suit_side(half, style, pose):
+    """One side of the suit. Hands move with their arm, feet with their leg."""
+    def limb(part):
+        return "".join(f'<path d="{d}" {style[kind]}/>' for kind, d, *tag in half if kind in style and (tag or [""])[0] == part)
+
+    def turn(part, inner, shrink=1):
+        x, y = JOINTS[part]
+        return f'<g transform="translate({x},{y}) rotate({-pose[part]}) scale(1,{shrink}) translate({-x},{-y})">{inner}</g>'
+    return (turn("leg", turn("foot", limb("foot"), pose["shin"]) + limb("leg")) + limb("")
+            + turn("arm", turn("hand", limb("hand")) + limb("arm")))
+
+
+def suit_svg(layer, floating=False):
     """The spaceman of profiles/dashboard/src/suit.json, in three drawings of one colour each, so SimHub can recolour
     them: the body and the visor in the theme's colour, the outline in the colour of the player's health."""
-    line = f'fill="none" stroke="{TX}" stroke-width="2.4" stroke-linejoin="round"'
+    # The floating suit is shown smaller, so its outline is drawn thicker.
+    line = f'fill="none" stroke="{TX}" stroke-width="{3.6 if floating else 2.4}" stroke-linejoin="round"'
     faint = f'fill="{T}" fill-opacity="0.26"'
     style = {"body": {"plate": faint, "fill": faint,
                       "detail": f'fill="none" stroke="{T}" stroke-opacity="0.55" stroke-width="1.3"',
@@ -320,8 +351,12 @@ def suit_svg(layer):
              "line": {"plate": line, "line": line, "solid": f'fill="{TX}"',
                       "hose": f'fill="none" stroke="{TX}" stroke-width="5"'},
              "visor": {"visor": f'fill="{T}"'}}[layer]
-    half, whole = ("".join(f'<path d="{d}" {style[kind]}/>' for kind, d in SUIT[part] if kind in style)
+    half, whole = ("".join(f'<path d="{d}" {style[kind]}/>' for kind, d, *_ in SUIT[part] if kind in style)
                    for part in ("half", "whole"))
+    if floating:   # in a 640 by 640 box, tilted around the chest
+        right, left = (suit_side(SUIT["half"], style, pose) for pose in GLIDING)
+        return (f'<g transform="translate(320,320) rotate({GLIDE_TILT}) translate(0,-200)">'
+                f'<g>{right}</g><g transform="scale(-1,1)">{left}</g>{whole}</g>')
     return f'<g transform="translate(130,5)"><g>{half}</g><g transform="scale(-1,1)">{half}</g>{whole}</g>'
 
 
@@ -747,7 +782,7 @@ def suit_screen():
         return f"if (!{known}) return '{MUTED}'; return {value} < 0.25 ? '{CRITICAL}' : {value} < 0.5 ? '{WARNING}' : '{fine}';"
     (oxygen, has_oxygen), (health, has_health) = gauge("oxygen"), gauge("health")
     rate, beat = N("actor.vitals.heart_rate"), N("Heartbeat")
-    out = [text("Stance", CX - 150, 22, 300, 32, "", 24, BRIGHT, 1, "Bold", js("Text", f"{EVA} ? 'SPACEWALK' : 'ON FOOT'")),
+    out = [text("Stance", CX - 150, 22, 300, 32, "", 24, BRIGHT, 1, "Bold", js("Text", f"{EVA} ? 'EVA' : 'ON FOOT'")),
            arc("OxygenRing", CX, CY, 270, 18, 0, 360, oxygen, ACCENT, state(oxygen, has_oxygen, ACCENT), 60),
            arc("HealthRing", CX, CY, 248, 8, 0, 360, health, TEXT, state(health, has_health, TEXT), 60),
            svg("SuitTracks", "suit_tracks.svg", unlit(270, 18, 0, 359.9) + unlit(248, 8, 0, 359.9)),
@@ -757,16 +792,23 @@ def suit_screen():
     soft = f"{rate} > 0 ? Math.pow(1 - {beat}, 2) : 0"
     ripple = "".join(f'<circle cx="240" cy="240" r="{r}" fill="none" stroke="{T}" stroke-width="{w}" stroke-opacity="{o}"/>'
                      for r, w, o in ((226, 22, .1), (226, 11, .2), (226, 3, .9)))
+    # On a spacewalk the suit wanders slowly in the rings, along a wide flat eight. The game gives no direction: this is only
+    # a picture of floating.
+    def wander(reach, turns, start=0):
+        return f"({reach} * Math.sin(Date.now() / 1000 % 16 * {turns * math.pi / 8:.5f} + {start}))"
+    aside, above = wander(46, 1), wander(30, 2, .6)
     size = f"(90 + 390 * (1 - Math.pow(1 - {beat}, 2)))"   # out of the chest, up to the rings
     out += [svg("SuitHalo", "suit_halo.svg", halo, CX - 240, CY - 240, 480, 480, js("Opacity", f"60 + 40 * ({soft})")),
             svg("SuitRipple", "suit_ripple.svg", ripple, CX - 240, CY - 240, 480, 480, {
-                **js("Width", size), **js("Height", size), **js("Left", f"{CX} - {size} / 2"),
-                **js("Top", f"{CY} - 70 + 70 * {beat} - {size} / 2"), **js("Opacity", f"70 * ({soft})")}, Opacity=0.0)]
-    # On foot, a lit floor. On a spacewalk there is none, and the suit drifts.
+                **js("Width", size), **js("Height", size), **js("Left", f"{CX} + ({EVA} ? {aside} : 0) * (1 - {beat}) - {size} / 2"),
+                **js("Top", f"{CY} + ({EVA} ? {above} : -70) * (1 - {beat}) - {size} / 2"), **js("Opacity", f"70 * ({soft})")}, Opacity=0.0)]
+    # On foot, a lit floor. On a spacewalk, stars, which move a little less than the suit in front of them.
+    stars = "".join(f'<circle cx="{240 + x}" cy="{240 + y}" r="{r}" fill="{TX}" fill-opacity="{o}"/>' for x, y, r, o in STARS)
+    out.append(svg("Stars", "suit_stars.svg", stars, CX - 240, CY - 240, 480, 480, {
+        **js("Left", f"{CX - 240} - {aside} * .22"), **js("Top", f"{CY - 240} - {above} * .22"), **show(EVA)}))
     floor = "".join(f'<ellipse cx="170" cy="30" rx="{rx}" ry="{rx * .16:.0f}" fill="{T}" fill-opacity="0.07"/>' for rx in (134, 106, 78, 50))
     floor += f'<ellipse cx="170" cy="30" rx="126" ry="19" fill="none" stroke="{T}" stroke-opacity="0.8" stroke-width="2"/>'
     out.append(svg("SuitFloor", "suit_floor.svg", floor, CX - 170, CY + 168, 340, 60, js("Opacity", f"{EVA} ? 0 : 100")))
-    drift = f"{EVA} ? 7 * Math.sin(Date.now() / 1000 % 6 * Math.PI / 3) : 0"
     # The visor you look out of, around the whole screen.
     visor = "M150,14 H1130 Q1262,14 1262,130 V480 Q1262,626 1120,638 L820,654 H460 L160,638 Q18,626 18,480 V130 Q18,14 150,14 Z"
     out.append(svg("VisorFrame", "visor_frame.svg", "".join(
@@ -775,10 +817,15 @@ def suit_screen():
     # The spaceman. Its visor and chest light glow with each beat: a soft change, on a small area.
     for layer, bindings in (("body", None), ("line", js("FillColor", state(health, has_health, ACCENT))),
                             ("visor", js("Opacity", f"{rate} > 0 ? 55 + 45 * Math.pow(1 - {beat}, 2) : 55"))):
-        draw(f"suit_{layer}.svg", suit_svg(layer), 260, 440)
         more = dict(UseFillColor=True, FillMode=0, FillColor=ACCENT) if layer == "line" else {}
-        out.append(item("SVGItem", "Suit" + layer.title(), CX - 121, CY - 205, 242, 410, {**(bindings or {}), **js("Top", f"{CY - 205} + ({drift})")},
-                        SVGFile=f"suit_{layer}.svg", SVGPath="", **more))
+        for name, file, box, on, moves in (
+                ("Suit", f"suit_{layer}.svg", (CX - 121, CY - 205, 242, 410), f"!{EVA}", {}),
+                ("Glide", f"suit_glide_{layer}.svg", (CX - 192, CY - 192, 384, 384), EVA,
+                 {**js("Left", f"{CX - 192} + {aside}"), **js("Top", f"{CY - 192} + {above}")})):
+            glide = name == "Glide"
+            draw(file, suit_svg(layer, glide), 640 if glide else 260, 640 if glide else 440)
+            out.append(item("SVGItem", name + layer.title(), *box, {**(bindings or {}), **moves, **show(on)},
+                            SVGFile=file, SVGPath="", **more))
 
     # A still icon above each number, in the number's colour: the rings already move. Two outlines of the same weight.
     # TX, not T: the theme leaves it alone.
