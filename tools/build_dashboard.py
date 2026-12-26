@@ -736,20 +736,24 @@ def rows(name, x, y, entries, step=34, size=18):
     return out
 
 
-def switch(path):
-    """Formulas for a row that is ON or OFF, or -- when nothing is known."""
-    state = on_off(path)
-    return f"['--', 'ON', 'OFF'][{state}]", f"{state} == 1 ? '{ACCENT}' : '{MUTED}'"
+ASSISTS = (("COUPLED", "ifcs_coupled"), ("G-SAFE", "ifcs_g_safe"), ("GRAV", "ifcs_gravity_compensation"),
+           ("CRUISE", "ifcs_cruise_mode"), ("LIMIT", "ifcs_speed_limiter"), ("PROX", "ifcs_proximity_assist"),
+           ("STAB", "ifcs_stability"), ("ESP", "ifcs_esp"))
 
 
-ASSISTS = (("COUPLED", "ifcs_coupled"), ("G-SAFE", "ifcs_g_safe"), ("GRAVITY", "ifcs_gravity_compensation"),
-           ("CRUISE", "ifcs_cruise_mode"), ("LIMITER", "ifcs_speed_limiter"), ("PROXIMITY", "ifcs_proximity_assist"),
-           ("STABILITY", "ifcs_stability"), ("ESP", "ifcs_esp"))
-
-
-def assists(name, y, wanted):
-    return heading(name + "Head", RIGHT, y, SIDE, "FLIGHT ASSISTS") + rows(
-        name, RIGHT, y + 30, [(label, *switch(f"vehicle.state.flight.settings.{path}.active")) for label, path in ASSISTS if label in wanted], 26, 16)
+def assists():
+    """The flight assists, a mirror of the warnings on the left. On: a filled tile with a lit bar under the name.
+    Off: an empty frame without the bar, so the colour is never the only sign."""
+    left, w, h = 1230 - 322, 76, 34
+    frame = f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" fill="{T}" fill-opacity="%s" stroke="{T}" stroke-opacity="%s" stroke-width="1.5"/>'
+    bar = f'<rect x="10" y="{h - 7}" width="{w - 20}" height="3" fill="{HI}"/>'
+    out = heading("AssistHead", left, 480, 322, "FLIGHT ASSISTS")
+    for i, (label, path) in enumerate(ASSISTS):
+        x, y, state = left + i % 4 * 82, 520 + i // 4 * 42, on_off(f"vehicle.state.flight.settings.{path}.active")
+        out += [svg(f"AssistOff{i}", "assist_off.svg", frame % (0, .28), x, y, w, h, show(f"{state} != 1")),
+                svg(f"AssistOn{i}", "assist_on.svg", frame % (.24, .9) + bar, x, y, w, h, show(f"{state} == 1")),
+                text(f"Assist{i}", x, y - 2, w, h, label, 14, MUTED, 1, "Bold", js("TextColor", f"{state} == 1 ? '{BRIGHT}' : '{MUTED}'"))]
+    return out
 
 
 def flight_view():
@@ -757,9 +761,10 @@ def flight_view():
             for e in column("Fuel" + label, 1090 + i * 52, 118, N(FLIGHT + path), label, 12)]
     warnings = [tile("Warn_" + code, LEFT + i % 4 * 82, 520 + i // 4 * 42, 76, code.upper(), annunciator(code), 16)
                 for i, code in enumerate(("pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox"))]
-    return (panel("ship", chart("GForce", LEFT, 78, 280, 94, N(FLIGHT + "g_meter.current"), -4, 10, "G-FORCE") + warnings, -1)
-            + panel("ship", number("Boost", 915, 312, 140, 50, N(FLIGHT + "boost.output"), "BOOST", "%", scale=100) + fuel
-                    + assists("Assist", 400, [label for label, _ in ASSISTS]), 1)
+    return (panel("ship", chart("GForce", LEFT, 78, 280, 94, N(FLIGHT + "g_meter.current"), -4, 10, "G-FORCE")
+                  + heading("WarningsHead", LEFT, 480, 322, "WARNINGS") + warnings, -1)
+            + panel("ship", number("Boost", 915, 312, 140, 50, N(FLIGHT + "boost.output"), "BOOST", "%", scale=100) + fuel, 1)
+            + panel("ship landing", assists(), 1)
             + panel("ship landing combat", number("Speed", 120, 292, 200, 78, N(FLIGHT + "speed"), "SPEED  M/S"), -1))
 
 
@@ -775,8 +780,7 @@ def landing_view():
                     fact("Gear", RIGHT, 118, "LANDING GEAR", f"var g = {gear}; return {down} ? 'LANDED' : g.indexOf('_DEPLOYED') > 0 ? 'DOWN' : "
                          "g.indexOf('_DEPLOYING') > 0 || g.indexOf('_RETRACTING') > 0 ? 'MOVING' : g.indexOf('_RETRACTED') > 0 ? 'UP' : '--';",
                          color=f"var g = {gear}; return !({down}) && g.indexOf('_RETRACTED') > 0 ? '{WARNING}' : '{TEXT}';")
-                    + fact("LandBoost", RIGHT, 290, "BOOST RESERVE", f"Math.round({N(FLIGHT + 'boost.reserves')} * 100) + '%'")
-                    + assists("Hover", 470, ("COUPLED", "GRAVITY", "PROXIMITY", "STABILITY")), 1))
+                    + fact("LandBoost", RIGHT, 290, "BOOST RESERVE", f"Math.round({N(FLIGHT + 'boost.reserves')} * 100) + '%'"), 1))
 
 
 def quantum_view():
