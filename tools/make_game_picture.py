@@ -76,10 +76,10 @@ def moved_out(points, by):
 
 
 def joystick(d, x, y, s):
-    """A desk flight stick from the side, in thin straight lines. Its build is that of a VKB Gladiator EVO, drawn freely, without
-    name or logo: head leaning forward with two hats, trigger, flared hand rest, neck, sloped base on a foot plate.
-    (x, y) is the middle of the foot plate. Each part covers what is behind it."""
-    wide = 2.6
+    """A desk flight stick from the front, as the pilot sees it, in thin straight lines. Its build is that of a VKB Gladiator
+    EVO, drawn freely, without name or logo: a wide head with four buttons, a thumb button on the left, a hand rest on the
+    right, a sloped base with three wheels. (x, y) is the middle of its foot. Each part covers what is behind it."""
+    wide = 2.4
 
     def at(points):
         return [((x + a * s) * K, (y + b * s) * K) for a, b in points]
@@ -89,22 +89,26 @@ def joystick(d, x, y, s):
         d.polygon(moved_out(points, wide * K / 2), fill=colour)
         d.polygon(moved_out(points, -wide * K / 2), fill=DARK)
 
-    def line(points, colour):
-        d.line(at(points), fill=colour, width=round(wide * K * 0.8))
+    def button(cx, cy, r, full=False):
+        (cx, cy), r = at([(cx, cy)])[0], r * s * K
+        d.ellipse([(cx - r, cy - r), (cx + r, cy + r)], fill=TEAL)
+        if not full:
+            r -= wide * K * 0.85
+            d.ellipse([(cx - r, cy - r), (cx + r, cy + r)], fill=DARK)
 
-    part([(-39, -116), (-46, -123), (-37, -132), (-30, -125)], TEAL)                                      # front hat
-    part([(-20, -124), (-20, -131), (-3, -131), (-3, -124)], TEAL)                                        # thumb hat
-    part([(-20, -86), (-37, -86), (-35, -73), (-28, -66), (-26, -76), (-14, -76)], TEAL)                  # trigger
-    part([(-6, -42), (8, -42), (8, -30), (-6, -30)], TEAL)                                                # neck
-    part([(-11, -48), (-14, -72), (-24, -88), (-38, -96), (-42, -112), (-30, -124), (0, -124), (10, -114), (9, -96),
-          (15, -74), (16, -48)], WHITE)                                                                   # grip and head
-    line([(-24, -88), (9, -96)], WHITE)                                                                   # where the head starts
-    part([(-25, -49), (29, -49), (20, -40), (-16, -40)], WHITE)                                           # hand rest
-    part([(-30, -31), (32, -31), (50, -11), (50, -1), (-48, -1), (-48, -11)], TEAL)                       # base
-    line([(-48, -11), (50, -11)], TEAL)
-    for left in (-19, -4, 11):
-        line([(left, -20), (left + 10, -20)], TEAL)                                                       # its buttons
-    line([(-62, 0), (64, 0)], TEAL)                                                                       # foot plate
+    part([(-22, -360), (24, -360), (24, -300), (-22, -300)], TEAL)                                        # neck
+    part([(-88, -330), (88, -330), (150, -278), (200, -278), (242, -4), (-242, -4), (-200, -278), (-150, -278)], TEAL)  # base
+    part([(-128, -200), (128, -200), (164, -46), (-164, -46)], TEAL)                                      # its panel
+    for wheel in (-84, 0, 84):
+        d.line(at([(wheel, -160), (wheel, -86)]), fill=TEAL, width=round(4.4 * K))
+    part([(40, -432), (112, -432), (134, -352), (40, -352)], TEAL)                                        # hand rest
+    part([(-104, -592), (-66, -622), (-44, -590), (-82, -560)], TEAL)                                     # thumb button
+    part([(-46, -690), (-46, -606), (-96, -556), (-52, -484), (-52, -352), (56, -352), (50, -690)], WHITE)  # grip
+    part([(-128, -824), (-90, -860), (62, -860), (96, -824), (96, -744), (50, -680), (-96, -680), (-128, -712)], WHITE)  # head
+    button(-72, -800, 27)
+    button(42, -800, 27)
+    button(-14, -738, 32)
+    button(-86, -722, 19, full=True)
 
 
 def main():
@@ -119,7 +123,7 @@ def main():
     words("SC Telemetry", 473, 206, 66, WHITE, "seguisb")
     words("for Star Citizen", 474, 264, 38, GREY, "segoeui")
     words("unofficial", 474, 316, 31, TEAL, "segoeui")
-    joystick(d, 820, 396, 1.16)
+    joystick(d, 818, 402, 0.19)
     big.resize((W, H), Image.LANCZOS).save(OUT, optimize=True)
     print("Wrote", OUT, OUT.stat().st_size)
 
