@@ -67,7 +67,7 @@ Learned by testing:
 - `suit_screen` is the MAIN tab's default; the ship replaces it while `ABOARD` holds (a ship is reported, and the player is not on foot or on a spacewalk): `only()` adds the rule to each item's `Visible`. `boarding` fades the
   new view in, driven by `StanceChange`; `corners` frames every tab and shows the alarm level (its rules are in that function). A plugin without `Stance` shows the ship whenever one is reported.
 - The spaceman is `profiles/dashboard/src/suit.json`: one generic suit, drawn by hand. The spacewalk pose is the same drawing, its limbs turned at the joints (`GLIDING` in `tools/build_dashboard.py`). The same rule as the ships: never trace a game armour.
-- `Heartbeat` (0 to 1 through each beat) drives the visor, the pulse and the heartbeat line. The plugin keeps the place in the beat, because
+- `Heartbeat` (0 to 1 through each beat) drives the visor and the heartbeat line. The plugin keeps the place in the beat, because
   a formula working it out from the clock would jump each time the heart rate changes.
 - The limits of the body (amber under 50%, red under 25%, water and food amber under 25% and red under 10%, heartbeat amber from 100 to 130 a minute) are ours: the game sends no warning for it.
 - The low air alarm has the oxygen limits in three places: `6-low-air.js`, `low_air` in the builder, and `LowAir` in `plugin/Demo.cs`.

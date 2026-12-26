@@ -857,21 +857,11 @@ def suit_screen():
            arc("HealthRing", CX, CY, 248, 8, 0, 360, health, TEXT, state(health, has_health, TEXT), 60),
            svg("SuitTracks", "suit_tracks.svg", unlit(270, 18, 0, 359.9) + unlit(248, 8, 0, 359.9)),
            svg("SuitGaps", "suit_gaps.svg", spokes(CX, CY, 270, 18, 0, 360, 60, .14) + spokes(CX, CY, 248, 8, 0, 360, 60, .14))]
-    # Light around the suit, in stacked faint circles rather than a gradient, so SimHub can recolour it.
-    halo = "".join(f'<circle cx="240" cy="240" r="{r}" fill="{T}" fill-opacity="0.022"/>' for r in range(60, 240, 12))
-    soft = f"{rate} > 0 ? Math.pow(1 - {beat}, 2) : 0"
-    ripple = "".join(f'<circle cx="240" cy="240" r="{r}" fill="none" stroke="{T}" stroke-width="{w}" stroke-opacity="{o}"/>'
-                     for r, w, o in ((226, 22, .1), (226, 11, .2), (226, 3, .9)))
     # On a spacewalk the suit wanders slowly in the rings, along a wide flat eight. The game gives no direction: this is only
     # a picture of floating.
     def wander(reach, turns, start=0):
         return f"({reach} * Math.sin(Date.now() / 1000 % 16 * {turns * math.pi / 8:.5f} + {start}))"
     aside, above = wander(46, 1), wander(30, 2, .6)
-    size = f"(90 + 390 * (1 - Math.pow(1 - {beat}, 2)))"   # out of the chest, up to the rings
-    out += [svg("SuitHalo", "suit_halo.svg", halo, CX - 240, CY - 240, 480, 480, js("Opacity", f"60 + 40 * ({soft})")),
-            svg("SuitRipple", "suit_ripple.svg", ripple, CX - 240, CY - 240, 480, 480, {
-                **js("Width", size), **js("Height", size), **js("Left", f"{CX} + ({EVA} ? {aside} : 0) * (1 - {beat}) - {size} / 2"),
-                **js("Top", f"{CY} + ({EVA} ? {above} : -70) * (1 - {beat}) - {size} / 2"), **js("Opacity", f"70 * ({soft})")}, Opacity=0.0)]
     # On foot, a lit floor. On a spacewalk, stars, which move a little less than the suit in front of them.
     stars = "".join(f'<circle cx="{240 + x}" cy="{240 + y}" r="{r}" fill="{TX}" fill-opacity="{o}"/>' for x, y, r, o in STARS)
     out.append(svg("Stars", "suit_stars.svg", stars, CX - 240, CY - 240, 480, 480, {
