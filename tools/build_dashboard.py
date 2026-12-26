@@ -765,7 +765,7 @@ def assists():
     left, w, h = 1230 - 322, 76, 42
     frame = f'<path d="{cut_tile(w, h, 1)}" fill="{T}" fill-opacity="%s" stroke="{T}" stroke-opacity="%s" stroke-width="1.5"/>'
     # One colour only, or the drawing would not follow the ship's maker.
-    bar = f'<rect x="10" y="{h - 7}" width="{w - 20}" height="3" fill="{T}"/>'
+    bar = f'<rect x="{w / 2 - 13:g}" y="{h - 9}" width="26" height="3" fill="{T}"/>'
     out = heading("AssistHead", left, 506, 322, "FLIGHT ASSISTS")
     for i, (label, path) in enumerate(ASSISTS):
         x, y, state = left + i % 4 * 82, 546 + i // 4 * 50, on_off(f"vehicle.state.flight.settings.{path}.active")
