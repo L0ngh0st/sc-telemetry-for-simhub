@@ -720,7 +720,7 @@ def panel(views, items, slide=0):
     and those of the new one come in from there, from top to bottom. An item both views share does not move."""
     listed = "|" + "|".join(views.split()) + "|"
     for entry in items:
-        later = max(0, entry["Top"] - 78) / 560 * .22
+        later = max(0, entry["Top"] - 44) / 600 * .22
         c = (f"var p = {N('ViewChange')}, on = '{listed}'.indexOf('|' + {VIEW} + '|') >= 0, "
              f"was = p > 0 && '{listed}'.indexOf('|' + {P('ViewFrom')} + '|') >= 0, "
              f"c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - {.2 + later:.3f}) / .4)) : 1) : was ? Math.max(0, 1 - p / .2) : 0; "
@@ -761,13 +761,13 @@ ASSISTS = (("COUPLED", "ifcs_coupled"), ("G-SAFE", "ifcs_g_safe"), ("GRAV", "ifc
 def assists():
     """The flight assists, a mirror of the warnings on the left. On: a filled tile with a lit bar under the name.
     Off: an empty frame without the bar, so the colour is never the only sign."""
-    left, w, h = 1230 - 322, 76, 34
+    left, w, h = 1230 - 322, 76, 42
     frame = f'<path d="{cut_tile(w, h, 1)}" fill="{T}" fill-opacity="%s" stroke="{T}" stroke-opacity="%s" stroke-width="1.5"/>'
     # One colour only, or the drawing would not follow the ship's maker.
     bar = f'<rect x="10" y="{h - 7}" width="{w - 20}" height="3" fill="{T}"/>'
-    out = heading("AssistHead", left, 480, 322, "FLIGHT ASSISTS")
+    out = heading("AssistHead", left, 506, 322, "FLIGHT ASSISTS")
     for i, (label, path) in enumerate(ASSISTS):
-        x, y, state = left + i % 4 * 82, 520 + i // 4 * 42, on_off(f"vehicle.state.flight.settings.{path}.active")
+        x, y, state = left + i % 4 * 82, 546 + i // 4 * 50, on_off(f"vehicle.state.flight.settings.{path}.active")
         out += [svg(f"AssistOff{i}", "assist_off.svg", frame % (0, .28), x, y, w, h, show(f"{state} != 1")),
                 svg(f"AssistOn{i}", "assist_on.svg", frame % (.24, .9) + bar, x, y, w, h, show(f"{state} == 1")),
                 text(f"Assist{i}", x, y - 2, w, h, label, 14, MUTED, 1, "Bold", js("TextColor", f"{state} == 1 ? '{BRIGHT}' : '{MUTED}'"))]
@@ -776,10 +776,10 @@ def assists():
 
 def flight_view():
     fuel = [e for i, (path, label) in enumerate((("hydrogen_fuel", "H2"), ("quantum_fuel", "QT"), ("boost.reserves", "BST")))
-            for e in column("Fuel" + label, 1090 + i * 52, 118, N(FLIGHT + path), label, 12)]
-    warnings = [e for i, code in enumerate(("pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox")) for e in tile("Warn_" + code, LEFT + i % 4 * 82, 520 + i // 4 * 42, 76, code.upper(), annunciator(code), 16)]
-    return (panel("ship", chart("GForce", LEFT, 78, 280, 94, N(FLIGHT + "g_meter.current"), -8, 8, "G-FORCE")
-                  + heading("WarningsHead", LEFT, 480, 322, "WARNINGS") + warnings, -1)
+            for e in column("Fuel" + label, 1090 + i * 52, 76, N(FLIGHT + path), label, 15)]
+    warnings = [e for i, code in enumerate(("pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox")) for e in tile("Warn_" + code, LEFT + i % 4 * 82, 546 + i // 4 * 50, 76, code.upper(), annunciator(code), 17, 42)]
+    return (panel("ship", chart("GForce", LEFT, 44, 280, 130, N(FLIGHT + "g_meter.current"), -8, 8, "G-FORCE")
+                  + heading("WarningsHead", LEFT, 506, 322, "WARNINGS") + warnings, -1)
             + panel("ship", number("Boost", 915, 312, 140, 50, N(FLIGHT + "boost.output"), "BOOST", "%", scale=100) + fuel, 1)
             + panel("ship landing", assists(), 1)
             + panel("ship landing combat", number("Speed", 120, 292, 200, 78, N(FLIGHT + "speed"), "SPEED  M/S"), -1))
@@ -789,26 +789,26 @@ def landing_view():
     gear = f"('' + {P('vehicle.state.flight.state.gear')})"
     down = f"{N('vehicle.state.flight.state.is_landed')} > 0"
     return (panel("landing",
-                  fact("Height", LEFT, 118, "HEIGHT ABOVE GROUND", f"var a = {N(FLIGHT + 'radar_altitude')}; return a <= 0 ? '--' : "
+                  fact("Height", LEFT, 44, "HEIGHT ABOVE GROUND", f"var a = {N(FLIGHT + 'radar_altitude')}; return a <= 0 ? '--' : "
                        "a > 10000 ? (a / 1000).toFixed(1) + ' km' : a.toFixed(0) + ' m';", 70)
-                  + fact("Climb", LEFT, 470, "CLIMB OR DESCENT", f"var v = {N(FLIGHT + 'vertical_speed_indicator')}; return "
+                  + fact("Climb", LEFT, 546, "CLIMB OR DESCENT", f"var v = {N(FLIGHT + 'vertical_speed_indicator')}; return "
                          "(v > 0.5 ? '▲ ' : v < -0.5 ? '▼ ' : '') + Math.abs(v).toFixed(0) + ' m/s';"), -1)
             + panel("landing",
-                    fact("Gear", RIGHT, 118, "LANDING GEAR", f"var g = {gear}; return {down} ? 'LANDED' : g.indexOf('_DEPLOYED') > 0 ? 'DOWN' : "
+                    fact("Gear", RIGHT, 44, "LANDING GEAR", f"var g = {gear}; return {down} ? 'LANDED' : g.indexOf('_DEPLOYED') > 0 ? 'DOWN' : "
                          "g.indexOf('_DEPLOYING') > 0 || g.indexOf('_RETRACTING') > 0 ? 'MOVING' : g.indexOf('_RETRACTED') > 0 ? 'UP' : '--';",
                          color=f"var g = {gear}; return !({down}) && g.indexOf('_RETRACTED') > 0 ? '{WARNING}' : '{TEXT}';")
-                    + fact("LandBoost", RIGHT, 290, "BOOST RESERVE", f"Math.round({N(FLIGHT + 'boost.reserves')} * 100) + '%'"), 1))
+                    + fact("LandBoost", RIGHT, 276, "BOOST RESERVE", f"Math.round({N(FLIGHT + 'boost.reserves')} * 100) + '%'"), 1))
 
 
 def quantum_view():
     return (panel("quantum",
-                  fact("Dest", LEFT, 118, "DESTINATION", f"{P(QUANTUM + 'destination.display_name')} || '--'", 32, 88, wrap=True)
-                  + fact("Dist", LEFT, 290, "DISTANCE LEFT", f"var m = {N(QUANTUM + 'remaining_distance_m')}; return m <= 0 ? '--' : m > 1e9 ? "
+                  fact("Dest", LEFT, 44, "DESTINATION", f"{P(QUANTUM + 'destination.display_name')} || '--'", 36, 96, wrap=True)
+                  + fact("Dist", LEFT, 294, "DISTANCE LEFT", f"var m = {N(QUANTUM + 'remaining_distance_m')}; return m <= 0 ? '--' : m > 1e9 ? "
                          "(m / 1e9).toFixed(2) + ' Gm' : m > 1e6 ? (m / 1e6).toFixed(1) + ' Mm' : (m / 1000).toFixed(0) + ' km';")
-                  + fact("Eta", LEFT, 470, "ARRIVAL", f"var s = Math.ceil({N(QUANTUM + 'eta_seconds')}); return s <= 0 ? '--' : "
+                  + fact("Eta", LEFT, 546, "ARRIVAL", f"var s = Math.ceil({N(QUANTUM + 'eta_seconds')}); return s <= 0 ? '--' : "
                          "Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);"), -1)
-            + panel("quantum", column("JumpQT", 1050, 118, N(FLIGHT + "quantum_fuel"), "QT", 16) + column("JumpH2", 1140, 118, N(FLIGHT + "hydrogen_fuel"), "H2", 16)
-                    + fact("Cal", RIGHT, 470, "CALIBRATION", f"Math.round({N(QUANTUM + 'calibration_ratio')} * 100) + '%'"), 1)
+            + panel("quantum", column("JumpQT", 1050, 76, N(FLIGHT + "quantum_fuel"), "QT", 22) + column("JumpH2", 1140, 76, N(FLIGHT + "hydrogen_fuel"), "H2", 22)
+                    + fact("Cal", RIGHT, 546, "CALIBRATION", f"Math.round({N(QUANTUM + 'calibration_ratio')} * 100) + '%'"), 1)
             + panel("quantum", phases()))
 
 
@@ -822,16 +822,16 @@ def combat_view():
         sides.append((label, f"{count} >= {least} ? Math.round({v} * 100) + '%' : '--'",
                       f"{count} >= {least} && {v} < .25 ? '{WARNING}' : '{TEXT}'"))
     return (panel("combat",
-                  fact("Preset", LEFT, 78, "WEAPON GROUP", f"{P('weapons.preset_name')} || '--'", 30)
-                  + number("Weapons", LEFT, 164, 120, 56, N("weapons.weapons.count"), "WEAPONS", align=0)
-                  + number("Counter", LEFT + 126, 164, 160, 56, N("weapons.countermeasures.count"), "COUNTERMEASURES", align=0)
-                  + fact("Mode", LEFT, 440, "MASTER MODE", f"{mode} || '--'", 30)
-                  + tile("CHit", LEFT, 540, 121, "HIT", annunciator("hit"), 19, 52) + tile("CMissile", LEFT + 129, 540, 121, "MISSILE", annunciator("misl"), 19, 52), -1)
+                  fact("Preset", LEFT, 44, "WEAPON GROUP", f"{P('weapons.preset_name')} || '--'", 30)
+                  + number("Weapons", LEFT, 152, 120, 56, N("weapons.weapons.count"), "WEAPONS", align=0)
+                  + number("Counter", LEFT + 126, 152, 160, 56, N("weapons.countermeasures.count"), "COUNTERMEASURES", align=0)
+                  + fact("Mode", LEFT, 456, "MASTER MODE", f"{mode} || '--'", 30)
+                  + tile("CHit", LEFT, 580, 121, "HIT", annunciator("hit"), 19, 58) + tile("CMissile", LEFT + 129, 580, 121, "MISSILE", annunciator("misl"), 19, 58), -1)
             + panel("combat",
-                    heading("SidesHead", RIGHT, 118, SIDE, "SHIELD SIDES") + rows("Side", RIGHT, 150, sides)
-                    + fact("Task", RIGHT, 320, "CONTRACT", f"{P(task + 'title')} || '--'", 22, 62, wrap=True)
-                    + fact("Goal", RIGHT, 430, "OBJECTIVE", f"{P(task + 'current_objective.text')} || '--'", 18, 74, wrap=True)
-                    + fact("Done", RIGHT, 550, "PROGRESS", f"var t = {N(task + 'objectives_total')}; return t > 0 ? "
+                    heading("SidesHead", RIGHT, 44, SIDE, "SHIELD SIDES") + rows("Side", RIGHT, 78, sides, 38, 21)
+                    + fact("Task", RIGHT, 256, "CONTRACT", f"{P(task + 'title')} || '--'", 24, 66, wrap=True)
+                    + fact("Goal", RIGHT, 392, "OBJECTIVE", f"{P(task + 'current_objective.text')} || '--'", 20, 104, wrap=True)
+                    + fact("Done", RIGHT, 562, "PROGRESS", f"var t = {N(task + 'objectives_total')}; return t > 0 ? "
                            f"{N(task + 'objectives_completed')} + ' / ' + t : '--';", 30), 1))
 
 
@@ -846,10 +846,10 @@ def systems_view():
     # With no signal a row says "--": the last value, or none at all, is not a system switched off.
     power = [(label, f"!{LIVE} ? '--' : {N('vehicle.state.power.' + path)} > 0 ? 'ON' : 'OFF'",
               f"{LIVE} && {N('vehicle.state.power.' + path)} > 0 ? '{ACCENT}' : '{MUTED}'") for label, path in groups]
-    return (panel("systems", heading("PowerHead", LEFT, 118, SIDE, "POWER") + rows("Power", LEFT, 152, power, 46, 19), -1)
-            + panel("systems", heading("WarnHead", RIGHT, 118, SIDE, "WARNING PANEL")
-                    + [e for i, (code, label) in enumerate(WARN_CODES) for e in tile("Panel_" + code, RIGHT + i % 2 * 129, 152 + i // 2 * 78, 121, label, annunciator(code), 16, 66)]
-                    + [text("WarnLegend", RIGHT, 546, SIDE, 24, "!  minor issue     !!  major issue", 15, MUTED)], 1))
+    return (panel("systems", heading("PowerHead", LEFT, 44, SIDE, "POWER") + rows("Power", LEFT, 84, power, 65, 21), -1)
+            + panel("systems", heading("WarnHead", RIGHT, 44, SIDE, "WARNING PANEL")
+                    + [e for i, (code, label) in enumerate(WARN_CODES) for e in tile("Panel_" + code, RIGHT + i % 2 * 129, 80 + i // 2 * 106, 121, label, annunciator(code), 16, 96)]
+                    + [text("WarnLegend", RIGHT, 612, SIDE, 24, "!  minor issue     !!  major issue", 15, MUTED)], 1))
 
 
 FOUR_SIDES = f"{N('vehicle.state.shields.faces.count')} >= 4"
@@ -917,17 +917,17 @@ def big_views():
                 text(name, x, y + 32, w, h or size * 1.2, "--", size, TEXT, 0, "Bold", rules, wrap=wrap)]
 
     for lit in range(11):
-        draw(f"bar_{lit}.svg", "".join(f'<polygon points="{k * 30 + 6},0 {k * 30 + 27},0 {k * 30 + 21},28 {k * 30},28" fill="{T}" '
-                                       f'fill-opacity="{1 if k < lit else .14}"/>' for k in range(10)), 300, 28)
+        draw(f"bar_{lit}.svg", "".join(f'<polygon points="{k * 30 + 7},0 {k * 30 + 27},0 {k * 30 + 20},40 {k * 30},40" fill="{T}" '
+                                       f'fill-opacity="{1 if k < lit else .14}"/>' for k in range(10)), 300, 40)
 
-    def bars(name, y, entries):
+    def bars(name, y, entries, step=142):
         out = []
         for i, (label, value, *source) in enumerate(entries):
             rules = {k: v for k, v in full[source[0]].items() if k in ("Text", "TextColor")} if source else js("Text", f"Math.round({value} * 100) + '%'")
-            top = y + i * 92
+            top = y + i * step
             out += [text(f"{name}{i}Label", BIG_RIGHT, top, 190, 36, label, 28, MUTED),
-                    text(f"{name}{i}", BIG_RIGHT + 170, top - 4, 126, 42, "--", 36, TEXT, 2, "Bold", rules),
-                    item("SVGItem", f"{name}{i}Bar", BIG_RIGHT, top + 40, 300, 28,
+                    text(f"{name}{i}", BIG_RIGHT + 160, top - 8, 136, 50, "--", 42, TEXT, 2, "Bold", rules),
+                    item("SVGItem", f"{name}{i}Bar", BIG_RIGHT, top + 46, 300, 40,
                          js("SVGFile", f"'bar_' + Math.round(10 * Math.min(1, Math.max(0, {value}))) + '.svg'"), SVGFile="bar_0.svg", SVGPath="")]
         return out
     names = "{" + ",".join(f"{c}:'{n}'" for c, n in WARN_CODES[:8]) + "}"
@@ -938,26 +938,26 @@ def big_views():
     distance = full["Dist"]["Text"]["Formula"]["Expression"].replace("toFixed(2)", "toFixed(1)")
     power = ("POWER PLANTS", "ENGINES", "WEAPONS", "SHIELD GEN.", "SHIELD EMIT.", "COOLERS", "LIFE SUPPORT", "SENSORS", "GRAVITY")
     systems = [e for i, label in enumerate(power) for e in (
-        text(f"BigPower{i}Label", BIG_LEFT, 112 + i * 54, 270, 40, label, 24, MUTED),
-        text(f"BigPower{i}", BIG_LEFT + 220, 112 + i * 54, 90, 40, "--", 28, TEXT, 2, "Bold",
+        text(f"BigPower{i}Label", BIG_LEFT, 48 + i * 62, 270, 40, label, 26, MUTED),
+        text(f"BigPower{i}", BIG_LEFT + 196, 48 + i * 62, 90, 40, "--", 30, TEXT, 2, "Bold",
              {k: v for k, v in full[f"Power{i}"].items() if k in ("Text", "TextColor")}))]
-    return (panel("ship", words("G", BIG_LEFT, 96, "G-FORCE", 76, "GForceValue") + words("Faults", BIG_LEFT, 440, "SYSTEMS", 40, text_js=faults), -1)
+    return (panel("ship", words("G", BIG_LEFT, 44, "G-FORCE", 76, "GForceValue") + words("Faults", BIG_LEFT, 480, "SYSTEMS", 40, text_js=faults), -1)
             + panel("ship landing combat", words("Speed", BIG_LEFT, 250, "SPEED  M/S", 110), -1)
-            + panel("ship", bars("Fuel", 100, (("BOOST", N(FLIGHT + "boost.output")), ("RESERVE", N(FLIGHT + "boost.reserves")),
+            + panel("ship", bars("Fuel", 48, (("BOOST", N(FLIGHT + "boost.output")), ("RESERVE", N(FLIGHT + "boost.reserves")),
                                                ("HYDROGEN", N(FLIGHT + "hydrogen_fuel")), ("QUANTUM", N(FLIGHT + "quantum_fuel")))), 1)
-            + panel("landing", words("Height", BIG_LEFT, 96, "HEIGHT", 72) + words("Climb", BIG_LEFT, 440, "CLIMB", 72), -1)
-            + panel("landing", words("Gear", BIG_RIGHT, 100, "LANDING GEAR", 64)
-                    + bars("LandFuel", 284, (("RESERVE", N(FLIGHT + "boost.reserves")), ("HYDROGEN", N(FLIGHT + "hydrogen_fuel")))), 1)
-            + panel("quantum", words("Dest", BIG_LEFT, 96, "DESTINATION", 44, h=108, wrap=True)
-                    + words("Dist", BIG_LEFT, 270, "DISTANCE", 68, text_js=distance) + words("Eta", BIG_LEFT, 440, "ARRIVAL", 72), -1)
-            + panel("quantum", bars("JumpFuel", 100, (("QUANTUM", N(FLIGHT + "quantum_fuel")), ("HYDROGEN", N(FLIGHT + "hydrogen_fuel")),
-                                                      ("CALIBRATION", N(QUANTUM + "calibration_ratio")))), 1)
+            + panel("landing", words("Height", BIG_LEFT, 44, "HEIGHT", 72) + words("Climb", BIG_LEFT, 480, "CLIMB", 72), -1)
+            + panel("landing", words("Gear", BIG_RIGHT, 48, "LANDING GEAR", 64)
+                    + bars("LandFuel", 332, (("RESERVE", N(FLIGHT + "boost.reserves")), ("HYDROGEN", N(FLIGHT + "hydrogen_fuel")))), 1)
+            + panel("quantum", words("Dest", BIG_LEFT, 44, "DESTINATION", 44, h=108, wrap=True)
+                    + words("Dist", BIG_LEFT, 264, "DISTANCE", 68, text_js=distance) + words("Eta", BIG_LEFT, 480, "ARRIVAL", 72), -1)
+            + panel("quantum", bars("JumpFuel", 48, (("QUANTUM", N(FLIGHT + "quantum_fuel")), ("HYDROGEN", N(FLIGHT + "hydrogen_fuel")),
+                                                      ("CALIBRATION", N(QUANTUM + "calibration_ratio"))), 213), 1)
             + panel("quantum", restyle(phases(), {}, ["PhaseTitle"]))
-            + panel("combat", words("Preset", BIG_LEFT, 96, "WEAPON GROUP", 44, h=108, wrap=True) + words("Counter", BIG_LEFT, 440, "DECOYS", 72), -1)
-            + panel("combat", bars("Side", 100, [(label, f"({N(face + 'count')} >= {least} ? {N(f'{face}{i}')} : 0)", f"Side{i}")
+            + panel("combat", words("Preset", BIG_LEFT, 44, "WEAPON GROUP", 44, h=108, wrap=True) + words("Counter", BIG_LEFT, 480, "DECOYS", 72), -1)
+            + panel("combat", bars("Side", 48, [(label, f"({N(face + 'count')} >= {least} ? {N(f'{face}{i}')} : 0)", f"Side{i}")
                                                  for i, (label, least) in enumerate((("FRONT", 2), ("BACK", 2), ("LEFT", 4), ("RIGHT", 4)))]), 1)
             + panel("systems", systems, -1)
-            + panel("systems", [e for i, (code, label) in enumerate(WARN_CODES) for e in tile("Big_" + code, BIG_RIGHT + i % 2 * 153, 100 + i // 2 * 98, 145, label, annunciator(code), 21, 88)], 1))
+            + panel("systems", [e for i, (code, label) in enumerate(WARN_CODES) for e in tile("Big_" + code, BIG_RIGHT + i % 2 * 153, 48 + i // 2 * 111, 145, label, annunciator(code), 21, 102)], 1))
 
 
 def big_centre():
@@ -1165,15 +1165,15 @@ def suit_screen(big=False):
                 text(name + "Low", left + 2, y + 104, 250, 26, "", 20, WARNING, 0, "Bold", {
                     **js("Text", f"!{known} || {value} >= 0.5 ? '' : {value} < 0.25 ? '▲ VERY LOW' : '▲ LOW'"),
                     **js("TextColor", f"{value} < 0.25 ? '{CRITICAL}' : '{WARNING}'")})]
-    out += vital("Oxygen", 100 if big else 156, "OXYGEN  ·  OUTER RING", oxygen, has_oxygen, ACCENT, o2)
-    out += vital("Health", 270 if big else 350, "HEALTH  ·  INNER RING", health, has_health, TEXT, cross)
+    out += vital("Oxygen", 52 if big else 128, "OXYGEN  ·  OUTER RING", oxygen, has_oxygen, ACCENT, o2)
+    out += vital("Health", 254 if big else 338, "HEALTH  ·  INNER RING", health, has_health, TEXT, cross)
     # Water and food run down over hours, so they are two small lines, and warn later than oxygen and health.
     drop = f'<path d="M22,5 C28,14 34,20 34,28 A12,12 0 0 1 10,28 C10,20 16,14 22,5 Z" {line}/>'
     fork = (f'<path d="M9,5 V13 Q9,18 14,18 Q19,18 19,13 V5 M14,5 V39" {line}/>'
             f'<path d="M32,39 V5 Q25,9 25,18 V24 H32" {line}/>')
     for i, (name, label, path, icon) in enumerate((("Water", "WATER", "thirst", drop), ("Food", "FOOD", "hunger", fork))):
         value, known = gauge(path)
-        y = 498 + i * 40
+        y = 528 + i * 42
         color = js("TextColor", f"if (!{known}) return '{MUTED}'; return {value} < 0.1 ? '{CRITICAL}' : {value} < 0.25 ? '{WARNING}' : '{TEXT}';")
         draw(f"icon_{name.lower()}.svg", icon, 44, 44)
         out += [item("SVGItem", name + "Icon", left, y + 1, 28, 28, js("FillColor", color["TextColor"]["Formula"]["Expression"]),
@@ -1187,47 +1187,47 @@ def suit_screen(big=False):
     # The peak is cut at 1 and wider than a real one: a chart point every 30 ms would miss a sharp peak now and then.
     wave = " + ".join(f"{a} * Math.exp(-Math.pow((q - {c}) / {w}, 2))" for c, w, a in (
         (.14, .04, .13), (.29, .02, -.14), (.35, .055, 1.5), (.42, .025, -.3), (.64, .06, .24)))
-    out += [text("HeartLabel", 950, 92, 180, 22, "HEARTBEAT", 16, MUTED),
+    out += [text("HeartLabel", 950, 60, 180, 22, "HEARTBEAT", 16, MUTED),
             svg("HeartFrame", "heart_frame.svg", f'<path d="M1,124 V14 L14,1 H290" fill="none" stroke="{T}" '
-                'stroke-opacity="0.5" stroke-width="1.5"/>', 940, 84, 290, 126),
-            item("ChartItem", "Heart", 948, 118, 280, 88,
+                'stroke-opacity="0.5" stroke-width="1.5"/>', 940, 52, 290, 126),
+            item("ChartItem", "Heart", 948, 86, 280, 88,
                  {**js("CurrentValue", f"var q = ({beat} + .35) % 1; return {rate} > 0 ? Math.min(1, {wave}) : 0;"),
                   **js("LineColor", racing(ACCENT))},
                  ChartSuspended=False, ChartEnabled=True, CurrentValue=0.0, Minimum=-0.4, Maximum=1.1, UseMinimum=True,
                  UseMaximum=True, LineColor=ACCENT, LineTickness=2, PointsCount=100.0, MinimumRefreshIntervalMS=30.0),
-            text("HeartValue", 940, 214, 190, 84, "--", 70, TEXT, 0, "Bold", {
+            text("HeartValue", 940, 190, 190, 84, "--", 70, TEXT, 0, "Bold", {
                 **js("Text", f"{rate} > 0 ? Math.round({rate}) : '--'"), **js("TextColor", racing(TEXT))}),
-            text("HeartHigh", 942, 318, 190, 26, "▲ HIGH", 20, WARNING, 0, "Bold", show(f"{LIVE} && {rate} >= {HEART_HIGH}")),
-            text("HeartUnit", 942, 294, 190, 22, "BEATS A MINUTE", 16, MUTED)]
-    out += heading("AroundHead", 940, 372, 290, "AROUND YOU")
+            text("HeartHigh", 942, 294, 190, 26, "▲ HIGH", 20, WARNING, 0, "Bold", show(f"{LIVE} && {rate} >= {HEART_HIGH}")),
+            text("HeartUnit", 942, 270, 190, 22, "BEATS A MINUTE", 16, MUTED)]
+    out += heading("AroundHead", 940, 384, 290, "AROUND YOU")
     air = f"{N('actor.environment.breathable_atmosphere')} > 0"
     rows = (("Air", "AIR", f"{air} ? 'BREATHABLE' : '▲ NOT BREATHABLE'", f"{LIVE} && !({air}) ? '{WARNING}' : '{TEXT}'"),
             ("Pressure", "PRESSURE", f"{N('actor.vitals.pressure')}.toFixed(1) + ' atm'", None),
             ("Gravity", "GRAVITY", f"{N('actor.vitals.gravity')}.toFixed(1) + ' G'", None),
             ("Outside", "OUTSIDE", f"{N('actor.environment.external_temperature')}.toFixed(0) + ' °C'", None))
     for i, (name, label, value, color) in enumerate(rows):
-        y = 404 + i * 40
+        y = 424 + i * 49
         out += [text(name + "Label", 940, y, 110, 30, label, 16, MUTED),
                 text(name, 1030, y, 200, 30, "--", 21, TEXT, 2, "Bold", {**js("Text", f"{LIVE} ? {value} : '--'"), **(js("TextColor", color) if color else {})})]
     if big:
         lines = {}
         for i, name in enumerate(("Water", "Food")):
-            y = 446.0 + i * 60
+            y = 482.0 + i * 62
             lines.update({name + "Icon": {"Left": BIG_LEFT, "Top": y + 3, "Width": 40.0, "Height": 40.0},
                           name + "Label": {"Left": BIG_LEFT + 52.0, "Top": y, "Height": 46.0, "FontSize": 26.0, "Width": 250.0},
                           name: {"Left": BIG_LEFT + 170.0, "Top": y, "Width": 120.0, "Height": 46.0, "FontSize": 38.0}})
             label = next(e for e in out if e["Name"] == name + "Label")   # the colour and one sign: no room for the words
             label["Bindings"].update(js("Text", label["Bindings"]["Text"]["Formula"]["Expression"].replace("  ▲ VERY LOW", " ▲").replace("  ▲ LOW", " ▲")))
         for i, (name, value) in enumerate((("Air", f"{air} ? 'OK' : '▲ NO AIR'"), ("Outside", None))):
-            y = 446.0 + i * 60
+            y = 482.0 + i * 62
             lines.update({name + "Label": {"Top": y, "Height": 46.0, "FontSize": 26.0, "Width": 150.0},
                           name: {"Top": y, "Height": 46.0, "FontSize": 36.0}})
             if value:
                 next(e for e in out if e["Name"] == name)["Bindings"].update(js("Text", f"{LIVE} ? {value} : '--'"))
         lines.update({"Stance": {"FontSize": 34.0, "Top": 16.0, "Height": 42.0}, "HeartLabel": {"FontSize": 24.0, "Height": 28.0},
                       "HeartValue": {"FontSize": 100.0, "Height": 118.0, "Width": 290.0},
-                      "HeartUnit": {"Text": "PULSE", "FontSize": 28.0, "Top": 326.0, "Height": 36.0, "Width": 100.0},
-                      "HeartHigh": {"FontSize": 28.0, "Top": 326.0, "Left": 1050.0, "Height": 36.0}})
+                      "HeartUnit": {"Text": "PULSE", "FontSize": 28.0, "Top": 304.0, "Height": 36.0, "Width": 100.0},
+                      "HeartHigh": {"FontSize": 28.0, "Top": 304.0, "Left": 1050.0, "Height": 36.0}})
         return restyle(out, lines, ["AroundHead", "Pressure", "Gravity"])
     return out
 
