@@ -157,6 +157,22 @@ namespace StarCitizenTelemetry.Tests
             Assert.Equal(0.0, e.ViewChange(t));   // over
         }
 
+        [Fact]
+        public void Leaving_and_taking_the_seat_change_the_view_and_the_stance_on_the_same_frame()
+        {
+            var e = new Effects();
+            var seated = F("{\"vehicle\":{\"state\":{\"name\":\"X\"}},\"actor\":{\"state\":{\"locomotion\":\"ACTOR_LOCOMOTION_STATE_SEATED\"}}}");
+            double t = 0;
+            Fly(e, ref t, seated);
+            foreach (var frame in new[] { Locomotion("ON_FOOT"), seated, Locomotion("EVA"), seated })
+                for (double end = t + 3; t < end; t += 0.05)
+                {
+                    e.Update(frame, t);
+                    Assert.Equal(e.Stance == "seated" ? "ship" : "", e.View);
+                    Assert.Equal(0.0, e.ViewChange(t));   // one change, the stance's
+                }
+        }
+
         static Dictionary<string, object> Heart(string rate)
         {
             return F("{\"actor\":{\"vitals\":{\"heart_rate\":" + rate + "}}}");

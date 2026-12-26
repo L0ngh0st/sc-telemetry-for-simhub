@@ -18,6 +18,7 @@ import that profile again from the new zip.
 
 ### Changed
 
+- **The visor frames every view**, and leaving or taking the seat is now a quick fade inside it. The slow shutter is gone.
 - **The spaceman is now the Main tab's default view.** The ship takes his place when you sit in one. Before, the HUD showed a
   ship even in a menu or without a signal.
 - **The four shield zones are easier to tell apart.** On a ship with four, wide gaps now separate front, right, back and left

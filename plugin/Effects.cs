@@ -90,10 +90,10 @@ namespace StarCitizenTelemetry
             viewSeenAt = now;
             if (found != nextView) { nextView = found; nextViewAt = now; }
             if (found == view) return;
-            // Taking or leaving a ship has its own change, StanceChange.
-            if (fresh || view.Length == 0 || found.Length == 0) { view = found; return; }
-            if (now - nextViewAt < (found == "ship" ? ViewOut : ViewIn)) return;
-            viewChangedAt = now;
+            if (fresh || view.Length == 0) { view = found; return; }
+            // Out of the ship as fast as the stance, so the HUD changes once, on StanceChange.
+            if (now - nextViewAt < (found == "ship" ? ViewOut : found == "" ? StanceHold : ViewIn)) return;
+            if (found != "") viewChangedAt = now;
             view = found;
         }
 

@@ -85,7 +85,8 @@ EVA = f"({P('Stance')} == 'eva')"
 OUTSIDE = f"({P('Stance')} == 'foot' || {EVA})"
 # The MAIN tab shows the spaceman unless the game reports a ship and the player is not out of it: he is also there
 # without a signal, in a menu, and on a seat that is no ship's.
-ABOARD = f"({HAS_SHIP} && !{OUTSIDE})"
+# The plugin's View says so, in step with StanceChange; an older plugin has no View.
+ABOARD = f"({P('View')} || ({P('View')} == null && {HAS_SHIP} && !{OUTSIDE}))"
 
 # 0 while the hull is fine, 1 at 0% and during the explosion: how red the whole HUD is. Never under a visible tint
 # while hull_low is on, so a limit set above the default (SC_HULL_LOW) turns the HUD red with the banner.
@@ -623,8 +624,7 @@ def navigation(active):
         out += [text(f"Tab{i}", x, 672, 100, 26, title, 17, BRIGHT if on else MUTED, 1, "Bold" if on else "Normal"),
                 rect(f"TabLine{i}", x + 6, 701, 88, 4 if on else 2, ACCENT if on else OFF)]
     return out + [text("Footer", 50, 684, 560, 18, FOOTER, 11, MUTED),
-                  # On the MAIN tab, inside the visor.
-                  text("NoSignal", 50 if active else 110, 24 if active else 36, 330, 30, "NO SIGNAL  ·  start the bridge or the demo", 17, WARNING, 0,
+                  text("NoSignal", 110, 36, 330, 30, "NO SIGNAL  ·  start the bridge or the demo", 17, WARNING, 0,
                        "Bold", show(f"!{LIVE}"))]
 
 
@@ -812,7 +812,7 @@ def main_screen():
     out += panel(CRUISING, cruise) + panel(LANDING, landing_panel()) + panel(JUMPING, quantum_panel())
     # The ship's own warning panel
     for i, code in enumerate(("pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox")):
-        out.append(tile("Warn_" + code, 50 + i % 4 * 82, 520 + i // 4 * 42, 76, code.upper(), annunciator(code), 16))
+        out.append(tile("Warn_" + code, 66 + i % 4 * 82, 500 + i // 4 * 42, 76, code.upper(), annunciator(code), 16))
     return out + phases()
 
 
@@ -877,11 +877,6 @@ def suit_screen():
     floor = "".join(f'<ellipse cx="170" cy="30" rx="{rx}" ry="{rx * .16:.0f}" fill="{T}" fill-opacity="0.07"/>' for rx in (134, 106, 78, 50))
     floor += f'<ellipse cx="170" cy="30" rx="126" ry="19" fill="none" stroke="{T}" stroke-opacity="0.8" stroke-width="2"/>'
     out.append(svg("SuitFloor", "suit_floor.svg", floor, CX - 170, CY + 168, 340, 60, js("Opacity", f"{EVA} ? 0 : 100")))
-    # The visor you look out of, around the whole screen.
-    visor = "M150,14 H1130 Q1262,14 1262,130 V480 Q1262,626 1120,638 L820,654 H460 L160,638 Q18,626 18,480 V130 Q18,14 150,14 Z"
-    out.append(svg("VisorFrame", "visor_frame.svg", "".join(
-        f'<path d="{visor}" fill="none" stroke="{T}" stroke-width="{w}" stroke-opacity="{o}"/>'
-        for w, o in ((30, .04), (16, .07), (7, .12), (2, .7)))))
     # The spaceman. Its visor and chest light glow with each beat: a soft change, on a small area.
     for layer, bindings in (("body", None), ("line", js("FillColor", state(health, has_health, ACCENT))),
                             ("visor", js("Opacity", f"{rate} > 0 ? 55 + 45 * Math.pow(1 - {beat}, 2) : 55"))):
@@ -961,13 +956,18 @@ def suit_screen():
     return out
 
 
+def visor():
+    """The visor you look out of, around the screen: the same on every view, so only what is inside it changes."""
+    shape = "M150,14 H1130 Q1262,14 1262,130 V480 Q1262,626 1120,638 L820,654 H460 L160,638 Q18,626 18,480 V130 Q18,14 150,14 Z"
+    return svg("VisorFrame", "visor_frame.svg", "".join(
+        f'<path d="{shape}" fill="none" stroke="{T}" stroke-width="{w}" stroke-opacity="{o}"/>'
+        for w, o in ((30, .04), (16, .07), (7, .12), (2, .7))))
+
+
 def boarding():
-    """Leaving or taking the seat: the new screen is uncovered from top to bottom under one bright line, once."""
-    c = f"var c = Math.min(1, {N('StanceChange')} / .7);"   # done after a second
-    return [rect("StanceVeil", 0, 0, 1280, 720, BG, {**js("Top", f"{c} return 660 * c;"), **js("Height", f"{c} return 660 * (1 - c);"),
-                 **js("Opacity", f"{c} return c > 0 && c < 1 ? 100 : 0;")}, Opacity=0.0),
-            rect("StanceLine", 0, 0, 1280, 3, ACCENT, {**js("Top", f"{c} return 660 * c;"),
-                 **js("Opacity", f"{c} return c > 0 && c < 1 ? 90 : 0;")}, Opacity=0.0)]
+    """Leaving or taking the seat: the new view comes up out of the dark in 0.4 s, under a visor that stays."""
+    return [rect("StanceVeil", 0, 0, 1280, 660, BG, js("Opacity",
+                 f"var c = {N('StanceChange')} * 1.5 / .4; return c > 0 && c < 1 ? 100 * (1 - c) * (1 - c) : 0;"), Opacity=0.0)]
 
 
 def systems_screen():
@@ -1052,11 +1052,11 @@ def flight_screen():
              ("CRUISE", "ifcs_cruise_mode"), ("LIMITER", "ifcs_speed_limiter"), ("PROXIMITY", "ifcs_proximity_assist"),
              ("STABILITY", "ifcs_stability"), ("ESP", "ifcs_esp"))
     for i, (label, path) in enumerate(flags):
-        out.append(tile("Flag" + label, 60 + i * 146, 560, 138, label,
+        out.append(tile("Flag" + label, 60 + i * 146, 514, 138, label,
                         on_off(f"vehicle.state.flight.settings.{path}.active"), 18, 40))
     gear = f"('' + {P('vehicle.state.flight.state.gear')}).replace('VEHICLE_COMPONENT_DEPLOYMENT_STATE_', '')"
     landed = f"{N('vehicle.state.flight.state.is_landed')} > 0"
-    out.append(text("Gear", 60, 612, 560, 30, "--", 20, MUTED, 0, "Bold",
+    out.append(text("Gear", 90, 570, 560, 30, "--", 20, MUTED, 0, "Bold",
                     js("Text", f"!{LIVE} ? '--' : 'GEAR ' + ({gear}.replace('UNSPECIFIED', '').replace('null', '') || '--')"
                        f" + '     ' + ({landed} ? 'LANDED' : 'IN FLIGHT')")))
     return out
@@ -1111,6 +1111,7 @@ def screen(index, title, build):
     body = [*back, *build()]
     if title == "MAIN":
         body = only(ABOARD, body) + only(f"!{ABOARD}", suit_screen()) + boarding()
+    body.append(visor())
     return {"InGameScreen": True, "IdleScreen": True, "PitScreen": False, "ScreenId": screen_id(title),
             "ForegroundLayerScreenId": gid("screen:fg:" + title), "BackgroundLayerScreenId": gid("screen:bg:" + title),
             "IsForegroundLayer": False, "IsBackgroundLayer": False, "BackgroundColor": BG, "IsSelected": index == 0,
