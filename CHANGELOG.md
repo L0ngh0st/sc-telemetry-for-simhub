@@ -26,6 +26,8 @@ import that profile again from the new zip.
   picks another. The HUD, the bridge window and the pictures are in English. Native readers are welcome to correct the texts.
 - **What's new, on the plugin's page.** After an update, Start here opens with what is new, changed and fixed, and what to import again. The
   earlier major releases are there too, each with a link to its notes. Hide it until the next version with one click.
+- **Every property in one list**, under Build your own, **All the properties**: name, type, the values it can take, and what SimHub
+  reads now. The groups and their sub-groups fold, one by one or all at once. `docs/PROPERTIES.md` has the values too.
 - **Blackout and redout on the HUD.** In a hard pull the edges darken and a banner says BLACKOUT RISK; in a hard push they turn red
   and it says REDOUT RISK. The G-force number changes colour with them. An estimate, like the light effect.
 - **More to see in the demo**: weapons, countermeasures that go down, a contract, and a G-force that moves.

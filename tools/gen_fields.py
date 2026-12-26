@@ -47,6 +47,81 @@ PLUGIN = [
     ("weapons.countermeasures.noise", "number"),
 ]
 
+# What a number means, from the comments of the schema. A path ending in a dot covers all that starts with it, the first line
+# that matches wins. A bool is yes or no and an enum lists its names, both from the schema itself. plugin/PropertyPage.cs
+# (Meaning) turns the codes into words; "unit m" reads "in m".
+VALUES = [
+    ("header.game_time_unix_ms", "unixms"),
+    ("header.sequence", "whole"),
+    ("vehicle.state.flight.instruments.speed", "unit m/s"),
+    ("vehicle.state.flight.instruments.vertical_speed_indicator", "unit m/s"),
+    ("vehicle.state.flight.instruments.altitude", "unit m"),
+    ("vehicle.state.flight.instruments.radar_altitude", "unit m"),
+    ("vehicle.state.flight.instruments.atmospheric_density", "unit kg/m³"),
+    ("vehicle.state.flight.instruments.heading", "heading"),
+    ("vehicle.state.flight.instruments.g_meter.", "unit G"),
+    ("vehicle.state.flight.instruments.", "ratio"),
+    ("vehicle.state.shields.", "ratio"),
+    ("vehicle.state.health", "ratio"),
+    ("vehicle.state.quantum_travel.eta_seconds", "unit s"),
+    ("vehicle.state.quantum_travel.remaining_distance_m", "unit m"),
+    ("vehicle.state.quantum_travel.", "ratio"),
+    ("weapons.", "whole"),
+    ("actor.vitals.body_temperature.", "unit °C"),
+    ("actor.vitals.heart_rate", "beats"),
+    ("actor.vitals.gravity", "unit G"),
+    ("actor.vitals.pressure", "unit atm"),
+    ("actor.vitals.intoxication_level", "drug"),
+    ("actor.vitals.", "number"),
+    ("actor.environment.external_temperature", "unit °C"),
+    ("actor.environment.ambient_radiation_rate", "number"),
+    ("actor.state.uec_balance", "unit UEC"),
+    ("actor.state.tracked_contract.details.ends_at_unix_ms", "unixms"),
+    ("actor.state.", "whole"),
+    ("force_feedback.", "ratio"),
+    ("game.debug.fps", "fps"),
+    ("game.debug.server.fps", "fps"),
+    ("game.debug.server.hitch_count", "whole"),
+    ("game.debug.vram.", "unit MB"),
+    ("game.debug.network.packet_loss_percent", "percent"),
+    ("game.debug.network.bits_per_second_", "bits"),
+    ("game.debug.universe_time_unix_ms", "unixms"),
+    ("game.debug.", "unit ms"),
+    ("derived.hull_ratio", "ratio"),
+    ("derived.shield_level", "ratio"),
+    ("derived.hit_damage_", "ratio"),
+    ("derived.", "yesno"),
+]
+IN_WORDS = {"yesno": "0 or 1", "ratio": "0 to 1", "whole": "whole number, from 0", "number": "any number", "text": "any text",
+            "heading": "0 to 360 degrees", "percent": "0 to 100, in percent", "beats": "beats a minute",
+            "drug": "0 sober, 1 mildly intoxicated, 2 intoxicated, 3 overdosed", "unixms": "milliseconds since 1970, UTC",
+            "bits": "bits a second", "fps": "frames a second"}
+# path: the code of its values, or the names of an enum. Filled by walk().
+meanings = {}
+
+
+def meaning(path, field=None):
+    if path.endswith(".count"):
+        return "whole"
+    if field is not None and field.type == FD.TYPE_BOOL:
+        return "yesno"
+    if field is not None and field.type == FD.TYPE_STRING:
+        return "text"
+    if field is not None and field.type == FD.TYPE_ENUM:
+        names = [v.name for v in field.enum_type.values]
+        start = names[0][:-len("UNSPECIFIED")]   # every enum of the schema starts with <NAME>_UNSPECIFIED
+        assert all(name.startswith(start) for name in names), names
+        return start + " + " + ", ".join(name[len(start):] for name in names)
+    for start, code in VALUES:
+        if path == start or (start[-1] in "._" and path.startswith(start)):
+            return code
+    raise SystemExit("gen_fields.VALUES says nothing about " + path)
+
+
+def in_words(code):
+    return "in " + code[len("unit "):] if code.startswith("unit ") else IN_WORDS.get(code, code)
+
+
 NUMERIC = {FD.TYPE_DOUBLE, FD.TYPE_FLOAT, FD.TYPE_INT32, FD.TYPE_INT64, FD.TYPE_UINT32,
            FD.TYPE_UINT64, FD.TYPE_SINT32, FD.TYPE_SINT64, FD.TYPE_FIXED32, FD.TYPE_FIXED64,
            FD.TYPE_SFIXED32, FD.TYPE_SFIXED64}
@@ -59,23 +134,30 @@ def walk(msg_desc, prefix, out):
         if f.type == FD.TYPE_MESSAGE:
             if repeated:
                 out.append((path + ".count", "number"))
+                meanings[path + ".count"] = "whole"
             else:
                 walk(f.message_type, path + ".", out)
         elif repeated:
             out.append((path + ".count", "number"))
+            meanings[path + ".count"] = "whole"
             kind = "number" if f.type in NUMERIC or f.type == FD.TYPE_BOOL else "string"
             for i in range(MAX_ITEMS):
                 out.append((path + "." + str(i), kind))
+                meanings[path + "." + str(i)] = meaning(path + "." + str(i), f)
         elif f.type == FD.TYPE_STRING or f.type == FD.TYPE_ENUM:
             out.append((path, "string"))
+            meanings[path] = meaning(path, f)
         else:
             out.append((path, "number"))
+            meanings[path] = meaning(path, f)
 
 
 def main():
     fields = []
     walk(api_pb2.TelemetryStreamResponse.DESCRIPTOR, "", fields)
     fields.extend(DERIVED + PLUGIN)
+    for path, _ in DERIVED + PLUGIN:
+        meanings[path] = meaning(path)
     # The bridge's 'header' and 'game' etc. are already included by the walk.
     numbers = [p for p, k in fields if k == "number"]
     strings = [p for p, k in fields if k == "string"]
@@ -100,9 +182,15 @@ namespace StarCitizenTelemetry
         {
 %s
         };
+
+        /// Every field in the order of the schema, with the code of its values (PropertyPage.Meaning) or the names it takes.
+        public static readonly string[,] Values = new string[,]
+        {
+%s
+        };
     }
 }
-""" % (cs_list(numbers), cs_list(strings))
+""" % (cs_list(numbers), cs_list(strings), ",\n".join('        { "%s", "%s" }' % (p, meanings[p]) for p, _ in fields))
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     print("wrote %s: %d number fields, %d string fields" % (os.path.normpath(OUT), len(numbers), len(strings)))
@@ -120,15 +208,18 @@ def write_property_doc(fields):
         "- **Input**: the game field, as the bridge reads it from the telemetry service (the schema path).",
         "- **Output**: the SimHub property the plugin publishes, named `SCTelemetry.<path>`.",
         "- **Type**: `number` (booleans are 1 or 0) or `text` (enum names and strings).",
+        "- **Values**: what it can read. Names that start alike are written once: `DOOR_OPEN_STATE_ + OPENED` is `DOOR_OPEN_STATE_OPENED`.",
         "- **Origin**: `schema` for a game field; `bridge` for a value the bridge computes (`derived`); `plugin` for one the plugin adds up.",
         "",
-        "| Output (SimHub property) | Type | Input (schema path) | Origin |",
-        "|---|---|---|---|",
+        "The same list, in groups and with the value SimHub reads now, is in the plugin: **Build your own**, **All the properties**.",
+        "",
+        "| Output (SimHub property) | Type | Values | Input (schema path) | Origin |",
+        "|---|---|---|---|---|",
     ]
     for path, kind in fields:
         origin = "bridge" if path in derived else "plugin" if (path, kind) in PLUGIN else "schema"
         kind_text = "number" if kind == "number" else "text"
-        lines.append("| `SCTelemetry.%s` | %s | `%s` | %s |" % (path, kind_text, path, origin))
+        lines.append("| `SCTelemetry.%s` | %s | %s | `%s` | %s |" % (path, kind_text, in_words(meanings[path]), path, origin))
     lines.append("")
     lines.append("Repeated values: `.count` is the number of items; `.0` to `.%d` are the first items (scalar lists)." % (MAX_ITEMS - 1))
     lines.append("")

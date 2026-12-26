@@ -80,6 +80,15 @@ def main():
               % (sorted(made - listed) or "none", sorted(listed - made) or "none"))
         return 1
     print("derive() makes exactly the DERIVED values: OK")
+    # The page lists by hand the properties the plugin makes itself.
+    plugin = lambda name: open(os.path.join(HERE, "..", "plugin", name), encoding="utf-8").read()
+    attached = set(re.findall(r'AttachDelegate\("(\w+)"', plugin("SCTelemetry.cs")))
+    shown = set(re.findall(r'(?:Number|Text)\("(\w+)", T\(', plugin("PropertyPage.cs")))
+    if attached != shown:
+        print("SCTelemetry.Init and PropertyPage.Own differ: only made: %s; only listed: %s"
+              % (sorted(attached - shown) or "none", sorted(shown - attached) or "none"))
+        return 1
+    print("the page lists the plugin's %d own properties: OK" % len(shown))
     # The plugin keeps as many list items as the generator lists properties for.
     found = re.search(r"MaxItems = (\d+)", open(FRAME_CS, encoding="utf-8").read())
     if not found or int(found.group(1)) != MAX_ITEMS:

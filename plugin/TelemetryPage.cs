@@ -25,6 +25,7 @@ namespace StarCitizenTelemetry
         TextBlock demoStatus;
         Button demoButton;
         readonly DispatcherTimer refreshTimer;
+        PropertyPage properties;
         /// The language SimHub runs in, for the Auto choice.
         readonly CultureInfo simHubLanguage;
         Border[] stageBorders;
@@ -639,8 +640,40 @@ namespace StarCitizenTelemetry
         /// Build your own: every family of SCTelemetry values, where they come from, and what SimHub itself reads.
         StackPanel BuildYourOwnTab()
         {
+            StackPanel families = FamiliesPage();
+            properties = new PropertyPage(pm) { Visibility = Visibility.Collapsed };
+            Border first = Pill(T("The main families")), second = Pill(T("All the properties"));
+            Action<bool> show = all =>
+            {
+                families.Visibility = all ? Visibility.Collapsed : Visibility.Visible;
+                properties.Visibility = all ? Visibility.Visible : Visibility.Collapsed;
+                foreach (Border pill in new[] { first, second })
+                {
+                    pill.Background = (pill == second) == all ? PageStyle.Accent : PageStyle.Idle;
+                    ((TextBlock)pill.Child).Foreground = PageStyle.TextOn(pill.Background);
+                }
+                Refresh();
+            };
+            first.MouseLeftButtonUp += (s, e) => show(false);
+            second.MouseLeftButtonUp += (s, e) => show(true);
+            var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
+            bar.Children.Add(first);
+            bar.Children.Add(second);
             var page = new StackPanel { Margin = new Thickness(16) };
             page.Children.Add(Heading(T("Build your own")));
+            page.Children.Add(bar);
+            page.Children.Add(families);
+            page.Children.Add(properties);
+            families.Visibility = Visibility.Visible;
+            first.Background = PageStyle.Accent;
+            ((TextBlock)first.Child).Foreground = PageStyle.TextOn(first.Background);
+            return page;
+        }
+
+        /// The families of values, explained: the first page of Build your own.
+        StackPanel FamiliesPage()
+        {
+            var page = new StackPanel();
             page.Children.Add(Body(
                 T("For making your own dashboard, lights or shaker effects from Star Citizen data. Each value below is a SimHub " +
                 "property: type SCTelemetry in any SimHub property picker to find it. The ready-made profiles on Start here use the same values.")));
@@ -667,7 +700,7 @@ namespace StarCitizenTelemetry
                 T("SCTelemetry.Connected is 1 while data arrives. Use it to dim a dashboard when the game is not sending."));
             page.Children.Add(Card(featureRows));
             page.Children.Add(Body(
-                T("Test without the game: the Demo tab moves all of these values. Every name, with its type, is in docs\\PROPERTIES.md of the download.")));
+                T("Test without the game: the Demo tab moves all of these values. Every name, with its type and its values, is under All the properties, above.")));
             page.Children.Add(Link(T("Where the values come from: Star Citizen telemetry service (SDK documentation)"),
                 "https://github.com/cig-oss/starcitizen-sdk/blob/main/docs/telemetry-service.md"));
             page.Children.Add(LiveSection(3, T("Check what SimHub sees"), false));
@@ -963,6 +996,7 @@ namespace StarCitizenTelemetry
                 bridgeStatus.Text = plugin.Bridge == null ? T("The plugin is stopped") : plugin.Bridge.Status();
                 ShowTiles(feed);
                 ShowDetails(feed);
+                properties.Refresh();
             }
             catch (Exception problem)
             {
