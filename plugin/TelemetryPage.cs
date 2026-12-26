@@ -127,6 +127,7 @@ namespace StarCitizenTelemetry
         StackPanel StartTab()
         {
             var page = new StackPanel { Margin = new Thickness(16) };
+            page.Children.Add(WhatsNew());
             var steps = new StackPanel();
             steps.Children.Add(new TextBlock { Text = T("Get started"), FontWeight = FontWeights.Bold, FontSize = 15, Foreground = Brushes.White });
             // The steps that need no game come first: a newcomer sees it work before going into the game.
@@ -192,6 +193,76 @@ namespace StarCitizenTelemetry
             page.Children.Add(Body(
                 T("Not supported yet. The plugin drives no motion output, and no motion platform profile is included.")));
             return page;
+        }
+
+        /// The news of this version, or a link to it once the player put it away.
+        FrameworkElement WhatsNew()
+        {
+            var place = new StackPanel();
+            Action show = null;
+            show = () =>
+            {
+                place.Children.Clear();
+                if (plugin.NewsHidden)
+                {
+                    TextBlock again = LinkLine(T("What's new in {0}", News.For), () => { plugin.NewsHidden = false; show(); });
+                    again.HorizontalAlignment = HorizontalAlignment.Right;
+                    place.Children.Add(again);
+                    return;
+                }
+                var news = new StackPanel();
+                news.Children.Add(new TextBlock { Text = T("What's new in {0}", News.For), FontWeight = FontWeights.Bold, FontSize = 15, Foreground = Brushes.White });
+                news.Children.Add(new TextBlock { Text = News.ToDo(), FontWeight = FontWeights.SemiBold, FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.AccentLight, Margin = new Thickness(0, 4, 0, 2) });
+                (string Version, string[] Added)[] releases = News.Releases();
+                AddRelease(news, releases[0].Version, releases[0].Added);
+                var earlier = new StackPanel { Visibility = Visibility.Collapsed };
+                foreach ((string Version, string[] Added) release in releases.Skip(1))
+                {
+                    earlier.Children.Add(new TextBlock { Text = release.Version, FontWeight = FontWeights.Bold, FontSize = 14, Foreground = Brushes.White, Margin = new Thickness(0, 14, 0, 0) });
+                    AddRelease(earlier, release.Version, release.Added);
+                }
+                news.Children.Add(earlier);
+                var links = new DockPanel { Margin = new Thickness(0, 14, 0, 0), LastChildFill = false };
+                TextBlock more = null;
+                more = LinkLine(T("Show the earlier releases"), () =>
+                {
+                    bool open = earlier.Visibility != Visibility.Visible;
+                    earlier.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+                    ((Run)((Hyperlink)more.Inlines.FirstInline).Inlines.FirstInline).Text = open ? T("Hide the earlier releases") : T("Show the earlier releases");
+                });
+                links.Children.Add(more);
+                TextBlock hide = LinkLine(T("Hide until the next version"), () => { plugin.NewsHidden = true; show(); });
+                DockPanel.SetDock(hide, Dock.Right);
+                links.Children.Add(hide);
+                news.Children.Add(links);
+                place.Children.Add(Card(news));
+            };
+            show();
+            return place;
+        }
+
+        /// What one release added, and the way to its notes.
+        static void AddRelease(StackPanel into, string version, string[] added)
+        {
+            foreach (string line in added)
+            {
+                var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
+                var dot = new TextBlock { Text = "\u2022", FontSize = 14, LineHeight = PageStyle.TextLine, Foreground = PageStyle.AccentLight, Margin = new Thickness(0, 0, 10, 0) };
+                DockPanel.SetDock(dot, Dock.Left);
+                row.Children.Add(dot);
+                row.Children.Add(new TextBlock { Text = line, FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White });
+                into.Children.Add(row);
+            }
+            TextBlock notes = LinkLine(T("Patch notes of {0} on GitHub", version), () => PageStyle.OpenInBrowser(News.PatchNotes(version)));
+            notes.Margin = new Thickness(0, 6, 0, 0);
+            into.Children.Add(notes);
+        }
+
+        static TextBlock LinkLine(string text, Action click)
+        {
+            var link = new Hyperlink(new Run(text)) { Foreground = PageStyle.AccentLight };
+            link.Click += (s, e) => click();
+            return new TextBlock(link) { FontSize = 13 };
         }
 
         /// The dashboard theme, picked from a list. Choosing one saves it.

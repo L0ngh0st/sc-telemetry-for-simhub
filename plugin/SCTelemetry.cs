@@ -24,7 +24,7 @@ namespace StarCitizenTelemetry
     [PluginName("SC Telemetry (unofficial)")]
     public class SCTelemetry : IPlugin, IDataPlugin, IWPFSettingsV2
     {
-        public const string Version = "0.4.0";
+        public const string Version = "0.5.0";
         public const int FeedPort = 61710;
 
         public PluginManager PluginManager { get; set; }
@@ -35,6 +35,7 @@ namespace StarCitizenTelemetry
         ThemeSettings themeSettings = new ThemeSettings();
         HudSettings hudSettings = new HudSettings();
         LanguageSettings languageSettings = new LanguageSettings();
+        NewsSettings newsSettings = new NewsSettings();
         BridgeSettings bridgeSettings = new BridgeSettings();
         BridgeLauncher bridge;
         GameFeed gameFeed;
@@ -45,6 +46,13 @@ namespace StarCitizenTelemetry
         internal BridgeSettings BridgeChoice { get { return bridgeSettings; } }
 
         /// Saves the bridge settings after the page changed them.
+        /// Whether the player put this version's news away. Saved.
+        internal bool NewsHidden
+        {
+            get { return newsSettings.Hidden == Version; }
+            set { newsSettings.Hidden = value ? Version : ""; this.SaveCommonSettings("News", newsSettings); }
+        }
+
         internal void SaveBridgeChoice() { this.SaveCommonSettings("Bridge", bridgeSettings); }
 
         /// The dashboard theme chosen on the left-menu page. Setting it saves it.
@@ -117,7 +125,11 @@ namespace StarCitizenTelemetry
             receiver = new Receiver(FeedPort, feed.Accept);
             GameDefinition.Install();
             gameFeed = new GameFeed(feed);
-            BridgeMark mark = this.ReadCommonSettings("BridgeMark", () => new BridgeMark()) ?? new BridgeMark();
+            bool firstRun = false;
+            BridgeMark mark = this.ReadCommonSettings("BridgeMark", () => { firstRun = true; return new BridgeMark(); }) ?? new BridgeMark();
+            newsSettings = this.ReadCommonSettings("News", () => new NewsSettings()) ?? new NewsSettings();
+            // Nothing is new to somebody who never had the plugin: they start with Get started.
+            if (firstRun) NewsHidden = true;
             bridge = new BridgeLauncher(bridgeSettings, mark, m => this.SaveCommonSettings("BridgeMark", m));
             bridge.StartIfWanted();
             Feed f = feed;

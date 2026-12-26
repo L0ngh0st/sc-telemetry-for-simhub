@@ -102,6 +102,10 @@ def main():
     wanted = sys.argv[1] if len(sys.argv) > 1 else None
     guide = [t for t in tutorial() if t not in texts]
     print(f"English: {len(texts)} texts on the page, {len(guide)} in the tutorial")
+    version = re.search(r"<Version>(.*?)<", (ROOT / "plugin" / "SCTelemetry.csproj").read_text(encoding="utf-8"))[1]
+    if f'For = "{version}"' not in (ROOT / "plugin" / "News.cs").read_text(encoding="utf-8"):
+        print(f"plugin/News.cs is not about version {version}: write what is new in it")
+        wrong += 1
     for path in sorted((ROOT / "lang").glob("**/*.json")):
         code = path.stem
         texts = guide if path.parent.name == "tutorial" else page

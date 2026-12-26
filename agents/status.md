@@ -1,6 +1,6 @@
 # Status
 
-What is proven, and how. Update the row when you test something. As of 2026-12-24, version 0.4.0.
+What is proven, and how. Update the row when you test something. As of 2026-12-26, the coming version 0.5.0.
 
 | Item | State | Evidence |
 |---|---|---|
@@ -27,10 +27,14 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | Record | Saves frames in time order, without the player's name or server | One real flight, 2026-12-26: 60 s, 1159 frames, no gap over 0.06 s, none of the left-out fields |
 | **Live data from the game** | Partly: the author sees right values on the HUD in flight, and the change between ship and spaceman works | 2026-12-26, author's word and one recorded flight. Not yet: spacewalk, low oxygen, hits, missiles, quantum |
 | Negative G | Unknown | 2026-12-26: 1159 recorded frames show 0.12 to 6.0, never below zero. If the game sends only the strength, the lower half of the G curve and the redout light never react. Needs a recorded hard push with G-safe off |
-| One HUD with changing columns, in two sizes (trial) | Rules and keys checked by tests; every view of both sizes drawn outside SimHub only | 2026-12-26. The limits (150 m, 150 m/s, 15 s of combat) are guesses. Not yet: SimHub, the keys pressing plugin actions, a live landing, fight or jump |
+| One HUD with changing columns, in two sizes (trial) | Rules and keys checked by tests; every view of both sizes drawn outside SimHub. The author runs it in SimHub with the demo and says it works | 2026-12-26. The limits (150 m, 150 m/s, 15 s of combat) are guesses. Not yet: the actions on a real stick button, a phone, a live landing, fight or jump |
+| Blackout and redout on the HUD, slower demo (119 s, one explosion) | Checked by tests, and drawn outside SimHub | 2026-12-26. Installed; the author has not reported on it yet. The G limits are guesses |
+| The page and tutorial in German, Spanish, French, Italian | Every text of the tutorial is translated, checked by drawing all 14 sections; 28 texts of the page wait for the final English | 2026-12-26. The French page seen in SimHub by the author. The language list changing the page, Auto, and the tutorial tab are not checked in SimHub. **No native reader has checked German, Spanish or Italian** |
+| What's new on Start here | Drawn outside SimHub; the links of the published releases open | 2026-12-26. Hiding it, its saving, and a first start without it are not checked in SimHub |
+| Our logo for the game in SimHub | The two files are in place after a start | 2026-12-26. Not yet seen in the list of games |
 | HUD changes after 0.4.0: spaceman by default, water and food, shield zones, smaller notice | Drawn outside SimHub only, with the real formulas: no formula error in 9 states | 2026-12-26. Not yet seen in SimHub or in the game |
 | Receiver and frame reader | Works in SimHub with the demo: 20 packets a second, none unreadable. Broken packets are refused and counted | SimHub and a test outside it, 2026-12-20 |
-| Tutorial tab and logo | All 13 sections open. Introduction and Ambient lights seen in SimHub | The Copy links and the menu icon are not checked |
+| Tutorial tab and logo | All 14 sections open. Introduction and Ambient lights seen in SimHub | The Copy links and the menu icon are not checked |
 | Start here page | Seen in SimHub with the HUD row and the theme list | Saving a chosen theme is not checked |
 
 ## Known issues
