@@ -1,6 +1,6 @@
 # Status
 
-What is proven, and how. Update the row when you test something. As of 2026-12-26, the coming version 0.5.0.
+What is proven, and how. Update the row when you test something. As of 2026-12-27, the coming version 0.5.0.
 
 | Item | State | Evidence |
 |---|---|---|
@@ -30,12 +30,13 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | One HUD with changing columns, in two sizes (trial) | Rules and keys checked by tests; every view of both sizes drawn outside SimHub. The author runs it in SimHub with the demo and says it works | 2026-12-26. The limits (150 m, 150 m/s, 15 s of combat) are guesses. Not yet: the actions on a real stick button, a phone, a live landing, fight or jump |
 | Blackout and redout on the HUD, slower demo (119 s, one explosion) | Checked by tests, and drawn outside SimHub | 2026-12-26. Installed; the author has not reported on it yet. The G limits are guesses |
 | The page and tutorial in German, Spanish, French, Italian | Every text of the tutorial is translated, checked by drawing all 14 sections; every text of the page too | 2026-12-26. The French page seen in SimHub by the author. The language list changing the page, Auto, and the tutorial tab are not checked in SimHub. **No native reader has checked German, Spanish or Italian** |
-| The bridge window in German, Spanish, French, Italian | Every state and the closing question drawn in the four languages: no cut text | 2026-12-26. Not checked: SimHub passing the language to the installed bridge; native readers |
+| The bridge window in German, Spanish, French, Italian | Every state and the closing question drawn in the four languages: no cut text | 2026-12-26: SimHub started the installed bridge in French. Not checked: native readers |
 | What's new on Start here | Drawn outside SimHub; the links of the published releases open | 2026-12-26. Hiding it, its saving, and a first start without it are not checked in SimHub |
 | All the properties, on Build your own | Every property in its group, checked by drawing all groups open outside SimHub; its own list compared with the code by check_paths.py | 2026-12-26, in SimHub 9.13.15 with the demo: folds, Expand all, Collapse all, and Now moves |
+| Importing the three profiles again over older ones | SimHub asks to overwrite, then shows the light and shaker profiles under our logo. The shaker effects the user had switched on go off again | 2026-12-27, SimHub 9.13.15. A shaker or light output was not tested |
 | Our logo for the game in SimHub | The two files are in place after a start | 2026-12-26, seen on Home and in the list of games, SimHub 9.13.15 |
 | The What's new card and the language list | In SimHub 9.13.15: hide, show again, English and French, and all are saved | 2026-12-26. German, Spanish and Italian drawn outside SimHub only |
-| HUD changes after 0.4.0: spaceman by default, water and food, shield zones, smaller notice | Drawn outside SimHub only, with the real formulas: no formula error in 9 states | 2026-12-26. Not yet seen in SimHub or in the game |
+| HUD changes after 0.4.0: spaceman by default, water and food, shield zones, smaller notice | Drawn outside SimHub with the real formulas: no formula error in 9 states. The imported HUD ran the whole demo in SimHub | 2026-12-27, SimHub 9.13.15, demo only |
 | Receiver and frame reader | Works in SimHub with the demo: 20 packets a second, none unreadable. Broken packets are refused and counted | SimHub and a test outside it, 2026-12-20 |
 | Tutorial tab and logo | All 14 sections open. Introduction and Ambient lights seen in SimHub | The Copy links and the menu icon are not checked |
 | Start here page | Seen in SimHub with the HUD row and the theme list | Saving a chosen theme is not checked |
