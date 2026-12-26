@@ -76,13 +76,41 @@ namespace StarCitizenTelemetry
             Content = layout;
         }
 
+        /// One line of the language list. ToString is what a screen reader says.
+        sealed class LanguageItem
+        {
+            public string Name { get; set; }
+            public ImageSource Flag { get; set; }
+            public override string ToString() { return Name; }
+        }
+
+        static DataTemplate LanguageRow()
+        {
+            var row = new FrameworkElementFactory(typeof(StackPanel));
+            row.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
+            var flag = new FrameworkElementFactory(typeof(Image));
+            flag.SetBinding(Image.SourceProperty, new System.Windows.Data.Binding("Flag"));
+            flag.SetValue(HeightProperty, 14.0);
+            flag.SetValue(WidthProperty, 21.0);
+            flag.SetValue(MarginProperty, new Thickness(0, 0, 8, 0));
+            flag.SetValue(VerticalAlignmentProperty, VerticalAlignment.Center);
+            row.AppendChild(flag);
+            var name = new FrameworkElementFactory(typeof(TextBlock));
+            name.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding("Name"));
+            name.SetValue(VerticalAlignmentProperty, VerticalAlignment.Center);
+            row.AppendChild(name);
+            return new DataTemplate { VisualTree = row };
+        }
+
         /// The language of the page. The names are in their own language, so everybody finds theirs.
         ComboBox LanguagePicker()
         {
             string[] codes = new[] { Auto }.Concat(Codes).ToArray();
-            var pick = new ComboBox { Width = 130, MinHeight = 28, Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            var pick = new ComboBox { Width = 160, MinHeight = 28, VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             System.Windows.Automation.AutomationProperties.SetName(pick, "Language");
-            foreach (string code in codes) pick.Items.Add(code == Auto ? T("Auto") : NameOf(code));
+            pick.ItemTemplate = LanguageRow();
+            foreach (string code in codes)
+                pick.Items.Add(new LanguageItem { Name = code == Auto ? T("Auto") : NameOf(code), Flag = Flags.Of(code == Auto ? Pick(Auto, simHubLanguage) : code) });
             pick.SelectedIndex = Math.Max(0, Array.IndexOf(codes, plugin.LanguageChoice));
             pick.SelectionChanged += (s, e) =>
             {
