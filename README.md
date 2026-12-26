@@ -88,7 +88,7 @@ Lights stay off without a game until you click **Force enable** on SimHub's Ambi
 
 ![Missile warning, hit, hull failing and ship destroyed](docs/images/hud-warnings.jpg)
 
-Leave the seat, and a spaceman takes the ship's place (demo stage 12, not yet checked with live game data):
+Leave the seat, and a spaceman takes the ship's place (demo stage 12; the change is confirmed in the live game, the spacewalk is not yet):
 
 ![On foot, on a spacewalk, low air, air very low](docs/images/hud-on-foot.jpg)
 

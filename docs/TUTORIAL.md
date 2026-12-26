@@ -105,10 +105,10 @@ A ship HUD for a second screen, a tablet or a phone.
 
 ![Systems, Quantum, Flight and Combat tabs](images/hud-tabs.jpg)
 
-**Out of the ship.** Leave the seat and a spaceman takes the ship's place on the Main tab: the outer ring is your oxygen, the
-inner ring your health, with your heartbeat on the right. On a spacewalk the title reads **EVA** and
+**The spaceman and the ship.** The Main tab shows a spaceman, and your ship when you sit in one. The outer ring is your oxygen, the
+inner ring your health, with water and food below them and your heartbeat on the right. On a spacewalk the title reads **EVA** and
 the spaceman glides among stars: only a picture, since the game sends no direction. Try it with stage **12. Out of the ship**. When the oxygen runs low where you
-cannot breathe, a banner says **LOW AIR**. It is not yet checked with the live game.
+cannot breathe, a banner says **LOW AIR**. The change between ship and spaceman is confirmed in the live game; the spacewalk and the banner are not yet.
 
 ![On foot, on a spacewalk, low air, air very low](images/hud-on-foot.jpg)
 

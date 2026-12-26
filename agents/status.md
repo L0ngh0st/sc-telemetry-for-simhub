@@ -24,8 +24,9 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | Bridge window and tray | Status lines, passphrase box, log, close choice, tray | Stand-in game; owner tried the window and tray, 2026-12-21 |
 | Passphrase in Credential Manager | Saved, read, replaced, removed | Real Credential Manager, 2026-12-21 |
 | SimHub starts and stops the bridge | Starts in the tray with SimHub; the Live status card shows it; its button opens the window; SimHub's Exit stops it cleanly | Inside SimHub 9.13.13; Exit checked by the owner, 2026-12-21 |
-| Record | Saves frames in time order, without the player's name or server | Stand-in game, 2026-12-21. Not yet a real flight |
-| **Live data from the game** | **Not tested** | None |
+| Record | Saves frames in time order, without the player's name or server | One real flight, 2026-12-26: 60 s, 1159 frames, no gap over 0.06 s, none of the left-out fields |
+| **Live data from the game** | Partly: the author sees right values on the HUD in flight, and the change between ship and spaceman works | 2026-12-26, author's word and one recorded flight. Not yet: spacewalk, low oxygen, hits, missiles, quantum |
+| HUD changes after 0.4.0: spaceman by default, water and food, shield zones, smaller notice | Drawn outside SimHub only, with the real formulas: no formula error in 9 states | 2026-12-26. Not yet seen in SimHub or in the game |
 | Receiver and frame reader | Works in SimHub with the demo: 20 packets a second, none unreadable. Broken packets are refused and counted | SimHub and a test outside it, 2026-12-20 |
 | Tutorial tab and logo | All 13 sections open. Introduction and Ambient lights seen in SimHub | The Copy links and the menu icon are not checked |
 | Start here page | Seen in SimHub with the HUD row and the theme list | Saving a chosen theme is not checked |

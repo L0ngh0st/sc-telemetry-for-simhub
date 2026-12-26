@@ -7,7 +7,23 @@ import that profile again from the new zip.
 
 ## Next version (unreleased)
 
+**Import the dashboard profile again** from the new zip to get the HUD changes.
+
+### Added
+
+- **Water and food on the HUD**, under oxygen and health on the spaceman's view. They turn amber under 25% and red under 10%.
+
+### Changed
+
+- **The spaceman is now the Main tab's default view.** The ship takes his place when you sit in one. Before, the HUD showed a
+  ship even in a menu or without a signal.
+- **The four shield zones are easier to tell apart.** On a ship with four, wide gaps now separate front, right, back and left
+  on the Main and Combat tabs. A ship with a single shield keeps one ring.
+- The "unofficial" notice at the bottom of the HUD is smaller.
+
 ### Fixed
+
+- Without a signal, the air, pressure, gravity and temperature read `--` instead of zero.
 
 - **Recordings now go to your real Documents folder.** If you had moved Documents to another drive or to OneDrive, the bridge
   still saved flights in `C:\Users\<you>\Documents\SC Telemetry recordings`. Flights you already recorded stay there: move

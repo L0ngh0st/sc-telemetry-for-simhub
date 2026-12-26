@@ -80,9 +80,12 @@ HULL_COLOR = (f"if (!{HAS_SHIP}) return '{MUTED}'; var h = {HULL}; "
 SHIELD_COLOR = f"if (!{HAS_SHIP}) return '{MUTED}'; return {SHIELD} < 0.25 ? '{WARNING}' : '{ACCENT}';"
 
 
-# Out of the ship, on foot or on a spacewalk. An older plugin has no Stance: the ship stays.
+# Out of the ship, on foot or on a spacewalk. An older plugin has no Stance.
 EVA = f"({P('Stance')} == 'eva')"
 OUTSIDE = f"({P('Stance')} == 'foot' || {EVA})"
+# The MAIN tab shows the spaceman unless the game reports a ship and the player is not out of it: he is also there
+# without a signal, in a menu, and on a seat that is no ship's.
+ABOARD = f"({HAS_SHIP} && !{OUTSIDE})"
 
 # 0 while the hull is fine, 1 at 0% and during the explosion: how red the whole HUD is. Never under a visible tint
 # while hull_low is on, so a limit set above the default (SC_HULL_LOW) turns the HUD red with the banner.
@@ -619,8 +622,9 @@ def navigation(active):
         x, on = 700 + i * 106, i == active
         out += [text(f"Tab{i}", x, 672, 100, 26, title, 17, BRIGHT if on else MUTED, 1, "Bold" if on else "Normal"),
                 rect(f"TabLine{i}", x + 6, 701, 88, 4 if on else 2, ACCENT if on else OFF)]
-    return out + [text("Footer", 50, 682, 560, 22, FOOTER, 14, MUTED),
-                  text("NoSignal", 50, 24, 330, 30, "NO SIGNAL  ·  start the bridge or the demo", 17, WARNING, 0,
+    return out + [text("Footer", 50, 684, 560, 18, FOOTER, 11, MUTED),
+                  # On the MAIN tab, inside the visor.
+                  text("NoSignal", 50 if active else 110, 24 if active else 36, 330, 30, "NO SIGNAL  ·  start the bridge or the demo", 17, WARNING, 0,
                        "Bold", show(f"!{LIVE}"))]
 
 
@@ -664,6 +668,12 @@ def shield_ring(r=178, thick=16):
     return out
 
 
+def shield_zones(r=178, thick=16):
+    """Four wide gaps between the sides of the shield ring, only on a ship that has four. Drawn over the small gaps."""
+    return svg("ShieldZones", f"shield_zones_{thick}.svg", spokes(CX, CY, r, thick, 45, 405, 4, .06),
+               bindings=show(f"{N('vehicle.state.shields.faces.count')} >= 4"))
+
+
 # ---------------------------------------------------------------- screens
 
 def main_screen():
@@ -701,6 +711,7 @@ def main_screen():
     gaps = "\n".join([spokes(CX, CY, 178, 16, 0, 360, 48), spokes(CX, CY, 152, 7, 0, 360, 48),
                       spokes(CX, CY, 262, 22, 230.4, 309.6, 26), spokes(CX, CY, 262, 22, 50.4, 129.6, 26)])
     out.append(svg("RingGaps", "ring_gaps.svg", gaps))
+    out.append(shield_zones())
     out.append(svg("SpoolGaps", "spool_gaps.svg", spokes(CX, CY, 118, 12, 225, 495, 30), bindings=show(busy)))
     marks = []
     for i in range(7):
@@ -772,7 +783,7 @@ def racing(calm):
 
 
 def suit_screen():
-    """On the MAIN tab, in the ship's place while the player is out of it."""
+    """The MAIN tab by default: the ship takes its place while the player is aboard one."""
     def gauge(name):
         now, top = N(f"actor.vitals.{name}.current"), N(f"actor.vitals.{name}.max")
         return f"({top} > 0 ? {now} / {top} : 0)", f"({LIVE} && {top} > 0)"
@@ -782,7 +793,7 @@ def suit_screen():
         return f"if (!{known}) return '{MUTED}'; return {value} < 0.25 ? '{CRITICAL}' : {value} < 0.5 ? '{WARNING}' : '{fine}';"
     (oxygen, has_oxygen), (health, has_health) = gauge("oxygen"), gauge("health")
     rate, beat = N("actor.vitals.heart_rate"), N("Heartbeat")
-    out = [text("Stance", CX - 150, 22, 300, 32, "", 24, BRIGHT, 1, "Bold", js("Text", f"{EVA} ? 'EVA' : 'ON FOOT'")),
+    out = [text("Stance", CX - 150, 22, 300, 32, "", 24, BRIGHT, 1, "Bold", js("Text", f"{EVA} ? 'EVA' : {P('Stance')} == 'foot' ? 'ON FOOT' : ''")),
            arc("OxygenRing", CX, CY, 270, 18, 0, 360, oxygen, ACCENT, state(oxygen, has_oxygen, ACCENT), 60),
            arc("HealthRing", CX, CY, 248, 8, 0, 360, health, TEXT, state(health, has_health, TEXT), 60),
            svg("SuitTracks", "suit_tracks.svg", unlit(270, 18, 0, 359.9) + unlit(248, 8, 0, 359.9)),
@@ -846,8 +857,24 @@ def suit_screen():
                 text(name + "Low", left + 2, y + 104, 250, 26, "", 20, WARNING, 0, "Bold", {
                     **js("Text", f"!{known} || {value} >= 0.5 ? '' : {value} < 0.25 ? '▲ VERY LOW' : '▲ LOW'"),
                     **js("TextColor", f"{value} < 0.25 ? '{CRITICAL}' : '{WARNING}'")})]
-    out += vital("Oxygen", 173, "OXYGEN  ·  OUTER RING", oxygen, has_oxygen, ACCENT, o2)
-    out += vital("Health", 403, "HEALTH  ·  INNER RING", health, has_health, TEXT, cross)
+    out += vital("Oxygen", 156, "OXYGEN  ·  OUTER RING", oxygen, has_oxygen, ACCENT, o2)
+    out += vital("Health", 350, "HEALTH  ·  INNER RING", health, has_health, TEXT, cross)
+    # Water and food run down over hours, so they are two small lines, and warn later than oxygen and health.
+    drop = f'<path d="M22,5 C28,14 34,20 34,28 A12,12 0 0 1 10,28 C10,20 16,14 22,5 Z" {line}/>'
+    fork = (f'<path d="M9,5 V13 Q9,18 14,18 Q19,18 19,13 V5 M14,5 V39" {line}/>'
+            f'<path d="M32,39 V5 Q25,9 25,18 V24 H32" {line}/>')
+    for i, (name, label, path, icon) in enumerate((("Water", "WATER", "thirst", drop), ("Food", "FOOD", "hunger", fork))):
+        value, known = gauge(path)
+        y = 498 + i * 40
+        color = js("TextColor", f"if (!{known}) return '{MUTED}'; return {value} < 0.1 ? '{CRITICAL}' : {value} < 0.25 ? '{WARNING}' : '{TEXT}';")
+        draw(f"icon_{name.lower()}.svg", icon, 44, 44)
+        out += [item("SVGItem", name + "Icon", left, y + 1, 28, 28, js("FillColor", color["TextColor"]["Formula"]["Expression"]),
+                     SVGFile=f"icon_{name.lower()}.svg", SVGPath="", UseFillColor=True, FillMode=0, FillColor=TEXT),
+                text(name + "Label", left + 38, y, 160, 30, label, 16, MUTED, bindings={
+                    **js("Text", f"!{known} || {value} >= 0.25 ? '{label}' : {value} < 0.1 ? '{label}  ▲ VERY LOW' : '{label}  ▲ LOW'"),
+                    **js("TextColor", f"!{known} || {value} >= 0.25 ? '{MUTED}' : {value} < 0.1 ? '{CRITICAL}' : '{WARNING}'")}),
+                text(name, left + 145, y, 85, 30, "--", 24, TEXT, 2, "Bold", {
+                    **js("Text", f"{known} ? Math.round({value} * 100) + '%' : '--'"), **color})]
     # The heartbeat line: the shape of one beat, drawn again at each one. Flat without a heart rate.
     # The peak is cut at 1 and wider than a real one: a chart point every 30 ms would miss a sharp peak now and then.
     wave = " + ".join(f"{a} * Math.exp(-Math.pow((q - {c}) / {w}, 2))" for c, w, a in (
@@ -873,7 +900,7 @@ def suit_screen():
     for i, (name, label, value, color) in enumerate(rows):
         y = 404 + i * 40
         out += [text(name + "Label", 940, y, 110, 30, label, 16, MUTED),
-                text(name, 1030, y, 200, 30, "--", 21, TEXT, 2, "Bold", {**js("Text", value), **(js("TextColor", color) if color else {})})]
+                text(name, 1030, y, 200, 30, "--", 21, TEXT, 2, "Bold", {**js("Text", f"{LIVE} ? {value} : '--'"), **(js("TextColor", color) if color else {})})]
     return out
 
 
@@ -983,6 +1010,7 @@ def combat_screen():
         arc("CHull", CX, CY, 142, 14, 0, 360, HULL, TEXT, HULL_COLOR, 48),
         svg("CTracks", "combat_tracks.svg", unlit(178, 26, 0, 359.9) + unlit(142, 14, 0, 359.9)),
         svg("CGaps", "combat_gaps.svg", spokes(CX, CY, 178, 26, 0, 360, 48) + spokes(CX, CY, 142, 14, 0, 360, 48)),
+        shield_zones(178, 26),
         text("CHullValue", CX - 110, CY - 56, 220, 84, "--", 72, TEXT, 1, "Bold",
              {**js("Text", f"{HAS_SHIP} ? Math.round({HULL} * 100) + '%' : '--'"), **js("TextColor", HULL_COLOR)}),
         text("CHullLabel", CX - 110, CY + 26, 220, 22, "HULL", 16, MUTED, 1),
@@ -1025,7 +1053,7 @@ def screen(index, title, build):
     back = tunnel() if title in ("MAIN", "QUANTUM") else []
     body = [*back, *build()]
     if title == "MAIN":
-        body = only(f"!{OUTSIDE}", body) + only(OUTSIDE, suit_screen()) + boarding()
+        body = only(ABOARD, body) + only(f"!{ABOARD}", suit_screen()) + boarding()
     return {"InGameScreen": True, "IdleScreen": True, "PitScreen": False, "ScreenId": screen_id(title),
             "ForegroundLayerScreenId": gid("screen:fg:" + title), "BackgroundLayerScreenId": gid("screen:bg:" + title),
             "IsForegroundLayer": False, "IsBackgroundLayer": False, "BackgroundColor": BG, "IsSelected": index == 0,

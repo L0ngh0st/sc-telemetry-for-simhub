@@ -47,7 +47,7 @@ namespace StarCitizenTelemetry
         public string Locomotion = "SEATED";
         /// The game sends the ship only while the player controls one.
         public bool Aboard { get { return Locomotion == "SEATED"; } }
-        public double Oxygen = 100, HeartRate = 72, Gravity = 1.0, Pressure = 1.0, Outside = 20;
+        public double Oxygen = 100, HeartRate = 72, Gravity = 1.0, Pressure = 1.0, Outside = 20, Water = 64, Food = 82;
         /// Out of the ship, no air to breathe, and under half the oxygen: the rule of the lights and the HUD (6-low-air.js).
         public bool LowAir { get { return !Aboard && Pressure <= 0.5 && Oxygen < 50; } }
         /// This frame alone turns the ready-made lights on. The explosion and the G-force fade last longer: the page adds them.
@@ -79,7 +79,9 @@ namespace StarCitizenTelemetry
                 + "}"
                 + "}}," : "")
                 + "\"actor\":{\"vitals\":{\"health\":{\"current\":" + N(ActorHealth) + ",\"max\":100}"
-                + ",\"oxygen\":{\"current\":" + N(Oxygen) + ",\"max\":100},\"heart_rate\":" + N(HeartRate)
+                + ",\"oxygen\":{\"current\":" + N(Oxygen) + ",\"max\":100}"
+                + ",\"thirst\":{\"current\":" + N(Water) + ",\"max\":100},\"hunger\":{\"current\":" + N(Food) + ",\"max\":100}"
+                + ",\"heart_rate\":" + N(HeartRate)
                 + ",\"gravity\":" + N(Gravity) + ",\"pressure\":" + N(Pressure) + "}"
                 + ",\"state\":{\"locomotion\":\"ACTOR_LOCOMOTION_STATE_" + Locomotion + "\",\"player_name\":\"" + PlayerName + "\"}"
                 + ",\"environment\":{\"external_temperature\":" + N(Outside) + ",\"breathable_atmosphere\":" + B(Pressure > 0.5) + "}},"

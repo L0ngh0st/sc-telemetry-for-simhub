@@ -45,7 +45,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -82,7 +82,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -117,7 +117,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -191,7 +191,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -253,7 +253,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -315,7 +315,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -377,7 +377,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -439,7 +439,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -501,7 +501,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -527,7 +527,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -590,7 +590,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -641,7 +641,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -692,7 +692,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -743,7 +743,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -794,7 +794,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -836,7 +836,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -905,7 +905,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -956,7 +956,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -982,7 +982,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1020,7 +1020,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1058,7 +1058,33 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "5f1a404f-bff2-5cda-bbc0-f0b47defead1",
+     "Name": "ShieldZones",
+     "Sid": 0,
+     "SVGFile": "shield_zones_16.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return ((Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1084,7 +1110,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1119,7 +1145,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1154,7 +1180,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1189,7 +1215,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1224,7 +1250,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1259,7 +1285,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1294,7 +1320,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1329,7 +1355,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1355,7 +1381,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1402,7 +1428,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1461,7 +1487,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1514,7 +1540,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '' && ((Number($prop('SCTelemetry.Connected')) || 0) > 0)) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '' && ((Number($prop('SCTelemetry.Connected')) || 0) > 0)) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1570,7 +1596,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1635,7 +1661,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1670,7 +1696,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1714,7 +1740,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1767,7 +1793,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') != '') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1820,7 +1846,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1864,7 +1890,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1899,7 +1925,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1943,7 +1969,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -1978,7 +2004,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2004,7 +2030,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2051,7 +2077,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2095,7 +2121,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2139,7 +2165,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2174,7 +2200,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2212,7 +2238,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 0) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2250,7 +2276,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 1) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 1) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2288,7 +2314,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 2) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 2) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2326,7 +2352,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 3) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 3) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2364,7 +2390,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 4) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 4) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2402,7 +2428,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 5) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 5) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2440,7 +2466,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 6) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 6) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2478,7 +2504,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 7) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 7) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2516,7 +2542,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 8) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 8) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2554,7 +2580,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 9) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 9) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2592,7 +2618,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 10) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 10) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2630,7 +2656,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 11) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 11) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2668,7 +2694,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 12) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 12) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2706,7 +2732,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 13) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.hydrogen_fuel')) || 0))) * 14) > 13) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2762,7 +2788,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2806,7 +2832,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2832,7 +2858,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2870,7 +2896,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 0) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2908,7 +2934,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 1) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 1) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2946,7 +2972,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 2) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 2) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2984,7 +3010,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 3) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 3) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3022,7 +3048,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 4) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 4) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3060,7 +3086,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 5) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 5) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3098,7 +3124,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 6) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 6) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3136,7 +3162,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 7) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 7) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3174,7 +3200,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 8) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 8) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3212,7 +3238,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 9) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 9) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3250,7 +3276,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 10) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 10) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3288,7 +3314,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 11) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 11) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3326,7 +3352,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 12) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 12) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3364,7 +3390,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 13) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.quantum_fuel')) || 0))) * 14) > 13) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3420,7 +3446,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3464,7 +3490,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3490,7 +3516,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3528,7 +3554,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 0) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 0) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3566,7 +3592,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 1) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 1) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3604,7 +3630,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 2) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 2) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3642,7 +3668,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 3) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 3) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3680,7 +3706,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 4) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 4) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3718,7 +3744,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 5) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 5) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3756,7 +3782,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 6) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 6) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3794,7 +3820,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 7) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 7) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3832,7 +3858,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 8) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 8) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3870,7 +3896,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 9) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 9) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3908,7 +3934,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 10) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 10) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3946,7 +3972,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 11) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 11) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -3984,7 +4010,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 12) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 12) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4022,7 +4048,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 13) ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (Math.round(Math.min(1, Math.max(0, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.boost.reserves')) || 0))) * 14) > 13) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4078,7 +4104,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4122,7 +4148,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4184,7 +4210,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4246,7 +4272,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4308,7 +4334,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4370,7 +4396,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4432,7 +4458,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4494,7 +4520,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4556,7 +4582,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4618,7 +4644,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4653,7 +4679,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4679,7 +4705,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4717,7 +4743,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == 'ALIGNING') ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == 'ALIGNING') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4761,7 +4787,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4787,7 +4813,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4825,7 +4851,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == 'TRAVELING') ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == 'TRAVELING') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4881,7 +4907,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4907,7 +4933,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4945,7 +4971,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == 'COOLDOWN') ? 1 : 0;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (('' + $prop('SCTelemetry.vehicle.state.quantum_travel.state')).match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '') == 'COOLDOWN') ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -4989,7 +5015,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5024,7 +5050,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return ($prop('SCTelemetry.Stance') == 'eva') ? 'EVA' : 'ON FOOT';",
+        "Expression": "return ($prop('SCTelemetry.Stance') == 'eva') ? 'EVA' : $prop('SCTelemetry.Stance') == 'foot' ? 'ON FOOT' : '';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5033,7 +5059,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5093,7 +5119,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5144,7 +5170,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5170,7 +5196,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5208,7 +5234,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5243,7 +5269,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5327,7 +5353,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5383,7 +5409,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5418,7 +5444,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5456,7 +5482,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5494,7 +5520,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (!($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (!($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5550,7 +5576,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5600,7 +5626,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (!($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (!($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5656,7 +5682,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5691,7 +5717,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (!($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (!($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5756,7 +5782,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5784,7 +5810,7 @@
      "Height": 54.0,
      "Width": 54.0,
      "Left": 101.0,
-     "Top": 115.0,
+     "Top": 98.0,
      "Visible": true,
      "Id": "b52fd179-a3a5-59f5-95dc-339a91d87721",
      "Name": "OxygenIcon",
@@ -5806,7 +5832,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5822,7 +5848,7 @@
      "Height": 84.0,
      "Width": 250.0,
      "Left": 103.0,
-     "Top": 173.0,
+     "Top": 156.0,
      "Visible": true,
      "Id": "8da1b552-0eeb-5bb5-bb39-be2c07f9d920",
      "Name": "Oxygen",
@@ -5859,7 +5885,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5875,7 +5901,7 @@
      "Height": 22.0,
      "Width": 250.0,
      "Left": 105.0,
-     "Top": 253.0,
+     "Top": 236.0,
      "Visible": true,
      "Id": "87f0341b-324d-5c71-91b5-34e6f2e5be7f",
      "Name": "OxygenLabel",
@@ -5894,7 +5920,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5910,7 +5936,7 @@
      "Height": 26.0,
      "Width": 250.0,
      "Left": 105.0,
-     "Top": 277.0,
+     "Top": 260.0,
      "Visible": true,
      "Id": "d2d12c88-548f-51cd-b223-ec46dbbbbda3",
      "Name": "OxygenLow",
@@ -5947,7 +5973,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -5963,7 +5989,7 @@
      "Height": 54.0,
      "Width": 54.0,
      "Left": 101.0,
-     "Top": 345.0,
+     "Top": 292.0,
      "Visible": true,
      "Id": "9d9ff704-6175-56b7-93e5-d8b78932d0d2",
      "Name": "HealthIcon",
@@ -5985,7 +6011,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6001,7 +6027,7 @@
      "Height": 84.0,
      "Width": 250.0,
      "Left": 103.0,
-     "Top": 403.0,
+     "Top": 350.0,
      "Visible": true,
      "Id": "2d70b2d5-1156-5331-a831-210fa6647506",
      "Name": "Health",
@@ -6038,7 +6064,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6054,7 +6080,7 @@
      "Height": 22.0,
      "Width": 250.0,
      "Left": 105.0,
-     "Top": 483.0,
+     "Top": 430.0,
      "Visible": true,
      "Id": "713e90ff-ff8e-593c-94cd-98385f846fd1",
      "Name": "HealthLabel",
@@ -6073,7 +6099,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6089,7 +6115,7 @@
      "Height": 26.0,
      "Width": 250.0,
      "Left": 105.0,
-     "Top": 507.0,
+     "Top": 454.0,
      "Visible": true,
      "Id": "45abe546-95fb-5cf1-ab22-28c280152122",
      "Name": "HealthLow",
@@ -6126,7 +6152,295 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 28.0,
+     "Width": 28.0,
+     "Left": 103.0,
+     "Top": 499.0,
+     "Visible": true,
+     "Id": "a9f7f444-93f2-5251-a5aa-08f6a7c38880",
+     "Name": "WaterIcon",
+     "Sid": 0,
+     "SVGFile": "icon_water.svg",
+     "SVGPath": "",
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FFE6EDF3",
+     "Bindings": {
+      "FillColor": {
+       "Formula": {
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.25 ? '#FFE3A23B' : '#FFE6EDF3';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 30.0,
+     "Width": 160.0,
+     "Left": 141.0,
+     "Top": 498.0,
+     "Visible": true,
+     "Id": "d6b47ad9-d3e4-5ede-bc1d-530993faa48c",
+     "Name": "WaterLabel",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Normal",
+     "FontStyle": "Normal",
+     "FontSize": 16.0,
+     "Text": "WATER",
+     "TextColor": "#FF8B96A5",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0) || ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) >= 0.25 ? 'WATER' : ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.1 ? 'WATER  ▲ VERY LOW' : 'WATER  ▲ LOW';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "TextColor": {
+       "Formula": {
+        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0) || ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) >= 0.25 ? '#FF8B96A5' : ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : '#FFE3A23B';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "TextColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 30.0,
+     "Width": 85.0,
+     "Left": 248.0,
+     "Top": 498.0,
+     "Visible": true,
+     "Id": "2886a67f-88f5-5165-9cb0-e3ac236d4983",
+     "Name": "Water",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 24.0,
+     "Text": "--",
+     "TextColor": "#FFE6EDF3",
+     "HorizontalAlignment": 2,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0) ? Math.round(((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) * 100) + '%' : '--';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "TextColor": {
+       "Formula": {
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.25 ? '#FFE3A23B' : '#FFE6EDF3';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "TextColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 28.0,
+     "Width": 28.0,
+     "Left": 103.0,
+     "Top": 539.0,
+     "Visible": true,
+     "Id": "f7e5afe1-622b-5452-b820-86f462f384ea",
+     "Name": "FoodIcon",
+     "Sid": 0,
+     "SVGFile": "icon_food.svg",
+     "SVGPath": "",
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FFE6EDF3",
+     "Bindings": {
+      "FillColor": {
+       "Formula": {
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.25 ? '#FFE3A23B' : '#FFE6EDF3';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 30.0,
+     "Width": 160.0,
+     "Left": 141.0,
+     "Top": 538.0,
+     "Visible": true,
+     "Id": "3ce3b303-8679-5b01-b2e5-47eb141c1013",
+     "Name": "FoodLabel",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Normal",
+     "FontStyle": "Normal",
+     "FontSize": 16.0,
+     "Text": "FOOD",
+     "TextColor": "#FF8B96A5",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0) || ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) >= 0.25 ? 'FOOD' : ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.1 ? 'FOOD  ▲ VERY LOW' : 'FOOD  ▲ LOW';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "TextColor": {
+       "Formula": {
+        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0) || ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) >= 0.25 ? '#FF8B96A5' : ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : '#FFE3A23B';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "TextColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 30.0,
+     "Width": 85.0,
+     "Left": 248.0,
+     "Top": 538.0,
+     "Visible": true,
+     "Id": "15808d0d-20ef-5d90-bde0-c463196edc18",
+     "Name": "Food",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 24.0,
+     "Text": "--",
+     "TextColor": "#FFE6EDF3",
+     "HorizontalAlignment": 2,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0) ? Math.round(((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) * 100) + '%' : '--';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "TextColor": {
+       "Formula": {
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.25 ? '#FFE3A23B' : '#FFE6EDF3';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "TextColor"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6161,7 +6475,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6187,7 +6501,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6252,7 +6566,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6305,7 +6619,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6340,7 +6654,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) >= 130) ? 1 : 0;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) >= 130) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6375,7 +6689,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6410,7 +6724,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6436,7 +6750,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6483,7 +6797,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6518,7 +6832,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return (Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0 ? 'BREATHABLE' : '▲ NOT BREATHABLE';",
+        "Expression": "return ((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0 ? 'BREATHABLE' : '▲ NOT BREATHABLE' : '--';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6536,7 +6850,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6571,7 +6885,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6606,7 +6920,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return (Number($prop('SCTelemetry.actor.vitals.pressure')) || 0).toFixed(1) + ' atm';",
+        "Expression": "return ((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (Number($prop('SCTelemetry.actor.vitals.pressure')) || 0).toFixed(1) + ' atm' : '--';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6615,7 +6929,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6650,7 +6964,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6685,7 +6999,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return (Number($prop('SCTelemetry.actor.vitals.gravity')) || 0).toFixed(1) + ' G';",
+        "Expression": "return ((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (Number($prop('SCTelemetry.actor.vitals.gravity')) || 0).toFixed(1) + ' G' : '--';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6694,7 +7008,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6729,7 +7043,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6764,7 +7078,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return (Number($prop('SCTelemetry.actor.environment.external_temperature')) || 0).toFixed(0) + ' °C';",
+        "Expression": "return ((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (Number($prop('SCTelemetry.actor.environment.external_temperature')) || 0).toFixed(0) + ' °C' : '--';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -6773,7 +7087,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))) return 0; return 1;",
+        "Expression": "if (!(!((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva'))))) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -7130,10 +7444,10 @@
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
      "BackgroundColor": "#00FFFFFF",
      "BorderStyle": {},
-     "Height": 22.0,
+     "Height": 18.0,
      "Width": 560.0,
      "Left": 50.0,
-     "Top": 682.0,
+     "Top": 684.0,
      "Visible": true,
      "Id": "998a6edf-7ddc-550f-8b74-82299e61f938",
      "Name": "Footer",
@@ -7142,7 +7456,7 @@
      "Font": "Roboto",
      "FontWeight": "Normal",
      "FontStyle": "Normal",
-     "FontSize": 14.0,
+     "FontSize": 11.0,
      "Text": "Unofficial. Not made or endorsed by RSI or Cloud Imperium Games.",
      "TextColor": "#FF8B96A5",
      "HorizontalAlignment": 0,
@@ -7156,8 +7470,8 @@
      "BorderStyle": {},
      "Height": 30.0,
      "Width": 330.0,
-     "Left": 50.0,
-     "Top": 24.0,
+     "Left": 110.0,
+     "Top": 36.0,
      "Visible": true,
      "Id": "1e55c2fa-b73a-5bdb-9c3f-3e13f32e5135",
      "Name": "NoSignal",
@@ -13081,10 +13395,10 @@
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
      "BackgroundColor": "#00FFFFFF",
      "BorderStyle": {},
-     "Height": 22.0,
+     "Height": 18.0,
      "Width": 560.0,
      "Left": 50.0,
-     "Top": 682.0,
+     "Top": 684.0,
      "Visible": true,
      "Id": "4df687a0-7051-5f41-9f85-84189c039ea3",
      "Name": "Footer",
@@ -13093,7 +13407,7 @@
      "Font": "Roboto",
      "FontWeight": "Normal",
      "FontStyle": "Normal",
-     "FontSize": 14.0,
+     "FontSize": 11.0,
      "Text": "Unofficial. Not made or endorsed by RSI or Cloud Imperium Games.",
      "TextColor": "#FF8B96A5",
      "HorizontalAlignment": 0,
@@ -17198,10 +17512,10 @@
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
      "BackgroundColor": "#00FFFFFF",
      "BorderStyle": {},
-     "Height": 22.0,
+     "Height": 18.0,
      "Width": 560.0,
      "Left": 50.0,
-     "Top": 682.0,
+     "Top": 684.0,
      "Visible": true,
      "Id": "a0a5ec5e-b21b-5098-a2d0-43f8fc08a163",
      "Name": "Footer",
@@ -17210,7 +17524,7 @@
      "Font": "Roboto",
      "FontWeight": "Normal",
      "FontStyle": "Normal",
-     "FontSize": 14.0,
+     "FontSize": 11.0,
      "Text": "Unofficial. Not made or endorsed by RSI or Cloud Imperium Games.",
      "TextColor": "#FF8B96A5",
      "HorizontalAlignment": 0,
@@ -24108,10 +24422,10 @@
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
      "BackgroundColor": "#00FFFFFF",
      "BorderStyle": {},
-     "Height": 22.0,
+     "Height": 18.0,
      "Width": 560.0,
      "Left": 50.0,
-     "Top": 682.0,
+     "Top": 684.0,
      "Visible": true,
      "Id": "b2fefd5e-1880-5e54-86a6-264090bb9ff3",
      "Name": "Footer",
@@ -24120,7 +24434,7 @@
      "Font": "Roboto",
      "FontWeight": "Normal",
      "FontStyle": "Normal",
-     "FontSize": 14.0,
+     "FontSize": 11.0,
      "Text": "Unofficial. Not made or endorsed by RSI or Cloud Imperium Games.",
      "TextColor": "#FF8B96A5",
      "HorizontalAlignment": 0,
@@ -28179,6 +28493,32 @@
      "SVGPath": ""
     },
     {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "5676dae7-56f0-532e-bedb-a30cf1dca5f3",
+     "Name": "ShieldZones",
+     "Sid": 0,
+     "SVGFile": "shield_zones_26.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
      "BackgroundColor": "#00FFFFFF",
      "BorderStyle": {},
@@ -29310,10 +29650,10 @@
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
      "BackgroundColor": "#00FFFFFF",
      "BorderStyle": {},
-     "Height": 22.0,
+     "Height": 18.0,
      "Width": 560.0,
      "Left": 50.0,
-     "Top": 682.0,
+     "Top": 684.0,
      "Visible": true,
      "Id": "e00fa96e-7a91-5cab-8b5a-c8d94fcf89c1",
      "Name": "Footer",
@@ -29322,7 +29662,7 @@
      "Font": "Roboto",
      "FontWeight": "Normal",
      "FontStyle": "Normal",
-     "FontSize": 14.0,
+     "FontSize": 11.0,
      "Text": "Unofficial. Not made or endorsed by RSI or Cloud Imperium Games.",
      "TextColor": "#FF8B96A5",
      "HorizontalAlignment": 0,
