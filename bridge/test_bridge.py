@@ -12,6 +12,7 @@ import threading
 import time
 import unittest
 from concurrent import futures
+from unittest import mock
 
 import grpc
 
@@ -443,6 +444,21 @@ class RecordingTests(unittest.TestCase):
         self.assertEqual(times, sorted(times))
         self.assertEqual(replay[0][1]["vehicle"]["state"]["name"], "RSI Aurora Mk I MR")
         self.assertNotIn("player_name", replay[0][1].get("actor", {}).get("state", {}))
+
+    def test_recordings_follow_a_moved_documents_folder(self):
+        def moved(window, folder, token, flags, buffer):
+            buffer.value = r"E:\Moved\Documents"
+            return 0
+
+        with mock.patch.object(recording.ctypes, "windll", create=True) as windll:
+            windll.shell32.SHGetFolderPathW.side_effect = moved
+            self.assertEqual(recording.default_folder(), os.path.join(r"E:\Moved\Documents", "SC Telemetry recordings"))
+
+    def test_the_usual_documents_folder_when_windows_does_not_answer(self):
+        usual = os.path.join(os.path.expanduser("~"), "Documents", "SC Telemetry recordings")
+        with mock.patch.object(recording.ctypes, "windll", create=True) as windll:
+            windll.shell32.SHGetFolderPathW.return_value = -1
+            self.assertEqual(recording.default_folder(), usual)
 
     def test_stop_without_recording(self):
         self.assertEqual(recording.Recorder(self.folder).stop(), (None, 0))

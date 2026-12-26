@@ -5,6 +5,14 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
+## Next version (unreleased)
+
+### Fixed
+
+- **Recordings now go to your real Documents folder.** If you had moved Documents to another drive or to OneDrive, the bridge
+  still saved flights in `C:\Users\<you>\Documents\SC Telemetry recordings`. Flights you already recorded stay there: move
+  them yourself if you want them all in one place.
+
 ## 0.4.0 (2026-12-25, pre-release)
 
 **The HUD and the lights now follow you out of the ship**, on foot and on a spacewalk.
