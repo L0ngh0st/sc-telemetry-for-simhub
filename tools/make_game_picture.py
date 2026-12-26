@@ -78,7 +78,7 @@ def moved_out(points, by):
 def joystick(d, x, y, s):
     """A desk flight stick from the front, as the pilot sees it, in thin straight lines. Its build is that of a VKB Gladiator
     EVO, drawn freely, without name or logo: a wide head with four buttons, a thumb button on the left, a hand rest on the
-    right, a sloped base with three wheels. (x, y) is the middle of its foot. Each part covers what is behind it."""
+    right, a sloped base with three wheels. (x, y) is 196 units below its foot. Each part covers what is behind it."""
     wide = 2.4
 
     def at(points):
@@ -97,10 +97,9 @@ def joystick(d, x, y, s):
             d.ellipse([(cx - r, cy - r), (cx + r, cy + r)], fill=DARK)
 
     part([(-22, -360), (24, -360), (24, -300), (-22, -300)], TEAL)                                        # neck
-    part([(-88, -330), (88, -330), (150, -278), (200, -278), (242, -4), (-242, -4), (-200, -278), (-150, -278)], TEAL)  # base
-    part([(-128, -200), (128, -200), (164, -46), (-164, -46)], TEAL)                                      # its panel
-    for wheel in (-84, 0, 84):
-        d.line(at([(wheel, -160), (wheel, -86)]), fill=TEAL, width=round(4.4 * K))
+    part([(-70, -330), (74, -330), (150, -196), (-146, -196)], TEAL)                                      # base
+    for wheel in (-52, 2, 56):
+        d.line(at([(wheel, -282), (wheel, -236)]), fill=TEAL, width=round(3.6 * K))
     part([(40, -432), (112, -432), (134, -352), (40, -352)], TEAL)                                        # hand rest
     part([(-104, -592), (-66, -622), (-44, -590), (-82, -560)], TEAL)                                     # thumb button
     part([(-46, -690), (-46, -606), (-96, -556), (-52, -484), (-52, -352), (56, -352), (50, -690)], WHITE)  # grip
@@ -123,7 +122,7 @@ def main():
     words("SC Telemetry", 473, 206, 66, WHITE, "seguisb")
     words("for Star Citizen", 474, 264, 38, GREY, "segoeui")
     words("unofficial", 474, 316, 31, TEAL, "segoeui")
-    joystick(d, 818, 402, 0.19)
+    joystick(d, 818, 440, 0.22)
     big.resize((W, H), Image.LANCZOS).save(OUT, optimize=True)
     print("Wrote", OUT, OUT.stat().st_size)
 
