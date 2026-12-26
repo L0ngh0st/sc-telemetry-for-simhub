@@ -1174,6 +1174,32 @@
      "Left": 0.0,
      "Top": 0.0,
      "Visible": true,
+     "Id": "72371680-6ef8-5a11-8ed5-cfd2ec020929",
+     "Name": "ShieldWhole",
+     "Sid": 0,
+     "SVGFile": "shield_whole_16.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.View') || ($prop('SCTelemetry.View') == null && (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))))) return 0; return (!((Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4)) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
      "Id": "8a248652-6375-5023-b9ac-fb12d0a8df31",
      "Name": "SpoolGaps",
      "Sid": 0,
@@ -2127,7 +2153,7 @@
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.ChartItem, SimHub.Plugins",
      "BackgroundColor": "#00FFFFFF",
      "BorderStyle": {},
-     "Height": 80.0,
+     "Height": 72.0,
      "Width": 272.0,
      "Left": 58.0,
      "Top": 122.0,
@@ -2137,9 +2163,9 @@
      "Sid": 0,
      "ChartSuspended": false,
      "ChartEnabled": true,
-     "CurrentValue": 0.0,
-     "Minimum": 0.0,
-     "Maximum": 6.0,
+     "CurrentValue": -4.0,
+     "Minimum": -4.0,
+     "Maximum": 10.0,
      "UseMinimum": true,
      "UseMaximum": true,
      "LineColor": "#FF2EC4B6",
@@ -2149,7 +2175,7 @@
      "Bindings": {
       "CurrentValue": {
        "Formula": {
-        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.flight.instruments.g_meter.current')) || 0);",
+        "Expression": "return Math.min(9.58, Math.max(-3.58, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.g_meter.current')) || 0)));",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -7333,7 +7359,7 @@
      "Bindings": {
       "Value": {
        "Formula": {
-        "Expression": "return Math.round(Math.min(1, Math.max(0, ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0))) * 1000) / 10;",
+        "Expression": "return Math.round(Math.min(1, Math.max(0, (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0))) * 1000) / 10;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -7342,7 +7368,7 @@
       },
       "CircleGaugeColor": {
        "Formula": {
-        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0)) return '#FF8B96A5'; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -7384,7 +7410,7 @@
      "Bindings": {
       "Value": {
        "Formula": {
-        "Expression": "return Math.round(Math.min(1, Math.max(0, ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0))) * 1000) / 10;",
+        "Expression": "return Math.round(Math.min(1, Math.max(0, (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0))) * 1000) / 10;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -7393,7 +7419,7 @@
       },
       "CircleGaugeColor": {
        "Formula": {
-        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : '#FFE6EDF3';",
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0)) return '#FF8B96A5'; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : '#FFE6EDF3';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -7750,7 +7776,7 @@
      "Bindings": {
       "FillColor": {
        "Formula": {
-        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0)) return '#FF8B96A5'; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -7788,7 +7814,7 @@
      "Bindings": {
       "FillColor": {
        "Formula": {
-        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0)) return '#FF8B96A5'; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -7841,7 +7867,7 @@
      "Bindings": {
       "Opacity": {
        "Formula": {
-        "Expression": "return (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) > 0 ? 55 + 45 * Math.pow(1 - (Number($prop('SCTelemetry.Heartbeat')) || 0), 2) : 55;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) : 0) > 0 ? 55 + 45 * Math.pow(1 - (Number($prop('SCTelemetry.Heartbeat')) || 0), 2) : 55;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -7888,7 +7914,7 @@
      "Bindings": {
       "Opacity": {
        "Formula": {
-        "Expression": "return (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) > 0 ? 55 + 45 * Math.pow(1 - (Number($prop('SCTelemetry.Heartbeat')) || 0), 2) : 55;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) : 0) > 0 ? 55 + 45 * Math.pow(1 - (Number($prop('SCTelemetry.Heartbeat')) || 0), 2) : 55;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -7956,7 +7982,7 @@
      "Bindings": {
       "FillColor": {
        "Formula": {
-        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0)) return '#FF8B96A5'; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8000,7 +8026,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0) ? Math.round(((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) * 100) + '%' : '--';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0) ? Math.round((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) * 100) + '%' : '--';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8009,7 +8035,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0)) return '#FF8B96A5'; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8088,7 +8114,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0) || ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) >= 0.5 ? '' : ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '▲ VERY LOW' : '▲ LOW';",
+        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) >= 0.5 ? '' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '▲ VERY LOW' : '▲ LOW';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8097,7 +8123,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : '#FFE3A23B';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : '#FFE3A23B';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8135,7 +8161,7 @@
      "Bindings": {
       "FillColor": {
        "Formula": {
-        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : '#FFE6EDF3';",
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0)) return '#FF8B96A5'; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : '#FFE6EDF3';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8179,7 +8205,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0) ? Math.round(((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) * 100) + '%' : '--';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0) ? Math.round((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) * 100) + '%' : '--';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8188,7 +8214,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : '#FFE6EDF3';",
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0)) return '#FF8B96A5'; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.5 ? '#FFE3A23B' : '#FFE6EDF3';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8267,7 +8293,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0) || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) >= 0.5 ? '' : ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '▲ VERY LOW' : '▲ LOW';",
+        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) >= 0.5 ? '' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '▲ VERY LOW' : '▲ LOW';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8276,7 +8302,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "return ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : '#FFE3A23B';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 0) < 0.25 ? '#FFE5484D' : '#FFE3A23B';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8314,7 +8340,7 @@
      "Bindings": {
       "FillColor": {
        "Formula": {
-        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.25 ? '#FFE3A23B' : '#FFE6EDF3';",
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0)) return '#FF8B96A5'; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.25 ? '#FFE3A23B' : '#FFE6EDF3';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8358,7 +8384,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0) || ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) >= 0.25 ? 'WATER' : ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.1 ? 'WATER  ▲ VERY LOW' : 'WATER  ▲ LOW';",
+        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) >= 0.25 ? 'WATER' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.1 ? 'WATER  ▲ VERY LOW' : 'WATER  ▲ LOW';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8367,7 +8393,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0) || ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) >= 0.25 ? '#FF8B96A5' : ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : '#FFE3A23B';",
+        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) >= 0.25 ? '#FF8B96A5' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : '#FFE3A23B';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8411,7 +8437,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0) ? Math.round(((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) * 100) + '%' : '--';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0) ? Math.round((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) * 100) + '%' : '--';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8420,7 +8446,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.25 ? '#FFE3A23B' : '#FFE6EDF3';",
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0)) return '#FF8B96A5'; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.thirst.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.thirst.max')) || 0) : 0) < 0.25 ? '#FFE3A23B' : '#FFE6EDF3';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8458,7 +8484,7 @@
      "Bindings": {
       "FillColor": {
        "Formula": {
-        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.25 ? '#FFE3A23B' : '#FFE6EDF3';",
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0)) return '#FF8B96A5'; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.25 ? '#FFE3A23B' : '#FFE6EDF3';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8502,7 +8528,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0) || ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) >= 0.25 ? 'FOOD' : ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.1 ? 'FOOD  ▲ VERY LOW' : 'FOOD  ▲ LOW';",
+        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) >= 0.25 ? 'FOOD' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.1 ? 'FOOD  ▲ VERY LOW' : 'FOOD  ▲ LOW';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8511,7 +8537,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0) || ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) >= 0.25 ? '#FF8B96A5' : ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : '#FFE3A23B';",
+        "Expression": "return !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) >= 0.25 ? '#FF8B96A5' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : '#FFE3A23B';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8555,7 +8581,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0) ? Math.round(((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) * 100) + '%' : '--';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0) ? Math.round((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) * 100) + '%' : '--';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8564,7 +8590,7 @@
       },
       "TextColor": {
        "Formula": {
-        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0)) return '#FF8B96A5'; return ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : ((Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.25 ? '#FFE3A23B' : '#FFE6EDF3';",
+        "Expression": "if (!(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0)) return '#FF8B96A5'; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.1 ? '#FFE5484D' : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.hunger.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.hunger.max')) || 0) : 0) < 0.25 ? '#FFE3A23B' : '#FFE6EDF3';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8681,7 +8707,7 @@
      "Bindings": {
       "CurrentValue": {
        "Formula": {
-        "Expression": "var q = ((Number($prop('SCTelemetry.Heartbeat')) || 0) + .35) % 1; return (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) > 0 ? Math.min(1, 0.13 * Math.exp(-Math.pow((q - 0.14) / 0.04, 2)) + -0.14 * Math.exp(-Math.pow((q - 0.29) / 0.02, 2)) + 1.5 * Math.exp(-Math.pow((q - 0.35) / 0.055, 2)) + -0.3 * Math.exp(-Math.pow((q - 0.42) / 0.025, 2)) + 0.24 * Math.exp(-Math.pow((q - 0.64) / 0.06, 2))) : 0;",
+        "Expression": "var q = ((Number($prop('SCTelemetry.Heartbeat')) || 0) + .35) % 1; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) : 0) > 0 ? Math.min(1, 0.13 * Math.exp(-Math.pow((q - 0.14) / 0.04, 2)) + -0.14 * Math.exp(-Math.pow((q - 0.29) / 0.02, 2)) + 1.5 * Math.exp(-Math.pow((q - 0.35) / 0.055, 2)) + -0.3 * Math.exp(-Math.pow((q - 0.42) / 0.025, 2)) + 0.24 * Math.exp(-Math.pow((q - 0.64) / 0.06, 2))) : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8734,7 +8760,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "return (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) > 0 ? Math.round((Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0)) : '--';",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) : 0) > 0 ? Math.round((((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) : 0)) : '--';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -8787,7 +8813,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "if (!(!($prop('SCTelemetry.View') || ($prop('SCTelemetry.View') == null && (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))))) return 0; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) >= 130) ? 1 : 0;",
+        "Expression": "if (!(!($prop('SCTelemetry.View') || ($prop('SCTelemetry.View') == null && (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))))) return 0; return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? (Number($prop('SCTelemetry.actor.vitals.heart_rate')) || 0) : 0) >= 130) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -23845,7 +23871,7 @@
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.ChartItem, SimHub.Plugins",
      "BackgroundColor": "#00FFFFFF",
      "BorderStyle": {},
-     "Height": 106.0,
+     "Height": 98.0,
      "Width": 322.0,
      "Left": 68.0,
      "Top": 122.0,
@@ -23867,7 +23893,7 @@
      "Bindings": {
       "CurrentValue": {
        "Formula": {
-        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.flight.instruments.speed')) || 0);",
+        "Expression": "return Math.min(1164, Math.max(36, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.speed')) || 0)));",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -30885,6 +30911,32 @@
       "Visible": {
        "Formula": {
         "Expression": "return ((Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "f563dfb7-065c-517b-a2b6-f93ebd71a30d",
+     "Name": "ShieldWhole",
+     "Sid": 0,
+     "SVGFile": "shield_whole_26.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "return (!((Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4)) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },

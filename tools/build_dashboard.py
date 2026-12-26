@@ -237,7 +237,9 @@ def chart(name, x, y, w, h, value, low, high, label, digits=1, unit=""):
             text(name + "Label", x + 18, y + 8, 160, 22, label, 16, MUTED),
             text(name + "Value", x + w - 130, y + 6, 126, 38, "--", 34, TEXT, 2, "Bold",
                  js("Text", f"{value}.toFixed({digits}) + '{unit}'")),
-            item("ChartItem", name, x + 8, y + 44, w - 8, h - 14, js("CurrentValue", value),
+            # SimHub cuts a curve at the edge of its box: hold the value inside, so an extreme draws a flat line there.
+            item("ChartItem", name, x + 8, y + 44, w - 8, h - 22,
+                 js("CurrentValue", f"Math.min({low + (high - low) * .97:g}, Math.max({low + (high - low) * .03:g}, {value}))"),
                  ChartSuspended=False, ChartEnabled=True, CurrentValue=float(low), Minimum=float(low),
                  Maximum=float(high), UseMinimum=True, UseMaximum=True, LineColor=ACCENT, LineTickness=2,
                  PointsCount=160.0, MinimumRefreshIntervalMS=50.0)]
@@ -278,11 +280,11 @@ def polar(cx, cy, r, degrees):
     return cx + r * math.cos(a), cy + r * math.sin(a)
 
 
-def spokes(cx, cy, r, thick, a0, a1, n, share=0.2):
+def spokes(cx, cy, r, thick, a0, a1, n, share=0.2, ends=True):
     """Dark gaps over a smooth gauge: this is what turns it into blocks."""
     step, out = (a1 - a0) / n, []
-    for i in range(n + 1):
-        (x1, y1), (x2, y2) = (polar(cx, cy, r + d, a0 + i * step) for d in (-thick / 2 - 2, thick / 2 + 2))
+    for i in range(0 if ends else 1, n + 1 if ends else n):
+        (x1, y1), (x2, y2) = (polar(cx, cy, r + d, a0 + i * step) for d in (-thick / 2 - .5, thick / 2 + .5))
         width = 2 * math.pi * r * abs(step) / 360 * share
         out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#05080C" '
                    f'stroke-width="{width:.1f}"/>')
@@ -740,8 +742,13 @@ def shield_ring(r=178, thick=16):
 
 
 def shield_zones(r=178, thick=16):
-    """Four gaps, two blocks wide, between the sides of the shield ring, only on a ship that has four."""
-    return svg("ShieldZones", f"shield_zones_{thick}.svg", spokes(CX, CY, r, thick, 45, 405, 4, .17), bindings=show(FOUR_SIDES))
+    """The faint track of the shield ring and the lines that cut it into blocks. On a ship with four sides both stop
+    at each side: the gaps, two blocks wide, are really empty, so the quantum tunnel shows through."""
+    sides = [(a + 7.5, a + 82.5) for a in (-45, 45, 135, 225)]
+    zones = "".join(unlit(r, thick, *side) + spokes(CX, CY, r, thick, *side, 10, ends=False) for side in sides)
+    whole = unlit(r, thick, 0, 359.9) + spokes(CX, CY, r, thick, 0, 360, 48)
+    return [svg("ShieldZones", f"shield_zones_{thick}.svg", zones, bindings=show(FOUR_SIDES)),
+            svg("ShieldWhole", f"shield_whole_{thick}.svg", whole, bindings=show(f"!({FOUR_SIDES})"))]
 
 
 # ---------------------------------------------------------------- screens
@@ -777,11 +784,11 @@ def main_screen():
                    f"return {PHASE} == 'ALIGNING' ? '{WARNING}' : '{BRIGHT}';", 30, extra=show(busy)))
     out.append(svg("SpoolTrack", "spool_track.svg", unlit(118, 12, 225, 495), bindings=show(busy)))
     out.append(svg("RingTracks", "ring_tracks.svg", "\n".join([
-        unlit(178, 16, 0, 359.9), unlit(152, 7, 0, 359.9), unlit(262, 22, 230.4, 309.6), unlit(262, 22, 50.4, 129.6)])))
-    gaps = "\n".join([spokes(CX, CY, 178, 16, 0, 360, 48), spokes(CX, CY, 152, 7, 0, 360, 48),
+        unlit(152, 7, 0, 359.9), unlit(262, 22, 230.4, 309.6), unlit(262, 22, 50.4, 129.6)])))
+    gaps = "\n".join([spokes(CX, CY, 152, 7, 0, 360, 48),
                       spokes(CX, CY, 262, 22, 230.4, 309.6, 26), spokes(CX, CY, 262, 22, 50.4, 129.6, 26)])
     out.append(svg("RingGaps", "ring_gaps.svg", gaps))
-    out.append(shield_zones())
+    out += shield_zones()
     out.append(svg("SpoolGaps", "spool_gaps.svg", spokes(CX, CY, 118, 12, 225, 495, 30), bindings=show(busy)))
     marks = []
     for i in range(7):
@@ -820,7 +827,7 @@ def main_screen():
     # Sides
     out += number("Speed", 120, 292, 200, 78, speed, "SPEED  M/S")
     cruise = number("Boost", 915, 312, 140, 50, boost, "BOOST", "%", scale=100)
-    out += chart("GForce", 50, 78, 280, 94, N(FLIGHT + "g_meter.current"), 0, 6, "G-FORCE")
+    out += chart("GForce", 50, 78, 280, 94, N(FLIGHT + "g_meter.current"), -4, 10, "G-FORCE")
     for i, (path, label) in enumerate((("hydrogen_fuel", "H2"), ("quantum_fuel", "QT"), ("boost.reserves", "BST"))):
         cruise += column("Fuel" + label, 1090 + i * 52, 190, N(FLIGHT + path), label)
     out += panel(CRUISING, cruise) + panel(LANDING, landing_panel()) + panel(JUMPING, quantum_panel())
@@ -857,13 +864,13 @@ def suit_screen():
     """The MAIN tab by default: the ship takes its place while the player is aboard one."""
     def gauge(name):
         now, top = N(f"actor.vitals.{name}.current"), N(f"actor.vitals.{name}.max")
-        return f"({top} > 0 ? {now} / {top} : 0)", f"({LIVE} && {top} > 0)"
+        return f"({LIVE} && {top} > 0 ? {now} / {top} : 0)", f"({LIVE} && {top} > 0)"
 
     def state(value, known, fine):
         # The limits are ours: the game sends no warning for the body.
         return f"if (!{known}) return '{MUTED}'; return {value} < 0.25 ? '{CRITICAL}' : {value} < 0.5 ? '{WARNING}' : '{fine}';"
     (oxygen, has_oxygen), (health, has_health) = gauge("oxygen"), gauge("health")
-    rate, beat = N("actor.vitals.heart_rate"), N("Heartbeat")
+    rate, beat = f"({LIVE} ? {N('actor.vitals.heart_rate')} : 0)", N("Heartbeat")
     out = [text("Stance", CX - 150, 22, 300, 32, "", 24, BRIGHT, 1, "Bold", js("Text", f"{EVA} ? 'EVA' : {P('Stance')} == 'foot' ? 'ON FOOT' : ''")),
            arc("OxygenRing", CX, CY, 270, 18, 0, 360, oxygen, ACCENT, state(oxygen, has_oxygen, ACCENT), 60),
            arc("HealthRing", CX, CY, 248, 8, 0, 360, health, TEXT, state(health, has_health, TEXT), 60),
@@ -1081,9 +1088,9 @@ def flight_screen():
 def combat_screen():
     out = shield_ring(178, 26) + [
         arc("CHull", CX, CY, 142, 14, 0, 360, HULL, TEXT, HULL_COLOR, 48),
-        svg("CTracks", "combat_tracks.svg", unlit(178, 26, 0, 359.9) + unlit(142, 14, 0, 359.9)),
-        svg("CGaps", "combat_gaps.svg", spokes(CX, CY, 178, 26, 0, 360, 48) + spokes(CX, CY, 142, 14, 0, 360, 48)),
-        shield_zones(178, 26),
+        svg("CTracks", "combat_tracks.svg", unlit(142, 14, 0, 359.9)),
+        svg("CGaps", "combat_gaps.svg", spokes(CX, CY, 142, 14, 0, 360, 48)),
+        *shield_zones(178, 26),
         text("CHullValue", CX - 110, CY - 56, 220, 84, "--", 72, TEXT, 1, "Bold",
              {**js("Text", f"{HAS_SHIP} ? Math.round({HULL} * 100) + '%' : '--'"), **js("TextColor", HULL_COLOR)}),
         text("CHullLabel", CX - 110, CY + 26, 220, 22, "HULL", 16, MUTED, 1),
