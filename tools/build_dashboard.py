@@ -235,7 +235,7 @@ def chart(name, x, y, w, h, value, low, high, label, digits=1, unit=""):
     frame = f'<path d="M1,{h + 28} V14 L14,1 H{w}" fill="none" stroke="{T}" stroke-opacity="0.5" stroke-width="1.5"/>'
     # Where zero stands in the curve's box: under this dashed line the value is negative.
     zero = 44 + (h - 22) * high / (high - low)
-    frame += f'<path d="M8,{zero:.1f} H{w}" fill="none" stroke="{T}" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="7 6"/>'
+    frame += f'<path d="M8,{zero:.1f} H{w}" fill="none" stroke="{T}" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="18 14"/>'
     return [svg(name + "Frame", f"chart_{w}x{h}.svg", frame, x, y, w, h + 34),
             text(name + "Zero", x + w + 6, y + zero - 11, 20, 22, "0", 15, MUTED),
             text(name + "Label", x + 18, y + 8, 160, 22, label, 16, MUTED),
@@ -778,7 +778,7 @@ def flight_view():
     fuel = [e for i, (path, label) in enumerate((("hydrogen_fuel", "H2"), ("quantum_fuel", "QT"), ("boost.reserves", "BST")))
             for e in column("Fuel" + label, 1090 + i * 52, 118, N(FLIGHT + path), label, 12)]
     warnings = [e for i, code in enumerate(("pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox")) for e in tile("Warn_" + code, LEFT + i % 4 * 82, 520 + i // 4 * 42, 76, code.upper(), annunciator(code), 16)]
-    return (panel("ship", chart("GForce", LEFT, 78, 280, 94, N(FLIGHT + "g_meter.current"), -4, 10, "G-FORCE")
+    return (panel("ship", chart("GForce", LEFT, 78, 280, 94, N(FLIGHT + "g_meter.current"), -8, 8, "G-FORCE")
                   + heading("WarningsHead", LEFT, 480, 322, "WARNINGS") + warnings, -1)
             + panel("ship", number("Boost", 915, 312, 140, 50, N(FLIGHT + "boost.output"), "BOOST", "%", scale=100) + fuel, 1)
             + panel("ship landing", assists(), 1)

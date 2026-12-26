@@ -2092,7 +2092,7 @@
      "Height": 22.0,
      "Width": 20.0,
      "Left": 336.0,
-     "Top": 162.42857142857144,
+     "Top": 147.0,
      "Visible": true,
      "Id": "7f65bc94-16f1-5f6b-b79b-7d6c71dd59aa",
      "Name": "GForceZero",
@@ -2111,7 +2111,7 @@
      "Bindings": {
       "Left": {
        "Formula": {
-        "Expression": "var p = (Number($prop('SCTelemetry.ViewChange')) || 0), on = '|ship|'.indexOf('|' + ($prop('SCTelemetry.View') || 'ship') + '|') >= 0, was = p > 0 && '|ship|'.indexOf('|' + $prop('SCTelemetry.ViewFrom') + '|') >= 0, c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - 0.233) / .4)) : 1) : was ? Math.max(0, 1 - p / .2) : 0; c = 1 - Math.pow(1 - c, 3); return 336 + -36 * (1 - c);",
+        "Expression": "var p = (Number($prop('SCTelemetry.ViewChange')) || 0), on = '|ship|'.indexOf('|' + ($prop('SCTelemetry.View') || 'ship') + '|') >= 0, was = p > 0 && '|ship|'.indexOf('|' + $prop('SCTelemetry.ViewFrom') + '|') >= 0, c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - 0.227) / .4)) : 1) : was ? Math.max(0, 1 - p / .2) : 0; c = 1 - Math.pow(1 - c, 3); return 336 + -36 * (1 - c);",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2120,7 +2120,7 @@
       },
       "Opacity": {
        "Formula": {
-        "Expression": "var p = (Number($prop('SCTelemetry.ViewChange')) || 0), on = '|ship|'.indexOf('|' + ($prop('SCTelemetry.View') || 'ship') + '|') >= 0, was = p > 0 && '|ship|'.indexOf('|' + $prop('SCTelemetry.ViewFrom') + '|') >= 0, c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - 0.233) / .4)) : 1) : was ? Math.max(0, 1 - p / .2) : 0; c = 1 - Math.pow(1 - c, 3); return 100 * c;",
+        "Expression": "var p = (Number($prop('SCTelemetry.ViewChange')) || 0), on = '|ship|'.indexOf('|' + ($prop('SCTelemetry.View') || 'ship') + '|') >= 0, was = p > 0 && '|ship|'.indexOf('|' + $prop('SCTelemetry.ViewFrom') + '|') >= 0, c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - 0.227) / .4)) : 1) : was ? Math.max(0, 1 - p / .2) : 0; c = 1 - Math.pow(1 - c, 3); return 100 * c;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2129,7 +2129,7 @@
       },
       "Visible": {
        "Formula": {
-        "Expression": "if (!(($prop('SCTelemetry.View') || ($prop('SCTelemetry.View') == null && (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))))) return 0; var p = (Number($prop('SCTelemetry.ViewChange')) || 0), on = '|ship|'.indexOf('|' + ($prop('SCTelemetry.View') || 'ship') + '|') >= 0, was = p > 0 && '|ship|'.indexOf('|' + $prop('SCTelemetry.ViewFrom') + '|') >= 0, c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - 0.233) / .4)) : 1) : was ? Math.max(0, 1 - p / .2) : 0; c = 1 - Math.pow(1 - c, 3); if (c <= 0) return 0; return 1;",
+        "Expression": "if (!(($prop('SCTelemetry.View') || ($prop('SCTelemetry.View') == null && (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))))) return 0; var p = (Number($prop('SCTelemetry.ViewChange')) || 0), on = '|ship|'.indexOf('|' + ($prop('SCTelemetry.View') || 'ship') + '|') >= 0, was = p > 0 && '|ship|'.indexOf('|' + $prop('SCTelemetry.ViewFrom') + '|') >= 0, c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - 0.227) / .4)) : 1) : was ? Math.max(0, 1 - p / .2) : 0; c = 1 - Math.pow(1 - c, 3); if (c <= 0) return 0; return 1;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -2267,9 +2267,9 @@
      "Sid": 0,
      "ChartSuspended": false,
      "ChartEnabled": true,
-     "CurrentValue": -4.0,
-     "Minimum": -4.0,
-     "Maximum": 10.0,
+     "CurrentValue": -8.0,
+     "Minimum": -8.0,
+     "Maximum": 8.0,
      "UseMinimum": true,
      "UseMaximum": true,
      "LineColor": "#FF2EC4B6",
@@ -2279,7 +2279,7 @@
      "Bindings": {
       "CurrentValue": {
        "Formula": {
-        "Expression": "return Math.min(9.58, Math.max(-3.58, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.g_meter.current')) || 0)));",
+        "Expression": "return Math.min(7.52, Math.max(-7.52, (Number($prop('SCTelemetry.vehicle.state.flight.instruments.g_meter.current')) || 0)));",
         "JSExt": 1,
         "Interpreter": 1
        },
