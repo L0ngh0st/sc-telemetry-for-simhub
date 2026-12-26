@@ -117,7 +117,7 @@ to use in your own dashboards and effects. The
 [property list](docs/PROPERTIES.md) has them all, and the plugin's **Build your own** tab explains
 the main families, then lists every property in groups, with its type, its values and what SimHub reads now.
 
-![The Build your own tab](docs/images/page-features.jpg)
+![The Build your own tab, with all the properties and their values](docs/images/page-features.jpg)
 
 ## Privacy
 
