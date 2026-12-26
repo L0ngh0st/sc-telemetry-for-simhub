@@ -572,7 +572,7 @@
      "Bindings": {
       "Value": {
        "Formula": {
-        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) : n == 2 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) : (Number($prop('SCTelemetry.derived.shield_level')) || 0); return Math.round(Math.min(1, Math.max(0, v)) * 12) / 12 * 100;",
+        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) : n == 2 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) : (Number($prop('SCTelemetry.derived.shield_level')) || 0); var b = n >= 4 ? 10 : 12; return Math.round(Math.min(1, Math.max(0, v)) * b) / b * 100;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -587,6 +587,24 @@
        },
        "Mode": 2,
        "TargetPropertyName": "CircleGaugeColor"
+      },
+      "MinAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? -37.5 : -45;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MinAngle"
+      },
+      "MaxAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? 37.5 : 45;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MaxAngle"
       },
       "Visible": {
        "Formula": {
@@ -623,7 +641,7 @@
      "Bindings": {
       "Value": {
        "Formula": {
-        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.3')) || 0) : n == 2 ? ((Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) + (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0)) / 2 : (Number($prop('SCTelemetry.derived.shield_level')) || 0); return Math.round(Math.min(1, Math.max(0, v)) * 12) / 12 * 100;",
+        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.3')) || 0) : n == 2 ? ((Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) + (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0)) / 2 : (Number($prop('SCTelemetry.derived.shield_level')) || 0); var b = n >= 4 ? 10 : 12; return Math.round(Math.min(1, Math.max(0, v)) * b) / b * 100;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -638,6 +656,24 @@
        },
        "Mode": 2,
        "TargetPropertyName": "CircleGaugeColor"
+      },
+      "MinAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? 52.5 : 45;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MinAngle"
+      },
+      "MaxAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? 127.5 : 135;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MaxAngle"
       },
       "Visible": {
        "Formula": {
@@ -674,7 +710,7 @@
      "Bindings": {
       "Value": {
        "Formula": {
-        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0) : n == 2 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0) : (Number($prop('SCTelemetry.derived.shield_level')) || 0); return Math.round(Math.min(1, Math.max(0, v)) * 12) / 12 * 100;",
+        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0) : n == 2 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0) : (Number($prop('SCTelemetry.derived.shield_level')) || 0); var b = n >= 4 ? 10 : 12; return Math.round(Math.min(1, Math.max(0, v)) * b) / b * 100;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -689,6 +725,24 @@
        },
        "Mode": 2,
        "TargetPropertyName": "CircleGaugeColor"
+      },
+      "MinAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? 142.5 : 135;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MinAngle"
+      },
+      "MaxAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? 217.5 : 225;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MaxAngle"
       },
       "Visible": {
        "Formula": {
@@ -725,7 +779,7 @@
      "Bindings": {
       "Value": {
        "Formula": {
-        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.2')) || 0) : n == 2 ? ((Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) + (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0)) / 2 : (Number($prop('SCTelemetry.derived.shield_level')) || 0); return Math.round(Math.min(1, Math.max(0, v)) * 12) / 12 * 100;",
+        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.2')) || 0) : n == 2 ? ((Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) + (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0)) / 2 : (Number($prop('SCTelemetry.derived.shield_level')) || 0); var b = n >= 4 ? 10 : 12; return Math.round(Math.min(1, Math.max(0, v)) * b) / b * 100;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -740,6 +794,24 @@
        },
        "Mode": 2,
        "TargetPropertyName": "CircleGaugeColor"
+      },
+      "MinAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? 232.5 : 225;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MinAngle"
+      },
+      "MaxAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? 307.5 : 315;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MaxAngle"
       },
       "Visible": {
        "Formula": {
@@ -28262,7 +28334,7 @@
      "Bindings": {
       "Value": {
        "Formula": {
-        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) : n == 2 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) : (Number($prop('SCTelemetry.derived.shield_level')) || 0); return Math.round(Math.min(1, Math.max(0, v)) * 12) / 12 * 100;",
+        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) : n == 2 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) : (Number($prop('SCTelemetry.derived.shield_level')) || 0); var b = n >= 4 ? 10 : 12; return Math.round(Math.min(1, Math.max(0, v)) * b) / b * 100;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -28277,6 +28349,24 @@
        },
        "Mode": 2,
        "TargetPropertyName": "CircleGaugeColor"
+      },
+      "MinAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? -37.5 : -45;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MinAngle"
+      },
+      "MaxAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? 37.5 : 45;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MaxAngle"
       }
      }
     },
@@ -28304,7 +28394,7 @@
      "Bindings": {
       "Value": {
        "Formula": {
-        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.3')) || 0) : n == 2 ? ((Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) + (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0)) / 2 : (Number($prop('SCTelemetry.derived.shield_level')) || 0); return Math.round(Math.min(1, Math.max(0, v)) * 12) / 12 * 100;",
+        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.3')) || 0) : n == 2 ? ((Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) + (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0)) / 2 : (Number($prop('SCTelemetry.derived.shield_level')) || 0); var b = n >= 4 ? 10 : 12; return Math.round(Math.min(1, Math.max(0, v)) * b) / b * 100;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -28319,6 +28409,24 @@
        },
        "Mode": 2,
        "TargetPropertyName": "CircleGaugeColor"
+      },
+      "MinAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? 52.5 : 45;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MinAngle"
+      },
+      "MaxAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? 127.5 : 135;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MaxAngle"
       }
      }
     },
@@ -28346,7 +28454,7 @@
      "Bindings": {
       "Value": {
        "Formula": {
-        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0) : n == 2 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0) : (Number($prop('SCTelemetry.derived.shield_level')) || 0); return Math.round(Math.min(1, Math.max(0, v)) * 12) / 12 * 100;",
+        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0) : n == 2 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0) : (Number($prop('SCTelemetry.derived.shield_level')) || 0); var b = n >= 4 ? 10 : 12; return Math.round(Math.min(1, Math.max(0, v)) * b) / b * 100;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -28361,6 +28469,24 @@
        },
        "Mode": 2,
        "TargetPropertyName": "CircleGaugeColor"
+      },
+      "MinAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? 142.5 : 135;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MinAngle"
+      },
+      "MaxAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? 217.5 : 225;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MaxAngle"
       }
      }
     },
@@ -28388,7 +28514,7 @@
      "Bindings": {
       "Value": {
        "Formula": {
-        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.2')) || 0) : n == 2 ? ((Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) + (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0)) / 2 : (Number($prop('SCTelemetry.derived.shield_level')) || 0); return Math.round(Math.min(1, Math.max(0, v)) * 12) / 12 * 100;",
+        "Expression": "var n = (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0); var v = n >= 4 ? (Number($prop('SCTelemetry.vehicle.state.shields.faces.2')) || 0) : n == 2 ? ((Number($prop('SCTelemetry.vehicle.state.shields.faces.0')) || 0) + (Number($prop('SCTelemetry.vehicle.state.shields.faces.1')) || 0)) / 2 : (Number($prop('SCTelemetry.derived.shield_level')) || 0); var b = n >= 4 ? 10 : 12; return Math.round(Math.min(1, Math.max(0, v)) * b) / b * 100;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -28403,6 +28529,24 @@
        },
        "Mode": 2,
        "TargetPropertyName": "CircleGaugeColor"
+      },
+      "MinAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? 232.5 : 225;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MinAngle"
+      },
+      "MaxAngle": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4 ? 307.5 : 315;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "MaxAngle"
       }
      }
     },

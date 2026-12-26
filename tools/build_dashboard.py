@@ -653,6 +653,9 @@ def phases(y=604):
     return out
 
 
+FOUR_SIDES = f"{N('vehicle.state.shields.faces.count')} >= 4"
+
+
 def shield_ring(r=178, thick=16):
     """One arc per shield side, as the ship reports them: 4 (front, back, left, right), 2 (front, back)
     or 1 bubble. With no sides sent, every arc shows the overall level."""
@@ -663,15 +666,17 @@ def shield_ring(r=178, thick=16):
         value = (f"var n = {N('vehicle.state.shields.faces.count')}; "
                  f"var v = n >= 4 ? {face[index]} : n == 2 ? {two} : {SHIELD}; ")
         out.append(arc("Shield" + name, CX, CY, r, thick, start, start + 90,
-                       value + "return Math.round(Math.min(1, Math.max(0, v)) * 12) / 12 * 100;",
-                       color_js=value + f"return v < 0.25 ? '{WARNING}' : '{ACCENT}';"))
+                       value + "var b = n >= 4 ? 10 : 12; return Math.round(Math.min(1, Math.max(0, v)) * b) / b * 100;",
+                       color_js=value + f"return v < 0.25 ? '{WARNING}' : '{ACCENT}';",
+                       # Four sides: each gives up a block at both ends, for the gap of shield_zones().
+                       extra={**js("MinAngle", f"{FOUR_SIDES} ? {start + 7.5} : {start}"),
+                              **js("MaxAngle", f"{FOUR_SIDES} ? {start + 82.5} : {start + 90}")}))
     return out
 
 
 def shield_zones(r=178, thick=16):
-    """Four wide gaps between the sides of the shield ring, only on a ship that has four. Drawn over the small gaps."""
-    return svg("ShieldZones", f"shield_zones_{thick}.svg", spokes(CX, CY, r, thick, 45, 405, 4, .06),
-               bindings=show(f"{N('vehicle.state.shields.faces.count')} >= 4"))
+    """Four gaps, two blocks wide, between the sides of the shield ring, only on a ship that has four."""
+    return svg("ShieldZones", f"shield_zones_{thick}.svg", spokes(CX, CY, r, thick, 45, 405, 4, .17), bindings=show(FOUR_SIDES))
 
 
 # ---------------------------------------------------------------- screens
