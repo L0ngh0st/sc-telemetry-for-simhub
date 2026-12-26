@@ -40,7 +40,7 @@ You need none of this hardware to start: the HUD runs in a window on your own sc
 No game, no passphrase and no extra hardware needed.
 
 1. [Install the plugin](#1-install-the-plugin).
-2. [Start the demo](#2-try-the-demo): twelve situations in 95 seconds, in the ship and out of it.
+2. [Start the demo](#2-try-the-demo): eleven situations in 94 seconds, in the ship and out of it.
 3. [Import the HUD](#3-pick-a-profile) and open it on your phone or a second window. Watch it react to the demo.
 
 Then connect the game when you are ready.
@@ -88,7 +88,7 @@ Lights stay off without a game until you click **Force enable** on SimHub's Ambi
 
 ![Missile warning, hit, hull failing and ship destroyed](docs/images/hud-warnings.jpg)
 
-Leave the seat, and a spaceman takes the ship's place (demo stage 12; the change is confirmed in the live game, the spacewalk is not yet):
+Leave the seat, and a spaceman takes the ship's place (demo stage 11; the change is confirmed in the live game, the spacewalk is not yet):
 
 ![On foot, on a spacewalk, low air, air very low](docs/images/hud-on-foot.jpg)
 

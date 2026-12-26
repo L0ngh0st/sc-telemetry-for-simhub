@@ -161,7 +161,9 @@ namespace StarCitizenTelemetry
         "derived.hit_annunciator_active",
         "derived.missile_warning_active",
         "derived.dead",
-        "derived.downed"
+        "derived.downed",
+        "weapons.countermeasures.decoys",
+        "weapons.countermeasures.noise"
         };
 
         /// Fields sent as strings (enum names and text).

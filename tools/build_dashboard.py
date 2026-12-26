@@ -718,18 +718,19 @@ LEFT, RIGHT, SIDE = 50, 980, 250
 
 def panel(views, items, slide=0):
     """Items of one or more views. When the view changes, those of the old one leave towards the edge (slide: -1 left, 1 right)
-    and those of the new one come in from there, from top to bottom. An item both views share does not move."""
+    and those of the new one come in from there, from top to bottom. The two overlap a little, and each starts and ends
+    softly. An item both views share does not move."""
     listed = "|" + "|".join(views.split()) + "|"
     for entry in items:
-        later = max(0, entry["Top"] - 44) / 600 * .22
+        later = max(0, entry["Top"] - 44) / 600 * .2
         c = (f"var p = {N('ViewChange')}, on = '{listed}'.indexOf('|' + {VIEW} + '|') >= 0, "
              f"was = p > 0 && '{listed}'.indexOf('|' + {P('ViewFrom')} + '|') >= 0, "
-             f"c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - {.2 + later:.3f}) / .4)) : 1) : was ? Math.max(0, 1 - p / .2) : 0; "
-             "c = 1 - Math.pow(1 - c, 3); ")
+             f"c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - {.2 + later:.3f}) / .55)) : 1) : was ? Math.max(0, 1 - p / .4) : 0; "
+             "c = c * c * (3 - 2 * c); ")
         bindings = entry.setdefault("Bindings", {})
         assert "Left" not in bindings and "Opacity" not in bindings, entry["Name"]
         if slide:
-            bindings.update(js("Left", f"{c}return {entry['Left']:g} + {36 * slide} * (1 - c);"))
+            bindings.update(js("Left", f"{c}return {entry['Left']:g} + {24 * slide} * (1 - c);"))
         bindings.update(js("Opacity", f"{c}return 100 * c;"))
         # Hidden, not only faded: what nobody sees costs nothing to draw.
         own = bindings["Visible"]["Formula"]["Expression"] if "Visible" in bindings else "return 1;"
@@ -824,8 +825,9 @@ def combat_view():
                       f"{count} >= {least} && {v} < .25 ? '{WARNING}' : '{TEXT}'"))
     return (panel("combat",
                   fact("Preset", LEFT, 44, "WEAPON GROUP", f"{P('weapons.preset_name')} || '--'", 30)
-                  + number("Weapons", LEFT, 152, 120, 56, N("weapons.weapons.count"), "WEAPONS", align=0)
-                  + number("Counter", LEFT + 126, 152, 160, 56, N("weapons.countermeasures.count"), "COUNTERMEASURES", align=0)
+                  + number("Weapons", LEFT, 152, 90, 52, N("weapons.weapons.count"), "WEAPONS", align=0)
+                  + number("Decoys", LEFT + 98, 152, 80, 52, N("weapons.countermeasures.decoys"), "DECOYS", align=0)
+                  + number("Noise", LEFT + 186, 152, 80, 52, N("weapons.countermeasures.noise"), "NOISE", align=0)
                   + fact("Mode", LEFT, 456, "MASTER MODE", f"{mode} || '--'", 30)
                   + tile("CHit", LEFT, 580, 121, "HIT", annunciator("hit"), 19, 58) + tile("CMissile", LEFT + 129, 580, 121, "MISSILE", annunciator("misl"), 19, 58), -1)
             + panel("combat",
@@ -954,7 +956,7 @@ def big_views():
             + panel("quantum", bars("JumpFuel", 48, (("QUANTUM", N(FLIGHT + "quantum_fuel")), ("HYDROGEN", N(FLIGHT + "hydrogen_fuel")),
                                                       ("CALIBRATION", N(QUANTUM + "calibration_ratio"))), 213), 1)
             + panel("quantum", restyle(phases(), {}, ["PhaseTitle"]))
-            + panel("combat", words("Preset", BIG_LEFT, 44, "WEAPON GROUP", 44, h=108, wrap=True) + words("Counter", BIG_LEFT, 480, "DECOYS", 72), -1)
+            + panel("combat", words("Preset", BIG_LEFT, 44, "WEAPON GROUP", 44, h=108, wrap=True) + words("Decoys", BIG_LEFT, 480, "DECOYS", 72, w=150) + words("Noise", BIG_LEFT + 166, 480, "NOISE", 72, w=130), -1)
             + panel("combat", bars("Side", 48, [(label, f"({N(face + 'count')} >= {least} ? {N(f'{face}{i}')} : 0)", f"Side{i}")
                                                  for i, (label, least) in enumerate((("FRONT", 2), ("BACK", 2), ("LEFT", 4), ("RIGHT", 4)))]), 1)
             + panel("systems", systems, -1)

@@ -9,7 +9,7 @@ Path rules (must match sc_official_bridge.frame_to_dict):
   repeated scalar      -> path.count plus path.0 .. path.(MAX_ITEMS-1)
   repeated message     -> path.count only
   reserved fields      -> skipped (the schema reserves them; they are never sent)
-  plus the bridge's 'derived' block (fixed list below)
+  plus the bridge's 'derived' block and the plugin's sums (fixed lists below)
 
 Run:  python tools/gen_fields.py
 """
@@ -41,6 +41,12 @@ DERIVED = [
     ("derived.downed", "number"),
 ]
 
+# Added up by the plugin (Frame.cs) from a list of messages, which itself gives only its count.
+PLUGIN = [
+    ("weapons.countermeasures.decoys", "number"),
+    ("weapons.countermeasures.noise", "number"),
+]
+
 NUMERIC = {FD.TYPE_DOUBLE, FD.TYPE_FLOAT, FD.TYPE_INT32, FD.TYPE_INT64, FD.TYPE_UINT32,
            FD.TYPE_UINT64, FD.TYPE_SINT32, FD.TYPE_SINT64, FD.TYPE_FIXED32, FD.TYPE_FIXED64,
            FD.TYPE_SFIXED32, FD.TYPE_SFIXED64}
@@ -69,7 +75,7 @@ def walk(msg_desc, prefix, out):
 def main():
     fields = []
     walk(api_pb2.TelemetryStreamResponse.DESCRIPTOR, "", fields)
-    fields.extend(DERIVED)
+    fields.extend(DERIVED + PLUGIN)
     # The bridge's 'header' and 'game' etc. are already included by the walk.
     numbers = [p for p, k in fields if k == "number"]
     strings = [p for p, k in fields if k == "string"]
@@ -114,13 +120,13 @@ def write_property_doc(fields):
         "- **Input**: the game field, as the bridge reads it from the telemetry service (the schema path).",
         "- **Output**: the SimHub property the plugin publishes, named `SCTelemetry.<path>`.",
         "- **Type**: `number` (booleans are 1 or 0) or `text` (enum names and strings).",
-        "- **Origin**: `schema` for a game field; `bridge` for a value the bridge computes (`derived`).",
+        "- **Origin**: `schema` for a game field; `bridge` for a value the bridge computes (`derived`); `plugin` for one the plugin adds up.",
         "",
         "| Output (SimHub property) | Type | Input (schema path) | Origin |",
         "|---|---|---|---|",
     ]
     for path, kind in fields:
-        origin = "bridge" if path in derived else "schema"
+        origin = "bridge" if path in derived else "plugin" if (path, kind) in PLUGIN else "schema"
         kind_text = "number" if kind == "number" else "text"
         lines.append("| `SCTelemetry.%s` | %s | `%s` | %s |" % (path, kind_text, path, origin))
     lines.append("")

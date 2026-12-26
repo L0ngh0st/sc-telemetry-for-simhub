@@ -20,14 +20,19 @@ import that profile again from the new zip.
 - **The keys of the HUD can go on a button** of your stick or wheel: `SCTelemetry.HudNext`, `HudAuto`, `HudFlight`, `HudQuantum`,
   `HudCombat` and `HudSystems`, in SimHub's Controls and events.
   `SCTelemetry.View`, `ViewFrom`, `ViewChange` and `ViewChoice` give your own dashboards the same signal.
+- **Decoys and noise left**, on the Combat view and as `SCTelemetry.weapons.countermeasures.decoys` and `.noise`. They count the
+  charges; `.count` is only the number of kinds.
+- **More to see in the demo**: weapons, countermeasures that go down, a contract, and a G-force that moves.
 - **Water and food on the HUD**, under oxygen and health on the spaceman's view. They turn amber under 25% and red under 10%.
 
 ### Changed
 
+- **The demo has one explosion, and eleven stages.** Ship destruction and Death are one stage, as in the game: the pilot dies with
+  the ship. Out of the ship is now stage 11.
 - **Four corner marks frame every view, and give the alarm.** Thin and teal when all is well; longer, amber and filled for a
   warning; red with a double line when it is critical. They replace the spaceman's visor.
 - **The shield and hull rings are thicker**, as on the old Combat tab.
-- The G-force curve has a dashed line at 0 G, stays inside its box, and pulls up to 10 G and pushes down to -4 G now fit in it.
+- The G-force curve has a dashed line at 0 G, stays inside its box, and runs from -8 to +8 G.
 - The gaps between the shield sides are really empty, so the quantum tunnel shows through them.
 - Without a signal the heartbeat and the rings of the spaceman are empty, instead of keeping the last values.
 - The spaceman is drawn with fewer outlines, on a plain background. His helmet and chest light still beat with your heart.

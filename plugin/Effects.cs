@@ -24,7 +24,7 @@ namespace StarCitizenTelemetry
         const double StanceHold = 0.3;        // a new stance must last this long, so a flicker does not switch the screens
         const double StanceGap = 0.5;         // after this long without a frame, the stance is taken as found, with no change
 
-        const double ViewSeconds = 1.0;       // length of the change from one view of the HUD to another
+        const double ViewSeconds = 1.2;       // length of the change from one view of the HUD to another
         const double ViewIn = 0.3, ViewOut = 1.5;   // how long a moment must last to open its view, and to give way to the ship again
         // Close to the ground and slow enough to be landing, in metres and m/s. Guesses, until recorded landings. The way
         // out is higher than the way in, so hovering at the limit does not flip the view.

@@ -1,4 +1,4 @@
-// The demo: a sample flight in twelve stages, sent to the plugin's own UDP port in the bridge's JSON shape.
+// The demo: a sample flight in eleven stages, sent to the plugin's own UDP port in the bridge's JSON shape.
 //   DemoStages  the scenario: one record per stage, with its name, what should react, what is sent and its frames
 //   DemoFrame   the values of one frame, and the bridge-shaped JSON they make
 //   DemoSender  the clock and the stage it is in, 20 frames a second (LoopbackSender sends them)
@@ -23,7 +23,9 @@ namespace StarCitizenTelemetry
         public double U, W;   // seconds into the stage; wall time, for oscillations and bursts
         public double Speed, GForce = 1.0, BoostOut, Spool, ResX, Gunfire, Shaker;
         /// The highest G so far, as the ship's G meter keeps it.
-        public double PeakG = 2.5;
+        public double PeakG = 4.0;
+        /// Charges left in the countermeasure pods.
+        public int Decoys = 48, Noise = 5;
         public double Hull = 1.0, Shield = 1.0, ActorHealth = 100;
         public bool BoostOn, Missile, Hit, Dead, Downed;
         public double HitShield, HitHull;
@@ -75,15 +77,18 @@ namespace StarCitizenTelemetry
                 + ",\"reserves\":" + N(1 - 0.5 * BoostOut) + "}}}"
                 + ",\"quantum_travel\":{\"state\":\"QUANTUM_TRAVEL_STATE_" + QState + "\""
                 + ",\"spool_ratio\":" + N(Spool) + ",\"calibration_ratio\":" + N(Calib)
+                + (Navigation ? ",\"destination\":{\"display_name\":\"Demo station\"}" : "")
                 + (QState == "TRAVELING" ? ",\"eta_seconds\":" + N(Eta) + ",\"remaining_distance_m\":" + N(Remain) : "")
                 + "}"
-                + "}}," : "")
+                + "}},\"weapons\":" + Weapons() + "," : "")
                 + "\"actor\":{\"vitals\":{\"health\":{\"current\":" + N(ActorHealth) + ",\"max\":100}"
                 + ",\"oxygen\":{\"current\":" + N(Oxygen) + ",\"max\":100}"
                 + ",\"thirst\":{\"current\":" + N(Water) + ",\"max\":100},\"hunger\":{\"current\":" + N(Food) + ",\"max\":100}"
                 + ",\"heart_rate\":" + N(HeartRate)
                 + ",\"gravity\":" + N(Gravity) + ",\"pressure\":" + N(Pressure) + "}"
-                + ",\"state\":{\"locomotion\":\"ACTOR_LOCOMOTION_STATE_" + Locomotion + "\",\"player_name\":\"" + PlayerName + "\"}"
+                + ",\"state\":{\"locomotion\":\"ACTOR_LOCOMOTION_STATE_" + Locomotion + "\",\"player_name\":\"" + PlayerName + "\""
+                + ",\"tracked_contract\":{\"details\":{\"title\":\"Demo contract\",\"current_objective\":{\"text\":\"Chase the pirates away\"}"
+                + ",\"objectives_total\":3,\"objectives_completed\":1}}}"
                 + ",\"environment\":{\"external_temperature\":" + N(Outside) + ",\"breathable_atmosphere\":" + B(Pressure > 0.5) + "}},"
                 + "\"force_feedback\":{\"angular\":{\"x\":{\"resistance\":" + N(ResX) + "}},"
                 + "\"gunfire\":" + N(Gunfire) + ",\"stick_shaker\":" + N(Shaker) + "},"
@@ -110,6 +115,16 @@ namespace StarCitizenTelemetry
             sb.Append(",\"shld\":\"" + (Lost ? Major : ShieldLight) + "\"");
             sb.Append(",\"misl\":\"" + (Missile ? Flashing : Nominal) + "\"");
             return sb.ToString();
+        }
+
+        /// Four guns in one group, ready while the ship has power, and two kinds of countermeasures.
+        string Weapons()
+        {
+            string gun = ",\"is_powered\":" + B(!Lost) + ",\"ready_to_fire\":" + B(!Lost) + ",\"contained_in_preset\":true}";
+            return "{\"preset_index\":0,\"preset_name\":\"All weapons\",\"weapons\":["
+                + string.Join(",", Enumerable.Range(1, 4).Select(i => "{\"name\":\"Demo gun " + i + "\"" + gun))
+                + "],\"countermeasures\":[{\"type\":\"COUNTERMEASURE_TYPE_DECOY\",\"amount\":" + Decoys
+                + "},{\"type\":\"COUNTERMEASURE_TYPE_NOISE\",\"amount\":" + Noise + "}]}";
         }
 
         /// Every power group on, or every one off.
@@ -154,15 +169,17 @@ namespace StarCitizenTelemetry
         public Action<DemoFrame, double> Fill;
     }
 
-    /// The scenario: twelve stages of five seconds, twenty for the quantum jump, ten for High G and twenty out of the ship. Each stage is one record in Stages.
+    /// The scenario: eleven stages of five seconds, twenty for the quantum jump, ten for High G, nine for Ship destruction and twenty out of the ship. Each stage is one record in Stages.
     static class DemoStages
     {
         public const double StageSeconds = 5.0;
         /// The bridge's default hull-low limit (sc_official_bridge.HULL_LOW). check_paths.py compares the two.
         public const double HullLow = 0.40;
-        /// When the pilot dies in the Death stage. Later than the end of the Ship destruction explosion (4 s from 4 s
-        /// into the stage before), or the plugin would fold the death into that explosion and play none.
-        const double DeadAt = 3.5;
+        /// When the ship explodes, and the pilot with it: one event, as in the game, so one explosion.
+        const double ExplodesAt = 4.0;
+        /// The charges left once the Enemy alert is over.
+        const int DecoysLeft = 38, NoiseLeft = 3;
+        const int AlertStage = 2;   // Enemy alert, in Stages
         const double FootSeconds = 8.0, EvaSeconds = 8.0, BackSeconds = 4.0;
         const double AlignSeconds = 6.0, TravelSeconds = 8.0, CoolSeconds = 6.0;
 
@@ -220,14 +237,15 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 Name = "Enemy alert",
-                Hud = "amber brackets pulse.",
+                Hud = "amber brackets pulse, the decoys go down and the G-load swings.",
                 Lights = "an amber wave, one per second.",
-                ShakerEffects = new[] { "Missile warning" },
-                Expected = "missile warning on, speed 250",
+                ShakerEffects = new[] { "Missile warning", "G-load" },
+                Expected = "missile warning on, speed 250, decoys 48 to 38, noise 5 to 3, G-load -0.9 to 3.9",
                 Fill = (f, before) =>
                 {
-                    f.Speed = 250; f.GForce = 1.1;
+                    f.Speed = 250; f.GForce = Dodge(f.W);
                     f.Missile = true;
+                    f.Decoys = 48 - 2 * (int)Math.Min(5, f.U + 1); f.Noise = f.U < 1.5 ? 5 : f.U < 3.5 ? 4 : NoiseLeft;
                     f.ResX = 0.3;
                 }
             },
@@ -237,12 +255,12 @@ namespace StarCitizenTelemetry
                 Hud = "the G-load goes up and down.",
                 ShakerEffects = new[] { "Manoeuvre resistance", "G-load" },
                 ShakerNote = "both swing back and forth",
-                Expected = "stick resistance 0.1 to 0.9, G-load 1.0 to 2.5",
+                Expected = "stick resistance 0.1 to 0.9, G-load -1.0 to 4.0",
                 Fill = (f, before) =>
                 {
                     f.Speed = 250;
                     f.ResX = 0.5 + 0.4 * Math.Sin(f.W * 2 * Math.PI / 2.5);
-                    f.GForce = 1.0 + 1.5 * (0.5 + 0.5 * Math.Sin(f.W * 2 * Math.PI / 2.5));
+                    f.GForce = 1.5 + 2.5 * Math.Sin(f.W * 2 * Math.PI / 2.5);
                 }
             },
             new DemoStage
@@ -295,12 +313,14 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 Name = "Hit given",
-                ShakerEffects = new[] { "Gunfire" },
-                ShakerNote = "in short bursts",
-                Expected = "gunfire bursts at 0.6",
+                Hud = "the G-load swings.",
+                ShakerEffects = new[] { "Gunfire", "G-load" },
+                ShakerNote = "the gunfire comes in short bursts",
+                Expected = "gunfire bursts at 0.6, G-load -0.9 to 3.9",
                 Fill = (f, before) =>
                 {
                     f.Speed = 250; f.Shield = 0.5; f.Hull = 0.8;
+                    f.GForce = Dodge(f.W);
                     f.Gunfire = (f.W * 2.0) % 1.0 < 0.3 ? 0.6 : 0;
                 }
             },
@@ -335,40 +355,27 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 Name = "Ship destruction",
-                Hud = "the hit warning flashes, the hull runs to 0, then the ship explodes.",
+                Hud = "the hit warning flashes, the hull runs to 0, then the ship explodes at 4 s.",
                 Lights = "red for the hit warning, then one white flash, a fireball, then dark.",
-                ShakerEffects = new[] { "Stick shaker", "Hull hit", "Hit warning", "Dead" },
-                ShakerNote = "Dead starts with the explosion",
-                Expected = "hull 0.3 down to 0 in 4 s, hull hit on every frame of it, hit warning on, stick shaker 1.0, then the explosion",
+                ShakerEffects = new[] { "Stick shaker", "Hull hit", "Hit warning", "Downed", "Dead" },
+                ShakerNote = "Downed is a short jolt at 4 s, Dead fades with the explosion",
+                ShakersOn = u => u < ExplodesAt + 0.5,   // the page adds Dead from the explosion itself
+                Expected = "hull 0.3 down to 0 in 4 s, hull hit on every frame of it, hit warning on, stick shaker 1.0. Downed and dead at 4 s, one frame each: one explosion, 0 to 1 in 4 s",
+                Seconds = 9.0,
                 Fill = (f, before) =>
                 {
-                    f.Speed = 200 * (1 - f.U / StageSeconds);
+                    bool gone = f.U >= ExplodesAt;
+                    f.Speed = Math.Max(0, 200 * (1 - f.U / StageSeconds));
+                    f.GForce = gone ? 0 : Dodge(f.W);
                     f.Shield = 0;
-                    f.Hull = Math.Max(0, 0.3 * (1 - f.U / 4.0));   // zero at 4 s: the explosion starts
+                    f.Hull = Math.Max(0, 0.3 * (1 - f.U / ExplodesAt));   // at zero the explosion starts
                     // The hull lost since the frame before, as the bridge works it out: a hull hit, not a shield hit.
-                    f.HitHull = Math.Max(0, 0.3 * (1 - Math.Max(0, before) / 4.0)) - f.Hull;
-                    f.Shaker = 1.0;
-                    f.Annunciator = DemoFrame.Flashing;
-                    f.Lost = true;
-                }
-            },
-            new DemoStage
-            {
-                Name = "Death",
-                Hud = "the explosion again, at 3.5 s.",
-                Lights = "the explosion again, at 3.5 s.",
-                ShakerEffects = new[] { "Downed", "Dead" },
-                ShakerNote = "a short jolt, then Dead fades over 4 s",
-                ShakersOn = u => u < 0.5,   // the jolt; the page adds Dead from the explosion itself
-                Expected = "downed at 0 s, dead at 3.5 s, one frame each: the explosion runs 0 to 1 in 4 s",
-                Fill = (f, before) =>
-                {
-                    f.Speed = 0; f.Shield = 0; f.Hull = 0;
-                    f.ActorHealth = 0;
-                    f.Lost = true;
+                    f.HitHull = Math.Max(0, 0.3 * (1 - Math.Max(0, before) / ExplodesAt)) - f.Hull;
+                    if (!gone) { f.Shaker = 1.0; f.Annunciator = DemoFrame.Flashing; }
                     // One frame each, as from the bridge.
-                    f.Downed = Reached(f.U, before, 0.0);
-                    f.Dead = Reached(f.U, before, DeadAt);
+                    f.Downed = f.Dead = Reached(f.U, before, ExplodesAt);
+                    if (gone) f.ActorHealth = 0;
+                    f.Lost = true;
                 }
             },
             new DemoStage
@@ -421,10 +428,15 @@ namespace StarCitizenTelemetry
         /// reaches its time, exactly once, as from the bridge. Defaults: a healthy ship, at rest, no warnings.
         public static DemoFrame At(int stage, double u, double w, double before)
         {
-            var f = new DemoFrame { Stage = stage, U = u, W = w };
+            // Never a dead flat line: a ship in flight always feels a little.
+            var f = new DemoFrame { Stage = stage, U = u, W = w, GForce = 1.0 + 0.2 * Math.Sin(w * 1.7) + 0.1 * Math.Sin(w * 4.1) };
+            if (stage > AlertStage) { f.Decoys = DecoysLeft; f.Noise = NoiseLeft; }
             Stages[stage].Fill(f, before);
             return f;
         }
+
+        /// The G-load of a ship that dodges: pulls and small pushes, never enough to dim the lights.
+        static double Dodge(double w) { return 1.5 + 2.4 * Math.Sin(w * 2 * Math.PI / 3.0); }
 
         /// From a to b as k goes from 0 to 1, then b.
         static double Between(double a, double b, double k) { return a + (b - a) * Math.Min(1.0, k); }
@@ -454,7 +466,7 @@ namespace StarCitizenTelemetry
         double prevU;
 
         public volatile int Stage;
-        /// -1 = run the whole sequence; 0 to 11 = hold one stage on repeat.
+        /// -1 = run the whole sequence; 0 to 10 = hold one stage on repeat.
         public volatile int Hold = -1;
         /// The last frame sent, so the page can show the meters move. Null before the first.
         public volatile DemoFrame Last;

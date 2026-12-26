@@ -41,7 +41,7 @@
 
 ## The demo
 
-Twelve stages of 5 s, 20 s for the quantum jump and for Out of the ship, 10 s for High G, sent at 20 Hz. Each stage is one record in `DemoStages.Stages`: its name, what should
+Eleven stages of 5 s, 20 s for the quantum jump and for Out of the ship, 10 s for High G, 9 s for Ship destruction, sent at 20 Hz. Each stage is one record in `DemoStages.Stages`: its name, what should
 react (HUD, lights, shaker effects by their profile names), the values sent, its length and the frames it makes, warning panel and shield faces included. In code, adding or changing a stage touches that record only; then update the table below and the stage names in `docs/TUTORIAL.md`.
 
 | Stage | Drives |
@@ -50,4 +50,5 @@ react (HUD, lights, shaker effects by their profile names), the values sent, its
 | 3 Enemy alert | `missile_warning_active` on |
 | 5 High G | G-load to 8.5, then to -4.5: `GStrain` runs to 1, then to -1, and is back at 0 |
 | 6 Hit taken | hit flags for one frame each (0 s and 2 s), `hit_annunciator_active` for 4 s |
-| 12 Out of the ship | on foot 0 to 8 s, spacewalk 8 to 16 s, back in the seat: `Stance` and `StanceChange`. No `vehicle` block while out, as the schema says |
+| 10 Ship destruction | hull to 0 in 4 s, then `downed` and `dead` on one frame: one explosion. A test checks that the whole demo explodes once |
+| 11 Out of the ship | on foot 0 to 8 s, spacewalk 8 to 16 s, back in the seat: `Stance` and `StanceChange`. No `vehicle` block while out, as the schema says |
