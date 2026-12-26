@@ -108,6 +108,9 @@ To hold one view, click or touch **FLIGHT**, **QUANTUM**, **COMBAT** or **SYSTEM
 **AUTO**, to follow the flight again. Leaving the ship goes back to AUTO too. You can also put `SCTelemetry.HudNext` on a button of
 your stick, in SimHub's **Controls and events**.
 
+**On a phone, press LARGE** at the bottom left. The HUD keeps the essentials and shows them bigger. Its two keys are **AUTO** and the
+view on screen, which steps to the next one. **FULL** brings everything back. Each screen keeps its own size.
+
 **The spaceman and the ship.** The HUD shows a spaceman, and your ship when you sit in one. The outer ring is your oxygen, the
 inner ring your health, with water and food below them and your heartbeat on the right. On a spacewalk the title reads **EVA** and
 the spaceman glides among stars: only a picture, since the game sends no direction. Try it with stage **12. Out of the ship**. When the oxygen runs low where you

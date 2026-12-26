@@ -15,6 +15,8 @@ import that profile again from the new zip.
   columns on both sides change with the moment: flight, landing, quantum, and combat for 15 seconds after a hit or a missile.
   The keys at the bottom right hold one view; press the key again, or **AUTO**, to let go. Choose *Flight only* in the Dashboard
   row of Start here to stop the automatic changes. This needs the plugin and the HUD of the same version.
+- **Two sizes in the same HUD, for a big or a small screen.** Press **LARGE** at the bottom left on a phone: only the essentials of
+  each moment stay, with bigger labels and numbers. **FULL** brings everything back. Each screen keeps its own size.
 - **The keys of the HUD can go on a button** of your stick or wheel: `SCTelemetry.HudNext`, `HudAuto`, `HudFlight`, `HudQuantum`,
   `HudCombat` and `HudSystems`, in SimHub's Controls and events.
   `SCTelemetry.View`, `ViewFrom`, `ViewChange` and `ViewChoice` give your own dashboards the same signal.
