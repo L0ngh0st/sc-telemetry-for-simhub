@@ -9,7 +9,7 @@
   "LastLoaded": "0001-01-01T00:00:00",
   "Name": "SC Telemetry - default (all effects off)",
   "ProfileId": "03962990-e806-5cd1-9cec-2d56c761a3cb",
-  "GameCode": null,
+  "GameCode": "External_5c7e1e5a-9d3b-4f2a-8c61-3a7d2b5e9f10",
   "CarChoice": null,
   "EffectsContainers": [
     {

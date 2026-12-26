@@ -146,6 +146,6 @@
   "LastLoaded": "0001-01-01T00:00:00",
   "Name": "SC Telemetry - ambient warnings",
   "ProfileId": "31747ea1-9f22-45a0-b49b-df22dcfb3322",
-  "GameCode": null,
+  "GameCode": "External_5c7e1e5a-9d3b-4f2a-8c61-3a7d2b5e9f10",
   "CarChoice": null
 }
