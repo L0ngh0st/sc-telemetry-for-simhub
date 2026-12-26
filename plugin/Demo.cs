@@ -161,7 +161,7 @@ namespace StarCitizenTelemetry
             get
             {
                 if (ShakerEffects.Length == 0) return null;
-                return string.Join(", ", ShakerEffects) + (ShakerNote == null ? "" : ": " + T(ShakerNote)) + ".";
+                return (ShakerNote == null ? string.Join(", ", ShakerEffects) : T("{0}:", string.Join(", ", ShakerEffects)) + " " + T(ShakerNote)) + ".";
             }
         }
 

@@ -179,5 +179,6 @@
  "idle": "en reposo",
  "aligning": "alineando",
  "traveling": "viajando",
- "cooldown": "enfriando"
+ "cooldown": "enfriando",
+ "{0}:": "{0}:"
 }

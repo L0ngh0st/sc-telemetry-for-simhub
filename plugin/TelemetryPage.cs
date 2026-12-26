@@ -37,6 +37,8 @@ namespace StarCitizenTelemetry
         TextBlock tileConn, tilePps, tileHull, tileShield;
         TextBlock bridgeStatus, bridgeMessage;
         ComboBox demoPick;
+        /// The least width of a stage card. Below it a line gets too short to read well.
+        const double NarrowestCard = 400;
         /// The running demo, or null. The plugin holds it, so it outlives this page.
         DemoSender Demo { get { return plugin.Demo; } }
         /// Opens the Tutorial tab at a section, by its anchor. Set once the tabs exist.
@@ -138,7 +140,7 @@ namespace StarCitizenTelemetry
                     "its window asks for that passphrase. Then check the Live status tab.", BridgeLauncher.ExeName),
             };
             foreach (string line in lines)
-                steps.Children.Add(new TextBlock { Text = line, Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, FontSize = 14 });
+                steps.Children.Add(new TextBlock { Text = line, LineHeight = PageStyle.TextLine, Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, FontSize = 14 });
             page.Children.Add(Card(steps));
             page.Children.Add(Body(
                 T("Unofficial: not made or endorsed by RSI or Cloud Imperium Games. It only reads the game's telemetry; nothing is sent to the game.")));
@@ -277,7 +279,14 @@ namespace StarCitizenTelemetry
             stageBorders = new Border[DemoStages.StageCount];
             stageTitles = new TextBlock[DemoStages.StageCount];
             stageReactions = new Reaction[DemoStages.StageCount][];
-            var cardGrid = new WrapPanel();
+            // As many cards to a row as fit, and together they fill it.
+            // The margin takes back the gap right of the last card.
+            var cardGrid = new WrapPanel { Margin = new Thickness(0, 0, -12, 0) };
+            cardGrid.SizeChanged += (s, e) =>
+            {
+                double width = Math.Floor(e.NewSize.Width / Math.Max(1, Math.Floor(e.NewSize.Width / NarrowestCard)));
+                if (e.WidthChanged && cardGrid.ItemWidth != width) cardGrid.ItemWidth = width;
+            };
             for (int i = 0; i < DemoStages.StageCount; i++)
                 cardGrid.Children.Add(stageBorders[i] = StageCard(i));
             page.Children.Add(cardGrid);
@@ -309,8 +318,8 @@ namespace StarCitizenTelemetry
         /// One line of Before you watch: the output in bold, what it needs, and a link to its Tutorial section.
         TextBlock ReadyLine(string output, string needs, string linkText, string anchor)
         {
-            var line = new TextBlock { FontSize = 14, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Soft, Margin = new Thickness(0, 6, 0, 0) };
-            line.Inlines.Add(new Bold(new Run(output + ": ")) { Foreground = Brushes.White });
+            var line = new TextBlock { FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Soft, Margin = new Thickness(0, 6, 0, 0) };
+            line.Inlines.Add(new Bold(new Run(T("{0}:", output) + " ")) { Foreground = Brushes.White });
             line.Inlines.Add(new Run(needs + "  "));
             line.Inlines.Add(ToTutorial(linkText, anchor));
             return line;
@@ -339,23 +348,27 @@ namespace StarCitizenTelemetry
         sealed class Reaction
         {
             // Segoe UI Symbol draws both dots at one size: in Segoe UI the full one is smaller, and the line would shift.
-            readonly Run dot = new Run("\u25CB ") { FontFamily = new FontFamily("Segoe UI Symbol") };
+            readonly TextBlock dot = new TextBlock { FontFamily = new FontFamily("Segoe UI Symbol"), FontSize = 13, LineHeight = PageStyle.TextLine, Margin = new Thickness(0, 0, 8, 0) };
             readonly Run name;
             public readonly TextBlock Line;
+            /// The dot, and the line beside it: a second line of text starts under the first, not under the dot.
+            public readonly DockPanel Row = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
 
             public Reaction(string output, string text)
             {
-                name = new Run(output + ": ") { FontWeight = FontWeights.SemiBold, Foreground = Brushes.White };
-                Line = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) };
-                Line.Inlines.Add(dot);
+                name = new Run(T("{0}:", output) + " ") { FontWeight = FontWeights.SemiBold, Foreground = Brushes.White };
+                Line = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 14, LineHeight = PageStyle.TextLine };
                 Line.Inlines.Add(name);
                 Line.Inlines.Add(new Run(text));
+                DockPanel.SetDock(dot, Dock.Left);
+                Row.Children.Add(dot);
+                Row.Children.Add(Line);
                 Show(false);
             }
 
             public void Show(bool driven)
             {
-                dot.Text = driven ? "\u25CF " : "\u25CB ";
+                dot.Text = driven ? "\u25CF" : "\u25CB";
                 dot.Foreground = driven ? PageStyle.AccentLight : PageStyle.Muted;
                 name.Foreground = driven ? PageStyle.AccentLight : Brushes.White;
                 Line.Foreground = driven ? Brushes.White : PageStyle.Soft;
@@ -367,7 +380,7 @@ namespace StarCitizenTelemetry
         {
             var reaction = new Reaction(output, text ?? T("nothing here."));
             if (text == null) reaction.Line.Foreground = PageStyle.Muted;
-            into.Children.Add(reaction.Line);
+            into.Children.Add(reaction.Row);
             return text == null ? null : reaction;
         }
 
@@ -380,12 +393,12 @@ namespace StarCitizenTelemetry
             {
                 Text = (i + 1) + ". " + T(stage.Name),
                 FontWeight = FontWeights.Bold,
-                FontSize = 14,
+                FontSize = 16,
                 Foreground = Brushes.White
             };
             stack.Children.Add(stageTitles[i]);
             // "Should": the plugin knows what it sends, not whether a lamp is set up or a shaker effect is on.
-            stack.Children.Add(new TextBlock { Text = T("Should react"), FontSize = 12, Foreground = PageStyle.Muted, Margin = new Thickness(0, 4, 0, 0) });
+            stack.Children.Add(new TextBlock { Text = T("Should react"), FontSize = 13, Foreground = PageStyle.Muted, Margin = new Thickness(0, 4, 0, 0) });
             stageReactions[i] = new[]
             {
                 AddReaction(stack, T("HUD"), T(stage.Hud)),
@@ -398,7 +411,8 @@ namespace StarCitizenTelemetry
             {
                 Text = T(stage.Expected),
                 FontFamily = new FontFamily("Consolas, Courier New, monospace"),
-                FontSize = 12,
+                FontSize = 13,
+                LineHeight = PageStyle.TextLine,
                 Foreground = PageStyle.Quiet,
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 6, 0, 0),
@@ -412,7 +426,7 @@ namespace StarCitizenTelemetry
                 values.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
                 toggleText.Text = show ? T("Hide the values sent") : T("Show the values sent");
             };
-            var toggleLine = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+            var toggleLine = new TextBlock { FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
             toggleLine.Inlines.Add(toggle);
             stack.Children.Add(values);
             var tryButton = new Button
@@ -427,7 +441,7 @@ namespace StarCitizenTelemetry
             };
             // The footer sits at the card's bottom edge, the button always on the right. Cards of one row share the
             // tallest one's height, so their buttons line up.
-            var footer = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 10, 0, 0) };
+            var footer = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 16, 0, 0) };
             DockPanel.SetDock(tryButton, Dock.Right);
             footer.Children.Add(tryButton);
             footer.Children.Add(toggleLine);
@@ -436,8 +450,8 @@ namespace StarCitizenTelemetry
             layout.Children.Add(footer);
             layout.Children.Add(stack);
             var card = Card(layout);
-            card.Width = 330;
-            card.Margin = new Thickness(0, 6, 10, 6);
+            card.Padding = new Thickness(18, 16, 18, 16);
+            card.Margin = new Thickness(0, 6, 12, 6);
             return card;
         }
 
@@ -656,7 +670,7 @@ namespace StarCitizenTelemetry
         {
             var row = new StackPanel { Margin = new Thickness(0, 4, 0, 6) };
             row.Children.Add(new TextBlock { Text = label, FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
-            row.Children.Add(new TextBlock { Text = text, FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0), Foreground = PageStyle.Soft });
+            row.Children.Add(new TextBlock { Text = text, FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0), Foreground = PageStyle.Soft });
             into.Children.Add(row);
         }
 
@@ -731,7 +745,7 @@ namespace StarCitizenTelemetry
 
         static TextBlock Body(string text)
         {
-            return new TextBlock { Text = text, FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 8) };
+            return new TextBlock { Text = text, FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 8) };
         }
 
         void ToggleDemo()

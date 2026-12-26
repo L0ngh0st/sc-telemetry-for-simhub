@@ -34,6 +34,9 @@ namespace StarCitizenTelemetry
         /// The demo's sample-values banner.
         public static readonly Brush Amber = Solid(0xF2, 0xB1, 0x34);
 
+        /// The height of a line of 14 point text: one and a half times the letters, for easy reading.
+        public const double TextLine = 21;
+
         /// The text colour that reads on a background of this palette: Ink on the accent, white on the dark ones.
         public static Brush TextOn(Brush background)
         {
