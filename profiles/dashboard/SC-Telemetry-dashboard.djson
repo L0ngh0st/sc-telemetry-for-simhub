@@ -7575,6 +7575,76 @@
      "Left": 519.0,
      "Top": 140.0,
      "Visible": true,
+     "Id": "61aec16d-7e13-50c0-b0a2-e51eadcd266c",
+     "Name": "SuitSolid",
+     "Sid": 0,
+     "SVGFile": "suit_solid.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.View') || ($prop('SCTelemetry.View') == null && (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))))) return 0; return (!($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 384.0,
+     "Width": 384.0,
+     "Left": 448.0,
+     "Top": 153.0,
+     "Visible": true,
+     "Id": "3c0cff8d-d4aa-5782-a0a5-5cae158e9c35",
+     "Name": "GlideSolid",
+     "Sid": 0,
+     "SVGFile": "suit_glide_solid.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Left": {
+       "Formula": {
+        "Expression": "return 448 + (46 * Math.sin(Date.now() / 1000 % 16 * 0.39270 + 0));",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Left"
+      },
+      "Top": {
+       "Formula": {
+        "Expression": "return 153 + (30 * Math.sin(Date.now() / 1000 % 16 * 0.78540 + 0.6));",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Top"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(!($prop('SCTelemetry.View') || ($prop('SCTelemetry.View') == null && (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))))) return 0; return (($prop('SCTelemetry.Stance') == 'eva')) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 410.0,
+     "Width": 242.0,
+     "Left": 519.0,
+     "Top": 140.0,
+     "Visible": true,
      "Id": "94cc4262-ce57-5a18-bf80-7c4f04a5614f",
      "Name": "SuitBody",
      "Sid": 0,

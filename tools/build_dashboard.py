@@ -344,12 +344,14 @@ def suit_side(half, style, pose):
 
 
 def suit_svg(layer, floating=False):
-    """The spaceman of profiles/dashboard/src/suit.json, in three drawings of one colour each, so SimHub can recolour
-    them: the body and the visor in the theme's colour, the outline in the colour of the player's health."""
+    """The spaceman of profiles/dashboard/src/suit.json, in four drawings of one colour each, so SimHub can recolour
+    them: a solid shape in the colour of the screen, which hides the floor and the stars behind the suit, the body and the visor in the theme's colour, the outline in the colour of the player's health."""
     # The floating suit is shown smaller, so its outline is drawn thicker.
     line = f'fill="none" stroke="{TX}" stroke-width="{3.6 if floating else 2.4}" stroke-linejoin="round"'
     faint = f'fill="{T}" fill-opacity="0.26"'
-    style = {"body": {"plate": faint, "fill": faint,
+    solid = f'fill="#{BG[3:]}"'
+    style = {"solid": {"plate": solid, "fill": solid},
+             "body": {"plate": faint, "fill": faint,
                       "detail": f'fill="none" stroke="{T}" stroke-opacity="0.55" stroke-width="1.3"',
                       "glow": f'fill="none" stroke="{T}" stroke-width="4" stroke-linecap="round"'},
              "line": {"plate": line, "line": line, "solid": f'fill="{TX}"',
@@ -870,7 +872,7 @@ def suit_screen():
     floor += f'<ellipse cx="170" cy="30" rx="126" ry="19" fill="none" stroke="{T}" stroke-opacity="0.8" stroke-width="2"/>'
     out.append(svg("SuitFloor", "suit_floor.svg", floor, CX - 170, CY + 168, 340, 60, js("Opacity", f"{EVA} ? 0 : 100")))
     # The spaceman. Its visor and chest light glow with each beat: a soft change, on a small area.
-    for layer, bindings in (("body", None), ("line", js("FillColor", state(health, has_health, ACCENT))),
+    for layer, bindings in (("solid", None), ("body", None), ("line", js("FillColor", state(health, has_health, ACCENT))),
                             ("visor", js("Opacity", f"{rate} > 0 ? 55 + 45 * Math.pow(1 - {beat}, 2) : 55"))):
         more = dict(UseFillColor=True, FillMode=0, FillColor=ACCENT) if layer == "line" else {}
         for name, file, box, on, moves in (
