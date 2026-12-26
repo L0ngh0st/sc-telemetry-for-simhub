@@ -5,13 +5,21 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
-## Next version (unreleased)
+## 0.5.0 (2026-12-27, pre-release)
 
-**Import the dashboard profile again** from the new zip to get the HUD changes.
+**One HUD that follows your flight**, on a big or a small screen, and the plugin in five languages.
+
+**To update from 0.4.0:** exit SimHub from the tray, then replace `SCTelemetryUnofficial.dll` **and** `SC-Telemetry-Bridge.exe`.
+Then **import the three profiles again** from the new zip: the dashboard, the ambient lights and the bass shakers. SimHub asks
+whether to overwrite the old ones: say yes. The shaker effects are all off after an import, so switch yours on again.
+
+**Worth trying again:** play the whole demo with the HUD open. Then, in the game: a landing, a quantum jump, a fight, a hard
+push, and LARGE on a phone. The HUD has been seen in flight and on foot in the game. The moments when it changes for a landing or
+a fight, and the G-force limits, are our estimates: a report on them helps most.
 
 ### Added
 
-- **One HUD that follows your flight, in place of five tabs (trial).** The ship, its hull and its shield stay in the centre. The
+- **One HUD that follows your flight, in place of five tabs.** The ship, its hull and its shield stay in the centre. The
   columns on both sides change with the moment: flight, landing, quantum, and combat for 15 seconds after a hit or a missile.
   The keys at the bottom right hold one view; press the key again, or **AUTO**, to let go. Choose *Flight only* in the Dashboard
   row of Start here to stop the automatic changes. This needs the plugin and the HUD of the same version.
@@ -61,7 +69,6 @@ import that profile again from the new zip.
 ### Fixed
 
 - Without a signal, the air, pressure, gravity and temperature read `--` instead of zero.
-
 - **Recordings now go to your real Documents folder.** If you had moved Documents to another drive or to OneDrive, the bridge
   still saved flights in `C:\Users\<you>\Documents\SC Telemetry recordings`. Flights you already recorded stay there: move
   them yourself if you want them all in one place.
