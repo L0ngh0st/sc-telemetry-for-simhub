@@ -79,7 +79,7 @@ def joystick(d, x, y, s):
     """A desk flight stick from the front, as the pilot sees it, in thin straight lines. Its build is that of a VKB Gladiator
     EVO, drawn freely, without name or logo: a wide head with four buttons, a thumb button on the left, a hand rest on the
     right, a sloped base with three wheels. (x, y) is 140 units below its foot. Each part covers what is behind it."""
-    wide = 2.4
+    wide = 1.95
 
     def at(points):
         return [((x + a * s) * K, (y + b * s) * K) for a, b in points]
@@ -99,7 +99,7 @@ def joystick(d, x, y, s):
     part([(-18, -360), (22, -360), (22, -280), (-18, -280)], TEAL)                                        # axis
     part([(-62, -292), (66, -292), (100, -258), (134, -258), (162, -140), (-158, -140), (-130, -258), (-96, -258)], TEAL)  # base
     for wheel in (-56, 2, 60):
-        d.line(at([(wheel, -226), (wheel, -176)]), fill=TEAL, width=round(3.6 * K))
+        d.line(at([(wheel, -226), (wheel, -176)]), fill=TEAL, width=round(2.9 * K))
     part([(40, -432), (112, -432), (134, -352), (40, -352)], TEAL)                                        # hand rest
     part([(-104, -592), (-66, -622), (-44, -590), (-82, -560)], TEAL)                                     # thumb button
     part([(-46, -690), (-46, -606), (-96, -556), (-52, -484), (-52, -352), (56, -352), (50, -690)], WHITE)  # grip
@@ -122,7 +122,7 @@ def main():
     words("SC Telemetry", 473, 206, 66, WHITE, "seguisb")
     words("for Star Citizen", 474, 264, 38, GREY, "segoeui")
     words("unofficial", 474, 316, 31, TEAL, "segoeui")
-    joystick(d, 818, 428, 0.215)
+    joystick(d, 818, 422, 0.172)
     big.resize((W, H), Image.LANCZOS).save(OUT, optimize=True)
     print("Wrote", OUT, OUT.stat().st_size)
 
