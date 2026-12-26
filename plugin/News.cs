@@ -57,7 +57,7 @@ namespace StarCitizenTelemetry
                     T("LARGE, for a phone or a small screen: fewer values, shown bigger."),
                     T("On the HUD: blackout and redout warnings, water and food, and the decoys and noise you have left."),
                     T("The keys of the HUD on a button of your stick or wheel, in SimHub's Controls and events."),
-                    T("This page and its tutorial in German, Spanish, French and Italian. Pick yours at the top right."),
+                    T("This page, its tutorial and the bridge window in German, Spanish, French and Italian. Pick yours at the top right."),
                     T("In the demo: weapons, countermeasures that go down, a contract, and a G-force that moves."),
                     T("In Build your own, a list of every property: its type, its values, and what SimHub reads now."),
                 }),

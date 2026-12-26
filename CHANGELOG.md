@@ -22,8 +22,8 @@ import that profile again from the new zip.
   `SCTelemetry.View`, `ViewFrom`, `ViewChange` and `ViewChoice` give your own dashboards the same signal.
 - **Decoys and noise left**, on the Combat view and as `SCTelemetry.weapons.countermeasures.decoys` and `.noise`. They count the
   charges; `.count` is only the number of kinds.
-- **The plugin's page and its tutorial in German, Spanish, French and Italian.** It follows SimHub's language; the list at the top right of the page
-  picks another. The HUD, the bridge window and the pictures are in English. Native readers are welcome to correct the texts.
+- **The plugin's page, its tutorial and the bridge window in German, Spanish, French and Italian.** It follows SimHub's language; the list at the top right of the page
+  picks another. The bridge window takes the language of the page when the bridge starts. The HUD, the bridge's log and the pictures are in English. Native readers are welcome to correct the texts.
 - **What's new, on the plugin's page.** After an update, Start here opens with what is new, changed and fixed, and what to import again. The
   earlier major releases are there too, each with a link to its notes. Hide it until the next version with one click.
 - **Every property in one list**, under Build your own, **All the properties**: name, type, the values it can take, and what SimHub
@@ -35,7 +35,7 @@ import that profile again from the new zip.
 
 ### Changed
 
-- **Star Citizen has its own picture in SimHub**, our logo in place of the gamepad, in the list of games. It may take a second
+- **Star Citizen has its own picture in SimHub**, our logo under the stars, with a flight stick, in the list of games. The small gamepad in the corner is SimHub's own mark. It may take a second
   start of SimHub to appear.
 - **The light and shaker profiles belong to Star Citizen**, so they show the same logo. Import them again to get it.
 - **The bridge carries the full name**, SC Telemetry for SimHub, and says it is unofficial, in its window and next to the clock.

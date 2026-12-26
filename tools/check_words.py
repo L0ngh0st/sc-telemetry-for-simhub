@@ -1,14 +1,15 @@
-"""check_words.py - compares the languages (lang/*.json, and lang/tutorial/*.json for the tutorial) with the English texts
-in the code and in docs/TUTORIAL.md.
+"""check_words.py - compares the languages (lang/*.json, lang/tutorial/*.json for the tutorial, lang/bridge/*.json for the
+bridge window) with the English texts in the code and in docs/TUTORIAL.md.
 
-Fails on a real mistake: a file that cannot be read, a text given twice, or a translation that loses a {0},
-a number, a link or a property name.
+Fails on a real mistake: a file that cannot be read, a text given twice, a translation that loses a {0},
+a number, a link or a property name, or a tutorial that names a button of the bridge window in other words than the window.
 Only tells: texts still in English, and translations whose English sentence is gone from the code.
 Neither stops a release or a contribution: the page shows English for what is missing.
 
 Run:  python tools/check_words.py          one line per language
       python tools/check_words.py fr       also lists what is missing or out of date in French
 """
+import ast
 import json
 import pathlib
 import re
@@ -44,6 +45,16 @@ def english():
                     texts[text_of(run[0])] = None
     texts.update(dict.fromkeys(FROM_DATA))
     texts.pop("", None)
+    return list(texts)
+
+
+def bridge_window():
+    """Every text given to T() in bridge/*.py. Anything but a whole sentence there cannot be looked up: that is a mistake."""
+    texts = {}
+    for path in sorted((ROOT / "bridge").glob("bridge_*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "T":
+                texts[ast.literal_eval(node.args[0])] = None
     return list(texts)
 
 
@@ -101,7 +112,8 @@ def main():
     wrong = 0
     wanted = sys.argv[1] if len(sys.argv) > 1 else None
     guide = [t for t in tutorial() if t not in texts]
-    print(f"English: {len(texts)} texts on the page, {len(guide)} in the tutorial")
+    window = bridge_window()
+    print(f"English: {len(texts)} texts on the page, {len(guide)} in the tutorial, {len(window)} in the bridge window")
     version = re.search(r"<Version>(.*?)<", (ROOT / "plugin" / "SCTelemetry.csproj").read_text(encoding="utf-8"))[1]
     major = ".".join(version.split(".")[:2]) + ".0"  # 0.5.1 only fixes: it keeps the news of 0.5.0
     if f'For = "{major}"' not in (ROOT / "plugin" / "News.cs").read_text(encoding="utf-8"):
@@ -109,7 +121,7 @@ def main():
         wrong += 1
     for path in sorted((ROOT / "lang").glob("**/*.json")):
         code = path.stem
-        texts = guide if path.parent.name == "tutorial" else page
+        texts = {"tutorial": guide, "bridge": window}.get(path.parent.name, page)
         try:
             words = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=pairs_once)
         except ValueError as problem:
@@ -120,6 +132,13 @@ def main():
             if not translated.strip() or must_stay(source) != must_stay(translated):
                 print(f"{path.relative_to(ROOT)}: a placeholder, a number, a link or a name differs in: {source[:70]}")
                 wrong += 1
+        if path.parent.name == "tutorial" and (ROOT / "lang" / "bridge" / path.name).exists():
+            buttons = json.loads((ROOT / "lang" / "bridge" / path.name).read_text(encoding="utf-8"))
+            for source, translated in words.items():
+                for name in re.findall(r"\*\*(.+?)\*\*", source):
+                    if name in buttons and name not in page and f"**{buttons[name]}**" not in translated:
+                        print(f"{path.relative_to(ROOT)}: the bridge window calls {name} \"{buttons[name]}\", not so in: {source[:60]}")
+                        wrong += 1
         missing = [t for t in texts if t not in words]
         old = [t for t in words if t not in texts]
         print(f"{path.relative_to(ROOT)}: {len(texts) - len(missing)} translated, {len(missing)} still in English, {len(old)} out of date")

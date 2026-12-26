@@ -41,14 +41,17 @@ namespace StarCitizenTelemetry
         readonly BridgeSettings settings;
         readonly BridgeMark mark;
         readonly Action<BridgeMark> saveMark;
+        readonly Func<string> language;
         ChildProcess started;
 
         /// mark: the bridge noted by the last SimHub. saveMark: saves the note, called when a bridge is started.
-        public BridgeLauncher(BridgeSettings settings, BridgeMark mark, Action<BridgeMark> saveMark)
+        /// language: the code of the language of the page, asked for at each start. The window takes the same.
+        public BridgeLauncher(BridgeSettings settings, BridgeMark mark, Action<BridgeMark> saveMark, Func<string> language)
         {
             this.settings = settings;
             this.mark = mark;
             this.saveMark = saveMark;
+            this.language = language;
         }
 
         /// The bridge program to use: the chosen path, or the one next to SimHub. Null when there is none.
@@ -122,7 +125,7 @@ namespace StarCitizenTelemetry
             try
             {
                 // Not Process.Start: it would hand the bridge SimHub's UDP ports (ChildProcess.cs says why).
-                ChildProcess p = ChildProcess.Start(exe, quiet ? "--tray" : "", System.IO.Path.GetDirectoryName(exe));
+                ChildProcess p = ChildProcess.Start(exe, (quiet ? "--tray " : "") + "--lang " + language(), System.IO.Path.GetDirectoryName(exe));
                 // A copy started while one runs only opens that one's window, then exits: not ours to track.
                 if (wasRunning) p.Dispose();
                 else

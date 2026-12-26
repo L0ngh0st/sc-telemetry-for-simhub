@@ -11,6 +11,7 @@ import time
 
 import passphrase_store
 import sc_official_bridge as bridge
+from bridge_words import T
 
 # The logo's colours (plugin/Logo.cs), for the status lines. Amber is the project's warning colour.
 TEAL, MUTED, DIM = "#2EC4B6", "#9AA8B0", "#5B6A73"
@@ -48,32 +49,32 @@ class Status:
     def lines(self, now):
         """[(label, text, colour)] for passphrase, game, telemetry and SimHub."""
         p = {
-            "none": ("Not set: paste it below", AMBER),
-            "saved": ("Saved, waiting for the game", MUTED),
-            "given": ("Set for this run", MUTED),
-            "accepted": ("Accepted by the game", TEAL),
-            "refused": ("Refused by the game: paste the current one", RED),
+            "none": (T("Not set: paste it below"), AMBER),
+            "saved": (T("Saved, waiting for the game"), MUTED),
+            "given": (T("Set for this run"), MUTED),
+            "accepted": (T("Accepted by the game"), TEAL),
+            "refused": (T("Refused by the game: paste the current one"), RED),
         }[self.passphrase]
         g = {
-            "stopped": ("Stopped", DIM),
-            "waiting": ("Waiting for the game", AMBER),
-            "connected": ("Connected", TEAL),
+            "stopped": (T("Stopped"), DIM),
+            "waiting": (T("Waiting for the game"), AMBER),
+            "connected": (T("Connected"), TEAL),
         }[self.game]
         fresh = self.last_frame is not None and now - self.last_frame <= NO_DATA_AFTER
         if self.game != "connected":
-            t = ("No data", DIM)
+            t = (T("No data"), DIM)
         elif not fresh:
-            t = ("No data: in a menu or loading?", AMBER)
+            t = (T("No data: in a menu or loading?"), AMBER)
         else:
             rate = len([x for x in self.frame_times if now - x <= 1.0])
-            t = ("%d per second%s" % (rate, " · " + self.ship if self.ship else ""), TEAL)
+            t = (T("{0} per second", rate) + (" · " + self.ship if self.ship else ""), TEAL)
         if self.game != "connected" or self.simhub is None:
-            s = ("Port %d" % self.udp_port, DIM)
+            s = (T("Port {0}", self.udp_port), DIM)
         elif self.simhub:
-            s = ("Sending to port %d" % self.udp_port, TEAL)
+            s = (T("Sending to port {0}", self.udp_port), TEAL)
         else:
-            s = ("Not listening: is SimHub running?", AMBER)
-        return [("Passphrase",) + p, ("Game",) + g, ("Telemetry",) + t, ("SimHub",) + s]
+            s = (T("Not listening: is SimHub running?"), AMBER)
+        return [(T("Passphrase"),) + p, (T("Game"),) + g, (T("Telemetry"),) + t, ("SimHub",) + s]
 
 
 class BridgeSession:
@@ -123,9 +124,9 @@ class BridgeSession:
         cannot be one; the running bridge and the saved passphrase are then left alone."""
         passphrase = text.strip()
         if not passphrase:
-            return "Paste the passphrase first."
+            return T("Paste the passphrase first.")
         if not bridge.usable(passphrase):
-            return "This has an accent or a line break. Copy the passphrase from the game again."
+            return T("This has an accent or a line break. Copy the passphrase from the game again.")
         self.stop()
         try:
             self.store.write(passphrase)
@@ -164,13 +165,13 @@ class BridgeSession:
             return None
         self.status.passphrase = "refused"
         if not self.passphrase_saved:
-            return "The game refused the passphrase. Copy the current one from the game."
+            return T("The game refused the passphrase. Copy the current one from the game.")
         # Most likely Regenerate was clicked in the game: the saved one is useless now.
         try:
             self.store.delete()
         except OSError:
             pass
-        return "The game refused the saved passphrase. Copy the current one from the game."
+        return T("The game refused the saved passphrase. Copy the current one from the game.")
 
     def _start(self, passphrase, saved=True):
         self.passphrase_saved = saved

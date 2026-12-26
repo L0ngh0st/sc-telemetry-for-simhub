@@ -130,7 +130,8 @@ namespace StarCitizenTelemetry
             newsSettings = this.ReadCommonSettings("News", () => new NewsSettings()) ?? new NewsSettings();
             // Nothing is new to somebody who never had the plugin: they start with Get started.
             if (firstRun) NewsHidden = true;
-            bridge = new BridgeLauncher(bridgeSettings, mark, m => this.SaveCommonSettings("BridgeMark", m));
+            bridge = new BridgeLauncher(bridgeSettings, mark, m => this.SaveCommonSettings("BridgeMark", m),
+                () => Words.Pick(LanguageChoice, System.Globalization.CultureInfo.CurrentUICulture));
             bridge.StartIfWanted();
             Feed f = feed;
 
