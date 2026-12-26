@@ -66,6 +66,8 @@ LIVE = f"({N('Connected')} > 0)"
 HIT = f"({LIVE} && {N('derived.hit_annunciator_active')} > 0)"
 MISSILE = f"({LIVE} && {N('derived.missile_warning_active')} > 0)"
 ALERT = f"({HIT} || {MISSILE})"
+STRAIN = N("GStrain")   # 0 to 1 darkens the sight, 0 to -1 reddens it: the plugin's estimate
+STRAINED = f"({LIVE} && Math.abs({STRAIN}) > 0.05 && !{ALERT})"
 STATE = f"('' + {P(QUANTUM + 'state')})"
 PHASE = f"({LIVE} ? ({STATE}.match(/ALIGNING|TRAVELING|COOLDOWN/) || [''])[0] : '')"
 HULL, SHIELD, SPOOL = N("derived.hull_ratio"), N("derived.shield_level"), N(QUANTUM + "spool_ratio")
@@ -231,7 +233,7 @@ def number(name, x, y, w, size, value, label, unit="", digits=0, align=1, scale=
             text(name + "Label", x, y + size * 1.15, w, 22, label, 16, MUTED, align)]
 
 
-def chart(name, x, y, w, h, value, low, high, label, digits=1, unit=""):
+def chart(name, x, y, w, h, value, low, high, label, digits=1, unit="", color=None):
     frame = f'<path d="M1,{h + 28} V14 L14,1 H{w}" fill="none" stroke="{T}" stroke-opacity="0.5" stroke-width="1.5"/>'
     # Where zero stands in the curve's box: under this dashed line the value is negative.
     zero = 44 + (h - 22) * high / (high - low)
@@ -240,7 +242,7 @@ def chart(name, x, y, w, h, value, low, high, label, digits=1, unit=""):
             text(name + "Zero", x + w + 6, y + zero - 11, 20, 22, "0", 15, MUTED),
             text(name + "Label", x + 18, y + 8, 160, 22, label, 16, MUTED),
             text(name + "Value", x + w - 130, y + 6, 126, 38, "--", 34, TEXT, 2, "Bold",
-                 js("Text", f"{value}.toFixed({digits}) + '{unit}'")),
+                 {**js("Text", f"{value}.toFixed({digits}) + '{unit}'"), **(js("TextColor", color) if color else {})}),
             # SimHub cuts a curve at the edge of its box: hold the value inside, so an extreme draws a flat line there.
             item("ChartItem", name, x + 8, y + 44, w - 8, h - 22,
                  js("CurrentValue", f"Math.min({low + (high - low) * .97:g}, Math.max({low + (high - low) * .03:g}, {value}))"),
@@ -557,13 +559,37 @@ def low_air():
         **js("Text", f"{last} ? '▲  AIR VERY LOW' : '▲  LOW AIR'"), **show(alarm)})]
 
 
+def sight_svg(color, clear, edge):
+    """What too much G does to the sight: clear in the middle, more and more colour towards the edges."""
+    stops = "".join(f'<stop offset="{clear + (1 - clear) * i / 6:.3f}" stop-color="{color}" stop-opacity="{edge * (i / 6) ** 1.5:.3f}"/>' for i in range(7))
+    return (f'<defs><radialGradient id="g" cx="0.5" cy="0.48" r="0.62">{stops}</radialGradient></defs>'
+            '<rect x="0" y="0" width="1280" height="720" fill="url(#g)"/>')
+
+
+def sight():
+    """A hard pull darkens the edges, a hard push reddens them, as slowly as GStrain moves. Behind the corners and the keys."""
+    return [svg("Blackout", "sight_dark.svg", sight_svg("#000000", .3, .72), bindings=js("Opacity", f"return {LIVE} ? 100 * Math.max(0, {STRAIN}) : 0;"), Opacity=0.0),
+            svg("Redout", "sight_red.svg", sight_svg(C, .28, .62), bindings=js("Opacity", f"return {LIVE} ? 100 * Math.max(0, -{STRAIN}) : 0;"), Opacity=0.0)]
+
+
+def g_force():
+    """The words for sight(). The banner says RISK, because the game does not send what the pilot sees. A hit or a missile
+    takes its place."""
+    slab = '<polygon points="0,0 328,0 312,40 16,40" fill="{}"/>'
+    banner = f"return {STRAINED} ? Math.min(100, Math.abs({STRAIN}) * 400) : 0;"
+    return [svg("DarkBanner", "banner_missile.svg", slab.format(W), 476, 104, 328, 40, {**js("Opacity", banner), **show(f"{STRAINED} && {STRAIN} > 0")}, Opacity=0.0),
+            svg("RedBanner", "banner_hit.svg", slab.format(C), 476, 104, 328, 40, {**js("Opacity", banner), **show(f"{STRAINED} && {STRAIN} < 0")}, Opacity=0.0),
+            text("SightText", 476, 104, 328, 40, "", 25, BG, 1, "Bold",
+                 {**js("Text", f"{STRAIN} > 0 ? '▲  BLACKOUT RISK' : '▼  REDOUT RISK'"), **js("Opacity", banner), **show(STRAINED)})]
+
+
 def alerts():
     """Edge glow and one banner, in a soft wave (the corners are corners()). A hit wins over a missile, and both win
     over low hull."""
     missile = f"({MISSILE} && !{HIT})"
     punch = f"{CLOCK} var h = {N('Hit')}, fade = h > 0 ? Math.pow(1 - h, 1.6) : 0;"
     slab = '<polygon points="0,0 328,0 312,40 16,40" fill="{}"/>'
-    low = f"{LIVE} && {N('derived.hull_low')} > 0 && !{ALERT}"
+    low = f"{LIVE} && {N('derived.hull_low')} > 0 && !{ALERT} && !{STRAINED}"
     outline = f'<polygon points="2,2 326,2 311,38 17,38" fill="#05080C" stroke="{C}" stroke-width="2.5"/>'
     # The edges swell with a hull impact over a fifth of a second, then breathe while the ship's hit light stays on.
     flare = f"({N('HitHull')} > 0 ? 100 * fade * Math.min(1, h / 0.17) : 0)"
@@ -780,7 +806,8 @@ def flight_view():
     fuel = [e for i, (path, label) in enumerate((("hydrogen_fuel", "H2"), ("quantum_fuel", "QT"), ("boost.reserves", "BST")))
             for e in column("Fuel" + label, 1090 + i * 52, 76, N(FLIGHT + path), label, 15)]
     warnings = [e for i, code in enumerate(("pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox")) for e in tile("Warn_" + code, LEFT + i % 4 * 82, 546 + i // 4 * 50, 76, code.upper(), annunciator(code), 17, 42)]
-    return (panel("ship", chart("GForce", LEFT, 44, 280, 130, N(FLIGHT + "g_meter.current"), -8, 8, "G-FORCE")
+    return (panel("ship", chart("GForce", LEFT, 44, 280, 130, N(FLIGHT + "g_meter.current"), -8, 8, "G-FORCE",
+                                color=f"{STRAIN} > .05 ? '{WARNING}' : {STRAIN} < -.05 ? '{CRITICAL}' : '{TEXT}'")
                   + heading("WarningsHead", LEFT, 506, 322, "WARNINGS") + warnings, -1)
             + panel("ship", number("Boost", 915, 312, 140, 50, N(FLIGHT + "boost.output"), "BOOST", "%", scale=100) + fuel, 1)
             + panel("ship landing", assists(), 1)
@@ -1244,9 +1271,9 @@ def corners():
         now, top = N(f"actor.vitals.{name}.current"), N(f"actor.vitals.{name}.max")
         return f"({top} > 0 ? {now} / {top} : 1)"
     air = f"({OUTSIDE} && !({N('actor.environment.breathable_atmosphere')} > 0) ? {share('oxygen')} : 1)"
-    level = (f"var p = {HAS_SHIP} ? {lights} : '', air = {air}, now = {ALERT} || air < .5, "
-             f"n = !{LIVE} ? 0 : {HIT} || {N('derived.hull_low')} > 0 || air < .25 || {share('health')} < .25 || p.indexOf('MAJOR') >= 0 ? 2 : "
-             f"{MISSILE} || air < .5 || {share('health')} < .5 || p.indexOf('MINOR') >= 0 || "
+    level = (f"var p = {HAS_SHIP} ? {lights} : '', air = {air}, now = {ALERT} || {STRAINED} || air < .5, "
+             f"n = !{LIVE} ? 0 : {HIT} || {N('derived.hull_low')} > 0 || air < .25 || {share('health')} < .25 || p.indexOf('MAJOR') >= 0 || {STRAIN} < -.05 ? 2 : "
+             f"{MISSILE} || {STRAIN} > .05 || air < .5 || {share('health')} < .5 || p.indexOf('MINOR') >= 0 || "
              f"({HAS_SHIP} && {N('derived.has_shields')} > 0 && {SHIELD} < .25) ? 1 : 0;")
     out = [svg("CornersCalm", "corners_calm.svg", corners_svg(T, 0), bindings=js("Visible", f"{level} return n == 0 ? 1 : 0;"))]
     for n, name, color in ((1, "Warning", W), (2, "Critical", C)):
@@ -1264,11 +1291,11 @@ def boarding():
 def screen(title, inside, outside, keys, buttons):
     """One page. Each screen that shows the dashboard keeps its own page, so a phone can stay on Large beside a monitor on Full."""
     TAG["tag"] = title + ":"
-    body = only(ABOARD, tunnel() + inside()) + only(f"!{ABOARD}", outside()) + boarding() + corners()
+    body = only(ABOARD, tunnel() + inside()) + only(f"!{ABOARD}", outside()) + boarding() + sight() + corners()
     return {"InGameScreen": True, "IdleScreen": True, "PitScreen": False, "ScreenId": screen_id(title),
             "ForegroundLayerScreenId": gid("screen:fg:" + title), "BackgroundLayerScreenId": gid("screen:bg:" + title),
             "IsForegroundLayer": False, "IsBackgroundLayer": False, "BackgroundColor": BG, "IsSelected": title == "FULL",
-            "Items": [*map(apply_theme, [*body, *keys(), *low_air(), *alerts(), *jump_flash(), *explosion(), *buttons()])],
+            "Items": [*map(apply_theme, [*body, *keys(), *low_air(), *g_force(), *alerts(), *jump_flash(), *explosion(), *buttons()])],
             "Id": screen_id(title), "Name": title, "Sid": 0}
 
 

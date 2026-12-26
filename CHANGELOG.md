@@ -22,11 +22,14 @@ import that profile again from the new zip.
   `SCTelemetry.View`, `ViewFrom`, `ViewChange` and `ViewChoice` give your own dashboards the same signal.
 - **Decoys and noise left**, on the Combat view and as `SCTelemetry.weapons.countermeasures.decoys` and `.noise`. They count the
   charges; `.count` is only the number of kinds.
+- **Blackout and redout on the HUD.** In a hard pull the edges darken and a banner says BLACKOUT RISK; in a hard push they turn red
+  and it says REDOUT RISK. The G-force number changes colour with them. An estimate, like the light effect.
 - **More to see in the demo**: weapons, countermeasures that go down, a contract, and a G-force that moves.
 - **Water and food on the HUD**, under oxygen and health on the spaceman's view. They turn amber under 25% and red under 10%.
 
 ### Changed
 
+- **The demo takes its time**: 119 seconds. Flying comes first, then the fight, and each warning stays long enough to read.
 - **The demo has one explosion, and eleven stages.** Ship destruction and Death are one stage, as in the game: the pilot dies with
   the ship. Out of the ship is now stage 11.
 - **Four corner marks frame every view, and give the alarm.** Thin and teal when all is well; longer, amber and filled for a

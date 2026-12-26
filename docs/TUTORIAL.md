@@ -71,7 +71,7 @@ SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them un
    - `Demo running: sample data is reaching SimHub` means the plugin works.
    - `Demo failed: no sample data arrived` means another program may use port 61710. Stop the demo, close that
      program, then start the demo again, or check the SimHub log.
-3. Watch the cards. The sequence has eleven stages: five seconds each, twenty for the quantum jump, ten for High G, nine for Ship destruction and twenty out of the ship. The running stage is outlined and
+3. Watch the cards. The sequence has eleven stages and lasts 119 seconds: flying first, then a fight, then a walk outside. The running stage is outlined and
    marked NOW. Each card says what the HUD, the lights and the bass shakers should do, or *nothing here*. A line lights up
    while the demo drives it. To repeat one stage, click **Try this stage**, at the bottom right of its card.
 4. Use the demo with the game closed. Live game data arrives on the same port, so the demo stops by itself when it
@@ -99,7 +99,7 @@ A ship HUD for a second screen, a tablet or a phone.
 **Try it** — context: the SC Telemetry page, tab **Demo**.
 
 1. Place the HUD window beside SimHub.
-2. Click **Try this stage** on **2. Quantum jump**, **3. Enemy alert**, **6. Hit taken** and **10. Ship destruction**.
+2. Click **Try this stage** on **3. High G**, **4. Quantum jump**, **5. Enemy alert**, **6. Hit taken** and **10. Ship destruction**.
 
 **One HUD, five keys.** Your ship, its hull and its shield always stay in the centre. The two columns beside them follow your
 flight by themselves: flight, landing, quantum jump, and combat for 15 seconds after a hit or a missile.
@@ -110,6 +110,10 @@ your stick, in SimHub's **Controls and events**.
 
 **On a phone, press LARGE** at the bottom left. The HUD keeps the essentials and shows them bigger. Its two keys are **AUTO** and the
 view on screen, which steps to the next one. **FULL** brings everything back. Each screen keeps its own size.
+
+**Too much G.** In a hard pull the edges darken and a banner says **BLACKOUT RISK**. In a hard push they turn red and it says
+**REDOUT RISK**. It is an estimate: the game sends the G-force, not what your pilot sees. Try it with stage **3. High G**. Not yet
+confirmed in the live game.
 
 **The spaceman and the ship.** The HUD shows a spaceman, and your ship when you sit in one. The outer ring is your oxygen, the
 inner ring your health, with water and food below them and your heartbeat on the right. On a spacewalk the title reads **EVA** and
@@ -186,10 +190,10 @@ From top to bottom: hit, missile, quantum, explosion, G-force, low air.
 
 1. On the Ambient lights page, click **Force enable**. Without a game, SimHub keeps the lights off until you do.
 2. On the SC Telemetry page, open **Demo** and click **Try this stage** on a card:
-   - **2. Quantum jump**: align (6 s), travel (8 s), cool down (6 s). The card names the phase.
-   - **3. Enemy alert**: the amber wave.
-   - **5. High G**: the light darkens, comes back, then turns deep red.
-   - **6. Hit taken**: red for 4 seconds of every 5.
+   - **4. Quantum jump**: align (6 s), travel (8 s), cool down (6 s). The card names the phase.
+   - **5. Enemy alert**: the amber wave.
+   - **3. High G**: the light darkens, comes back, then turns deep red.
+   - **6. Hit taken**: red for 7 seconds of every 8.
    - **10. Ship destruction**: the explosion.
    - **11. Out of the ship**: the amber wave, then red, near the end of the spacewalk.
 3. Click **Stop demo**.

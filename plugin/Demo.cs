@@ -169,7 +169,7 @@ namespace StarCitizenTelemetry
         public Action<DemoFrame, double> Fill;
     }
 
-    /// The scenario: eleven stages of five seconds, twenty for the quantum jump, ten for High G, nine for Ship destruction and twenty out of the ship. Each stage is one record in Stages.
+    /// The scenario: eleven stages. Flying comes before fighting: a fight holds the Combat view for 15 s, which has no G-force curve. Each stage is one record in Stages.
     static class DemoStages
     {
         public const double StageSeconds = 5.0;
@@ -179,7 +179,7 @@ namespace StarCitizenTelemetry
         const double ExplodesAt = 4.0;
         /// The charges left once the Enemy alert is over.
         const int DecoysLeft = 38, NoiseLeft = 3;
-        const int AlertStage = 2;   // Enemy alert, in Stages
+        const int AlertStage = 4;   // Enemy alert, in Stages
         const double FootSeconds = 8.0, EvaSeconds = 8.0, BackSeconds = 4.0;
         const double AlignSeconds = 6.0, TravelSeconds = 8.0, CoolSeconds = 6.0;
 
@@ -198,6 +198,48 @@ namespace StarCitizenTelemetry
                     f.Speed = 200 * f.U / StageSeconds;
                     f.GForce = 1.0 + 0.3 * f.U / StageSeconds;
                     f.ResX = 0.2;
+                }
+            },
+            new DemoStage
+            {
+                Name = "Flight moves",
+                Hud = "the G-force curve rises above the zero line, then falls below it.",
+                ShakerEffects = new[] { "Manoeuvre resistance", "G-load" },
+                ShakerNote = "both swing back and forth",
+                Expected = "stick resistance 0.1 to 0.9, G-load -1.7 to 3.7",
+                Seconds = 8.0,
+                Fill = (f, before) =>
+                {
+                    // Two slow, even swings: a pull, then a push.
+                    double swing = Math.Sin(f.U * 2 * Math.PI / 4.0);
+                    f.Speed = 250 - 40 * swing;
+                    f.ResX = 0.5 + 0.4 * swing;
+                    f.GForce = 1.0 + 2.7 * swing;
+                }
+            },
+            new DemoStage
+            {
+                // A hard pull, then a hard push, with time for the lights to come back after each.
+                Name = "High G",
+                Hud = "the edges darken and a banner says BLACKOUT RISK, then they turn red and it says REDOUT RISK.",
+                Lights = "they darken in the hard pull, then a deep red comes up in the hard push.",
+                ShakerEffects = new[] { "G-load" },
+                ShakerNote = "at full in the pull",
+                ShakersOn = u => u < 8.0,
+                Expected = "G-load 1.0 up to 8.5 in 3 s, held 3 s, back to 1.0. From 9 s down to -4.5, held to 14 s, and back to 1.0",
+                Seconds = 17.0,
+                Fill = (f, before) =>
+                {
+                    f.Speed = 250;
+                    f.PeakG = 8.5;
+                    f.Phase = f.U < 3.0 ? "Hard pull" : f.U < 6.0 ? "Blackout risk" : f.U < 9.0 ? "Level flight"
+                        : f.U < 11.0 ? "Hard push" : f.U < 14.0 ? "Redout risk" : "Level flight";
+                    f.GForce = f.U < 3.0 ? Between(1.0, 8.5, f.U / 3.0)
+                        : f.U < 6.0 ? 8.5
+                        : f.U < 9.0 ? Between(8.5, 1.0, (f.U - 6.0) / 1.5)
+                        : f.U < 11.0 ? Between(1.0, -4.5, (f.U - 9.0) / 2.0)
+                        : f.U < 14.0 ? -4.5
+                        : Between(-4.5, 1.0, (f.U - 14.0) / 0.6);
                 }
             },
             new DemoStage
@@ -241,72 +283,38 @@ namespace StarCitizenTelemetry
                 Lights = "an amber wave, one per second.",
                 ShakerEffects = new[] { "Missile warning", "G-load" },
                 Expected = "missile warning on, speed 250, decoys 48 to 38, noise 5 to 3, G-load -0.9 to 3.9",
+                Seconds = 8.0,
                 Fill = (f, before) =>
                 {
                     f.Speed = 250; f.GForce = Dodge(f.W);
                     f.Missile = true;
-                    f.Decoys = 48 - 2 * (int)Math.Min(5, f.U + 1); f.Noise = f.U < 1.5 ? 5 : f.U < 3.5 ? 4 : NoiseLeft;
+                    f.Decoys = 48 - 2 * (int)Math.Min(5, f.U / 1.3); f.Noise = f.U < 2.5 ? 5 : f.U < 5.0 ? 4 : NoiseLeft;
                     f.ResX = 0.3;
                 }
             },
             new DemoStage
             {
-                Name = "Flight moves",
-                Hud = "the G-load goes up and down.",
-                ShakerEffects = new[] { "Manoeuvre resistance", "G-load" },
-                ShakerNote = "both swing back and forth",
-                Expected = "stick resistance 0.1 to 0.9, G-load -1.0 to 4.0",
-                Fill = (f, before) =>
-                {
-                    f.Speed = 250;
-                    f.ResX = 0.5 + 0.4 * Math.Sin(f.W * 2 * Math.PI / 2.5);
-                    f.GForce = 1.5 + 2.5 * Math.Sin(f.W * 2 * Math.PI / 2.5);
-                }
-            },
-            new DemoStage
-            {
-                // A hard pull, then a hard push, with time for the lights to come back after each.
-                Name = "High G",
-                Hud = "the G-load climbs past 8, then falls below zero.",
-                Lights = "they darken in the hard pull, then a deep red comes up in the hard push.",
-                ShakerEffects = new[] { "G-load" },
-                ShakerNote = "at full in the pull",
-                ShakersOn = u => u < 5.2,
-                Expected = "G-load 1.0 up to 8.5, held to 4.3 s, then down to -4.5, held to 7.5 s, and back to 1.0",
-                Seconds = 10.0,
-                Fill = (f, before) =>
-                {
-                    f.Speed = 250;
-                    f.PeakG = 8.5;
-                    f.GForce = f.U < 2.5 ? Between(1.0, 8.5, f.U / 2.5)
-                        : f.U < 4.3 ? 8.5
-                        : f.U < 5.8 ? Between(8.5, -4.5, (f.U - 4.3) / 1.5)
-                        : f.U < 7.5 ? -4.5
-                        : Between(-4.5, 1.0, (f.U - 7.5) / 0.5);
-                }
-            },
-            new DemoStage
-            {
-                // Twice: from the front through to the hull, then on the left shield at 2 s.
+                // Twice: from the front through to the hull, then on the left shield at 3.5 s.
                 Name = "Hit taken",
                 Hud = "the front lights up, then the left.",
-                Lights = "solid red while the hit warning lasts, 4 s.",
+                Lights = "solid red while the hit warning lasts, 7 s.",
                 ShakerEffects = new[] { "Hull hit", "Shield hit", "Hit warning" },
                 ShakerNote = "one hull hit, then one shield hit",
-                ShakersOn = u => u < 4.0,
-                Expected = "two one-frame hits: front and hull at 0 s (shield 0.5, hull 0.8), left shield at 2 s (shield 0.4). Hit warning on for 4 s",
+                ShakersOn = u => u < 7.0,
+                Expected = "two one-frame hits: front and hull at 0 s (shield 0.5, hull 0.8), left shield at 3.5 s (shield 0.4). Hit warning on for 7 s",
+                Seconds = 8.0,
                 Fill = (f, before) =>
                 {
                     f.Speed = 250; f.GForce = 1.2;
-                    f.Shield = f.U < 2.0 ? 0.5 : 0.4; f.Hull = 0.8;
+                    f.Shield = f.U < 3.5 ? 0.5 : 0.4; f.Hull = 0.8;
                     // Each hit lasts one frame, as from the bridge; the plugin makes it last.
-                    bool first = Reached(f.U, before, 0.0), second = Reached(f.U, before, 2.0);
+                    bool first = Reached(f.U, before, 0.0), second = Reached(f.U, before, 3.5);
                     f.Hit = first || second;
                     f.HitShield = first ? 0.5 : second ? 0.1 : 0;
                     f.HitHull = first ? 0.2 : 0;
-                    if (f.U < 4.0) f.Annunciator = DemoFrame.Flashing;
+                    if (f.U < 7.0) f.Annunciator = DemoFrame.Flashing;
                     f.Front = f.Shield * 0.4;
-                    if (f.U >= 2.0) f.Left = 0.1;
+                    if (f.U >= 3.5) f.Left = 0.1;
                     f.ShieldLight = DemoFrame.Minor;
                 }
             },
@@ -317,6 +325,7 @@ namespace StarCitizenTelemetry
                 ShakerEffects = new[] { "Gunfire", "G-load" },
                 ShakerNote = "the gunfire comes in short bursts",
                 Expected = "gunfire bursts at 0.6, G-load -0.9 to 3.9",
+                Seconds = 8.0,
                 Fill = (f, before) =>
                 {
                     f.Speed = 250; f.Shield = 0.5; f.Hull = 0.8;
@@ -330,21 +339,23 @@ namespace StarCitizenTelemetry
                 Hud = "the shield falls to 15 percent.",
                 ShakerEffects = new[] { "Shield drop" },
                 ShakerNote = "grows as the shield falls",
-                Expected = "shield 0.5 down to 0.15",
+                Expected = "shield 0.5 down to 0.15 in 5 s",
+                Seconds = 8.0,   // with Hit given, long enough for the Combat view to let go before Low hull
                 Fill = (f, before) =>
                 {
                     f.Speed = 250; f.Hull = 0.8;
-                    f.Shield = 0.5 - 0.35 * (f.U / StageSeconds);
+                    f.Shield = 0.5 - 0.35 * Math.Min(1.0, f.U / 5.0);
                     f.ShieldLight = DemoFrame.Minor;
                 }
             },
             new DemoStage
             {
                 Name = "Low hull",
-                Hud = "hull at 30 percent, and the whole HUD turns red.",
+                Hud = "hull at 30 percent, the whole HUD turns red, and two warning lights come on.",
                 ShakerEffects = new[] { "Hull low pulse" },
                 ShakerNote = "steady",
-                Expected = "hull 0.3, hull-low on",
+                Expected = "hull 0.3, hull-low on, warning lights on power and shields",
+                Seconds = 8.0,
                 Fill = (f, before) =>
                 {
                     f.Speed = 200; f.Shield = 0.15;
@@ -436,7 +447,7 @@ namespace StarCitizenTelemetry
         }
 
         /// The G-load of a ship that dodges: pulls and small pushes, never enough to dim the lights.
-        static double Dodge(double w) { return 1.5 + 2.4 * Math.Sin(w * 2 * Math.PI / 3.0); }
+        static double Dodge(double w) { return 1.5 + 2.4 * Math.Sin(w * 2 * Math.PI / 5.0); }
 
         /// From a to b as k goes from 0 to 1, then b.
         static double Between(double a, double b, double k) { return a + (b - a) * Math.Min(1.0, k); }

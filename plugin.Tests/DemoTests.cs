@@ -78,7 +78,7 @@ namespace StarCitizenTelemetry.Tests
         {
             Assert.True(DemoStages.At(5, 0.0, 0, -1.0).Hit);      // the first frame of the stage
             Assert.False(DemoStages.At(5, 0.05, 0, 0.0).Hit);     // the next one
-            Assert.True(DemoStages.At(5, 2.02, 0, 1.97).Hit);     // the frame that reaches 2 s
+            Assert.True(DemoStages.At(5, 3.52, 0, 3.47).Hit);     // the frame that reaches 3.5 s
         }
 
         [Fact]
@@ -86,9 +86,9 @@ namespace StarCitizenTelemetry.Tests
         {
             var effects = new Effects();
             double most = 0, least = 0, before = -1.0;
-            for (double u = 0.0; u < DemoStages.Length(4); u += 0.05)
+            for (double u = 0.0; u < DemoStages.Length(2); u += 0.05)
             {
-                effects.Update(Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(4, u, u, before).ToJson(1))), u);
+                effects.Update(Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(2, u, u, before).ToJson(1))), u);
                 most = System.Math.Max(most, effects.GStrain);
                 least = System.Math.Min(least, effects.GStrain);
                 before = u;
@@ -148,6 +148,26 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
+        public void The_G_curve_and_the_warning_panel_are_on_screen_when_the_demo_shows_them()
+        {
+            var effects = new Effects();
+            double now = 0;
+            for (int stage = 0; stage < DemoStages.StageCount; stage++)
+            {
+                double before = -1.0;
+                string name = DemoStages.Stage(stage).Name;
+                for (double u = 0.0; u < DemoStages.Length(stage); u += 0.05, now += 0.05)
+                {
+                    effects.Update(Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(stage, u, now, before).ToJson(1))), now);
+                    before = u;
+                    // Both are on the flight view only.
+                    if (name == "Flight moves" || name == "High G" || name == "Low hull")
+                        Assert.True(effects.View == "ship", name + " shows " + effects.View + " at " + u + " s");
+                }
+            }
+        }
+
+        [Fact]
         public void The_countermeasures_are_counted_in_charges_not_in_pods()
         {
             var full = Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(0, 1.0, 0, 0.95).ToJson(1)));
@@ -155,7 +175,7 @@ namespace StarCitizenTelemetry.Tests
             Assert.Equal(48.0, Frame.Number(full, "weapons.countermeasures.decoys"));
             Assert.Equal(5.0, Frame.Number(full, "weapons.countermeasures.noise"));
             Assert.Equal(4.0, Frame.Number(full, "weapons.weapons.count"));
-            var used = Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(2, 4.9, 0, 4.85).ToJson(1)));
+            var used = Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(4, 7.9, 0, 7.85).ToJson(1)));
             Assert.Equal(38.0, Frame.Number(used, "weapons.countermeasures.decoys"));
             Assert.Equal(3.0, Frame.Number(used, "weapons.countermeasures.noise"));
         }

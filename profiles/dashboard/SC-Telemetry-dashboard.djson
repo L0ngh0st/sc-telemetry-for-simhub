@@ -2224,6 +2224,15 @@
        "Mode": 2,
        "TargetPropertyName": "Text"
       },
+      "TextColor": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.GStrain')) || 0) > .05 ? '#FFE3A23B' : (Number($prop('SCTelemetry.GStrain')) || 0) < -.05 ? '#FFE5484D' : '#FFE6EDF3';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "TextColor"
+      },
       "Left": {
        "Formula": {
         "Expression": "var p = (Number($prop('SCTelemetry.ViewChange')) || 0), on = '|ship|'.indexOf('|' + ($prop('SCTelemetry.View') || 'ship') + '|') >= 0, was = p > 0 && '|ship|'.indexOf('|' + $prop('SCTelemetry.ViewFrom') + '|') >= 0, c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - 0.202) / .55)) : 1) : was ? Math.max(0, 1 - p / .4) : 0; c = c * c * (3 - 2 * c); return 200 + -24 * (1 - c);",
@@ -20926,6 +20935,60 @@
      "Left": 0.0,
      "Top": 0.0,
      "Visible": true,
+     "Id": "467b339f-1736-5218-8d54-5765111c3854",
+     "Name": "Blackout",
+     "Sid": 0,
+     "SVGFile": "sight_dark.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "return ((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 100 * Math.max(0, (Number($prop('SCTelemetry.GStrain')) || 0)) : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "de197e5c-6639-5e47-8f0b-f37e94f9a02b",
+     "Name": "Redout",
+     "Sid": 0,
+     "SVGFile": "sight_red.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "return ((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 100 * Math.max(0, -(Number($prop('SCTelemetry.GStrain')) || 0)) : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
      "Id": "b807b085-bd61-5adb-a808-a3f9970a50bd",
      "Name": "CornersCalm",
      "Sid": 0,
@@ -20934,7 +20997,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "var p = (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) ? [$prop('SCTelemetry.vehicle.state.annunciators.pwr'),$prop('SCTelemetry.vehicle.state.annunciators.wpn'),$prop('SCTelemetry.vehicle.state.annunciators.thr'),$prop('SCTelemetry.vehicle.state.annunciators.shld'),$prop('SCTelemetry.vehicle.state.annunciators.cool'),$prop('SCTelemetry.vehicle.state.annunciators.qdrv'),$prop('SCTelemetry.vehicle.state.annunciators.radr'),$prop('SCTelemetry.vehicle.state.annunciators.prox')].join() : '', air = (($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) ? ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 1) : 1), now = ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) || air < .5, n = !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 0 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 || air < .25 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .25 || p.indexOf('MAJOR') >= 0 ? 2 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0) || air < .5 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .5 || p.indexOf('MINOR') >= 0 || ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && (Number($prop('SCTelemetry.derived.has_shields')) || 0) > 0 && (Number($prop('SCTelemetry.derived.shield_level')) || 0) < .25) ? 1 : 0; return n == 0 ? 1 : 0;",
+        "Expression": "var p = (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) ? [$prop('SCTelemetry.vehicle.state.annunciators.pwr'),$prop('SCTelemetry.vehicle.state.annunciators.wpn'),$prop('SCTelemetry.vehicle.state.annunciators.thr'),$prop('SCTelemetry.vehicle.state.annunciators.shld'),$prop('SCTelemetry.vehicle.state.annunciators.cool'),$prop('SCTelemetry.vehicle.state.annunciators.qdrv'),$prop('SCTelemetry.vehicle.state.annunciators.radr'),$prop('SCTelemetry.vehicle.state.annunciators.prox')].join() : '', air = (($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) ? ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 1) : 1), now = ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) || air < .5, n = !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 0 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 || air < .25 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .25 || p.indexOf('MAJOR') >= 0 || (Number($prop('SCTelemetry.GStrain')) || 0) < -.05 ? 2 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0) || (Number($prop('SCTelemetry.GStrain')) || 0) > .05 || air < .5 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .5 || p.indexOf('MINOR') >= 0 || ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && (Number($prop('SCTelemetry.derived.has_shields')) || 0) > 0 && (Number($prop('SCTelemetry.derived.shield_level')) || 0) < .25) ? 1 : 0; return n == 0 ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -20973,7 +21036,7 @@
      "Bindings": {
       "Opacity": {
        "Formula": {
-        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); var p = (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) ? [$prop('SCTelemetry.vehicle.state.annunciators.pwr'),$prop('SCTelemetry.vehicle.state.annunciators.wpn'),$prop('SCTelemetry.vehicle.state.annunciators.thr'),$prop('SCTelemetry.vehicle.state.annunciators.shld'),$prop('SCTelemetry.vehicle.state.annunciators.cool'),$prop('SCTelemetry.vehicle.state.annunciators.qdrv'),$prop('SCTelemetry.vehicle.state.annunciators.radr'),$prop('SCTelemetry.vehicle.state.annunciators.prox')].join() : '', air = (($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) ? ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 1) : 1), now = ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) || air < .5, n = !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 0 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 || air < .25 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .25 || p.indexOf('MAJOR') >= 0 ? 2 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0) || air < .5 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .5 || p.indexOf('MINOR') >= 0 || ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && (Number($prop('SCTelemetry.derived.has_shields')) || 0) > 0 && (Number($prop('SCTelemetry.derived.shield_level')) || 0) < .25) ? 1 : 0; return n != 1 ? 0 : now ? 50 + 50 * wave : 100;",
+        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); var p = (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) ? [$prop('SCTelemetry.vehicle.state.annunciators.pwr'),$prop('SCTelemetry.vehicle.state.annunciators.wpn'),$prop('SCTelemetry.vehicle.state.annunciators.thr'),$prop('SCTelemetry.vehicle.state.annunciators.shld'),$prop('SCTelemetry.vehicle.state.annunciators.cool'),$prop('SCTelemetry.vehicle.state.annunciators.qdrv'),$prop('SCTelemetry.vehicle.state.annunciators.radr'),$prop('SCTelemetry.vehicle.state.annunciators.prox')].join() : '', air = (($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) ? ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 1) : 1), now = ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) || air < .5, n = !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 0 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 || air < .25 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .25 || p.indexOf('MAJOR') >= 0 || (Number($prop('SCTelemetry.GStrain')) || 0) < -.05 ? 2 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0) || (Number($prop('SCTelemetry.GStrain')) || 0) > .05 || air < .5 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .5 || p.indexOf('MINOR') >= 0 || ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && (Number($prop('SCTelemetry.derived.has_shields')) || 0) > 0 && (Number($prop('SCTelemetry.derived.shield_level')) || 0) < .25) ? 1 : 0; return n != 1 ? 0 : now ? 50 + 50 * wave : 100;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -21000,7 +21063,7 @@
      "Bindings": {
       "Opacity": {
        "Formula": {
-        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); var p = (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) ? [$prop('SCTelemetry.vehicle.state.annunciators.pwr'),$prop('SCTelemetry.vehicle.state.annunciators.wpn'),$prop('SCTelemetry.vehicle.state.annunciators.thr'),$prop('SCTelemetry.vehicle.state.annunciators.shld'),$prop('SCTelemetry.vehicle.state.annunciators.cool'),$prop('SCTelemetry.vehicle.state.annunciators.qdrv'),$prop('SCTelemetry.vehicle.state.annunciators.radr'),$prop('SCTelemetry.vehicle.state.annunciators.prox')].join() : '', air = (($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) ? ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 1) : 1), now = ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) || air < .5, n = !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 0 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 || air < .25 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .25 || p.indexOf('MAJOR') >= 0 ? 2 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0) || air < .5 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .5 || p.indexOf('MINOR') >= 0 || ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && (Number($prop('SCTelemetry.derived.has_shields')) || 0) > 0 && (Number($prop('SCTelemetry.derived.shield_level')) || 0) < .25) ? 1 : 0; return n != 2 ? 0 : now ? 50 + 50 * wave : 100;",
+        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); var p = (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) ? [$prop('SCTelemetry.vehicle.state.annunciators.pwr'),$prop('SCTelemetry.vehicle.state.annunciators.wpn'),$prop('SCTelemetry.vehicle.state.annunciators.thr'),$prop('SCTelemetry.vehicle.state.annunciators.shld'),$prop('SCTelemetry.vehicle.state.annunciators.cool'),$prop('SCTelemetry.vehicle.state.annunciators.qdrv'),$prop('SCTelemetry.vehicle.state.annunciators.radr'),$prop('SCTelemetry.vehicle.state.annunciators.prox')].join() : '', air = (($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) ? ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 1) : 1), now = ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) || air < .5, n = !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 0 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 || air < .25 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .25 || p.indexOf('MAJOR') >= 0 || (Number($prop('SCTelemetry.GStrain')) || 0) < -.05 ? 2 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0) || (Number($prop('SCTelemetry.GStrain')) || 0) > .05 || air < .5 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .5 || p.indexOf('MINOR') >= 0 || ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && (Number($prop('SCTelemetry.derived.has_shields')) || 0) > 0 && (Number($prop('SCTelemetry.derived.shield_level')) || 0) < .25) ? 1 : 0; return n != 2 ? 0 : now ? 50 + 50 * wave : 100;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -21874,6 +21937,131 @@
       "Visible": {
        "Formula": {
         "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5)) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 104.0,
+     "Visible": true,
+     "Id": "d5c1c60a-5a7e-5845-b566-8a2ce7f5f8ed",
+     "Name": "DarkBanner",
+     "Sid": 0,
+     "SVGFile": "banner_missile.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) ? Math.min(100, Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) * 400) : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) && (Number($prop('SCTelemetry.GStrain')) || 0) > 0) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 104.0,
+     "Visible": true,
+     "Id": "8ebd0e64-7ef8-536c-93da-737f0d573214",
+     "Name": "RedBanner",
+     "Sid": 0,
+     "SVGFile": "banner_hit.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) ? Math.min(100, Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) * 400) : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) && (Number($prop('SCTelemetry.GStrain')) || 0) < 0) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 104.0,
+     "Visible": true,
+     "Id": "11cb9eb5-ddfe-5316-81ee-208beea38fa0",
+     "Name": "SightText",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 25.0,
+     "Text": "",
+     "TextColor": "#FF05080C",
+     "HorizontalAlignment": 1,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.GStrain')) || 0) > 0 ? '▲  BLACKOUT RISK' : '▼  REDOUT RISK';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "Opacity": {
+       "Formula": {
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) ? Math.min(100, Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) * 400) : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)))) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -24194,7 +24382,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) ? 1 : 0;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) && !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)))) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -24229,7 +24417,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) ? 1 : 0;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) && !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)))) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -27293,6 +27481,15 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Text"
+      },
+      "TextColor": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.GStrain')) || 0) > .05 ? '#FFE3A23B' : (Number($prop('SCTelemetry.GStrain')) || 0) < -.05 ? '#FFE5484D' : '#FFE6EDF3';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "TextColor"
       },
       "Left": {
        "Formula": {
@@ -36133,6 +36330,60 @@
      "Left": 0.0,
      "Top": 0.0,
      "Visible": true,
+     "Id": "c47b79b9-dd2c-53fc-a33b-b9a8e60464de",
+     "Name": "Blackout",
+     "Sid": 0,
+     "SVGFile": "sight_dark.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "return ((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 100 * Math.max(0, (Number($prop('SCTelemetry.GStrain')) || 0)) : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "1caab575-5c34-5b2b-bcdf-a25890677781",
+     "Name": "Redout",
+     "Sid": 0,
+     "SVGFile": "sight_red.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "return ((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 100 * Math.max(0, -(Number($prop('SCTelemetry.GStrain')) || 0)) : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
      "Id": "71c16287-5316-5fe0-bb2a-50aba112f890",
      "Name": "CornersCalm",
      "Sid": 0,
@@ -36141,7 +36392,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "var p = (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) ? [$prop('SCTelemetry.vehicle.state.annunciators.pwr'),$prop('SCTelemetry.vehicle.state.annunciators.wpn'),$prop('SCTelemetry.vehicle.state.annunciators.thr'),$prop('SCTelemetry.vehicle.state.annunciators.shld'),$prop('SCTelemetry.vehicle.state.annunciators.cool'),$prop('SCTelemetry.vehicle.state.annunciators.qdrv'),$prop('SCTelemetry.vehicle.state.annunciators.radr'),$prop('SCTelemetry.vehicle.state.annunciators.prox')].join() : '', air = (($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) ? ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 1) : 1), now = ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) || air < .5, n = !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 0 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 || air < .25 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .25 || p.indexOf('MAJOR') >= 0 ? 2 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0) || air < .5 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .5 || p.indexOf('MINOR') >= 0 || ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && (Number($prop('SCTelemetry.derived.has_shields')) || 0) > 0 && (Number($prop('SCTelemetry.derived.shield_level')) || 0) < .25) ? 1 : 0; return n == 0 ? 1 : 0;",
+        "Expression": "var p = (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) ? [$prop('SCTelemetry.vehicle.state.annunciators.pwr'),$prop('SCTelemetry.vehicle.state.annunciators.wpn'),$prop('SCTelemetry.vehicle.state.annunciators.thr'),$prop('SCTelemetry.vehicle.state.annunciators.shld'),$prop('SCTelemetry.vehicle.state.annunciators.cool'),$prop('SCTelemetry.vehicle.state.annunciators.qdrv'),$prop('SCTelemetry.vehicle.state.annunciators.radr'),$prop('SCTelemetry.vehicle.state.annunciators.prox')].join() : '', air = (($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) ? ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 1) : 1), now = ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) || air < .5, n = !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 0 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 || air < .25 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .25 || p.indexOf('MAJOR') >= 0 || (Number($prop('SCTelemetry.GStrain')) || 0) < -.05 ? 2 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0) || (Number($prop('SCTelemetry.GStrain')) || 0) > .05 || air < .5 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .5 || p.indexOf('MINOR') >= 0 || ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && (Number($prop('SCTelemetry.derived.has_shields')) || 0) > 0 && (Number($prop('SCTelemetry.derived.shield_level')) || 0) < .25) ? 1 : 0; return n == 0 ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -36180,7 +36431,7 @@
      "Bindings": {
       "Opacity": {
        "Formula": {
-        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); var p = (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) ? [$prop('SCTelemetry.vehicle.state.annunciators.pwr'),$prop('SCTelemetry.vehicle.state.annunciators.wpn'),$prop('SCTelemetry.vehicle.state.annunciators.thr'),$prop('SCTelemetry.vehicle.state.annunciators.shld'),$prop('SCTelemetry.vehicle.state.annunciators.cool'),$prop('SCTelemetry.vehicle.state.annunciators.qdrv'),$prop('SCTelemetry.vehicle.state.annunciators.radr'),$prop('SCTelemetry.vehicle.state.annunciators.prox')].join() : '', air = (($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) ? ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 1) : 1), now = ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) || air < .5, n = !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 0 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 || air < .25 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .25 || p.indexOf('MAJOR') >= 0 ? 2 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0) || air < .5 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .5 || p.indexOf('MINOR') >= 0 || ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && (Number($prop('SCTelemetry.derived.has_shields')) || 0) > 0 && (Number($prop('SCTelemetry.derived.shield_level')) || 0) < .25) ? 1 : 0; return n != 1 ? 0 : now ? 50 + 50 * wave : 100;",
+        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); var p = (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) ? [$prop('SCTelemetry.vehicle.state.annunciators.pwr'),$prop('SCTelemetry.vehicle.state.annunciators.wpn'),$prop('SCTelemetry.vehicle.state.annunciators.thr'),$prop('SCTelemetry.vehicle.state.annunciators.shld'),$prop('SCTelemetry.vehicle.state.annunciators.cool'),$prop('SCTelemetry.vehicle.state.annunciators.qdrv'),$prop('SCTelemetry.vehicle.state.annunciators.radr'),$prop('SCTelemetry.vehicle.state.annunciators.prox')].join() : '', air = (($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) ? ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 1) : 1), now = ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) || air < .5, n = !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 0 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 || air < .25 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .25 || p.indexOf('MAJOR') >= 0 || (Number($prop('SCTelemetry.GStrain')) || 0) < -.05 ? 2 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0) || (Number($prop('SCTelemetry.GStrain')) || 0) > .05 || air < .5 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .5 || p.indexOf('MINOR') >= 0 || ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && (Number($prop('SCTelemetry.derived.has_shields')) || 0) > 0 && (Number($prop('SCTelemetry.derived.shield_level')) || 0) < .25) ? 1 : 0; return n != 1 ? 0 : now ? 50 + 50 * wave : 100;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -36207,7 +36458,7 @@
      "Bindings": {
       "Opacity": {
        "Formula": {
-        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); var p = (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) ? [$prop('SCTelemetry.vehicle.state.annunciators.pwr'),$prop('SCTelemetry.vehicle.state.annunciators.wpn'),$prop('SCTelemetry.vehicle.state.annunciators.thr'),$prop('SCTelemetry.vehicle.state.annunciators.shld'),$prop('SCTelemetry.vehicle.state.annunciators.cool'),$prop('SCTelemetry.vehicle.state.annunciators.qdrv'),$prop('SCTelemetry.vehicle.state.annunciators.radr'),$prop('SCTelemetry.vehicle.state.annunciators.prox')].join() : '', air = (($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) ? ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 1) : 1), now = ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) || air < .5, n = !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 0 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 || air < .25 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .25 || p.indexOf('MAJOR') >= 0 ? 2 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0) || air < .5 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .5 || p.indexOf('MINOR') >= 0 || ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && (Number($prop('SCTelemetry.derived.has_shields')) || 0) > 0 && (Number($prop('SCTelemetry.derived.shield_level')) || 0) < .25) ? 1 : 0; return n != 2 ? 0 : now ? 50 + 50 * wave : 100;",
+        "Expression": "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI); var p = (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) ? [$prop('SCTelemetry.vehicle.state.annunciators.pwr'),$prop('SCTelemetry.vehicle.state.annunciators.wpn'),$prop('SCTelemetry.vehicle.state.annunciators.thr'),$prop('SCTelemetry.vehicle.state.annunciators.shld'),$prop('SCTelemetry.vehicle.state.annunciators.cool'),$prop('SCTelemetry.vehicle.state.annunciators.qdrv'),$prop('SCTelemetry.vehicle.state.annunciators.radr'),$prop('SCTelemetry.vehicle.state.annunciators.prox')].join() : '', air = (($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) ? ((Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) : 1) : 1), now = ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) || air < .5, n = !((Number($prop('SCTelemetry.Connected')) || 0) > 0) ? 0 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 || air < .25 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .25 || p.indexOf('MAJOR') >= 0 || (Number($prop('SCTelemetry.GStrain')) || 0) < -.05 ? 2 : (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0) || (Number($prop('SCTelemetry.GStrain')) || 0) > .05 || air < .5 || ((Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) > 0 ? (Number($prop('SCTelemetry.actor.vitals.health.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.health.max')) || 0) : 1) < .5 || p.indexOf('MINOR') >= 0 || ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && (Number($prop('SCTelemetry.derived.has_shields')) || 0) > 0 && (Number($prop('SCTelemetry.derived.shield_level')) || 0) < .25) ? 1 : 0; return n != 2 ? 0 : now ? 50 + 50 * wave : 100;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -36730,6 +36981,131 @@
       "Visible": {
        "Formula": {
         "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && ($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')) && !((Number($prop('SCTelemetry.actor.environment.breathable_atmosphere')) || 0) > 0) && (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) > 0 && (Number($prop('SCTelemetry.actor.vitals.oxygen.current')) || 0) / (Number($prop('SCTelemetry.actor.vitals.oxygen.max')) || 0) < 0.5)) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 104.0,
+     "Visible": true,
+     "Id": "ada18f71-f05e-502d-be6f-21d9f9f76c3e",
+     "Name": "DarkBanner",
+     "Sid": 0,
+     "SVGFile": "banner_missile.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) ? Math.min(100, Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) * 400) : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) && (Number($prop('SCTelemetry.GStrain')) || 0) > 0) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 104.0,
+     "Visible": true,
+     "Id": "7054fb48-e0d1-598c-b4eb-c46ba4cae5a3",
+     "Name": "RedBanner",
+     "Sid": 0,
+     "SVGFile": "banner_hit.svg",
+     "SVGPath": "",
+     "Opacity": 0.0,
+     "Bindings": {
+      "Opacity": {
+       "Formula": {
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) ? Math.min(100, Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) * 400) : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) && (Number($prop('SCTelemetry.GStrain')) || 0) < 0) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 40.0,
+     "Width": 328.0,
+     "Left": 476.0,
+     "Top": 104.0,
+     "Visible": true,
+     "Id": "68f540df-5527-55ae-aebd-0fe15b92bb74",
+     "Name": "SightText",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Bold",
+     "FontStyle": "Normal",
+     "FontSize": 25.0,
+     "Text": "",
+     "TextColor": "#FF05080C",
+     "HorizontalAlignment": 1,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Text": {
+       "Formula": {
+        "Expression": "return (Number($prop('SCTelemetry.GStrain')) || 0) > 0 ? '▲  BLACKOUT RISK' : '▼  REDOUT RISK';",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Text"
+      },
+      "Opacity": {
+       "Formula": {
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) ? Math.min(100, Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) * 400) : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "return ((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)))) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -39050,7 +39426,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) ? 1 : 0;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) && !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)))) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -39085,7 +39461,7 @@
      "Bindings": {
       "Visible": {
        "Formula": {
-        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0))) ? 1 : 0;",
+        "Expression": "return (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)) && !(((Number($prop('SCTelemetry.Connected')) || 0) > 0) && Math.abs((Number($prop('SCTelemetry.GStrain')) || 0)) > 0.05 && !((((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.hit_annunciator_active')) || 0) > 0) || (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && (Number($prop('SCTelemetry.derived.missile_warning_active')) || 0) > 0)))) ? 1 : 0;",
         "JSExt": 1,
         "Interpreter": 1
        },
