@@ -5,6 +5,9 @@
 1. Set the version in `plugin/SCTelemetry.cs` (`Version`) and `plugin/SCTelemetry.csproj`. They must match. Also put
    it in the banner of `README.md` and in the version list of `.github/ISSUE_TEMPLATE/tester-report.yml`:
    `package.ps1` stops if either lacks it.
+   For a major release (0.5.0, not 0.5.1), in `plugin/News.cs`, add what is new, changed and fixed, in short lines a tester can check, and what to import again. Set
+   `For` to the version. Then `python tools/check_words.py` lists, per language, the texts still in English.
+   Translate them, or say in the release notes that they are not.
 2. Run every command in `AGENTS.md`. `git status` must show no unexpected change in generated files.
 3. `pwsh tools/package.ps1 -Python <python.exe>` builds `dist/SC-Telemetry-<version>.zip`. That Python is a fresh
    venv with `pip install --require-hashes -r bridge/requirements-build.txt`: exact versions and hashes of every
@@ -42,5 +45,8 @@ What the RSI terms ask of this repo (read the file itself before relying on this
 Only the copyright owner can give the extra permission above. Code copied from another GPL project would cancel it.
 
 ## Screenshots
+
+Take them in English. When the HUD, the page or the bridge window changes, retake its pictures: the tutorial inside
+SimHub shows them too, in every language. A button named in the tutorial must read as in SimHub (its `Languages` folder).
 
 Check every image before committing. The Ambient lights page shows the user's light names and Hue bridge id.

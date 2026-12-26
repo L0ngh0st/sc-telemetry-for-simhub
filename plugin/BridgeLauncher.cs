@@ -8,6 +8,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
+using static StarCitizenTelemetry.Words;
 
 namespace StarCitizenTelemetry
 {
@@ -40,14 +41,17 @@ namespace StarCitizenTelemetry
         readonly BridgeSettings settings;
         readonly BridgeMark mark;
         readonly Action<BridgeMark> saveMark;
+        readonly Func<string> language;
         ChildProcess started;
 
         /// mark: the bridge noted by the last SimHub. saveMark: saves the note, called when a bridge is started.
-        public BridgeLauncher(BridgeSettings settings, BridgeMark mark, Action<BridgeMark> saveMark)
+        /// language: the code of the language of the page, asked for at each start. The window takes the same.
+        public BridgeLauncher(BridgeSettings settings, BridgeMark mark, Action<BridgeMark> saveMark, Func<string> language)
         {
             this.settings = settings;
             this.mark = mark;
             this.saveMark = saveMark;
+            this.language = language;
         }
 
         /// The bridge program to use: the chosen path, or the one next to SimHub. Null when there is none.
@@ -78,10 +82,10 @@ namespace StarCitizenTelemetry
         /// One line for the plugin's page.
         public string Status()
         {
-            if (StartedByUs()) return "Running, started by SimHub";
-            if (Running()) return "Running, started outside SimHub";
-            if (Find() == null) return "Not found: put " + ExeName + " next to SimHub, or choose where it is";
-            return settings.StartWithSimHub ? "Not running" : "Not running (starting with SimHub is off)";
+            if (StartedByUs()) return T("Running, started by SimHub");
+            if (Running()) return T("Running, started outside SimHub");
+            if (Find() == null) return T("Not found: put {0} next to SimHub, or choose where it is", ExeName);
+            return settings.StartWithSimHub ? T("Not running") : T("Not running (starting with SimHub is off)");
         }
 
         /// Called when SimHub starts the plugin.
@@ -115,13 +119,13 @@ namespace StarCitizenTelemetry
         public string Start(bool quiet)
         {
             string exe = Find();
-            if (exe == null) return "The bridge was not found.";
+            if (exe == null) return T("The bridge was not found.");
             bool wasRunning = Running();
-            if (quiet && wasRunning) return "The bridge already runs.";
+            if (quiet && wasRunning) return T("The bridge already runs.");
             try
             {
                 // Not Process.Start: it would hand the bridge SimHub's UDP ports (ChildProcess.cs says why).
-                ChildProcess p = ChildProcess.Start(exe, quiet ? "--tray" : "", System.IO.Path.GetDirectoryName(exe));
+                ChildProcess p = ChildProcess.Start(exe, (quiet ? "--tray " : "") + "--lang " + language(), System.IO.Path.GetDirectoryName(exe));
                 // A copy started while one runs only opens that one's window, then exits: not ours to track.
                 if (wasRunning) p.Dispose();
                 else
@@ -135,7 +139,7 @@ namespace StarCitizenTelemetry
             catch (Exception e)
             {
                 SimHub.Logging.Current.Warn("SC Telemetry: could not start the bridge: " + e.Message);
-                return "Could not start the bridge: " + e.Message;
+                return T("Could not start the bridge: {0}", e.Message);
             }
         }
 

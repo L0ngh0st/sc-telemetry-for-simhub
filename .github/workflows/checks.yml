@@ -28,5 +28,6 @@ jobs:
       - run: python bridge/test_bridge.py
       # Every value the bridge sends has a SimHub property.
       - run: python tools/check_paths.py
+      - run: python tools/check_words.py
       # The plugin's frame reader and effect timing. Compiles without SimHub.
       - run: dotnet test plugin.Tests -c Release

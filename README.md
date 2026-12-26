@@ -6,7 +6,7 @@ See and feel your Star Citizen ship on your own hardware: a HUD on a second scre
 
 > **Unofficial community project.** Independent, and not made, endorsed or supported by RSI or Cloud Imperium Games.
 >
-> **Version 0.4.0, for testers.** Everything below works with the built-in demo, and SimHub runs the bridge for live data.
+> **Version 0.5.0, for testers.** Everything below works with the built-in demo, and SimHub runs the bridge for live data.
 > Live-game testing is under way: [status](agents/status.md). Found something? [Report it](../../issues/new/choose), with a [recorded flight](docs/TUTORIAL.md#6-connect-the-game-live-data) if you can.
 
 ![The HUD during a quantum jump](docs/images/hud-quantum.jpg)
@@ -40,7 +40,7 @@ You need none of this hardware to start: the HUD runs in a window on your own sc
 No game, no passphrase and no extra hardware needed.
 
 1. [Install the plugin](#1-install-the-plugin).
-2. [Start the demo](#2-try-the-demo): twelve situations in 95 seconds, in the ship and out of it.
+2. [Start the demo](#2-try-the-demo): eleven situations in under two minutes, in the ship and out of it.
 3. [Import the HUD](#3-pick-a-profile) and open it on your phone or a second window. Watch it react to the demo.
 
 Then connect the game when you are ready.
@@ -88,7 +88,7 @@ Lights stay off without a game until you click **Force enable** on SimHub's Ambi
 
 ![Missile warning, hit, hull failing and ship destroyed](docs/images/hud-warnings.jpg)
 
-Leave the seat, and a spaceman takes the ship's place (demo stage 12, not yet checked with live game data):
+Leave the seat, and a spaceman takes the ship's place (demo stage 11; the change is confirmed in the live game, the spacewalk is not yet):
 
 ![On foot, on a spacewalk, low air, air very low](docs/images/hud-on-foot.jpg)
 
@@ -112,15 +112,16 @@ what to do when something stays amber, and ends with a [troubleshooting table](d
 
 ## Build your own
 
-The plugin publishes 210 values, named `SCTelemetry.<path>`: 194 from the game and the bridge, and 16 of its own,
+The plugin publishes 216 values, named `SCTelemetry.<path>`: 196 from the game and the bridge, and 20 of its own,
 to use in your own dashboards and effects. The
-[property list](docs/PROPERTIES.md) has them all, and the plugin's **Build your own** tab explains the main families.
+[property list](docs/PROPERTIES.md) has them all, and the plugin's **Build your own** tab explains
+the main families, then lists every property in groups, with its type, its values and what SimHub reads now.
 
-![The Build your own tab](docs/images/page-features.jpg)
+![The Build your own tab, with all the properties and their values](docs/images/page-features.jpg)
 
 ## Privacy
 
-Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. A recording stays in your Documents folder until you share it, and leaves out your in-game name, server, aUEC balance, crime stat, location, quantum destination, tracked contract and the game's clock. The passphrase is never logged. The bridge presents it to whatever program listens on the game's telemetry port (127.0.0.1:2942), as the game's own service expects; it cannot check that this program is the game. It is saved only in Windows Credential Manager, encrypted for your Windows account; **Change passphrase** replaces it, and `SC-Telemetry-Bridge.exe --forget` removes it. The window's own settings file, `%APPDATA%\SC Telemetry for SimHub\bridge-settings.json`, holds only the close choice. Questions about privacy: [Issues](../../issues).
+Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. A recording stays in your Documents folder until you share it, and leaves out your in-game name, server, aUEC balance, crime stat, location, quantum destination, tracked contract and the game's clock. The passphrase is never logged. The bridge presents it to whatever program listens on the game's telemetry port (127.0.0.1:2942), as the game's own service expects; it cannot check that this program is the game. It is saved only in Windows Credential Manager, encrypted for your Windows account; **Change passphrase** replaces it, and `SC-Telemetry-Bridge.exe --forget` removes it. The window's own settings file, `%APPDATA%\SC Telemetry for SimHub\bridge-settings.json`, holds only the close choice and the language. Questions about privacy: [Issues](../../issues).
 
 ## What is in this repo
 

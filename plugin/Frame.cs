@@ -13,6 +13,7 @@ namespace StarCitizenTelemetry
     static class Frame
     {
         const int MaxItems = 8;    // a list of plain values gives path.0 to path.7 (matches gen_fields.py)
+        const string Countermeasures = "weapons.countermeasures";
 
         /// Reads one frame into schema paths: {"a":{"b":1}} gives a.b = 1. A list gives path.count, and its first
         /// values when they are plain. Numbers become double. Returns null when the packet is not a JSON object.
@@ -54,10 +55,21 @@ namespace StarCitizenTelemetry
             int count = 0;
             for (JsonToken token = Next(json); token != JsonToken.EndArray; token = Next(json), count++)
             {
-                if (token == JsonToken.StartObject || token == JsonToken.StartArray) json.Skip();
+                if (token == JsonToken.StartObject && path == Countermeasures) AddCharges(json, values);
+                else if (token == JsonToken.StartObject || token == JsonToken.StartArray) json.Skip();
                 else if (count < MaxItems) values[path + "." + count.ToString(CultureInfo.InvariantCulture)] = Plain(json);
             }
             values[path + ".count"] = (double)count;
+        }
+
+        /// One countermeasure pod: adds its charges to the ship's decoys or noise.
+        static void AddCharges(JsonTextReader json, Dictionary<string, object> values)
+        {
+            var pod = new Dictionary<string, object>();
+            ReadObject(json, "", pod);
+            string type = Text(pod, "type");
+            string total = type.EndsWith("_DECOY", StringComparison.Ordinal) ? ".decoys" : type.EndsWith("_NOISE", StringComparison.Ordinal) ? ".noise" : null;
+            if (total != null) values[Countermeasures + total] = Number(values, Countermeasures + total) + Number(pod, "amount");
         }
 
         static object Plain(JsonTextReader json)

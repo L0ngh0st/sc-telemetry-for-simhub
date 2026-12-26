@@ -114,7 +114,8 @@ def build():
         "LastLoaded": "0001-01-01T00:00:00",
         "Name": PROFILE_NAME,
         "ProfileId": str(uuid.uuid5(NS, "profile:" + PROFILE_NAME)),
-        "GameCode": None,
+        # Star Citizen, as SimHub names our game definition (GamePacket.GameId): the profile shows its logo.
+        "GameCode": "External_5c7e1e5a-9d3b-4f2a-8c61-3a7d2b5e9f10",
         "CarChoice": None,
         "EffectsContainers": [
             group_container(group, [container(g, n, e) for g, n, e in EFFECTS if g == group])

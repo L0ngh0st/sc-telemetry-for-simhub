@@ -6,7 +6,7 @@
   <PropertyGroup>
     <AssemblyName>SCTelemetryUnofficial</AssemblyName>
     <RootNamespace>StarCitizenTelemetry</RootNamespace>
-    <Version>0.4.0</Version>
+    <Version>0.5.0</Version>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>7.3</LangVersion>
     <SimHubDir Condition="'$(SimHubDir)' == ''">C:\Program Files (x86)\SimHub</SimHubDir>
@@ -26,9 +26,16 @@
     <EmbeddedResource Include="../docs/images/*.jpg;../docs/images/*.png" Exclude="../docs/images/page-features.jpg" LogicalName="images/%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!-- The page in other languages (Words.cs). WithCulture: or the build would move them to a DLL of their own. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../lang/*.json" LogicalName="lang/%(Filename).json" WithCulture="false" />
+    <EmbeddedResource Include="../lang/tutorial/*.json" LogicalName="tutorial/%(Filename).json" WithCulture="false" />
+  </ItemGroup>
+
   <!-- Star Citizen as a game in SimHub's list: GameFeed.cs writes it where SimHub looks for games. -->
   <ItemGroup>
     <EmbeddedResource Include="StarCitizen.simdef" LogicalName="StarCitizen.simdef" />
+    <EmbeddedResource Include="StarCitizen.png" LogicalName="StarCitizen.png" />
   </ItemGroup>
 
   <!-- Windows' own user interface libraries, for the plugin's page. -->

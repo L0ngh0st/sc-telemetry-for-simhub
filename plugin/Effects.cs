@@ -24,6 +24,17 @@ namespace StarCitizenTelemetry
         const double StanceHold = 0.3;        // a new stance must last this long, so a flicker does not switch the screens
         const double StanceGap = 0.5;         // after this long without a frame, the stance is taken as found, with no change
 
+        const double ViewSeconds = 1.2;       // length of the change from one view of the HUD to another
+        const double ViewIn = 0.3, ViewOut = 1.5;   // how long a moment must last to open its view, and to give way to the ship again
+        // Close to the ground and slow enough to be landing, in metres and m/s. Guesses, until recorded landings. The way
+        // out is higher than the way in, so hovering at the limit does not flip the view.
+        const double LandingHeight = 150.0, LandingHeightOut = 200.0, LandingSpeed = 150.0;
+
+        const double FightSeconds = 15.0;     // a fight goes on this long after the last hit or missile
+
+        // What the flight asks for, the key the player pressed ("" is auto), and what the HUD shows of the two.
+        string moment = "", nextMoment = "", choice = "", view = "", viewFrom = "";
+        double nextMomentAt, momentSeenAt = -1.0, threatAt = -1.0, viewChangedAt = -1.0;
         string stance = "", nextStance = "";
         double nextStanceAt, stanceSeenAt = -1.0, stanceChangedAt = -1.0;
         double beat, beatsPerSecond, beatAt = -1.0;
@@ -46,6 +57,7 @@ namespace StarCitizenTelemetry
             WatchJump(frame, now);
             WatchStrain(frame, now);
             WatchStance(frame, now);
+            WatchView(frame, now);
             WatchHeart(frame, now);
         }
 
@@ -67,6 +79,69 @@ namespace StarCitizenTelemetry
         public string Stance { get { return stance; } }
         /// 0 to 1 over 1.5 seconds when the stance changes. 0 the rest of the time.
         public double StanceChange(double now) { return Progress(stanceChangedAt, StanceSeconds, now); }
+
+        /// What the HUD shows beside the ship: ship, landing, quantum, combat or systems. Empty out of a ship.
+        public string View { get { return view; } }
+        /// 0 to 1 over a second when the view changes. 0 the rest of the time.
+        public double ViewChange(double now) { return Progress(viewChangedAt, ViewSeconds, now); }
+        /// The view that is leaving while ViewChange runs.
+        public string ViewFrom { get { return viewFrom; } }
+        /// The view the player holds: ship, quantum, combat or systems. Empty when the HUD follows the flight.
+        public string Choice { get { return choice; } }
+        /// False: without a choice of the player, the HUD stays on plain flight.
+        public bool AutoViews = true;
+
+        /// The player presses a key of the HUD. The key that is already held lets go: back to auto. So does leaving the ship.
+        public void Choose(string wanted, double now)
+        {
+            choice = wanted == choice ? "" : wanted;
+            ShowView(now);
+        }
+
+        void ShowView(double now)
+        {
+            if (moment.Length == 0) choice = "";
+            string wanted = moment.Length == 0 ? "" : choice.Length > 0 ? choice : AutoViews ? moment : "ship";
+            if (wanted == view) return;
+            // Taking or leaving the seat has its own transition, StanceChange.
+            if (wanted.Length > 0 && view.Length > 0) { viewFrom = view; viewChangedAt = now; }
+            view = wanted;
+        }
+
+        /// Follows the flight: the quantum drive first, then a fight, then the ground, then plain flight.
+        void WatchView(Dictionary<string, object> flat, double now)
+        {
+            string found = Moment(flat, now);
+            bool fresh = momentSeenAt < 0 || now - momentSeenAt > StanceGap;
+            momentSeenAt = now;
+            if (found != nextMoment) { nextMoment = found; nextMomentAt = now; }
+            // Out of the ship as fast as the stance, so the HUD changes once, on StanceChange.
+            double hold = found == "ship" ? ViewOut : found == "" ? StanceHold : ViewIn;
+            if (found != moment && (fresh || moment.Length == 0 || now - nextMomentAt >= hold)) moment = found;
+            ShowView(now);
+        }
+
+        string Moment(Dictionary<string, object> flat, double now)
+        {
+            if (Frame.Text(flat, "vehicle.state.name").Length == 0 || stance == "foot" || stance == "eva") return "";
+            string drive = Frame.Text(flat, "vehicle.state.quantum_travel.state");
+            if (drive.EndsWith("_ALIGNING", StringComparison.Ordinal) || drive.EndsWith("_TRAVELING", StringComparison.Ordinal)) return "quantum";
+            if (Frame.Flag(flat, "derived.hit_annunciator_active") || Frame.Flag(flat, "derived.missile_warning_active")) threatAt = now;
+            if (threatAt >= 0 && now - threatAt < FightSeconds) return "combat";
+            // A rover, a hover bike or a boat is always close to the ground.
+            string type = Frame.Text(flat, "vehicle.state.type");
+            if (type.EndsWith("_GROUND", StringComparison.Ordinal) || type.EndsWith("_GRAVLEV", StringComparison.Ordinal)
+                || type.EndsWith("_BOAT", StringComparison.Ordinal)) return "ship";
+            string gear = Frame.Text(flat, "vehicle.state.flight.state.gear");
+            if (gear.EndsWith("_DEPLOYED", StringComparison.Ordinal) || gear.EndsWith("_DEPLOYING", StringComparison.Ordinal)
+                || Frame.Flag(flat, "vehicle.state.flight.state.is_landed")) return "landing";
+            double height;
+            // The game sends 0 when there is no ground below.
+            bool close = Frame.TryNumber(flat, "vehicle.state.flight.instruments.radar_altitude", out height) && height > 0
+                && height < (moment == "landing" ? LandingHeightOut : LandingHeight)
+                && Frame.Number(flat, "vehicle.state.flight.instruments.speed") < LandingSpeed;
+            return close ? "landing" : "ship";
+        }
 
         /// Follows the player from the seat to the ground to open space. The first stance of a feed is not a change.
         void WatchStance(Dictionary<string, object> flat, double now)

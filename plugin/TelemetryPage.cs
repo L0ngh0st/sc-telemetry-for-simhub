@@ -13,6 +13,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
+using static StarCitizenTelemetry.Words;
 
 namespace StarCitizenTelemetry
 {
@@ -24,6 +25,9 @@ namespace StarCitizenTelemetry
         TextBlock demoStatus;
         Button demoButton;
         readonly DispatcherTimer refreshTimer;
+        PropertyPage properties;
+        /// The language SimHub runs in, for the Auto choice.
+        readonly CultureInfo simHubLanguage;
         Border[] stageBorders;
         TextBlock[] stageTitles;
         /// Each card's three output lines: HUD, lights, bass shakers. Null where nothing reacts.
@@ -34,6 +38,8 @@ namespace StarCitizenTelemetry
         TextBlock tileConn, tilePps, tileHull, tileShield;
         TextBlock bridgeStatus, bridgeMessage;
         ComboBox demoPick;
+        /// The least width of a stage card. Below it a line gets too short to read well.
+        const double NarrowestCard = 400;
         /// The running demo, or null. The plugin holds it, so it outlives this page.
         DemoSender Demo { get { return plugin.Demo; } }
         /// Opens the Tutorial tab at a section, by its anchor. Set once the tabs exist.
@@ -43,19 +49,8 @@ namespace StarCitizenTelemetry
         {
             this.plugin = plugin;
             this.pm = pm;
-
-            // One sub-tab per job, built in the order players see them. The Tutorial tab builds itself.
-            FrameworkElement start = StartTab(), demoTab = DemoTab(), live = LiveTab(), own = BuildYourOwnTab();
-            var tutorial = new TutorialPage();
-            var layout = new DockPanel();
-            layout.Children.Add(TitleRow());
-            AddTabs(layout, tutorial,
-                ("\u2302  Start here", start),
-                ("\u2630  Tutorial", tutorial),
-                ("\u25B6  Demo", demoTab),
-                ("\u25C9  Live status", live),
-                ("\u2692  Build your own", own));
-            Content = layout;
+            simHubLanguage = CultureInfo.CurrentUICulture;
+            Build();
 
             refreshTimer = new DispatcherTimer(TimeSpan.FromSeconds(0.25), DispatcherPriority.Background, (s, e) => Refresh(), Dispatcher);
             refreshTimer.Stop();
@@ -66,65 +61,223 @@ namespace StarCitizenTelemetry
             };
         }
 
+        /// Everything on the page, in the chosen language. Run again when the player picks another one.
+        void Build()
+        {
+            Use(Pick(plugin.LanguageChoice, simHubLanguage));
+            // One sub-tab per job, built in the order players see them. The Tutorial tab builds itself.
+            FrameworkElement start = StartTab(), demoTab = DemoTab(), live = LiveTab(), own = BuildYourOwnTab();
+            var tutorial = new TutorialPage();
+            var layout = new DockPanel();
+            layout.Children.Add(TitleRow());
+            AddTabs(layout, tutorial,
+                (T("\u2302  Start here"), start),
+                (T("\u2630  Tutorial"), tutorial),
+                (T("\u25B6  Demo"), demoTab),
+                (T("\u25C9  Live status"), live),
+                (T("\u2692  Build your own"), own));
+            Content = layout;
+        }
+
+        /// One line of the language list. ToString is what a screen reader says.
+        sealed class LanguageItem
+        {
+            public string Name { get; set; }
+            public ImageSource Flag { get; set; }
+            public override string ToString() { return Name; }
+        }
+
+        static DataTemplate LanguageRow()
+        {
+            var row = new FrameworkElementFactory(typeof(StackPanel));
+            row.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
+            var flag = new FrameworkElementFactory(typeof(Image));
+            flag.SetBinding(Image.SourceProperty, new System.Windows.Data.Binding("Flag"));
+            flag.SetValue(HeightProperty, 14.0);
+            flag.SetValue(WidthProperty, 21.0);
+            flag.SetValue(MarginProperty, new Thickness(0, 0, 8, 0));
+            flag.SetValue(VerticalAlignmentProperty, VerticalAlignment.Center);
+            row.AppendChild(flag);
+            var name = new FrameworkElementFactory(typeof(TextBlock));
+            name.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding("Name"));
+            name.SetValue(VerticalAlignmentProperty, VerticalAlignment.Center);
+            row.AppendChild(name);
+            return new DataTemplate { VisualTree = row };
+        }
+
+        /// The language of the page. The names are in their own language, so everybody finds theirs.
+        ComboBox LanguagePicker()
+        {
+            string[] codes = new[] { Auto }.Concat(Codes).ToArray();
+            var pick = new ComboBox { Width = 160, MinHeight = 28, VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            System.Windows.Automation.AutomationProperties.SetName(pick, "Language");
+            pick.ItemTemplate = LanguageRow();
+            foreach (string code in codes)
+                pick.Items.Add(new LanguageItem { Name = code == Auto ? T("Auto") : NameOf(code), Flag = Flags.Of(code == Auto ? Pick(Auto, simHubLanguage) : code) });
+            pick.SelectedIndex = Math.Max(0, Array.IndexOf(codes, plugin.LanguageChoice));
+            pick.SelectionChanged += (s, e) =>
+            {
+                plugin.LanguageChoice = codes[pick.SelectedIndex];
+                // Later, not now: the new page replaces this list while it is still handling the click.
+                Dispatcher.BeginInvoke(new Action(() => { Build(); Refresh(); }));
+            };
+            return pick;
+        }
+
         /// Start here: the four steps, the ready-made profiles with the dashboard theme, and motion platforms.
         StackPanel StartTab()
         {
             var page = new StackPanel { Margin = new Thickness(16) };
+            page.Children.Add(WhatsNew());
             var steps = new StackPanel();
-            steps.Children.Add(new TextBlock { Text = "Get started", FontWeight = FontWeights.Bold, FontSize = 15, Foreground = Brushes.White });
+            steps.Children.Add(new TextBlock { Text = T("Get started"), FontWeight = FontWeights.Bold, FontSize = 15, Foreground = Brushes.White });
             // The steps that need no game come first: a newcomer sees it work before going into the game.
             string[] lines =
             {
-                "1. Try it without the game: open the Demo tab and press Start demo. Each stage card shows what should happen.",
-                "2. Import a ready-made profile (listed below), then run the demo again to see or feel it.",
-                "3. For live data, in Star Citizen: Options > Comms, FOIP, VR & Head Tracking > Game Telemetry = Yes. Copy the " +
-                    "Game Telemetry Passphrase shown there.",
-                "4. The bridge (" + BridgeLauncher.ExeName + ", in the SimHub folder) starts with SimHub, in the tray. The first time, " +
-                    "its window asks for that passphrase. Then check the Live status tab.",
+                T("1. Try it without the game: open the Demo tab and press Start demo. Each stage card shows what should happen."),
+                T("2. Import a ready-made profile (listed below), then run the demo again to see or feel it."),
+                T("3. For live data, in Star Citizen: Options > Comms, FOIP, VR & Head Tracking > Game Telemetry = Yes. Copy the " +
+                    "Game Telemetry Passphrase shown there."),
+                T("4. The bridge ({0}, in the SimHub folder) starts with SimHub, in the tray. The first time, " +
+                    "its window asks for that passphrase. Then check the Live status tab.", BridgeLauncher.ExeName),
             };
             foreach (string line in lines)
-                steps.Children.Add(new TextBlock { Text = line, Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, FontSize = 14 });
+                steps.Children.Add(new TextBlock { Text = line, LineHeight = PageStyle.TextLine, Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, FontSize = 14 });
             page.Children.Add(Card(steps));
             page.Children.Add(Body(
-                "Unofficial: not made or endorsed by RSI or Cloud Imperium Games. It only reads the game's telemetry; nothing is sent to the game."));
+                T("Unofficial: not made or endorsed by RSI or Cloud Imperium Games. It only reads the game's telemetry; nothing is sent to the game.")));
 
-            page.Children.Add(Heading("Ready-made profiles"));
+            page.Children.Add(Heading(T("Ready-made profiles")));
             var profileRows = new StackPanel();
-            AddFeatureRow(profileRows, "Ambient lights: SC Telemetry - ambient warnings",
-                "Six effects for your lights, each with its own on/off switch. Hit: solid red while the hit warning is on. " +
+            AddFeatureRow(profileRows, T("Ambient lights: SC Telemetry - ambient warnings"),
+                T("Six effects for your lights, each with its own on/off switch. Hit: solid red while the hit warning is on. " +
                 "Missile: amber wave, one cycle per second. Quantum: teal fades in while the drive aligns, a slow teal wave while " +
                 "it travels, teal fades out as it cools down. Explosion: one white flash, then a fireball that dies to dark, when you die " +
                 "or the hull reaches zero. G-force: the lights darken in a hard pull and turn deep red in a hard push, an estimate, " +
-                "since the game does not send blackout or redout. Low air: a slow amber wave, then red, when your oxygen runs low out of the ship. Your lights keep their ambient colour the rest of the time.");
-            profileRows.Children.Add(TutorialLink("How to import it: Tutorial, 4. Ambient lights", "4-ambient-lights"));
-            AddFeatureRow(profileRows, "ShakeIt Bass Shakers: SC Telemetry - default (all effects off)",
-                "Fourteen effects in three groups: Movements, Fights feedback, Ship alerts. Every effect starts off and at low gain. " +
+                "since the game does not send blackout or redout. Low air: a slow amber wave, then red, when your oxygen runs low out of the ship. Your lights keep their ambient colour the rest of the time."));
+            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 4. Ambient lights"), "4-ambient-lights"));
+            AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - default (all effects off)"),
+                T("Fourteen effects in three groups: Movements, Fights feedback, Ship alerts. Every effect starts off and at low gain. " +
                 "Switch on one at a time. The levels are not yet checked against live flight data. " +
-                "They play only while " + GamePacket.GameTitle + " is the game chosen in SimHub.");
-            profileRows.Children.Add(TutorialLink("How to import it: Tutorial, 5. Bass shakers", "5-bass-shakers-shakeit"));
-            AddFeatureRow(profileRows, "Dashboard: SC Telemetry",
-                "A ship HUD with five tabs: Main, Systems, Quantum, Flight, Combat. It draws the ship you fly (88 models) in its maker's colour, " +
+                "They play only while {0} is the game chosen in SimHub.", GamePacket.GameTitle));
+            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
+            AddFeatureRow(profileRows, T("Dashboard: SC Telemetry"),
+                T("One HUD that follows your flight: flight, landing, quantum, combat. It draws the ship you fly (88 models) in its maker's colour, " +
                 "warns of missiles, shows which side was hit, and turns red as the hull fails. " +
                 "On foot or on a spacewalk (EVA), a spaceman takes the ship's place, with your oxygen, health and heartbeat. " +
-                "Open it in SimHub, on a second screen or on a phone.");
-            profileRows.Children.Add(TutorialLink("How to import it: Tutorial, 3. HUD", "3-hud-dash-studio"));
+                "Open it in SimHub, on a second screen or on a phone."));
+            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 3. HUD"), "3-hud-dash-studio"));
             // The dashboard's one setting sits under the dashboard it changes.
             profileRows.Children.Add(new TextBlock
             {
-                Text = "Theme: the main colour and the ship drawing. Amber and red warnings look the same in every theme.",
+                Text = T("Theme: the main colour and the ship drawing. Amber and red warnings look the same in every theme."),
                 FontSize = 13,
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 0, 0, 4),
                 Foreground = PageStyle.Soft
             });
             profileRows.Children.Add(ThemePicker());
+            profileRows.Children.Add(new TextBlock
+            {
+                Text = T("Hull and shield always stay in the centre. With Auto, the two columns beside them follow the flight. " +
+                    "The keys at the bottom right hold one view; press the key again, or AUTO, to let go. On foot, the HUD shows the spaceman."),
+                FontSize = 13,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 8, 0, 4),
+                Foreground = PageStyle.Soft
+            });
+            profileRows.Children.Add(ViewPicker());
             page.Children.Add(Card(profileRows));
-            page.Children.Add(Body("The profile files are in the profiles folder of the download."));
+            page.Children.Add(Body(T("The profile files are in the profiles folder of the download.")));
 
-            page.Children.Add(Heading("Motion platforms"));
+            page.Children.Add(Heading(T("Motion platforms")));
             page.Children.Add(Body(
-                "Not supported yet. The plugin drives no motion output, and no motion platform profile is included."));
+                T("Not supported yet. The plugin drives no motion output, and no motion platform profile is included.")));
             return page;
+        }
+
+        /// The news of this version, or a link to it once the player put it away.
+        FrameworkElement WhatsNew()
+        {
+            var place = new StackPanel();
+            Action show = null;
+            show = () =>
+            {
+                place.Children.Clear();
+                if (plugin.NewsHidden)
+                {
+                    TextBlock again = LinkLine(T("What's new in {0}", News.For), () => { plugin.NewsHidden = false; show(); });
+                    again.HorizontalAlignment = HorizontalAlignment.Right;
+                    place.Children.Add(again);
+                    return;
+                }
+                var news = new StackPanel();
+                news.Children.Add(new TextBlock { Text = T("What's new in {0}", News.For), FontWeight = FontWeights.Bold, FontSize = 15, Foreground = Brushes.White });
+                news.Children.Add(new TextBlock { Text = News.ToDo(), FontWeight = FontWeights.SemiBold, FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.AccentLight, Margin = new Thickness(0, 4, 0, 2) });
+                (string Version, string[] Added)[] releases = News.Releases();
+                AddPart(news, T("New"), releases[0].Added);
+                AddPart(news, T("Changed"), News.Changed());
+                AddPart(news, T("Fixed"), News.Fixed());
+                AddNotesLink(news, releases[0].Version);
+                var earlier = new StackPanel { Visibility = Visibility.Collapsed };
+                foreach ((string Version, string[] Added) release in releases.Skip(1))
+                {
+                    earlier.Children.Add(new TextBlock { Text = release.Version, FontWeight = FontWeights.Bold, FontSize = 14, Foreground = Brushes.White, Margin = new Thickness(0, 14, 0, 0) });
+                    AddLines(earlier, release.Added);
+                    AddNotesLink(earlier, release.Version);
+                }
+                news.Children.Add(earlier);
+                var links = new DockPanel { Margin = new Thickness(0, 14, 0, 0), LastChildFill = false };
+                TextBlock more = null;
+                more = LinkLine(T("Show the earlier releases"), () =>
+                {
+                    bool open = earlier.Visibility != Visibility.Visible;
+                    earlier.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+                    ((Run)((Hyperlink)more.Inlines.FirstInline).Inlines.FirstInline).Text = open ? T("Hide the earlier releases") : T("Show the earlier releases");
+                });
+                links.Children.Add(more);
+                TextBlock hide = LinkLine(T("Hide until the next version"), () => { plugin.NewsHidden = true; show(); });
+                DockPanel.SetDock(hide, Dock.Right);
+                links.Children.Add(hide);
+                news.Children.Add(links);
+                place.Children.Add(Card(news));
+            };
+            show();
+            return place;
+        }
+
+        /// One titled part of the latest release: new, changed or fixed.
+        static void AddPart(StackPanel into, string title, string[] lines)
+        {
+            into.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.Bold, FontSize = 14, Foreground = Brushes.White, Margin = new Thickness(0, 12, 0, 0) });
+            AddLines(into, lines);
+        }
+
+        static void AddLines(StackPanel into, string[] lines)
+        {
+            foreach (string line in lines)
+            {
+                var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
+                var dot = new TextBlock { Text = "\u2022", FontSize = 14, LineHeight = PageStyle.TextLine, Foreground = PageStyle.AccentLight, Margin = new Thickness(0, 0, 10, 0) };
+                DockPanel.SetDock(dot, Dock.Left);
+                row.Children.Add(dot);
+                row.Children.Add(new TextBlock { Text = line, FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White });
+                into.Children.Add(row);
+            }
+        }
+
+        static void AddNotesLink(StackPanel into, string version)
+        {
+            TextBlock notes = LinkLine(T("Patch notes of {0} on GitHub", version), () => PageStyle.OpenInBrowser(News.PatchNotes(version)));
+            notes.Margin = new Thickness(0, 6, 0, 0);
+            into.Children.Add(notes);
+        }
+
+        static TextBlock LinkLine(string text, Action click)
+        {
+            var link = new Hyperlink(new Run(text)) { Foreground = PageStyle.AccentLight };
+            link.Click += (s, e) => click();
+            return new TextBlock(link) { FontSize = 13 };
         }
 
         /// The dashboard theme, picked from a list. Choosing one saves it.
@@ -132,7 +285,7 @@ namespace StarCitizenTelemetry
         {
             string[][] themes = Themes.Choices();
             var themePick = new ComboBox { Width = 320, MinHeight = 32, Margin = new Thickness(0, 2, 0, 4), HorizontalAlignment = HorizontalAlignment.Left };
-            System.Windows.Automation.AutomationProperties.SetName(themePick, "Dashboard theme");
+            System.Windows.Automation.AutomationProperties.SetName(themePick, T("Dashboard theme"));
             for (int i = 0; i < themes.Length; i++)
             {
                 themePick.Items.Add(themes[i][1]);
@@ -146,20 +299,33 @@ namespace StarCitizenTelemetry
             return themePick;
         }
 
+        /// Whether the columns of the HUD change with the moment. Choosing saves it.
+        ComboBox ViewPicker()
+        {
+            var pick = new ComboBox { Width = 320, MinHeight = 32, Margin = new Thickness(0, 2, 0, 4), HorizontalAlignment = HorizontalAlignment.Left };
+            System.Windows.Automation.AutomationProperties.SetName(pick, T("HUD columns in flight"));
+            pick.Items.Add(T("Auto: changes with the moment"));
+            pick.Items.Add(T("Flight only: until you press a key"));
+            pick.SelectedIndex = plugin.AutoViews ? 0 : 1;
+            pick.SelectionChanged += (s, e) => plugin.AutoViews = pick.SelectedIndex == 0;
+            return pick;
+        }
+
         /// Demo: what to set up first, the start button, the stage picker, the sample-values banner, the meters and one card per stage.
         StackPanel DemoTab()
         {
             var page = new StackPanel { Margin = new Thickness(16) };
-            page.Children.Add(Heading("Demo"));
+            page.Children.Add(Heading(T("Demo")));
             page.Children.Add(Body(
-                "Plays a sample flight in " + DemoStages.StageCount + " stages, " + DemoStages.SequenceSeconds + " seconds in all, so you can watch the HUD, " +
+                T("Plays a sample flight in {3} stages, {0} seconds in all, so you can watch the HUD, " +
                 "the lights and the shakers react without the game. Each card says what should react. It keeps running while you tune effects " +
-                "on other SimHub pages, and stops by itself after " + DemoSender.MaxMinutes + " minutes. Use it with the game closed: live " +
-                "game data arrives on the same port, " + SCTelemetry.FeedPort + ", so the demo stops when it does."));
+                "on other SimHub pages, and stops by itself after {1} minutes. Use it with the game closed: live " +
+                "game data arrives on the same port, {2}, so the demo stops when it does.",
+                DemoStages.SequenceSeconds, DemoSender.MaxMinutes, SCTelemetry.FeedPort, DemoStages.StageCount)));
             page.Children.Add(BeforeYouWatch());
             demoButton = new Button
             {
-                Content = "Start demo",
+                Content = T("Start demo"),
                 Padding = new Thickness(14, 5, 14, 5),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 BorderThickness = new Thickness(0),
@@ -170,21 +336,21 @@ namespace StarCitizenTelemetry
             demoButton.Click += (s, e) => ToggleDemo();
             page.Children.Add(demoButton);
             demoPick = new ComboBox { Width = 320, Margin = new Thickness(0, 6, 0, 2), HorizontalAlignment = HorizontalAlignment.Left };
-            demoPick.Items.Add("Whole sequence (all " + DemoStages.StageCount + " stages)");
+            demoPick.Items.Add(T("Whole sequence (all {0} stages)", DemoStages.StageCount));
             for (int i = 0; i < DemoStages.StageCount; i++)
-                demoPick.Items.Add("Repeat one stage: " + (i + 1) + ". " + DemoStages.StageName(i));
+                demoPick.Items.Add(T("Repeat one stage: {0}. {1}", i + 1, T(DemoStages.StageName(i))));
             demoPick.SelectedIndex = 0;
             demoPick.SelectionChanged += (s, e) =>
             {
                 if (Demo != null) Demo.Hold = demoPick.SelectedIndex - 1;
             };
             page.Children.Add(demoPick);
-            demoStatus = Body("Demo: stopped");
+            demoStatus = Body(T("Demo: stopped"));
             page.Children.Add(demoStatus);
             // Sample-values banner: shown only while the demo runs, so nobody mistakes it for game data.
             banner = new TextBlock
             {
-                Text = "SAMPLE VALUES, NOT GAME DATA",
+                Text = T("SAMPLE VALUES, NOT GAME DATA"),
                 Visibility = Visibility.Collapsed,
                 Background = PageStyle.Amber,
                 Foreground = Brushes.Black,
@@ -199,7 +365,14 @@ namespace StarCitizenTelemetry
             stageBorders = new Border[DemoStages.StageCount];
             stageTitles = new TextBlock[DemoStages.StageCount];
             stageReactions = new Reaction[DemoStages.StageCount][];
-            var cardGrid = new WrapPanel();
+            // As many cards to a row as fit, and together they fill it.
+            // The margin takes back the gap right of the last card.
+            var cardGrid = new WrapPanel { Margin = new Thickness(0, 0, -12, 0) };
+            cardGrid.SizeChanged += (s, e) =>
+            {
+                double width = Math.Floor(e.NewSize.Width / Math.Max(1, Math.Floor(e.NewSize.Width / NarrowestCard)));
+                if (e.WidthChanged && cardGrid.ItemWidth != width) cardGrid.ItemWidth = width;
+            };
             for (int i = 0; i < DemoStages.StageCount; i++)
                 cardGrid.Children.Add(stageBorders[i] = StageCard(i));
             page.Children.Add(cardGrid);
@@ -208,7 +381,7 @@ namespace StarCitizenTelemetry
             if (Demo != null)
             {
                 demoPick.SelectedIndex = Demo.Hold + 1;
-                demoButton.Content = "Stop demo";
+                demoButton.Content = T("Stop demo");
             }
             return page;
         }
@@ -218,12 +391,11 @@ namespace StarCitizenTelemetry
         Border BeforeYouWatch()
         {
             var stack = new StackPanel();
-            stack.Children.Add(new TextBlock { Text = "Before you watch", FontWeight = FontWeights.Bold, FontSize = 14, Foreground = Brushes.White });
-            stack.Children.Add(ReadyLine("HUD", "start it in Dash Studio and place it beside SimHub.", "Tutorial, 3", "3-hud-dash-studio"));
-            stack.Children.Add(ReadyLine("Lights", "on the Ambient lights page, click Force enable. Without a game, SimHub keeps them off.",
-                "Tutorial, 4", "4-ambient-lights"));
-            stack.Children.Add(ReadyLine("Shakers", "switch on at least one effect, they all start off, and choose " + GamePacket.GameTitle +
-                " as SimHub's game.", "Tutorial, 5", "5-bass-shakers-shakeit"));
+            stack.Children.Add(new TextBlock { Text = T("Before you watch"), FontWeight = FontWeights.Bold, FontSize = 14, Foreground = Brushes.White });
+            stack.Children.Add(ReadyLine(T("HUD"), T("start it in Dash Studio and place it beside SimHub."), T("Tutorial, 3"), "3-hud-dash-studio"));
+            stack.Children.Add(ReadyLine(T("Lights"), T("on the Ambient lights page, click Force enable. Without a game, SimHub keeps them off."),
+                T("Tutorial, 4"), "4-ambient-lights"));
+            stack.Children.Add(ReadyLine(T("Shakers"), T("switch on at least one effect, they all start off, and choose {0} as SimHub's game.", GamePacket.GameTitle), T("Tutorial, 5"), "5-bass-shakers-shakeit"));
             var card = Card(stack);
             card.Margin = new Thickness(0, 2, 0, 10);
             return card;
@@ -232,8 +404,8 @@ namespace StarCitizenTelemetry
         /// One line of Before you watch: the output in bold, what it needs, and a link to its Tutorial section.
         TextBlock ReadyLine(string output, string needs, string linkText, string anchor)
         {
-            var line = new TextBlock { FontSize = 14, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Soft, Margin = new Thickness(0, 6, 0, 0) };
-            line.Inlines.Add(new Bold(new Run(output + ": ")) { Foreground = Brushes.White });
+            var line = new TextBlock { FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Soft, Margin = new Thickness(0, 6, 0, 0) };
+            line.Inlines.Add(new Bold(new Run(T("{0}:", output) + " ")) { Foreground = Brushes.White });
             line.Inlines.Add(new Run(needs + "  "));
             line.Inlines.Add(ToTutorial(linkText, anchor));
             return line;
@@ -243,7 +415,7 @@ namespace StarCitizenTelemetry
         WrapPanel Meters()
         {
             var meterRow = new WrapPanel { Margin = new Thickness(0, 4, 0, 4) };
-            string[] meterNames = { "Speed", "G-load", "Shield", "Hull" };
+            string[] meterNames = { T("Speed"), T("G-load"), T("Shield"), T("Hull") };
             double[] meterMax = { 300, 2.5, 1, 1 };
             meters = new ProgressBar[meterNames.Length];
             for (int m = 0; m < meterNames.Length; m++)
@@ -262,23 +434,27 @@ namespace StarCitizenTelemetry
         sealed class Reaction
         {
             // Segoe UI Symbol draws both dots at one size: in Segoe UI the full one is smaller, and the line would shift.
-            readonly Run dot = new Run("\u25CB ") { FontFamily = new FontFamily("Segoe UI Symbol") };
+            readonly TextBlock dot = new TextBlock { FontFamily = new FontFamily("Segoe UI Symbol"), FontSize = 13, LineHeight = PageStyle.TextLine, Margin = new Thickness(0, 0, 8, 0) };
             readonly Run name;
             public readonly TextBlock Line;
+            /// The dot, and the line beside it: a second line of text starts under the first, not under the dot.
+            public readonly DockPanel Row = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
 
             public Reaction(string output, string text)
             {
-                name = new Run(output + ": ") { FontWeight = FontWeights.SemiBold, Foreground = Brushes.White };
-                Line = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) };
-                Line.Inlines.Add(dot);
+                name = new Run(T("{0}:", output) + " ") { FontWeight = FontWeights.SemiBold, Foreground = Brushes.White };
+                Line = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 14, LineHeight = PageStyle.TextLine };
                 Line.Inlines.Add(name);
                 Line.Inlines.Add(new Run(text));
+                DockPanel.SetDock(dot, Dock.Left);
+                Row.Children.Add(dot);
+                Row.Children.Add(Line);
                 Show(false);
             }
 
             public void Show(bool driven)
             {
-                dot.Text = driven ? "\u25CF " : "\u25CB ";
+                dot.Text = driven ? "\u25CF" : "\u25CB";
                 dot.Foreground = driven ? PageStyle.AccentLight : PageStyle.Muted;
                 name.Foreground = driven ? PageStyle.AccentLight : Brushes.White;
                 Line.Foreground = driven ? Brushes.White : PageStyle.Soft;
@@ -288,9 +464,9 @@ namespace StarCitizenTelemetry
         /// Adds one output's line to a card. An output that does nothing in this stage says so, and returns null.
         static Reaction AddReaction(StackPanel into, string output, string text)
         {
-            var reaction = new Reaction(output, text ?? "nothing here.");
+            var reaction = new Reaction(output, text ?? T("nothing here."));
             if (text == null) reaction.Line.Foreground = PageStyle.Muted;
-            into.Children.Add(reaction.Line);
+            into.Children.Add(reaction.Row);
             return text == null ? null : reaction;
         }
 
@@ -301,46 +477,47 @@ namespace StarCitizenTelemetry
             var stack = new StackPanel();
             stageTitles[i] = new TextBlock
             {
-                Text = (i + 1) + ". " + stage.Name,
+                Text = (i + 1) + ". " + T(stage.Name),
                 FontWeight = FontWeights.Bold,
-                FontSize = 14,
+                FontSize = 16,
                 Foreground = Brushes.White
             };
             stack.Children.Add(stageTitles[i]);
             // "Should": the plugin knows what it sends, not whether a lamp is set up or a shaker effect is on.
-            stack.Children.Add(new TextBlock { Text = "Should react", FontSize = 12, Foreground = PageStyle.Muted, Margin = new Thickness(0, 4, 0, 0) });
+            stack.Children.Add(new TextBlock { Text = T("Should react"), FontSize = 13, Foreground = PageStyle.Muted, Margin = new Thickness(0, 4, 0, 0) });
             stageReactions[i] = new[]
             {
-                AddReaction(stack, "HUD", stage.Hud),
-                AddReaction(stack, "Lights", stage.Lights),
-                AddReaction(stack, "Bass shakers", stage.Shakers)
+                AddReaction(stack, T("HUD"), T(stage.Hud)),
+                AddReaction(stack, T("Lights"), T(stage.Lights)),
+                AddReaction(stack, T("Bass shakers"), stage.Shakers)
             };
             // The exact values are for profile makers: hidden behind a small link. SimHub's own Expander style is a
             // full-width teal bar, too loud to repeat on every card.
             var values = new TextBlock
             {
-                Text = stage.Expected,
+                Text = T(stage.Expected),
                 FontFamily = new FontFamily("Consolas, Courier New, monospace"),
-                FontSize = 12,
+                FontSize = 13,
+                LineHeight = PageStyle.TextLine,
                 Foreground = PageStyle.Quiet,
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 6, 0, 0),
                 Visibility = Visibility.Collapsed
             };
-            var toggleText = new Run("Show the values sent");
+            var toggleText = new Run(T("Show the values sent"));
             var toggle = new Hyperlink(toggleText) { Foreground = PageStyle.Accent };
             toggle.Click += (s, e) =>
             {
                 bool show = values.Visibility != Visibility.Visible;
                 values.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-                toggleText.Text = show ? "Hide the values sent" : "Show the values sent";
+                toggleText.Text = show ? T("Hide the values sent") : T("Show the values sent");
             };
-            var toggleLine = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+            var toggleLine = new TextBlock { FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
             toggleLine.Inlines.Add(toggle);
             stack.Children.Add(values);
             var tryButton = new Button
             {
-                Content = "Try this stage",
+                Content = T("Try this stage"),
                 Padding = new Thickness(10, 3, 10, 3)
             };
             tryButton.Click += (s, e) =>
@@ -350,7 +527,7 @@ namespace StarCitizenTelemetry
             };
             // The footer sits at the card's bottom edge, the button always on the right. Cards of one row share the
             // tallest one's height, so their buttons line up.
-            var footer = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 10, 0, 0) };
+            var footer = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 16, 0, 0) };
             DockPanel.SetDock(tryButton, Dock.Right);
             footer.Children.Add(tryButton);
             footer.Children.Add(toggleLine);
@@ -359,8 +536,8 @@ namespace StarCitizenTelemetry
             layout.Children.Add(footer);
             layout.Children.Add(stack);
             var card = Card(layout);
-            card.Width = 330;
-            card.Margin = new Thickness(0, 6, 10, 6);
+            card.Padding = new Thickness(18, 16, 18, 16);
+            card.Margin = new Thickness(0, 6, 12, 6);
             return card;
         }
 
@@ -368,18 +545,18 @@ namespace StarCitizenTelemetry
         StackPanel LiveTab()
         {
             var page = new StackPanel { Margin = new Thickness(16) };
-            page.Children.Add(Heading("Live status"));
+            page.Children.Add(Heading(T("Live status")));
             page.Children.Add(BridgeCard());
             var tiles = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
-            tileConn = Tile(tiles, "Connection");
-            tilePps = Tile(tiles, "Frames a second");
-            tileHull = Tile(tiles, "Hull");
-            tileShield = Tile(tiles, "Shield");
+            tileConn = Tile(tiles, T("Connection"));
+            tilePps = Tile(tiles, T("Frames a second"));
+            tileHull = Tile(tiles, T("Hull"));
+            tileShield = Tile(tiles, T("Shield"));
             page.Children.Add(tiles);
             // One collapsible panel per block. The fourth, SimHub's own reading, sits on the Build your own tab.
-            page.Children.Add(LiveSection(0, "Connection", true));
-            page.Children.Add(LiveSection(1, "Hull and shields", true));
-            page.Children.Add(LiveSection(2, "Quantum drive", true));
+            page.Children.Add(LiveSection(0, T("Connection"), true));
+            page.Children.Add(LiveSection(1, T("Hull and shields"), true));
+            page.Children.Add(LiveSection(2, T("Quantum drive"), true));
             return page;
         }
 
@@ -388,14 +565,14 @@ namespace StarCitizenTelemetry
         {
             var stack = new StackPanel();
             var line = new StackPanel { Orientation = Orientation.Horizontal };
-            line.Children.Add(new TextBlock { Text = "Bridge: ", FontSize = 14, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
+            line.Children.Add(new TextBlock { Text = T("Bridge:") + " ", FontSize = 14, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
             bridgeStatus = new TextBlock { FontSize = 14, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap };
             line.Children.Add(bridgeStatus);
             stack.Children.Add(line);
 
             var auto = new CheckBox
             {
-                Content = "Start the bridge with SimHub, in the tray, and stop it when SimHub closes",
+                Content = T("Start the bridge with SimHub, in the tray, and stop it when SimHub closes"),
                 IsChecked = plugin.BridgeChoice.StartWithSimHub,
                 Foreground = Brushes.White,
                 Margin = new Thickness(0, 8, 0, 0)
@@ -408,19 +585,19 @@ namespace StarCitizenTelemetry
             stack.Children.Add(auto);
 
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
-            var open = SmallButton("Open the bridge window", PageStyle.Accent);
+            var open = SmallButton(T("Open the bridge window"), PageStyle.Accent);
             open.Click += (s, e) =>
             {
                 if (plugin.Bridge == null) return;
                 bridgeMessage.Text = plugin.Bridge.Start(false) ?? "";
             };
             buttons.Children.Add(open);
-            var choose = SmallButton("Choose where it is\u2026", PageStyle.Idle);
+            var choose = SmallButton(T("Choose where it is\u2026"), PageStyle.Idle);
             choose.Click += (s, e) =>
             {
                 var pick = new Microsoft.Win32.OpenFileDialog
                 {
-                    Title = "Where is " + BridgeLauncher.ExeName + "?",
+                    Title = T("Where is {0}?", BridgeLauncher.ExeName),
                     Filter = "SC Telemetry bridge|" + BridgeLauncher.ExeName,
                     FileName = BridgeLauncher.ExeName
                 };
@@ -428,7 +605,7 @@ namespace StarCitizenTelemetry
                 {
                     plugin.BridgeChoice.Path = pick.FileName;
                     plugin.SaveBridgeChoice();
-                    bridgeMessage.Text = "Saved. The bridge is taken from " + pick.FileName;
+                    bridgeMessage.Text = T("Saved. The bridge is taken from {0}", pick.FileName);
                 }
             };
             buttons.Children.Add(choose);
@@ -463,37 +640,70 @@ namespace StarCitizenTelemetry
         /// Build your own: every family of SCTelemetry values, where they come from, and what SimHub itself reads.
         StackPanel BuildYourOwnTab()
         {
+            StackPanel families = FamiliesPage();
+            properties = new PropertyPage(pm) { Visibility = Visibility.Collapsed };
+            Border first = Pill(T("The main families")), second = Pill(T("All the properties"));
+            Action<bool> show = all =>
+            {
+                families.Visibility = all ? Visibility.Collapsed : Visibility.Visible;
+                properties.Visibility = all ? Visibility.Visible : Visibility.Collapsed;
+                foreach (Border pill in new[] { first, second })
+                {
+                    pill.Background = (pill == second) == all ? PageStyle.Accent : PageStyle.Idle;
+                    ((TextBlock)pill.Child).Foreground = PageStyle.TextOn(pill.Background);
+                }
+                Refresh();
+            };
+            first.MouseLeftButtonUp += (s, e) => show(false);
+            second.MouseLeftButtonUp += (s, e) => show(true);
+            var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
+            bar.Children.Add(first);
+            bar.Children.Add(second);
             var page = new StackPanel { Margin = new Thickness(16) };
-            page.Children.Add(Heading("Build your own"));
+            page.Children.Add(Heading(T("Build your own")));
+            page.Children.Add(bar);
+            page.Children.Add(families);
+            page.Children.Add(properties);
+            families.Visibility = Visibility.Visible;
+            first.Background = PageStyle.Accent;
+            ((TextBlock)first.Child).Foreground = PageStyle.TextOn(first.Background);
+            return page;
+        }
+
+        /// The families of values, explained: the first page of Build your own.
+        StackPanel FamiliesPage()
+        {
+            var page = new StackPanel();
             page.Children.Add(Body(
-                "For making your own dashboard, lights or shaker effects from Star Citizen data. Each value below is a SimHub " +
-                "property: type SCTelemetry in any SimHub property picker to find it. The ready-made profiles on Start here use the same values."));
+                T("For making your own dashboard, lights or shaker effects from Star Citizen data. Each value below is a SimHub " +
+                "property: type SCTelemetry in any SimHub property picker to find it. The ready-made profiles on Start here use the same values.")));
             // One row per family of values, from the most used to the most technical.
             var featureRows = new StackPanel();
-            AddFeatureRow(featureRows, "Ready-made warnings",
-                "SCTelemetry.derived.*: hull_ratio, hull_low, shield_level, has_shields, hit_shield, hit_hull, hit_damage_shield, " +
-                "hit_damage_hull, hit_annunciator_active, missile_warning_active, dead, downed. Worked out by the bridge, ready to bind.");
-            AddFeatureRow(featureRows, "Timed effects",
-                "SCTelemetry.Explosion, Hit, Jump run once from 0 to 1 (4 s, 1.2 s, 1 s), so an effect lasts longer than the one frame " +
+            AddFeatureRow(featureRows, T("Ready-made warnings"),
+                T("SCTelemetry.derived.*: hull_ratio, hull_low, shield_level, has_shields, hit_shield, hit_hull, hit_damage_shield, " +
+                "hit_damage_hull, hit_annunciator_active, missile_warning_active, dead, downed. Worked out by the bridge, ready to bind."));
+            AddFeatureRow(featureRows, T("Timed effects"),
+                T("SCTelemetry.Explosion, Hit, Jump run once from 0 to 1 (4 s, 1.2 s, 1 s), so an effect lasts longer than the one frame " +
                 "that started it. HitHull says the hit reached the hull; HitSide says front, back, left or right. " +
-                "GStrain estimates blackout (up to 1) and redout (down to -1) from the G-force, and moves slowly.");
-            AddFeatureRow(featureRows, "On foot or in the ship",
-                "SCTelemetry.Stance: seated, foot, eva (a spacewalk), or empty. StanceChange runs once from 0 to 1 (1.5 s) when it changes. " +
+                "GStrain estimates blackout (up to 1) and redout (down to -1) from the G-force, and moves slowly."));
+            AddFeatureRow(featureRows, T("On foot or in the ship"),
+                T("SCTelemetry.Stance: seated, foot, eva (a spacewalk), or empty. StanceChange runs once from 0 to 1 (1.5 s) when it changes. " +
+                "SCTelemetry.View: ship, landing, quantum, combat, systems, or empty out of a ship. ViewChange runs once from 0 to 1 (1 s) when it changes, ViewFrom says what it was. " +
                 "Heartbeat runs from 0 to 1 through each beat of your heart. " +
-                "The ship's values stop while you are out of it; SCTelemetry.actor.* goes on: health, oxygen, heart rate, gravity.");
-            AddFeatureRow(featureRows, "Dashboard theme",
-                "SCTelemetry.Theme: origin, rsi, aegis, anvil, drake, crusader, misc or default. Follows the ship, or the theme picked on Start here.");
-            AddFeatureRow(featureRows, "Every game value",
-                "SCTelemetry.<path> for every field the game sends, about 20 times a second, for example SCTelemetry.vehicle.state.health. " +
-                "Yes or no values read 1 or 0; names, such as a quantum drive state, are text. A list gives .count and its first items .0 to .7.");
-            AddFeatureRow(featureRows, "Connection",
-                "SCTelemetry.Connected is 1 while data arrives. Use it to dim a dashboard when the game is not sending.");
+                "The ship's values stop while you are out of it; SCTelemetry.actor.* goes on: health, oxygen, heart rate, gravity."));
+            AddFeatureRow(featureRows, T("Dashboard theme"),
+                T("SCTelemetry.Theme: origin, rsi, aegis, anvil, drake, crusader, misc or default. Follows the ship, or the theme picked on Start here."));
+            AddFeatureRow(featureRows, T("Every game value"),
+                T("SCTelemetry.<path> for every field the game sends, about 20 times a second, for example SCTelemetry.vehicle.state.health. " +
+                "Yes or no values read 1 or 0; names, such as a quantum drive state, are text. A list gives .count and its first items .0 to .7."));
+            AddFeatureRow(featureRows, T("Connection"),
+                T("SCTelemetry.Connected is 1 while data arrives. Use it to dim a dashboard when the game is not sending."));
             page.Children.Add(Card(featureRows));
             page.Children.Add(Body(
-                "Test without the game: the Demo tab moves all of these values. Every name, with its type, is in docs\\PROPERTIES.md of the download."));
-            page.Children.Add(Link("Where the values come from: Star Citizen telemetry service (SDK documentation)",
+                T("Test without the game: the Demo tab moves all of these values. Every name, with its type and its values, is under All the properties, above.")));
+            page.Children.Add(Link(T("Where the values come from: Star Citizen telemetry service (SDK documentation)"),
                 "https://github.com/cig-oss/starcitizen-sdk/blob/main/docs/telemetry-service.md"));
-            page.Children.Add(LiveSection(3, "Check what SimHub sees", false));
+            page.Children.Add(LiveSection(3, T("Check what SimHub sees"), false));
             return page;
         }
 
@@ -506,16 +716,19 @@ namespace StarCitizenTelemetry
                 FontWeight = FontWeights.SemiBold,
                 Foreground = Brushes.White,
                 VerticalAlignment = VerticalAlignment.Center,
-                Text = "SC Telemetry  " + SCTelemetry.Version + "   (unofficial community plugin)"
+                Text = T("SC Telemetry  {0}   (unofficial community plugin)", SCTelemetry.Version)
             };
             headerStatus = new TextBlock
             {
                 FontSize = 13,
                 Foreground = PageStyle.Muted,
                 VerticalAlignment = VerticalAlignment.Center,
-                Text = "No data"
+                Text = T("No data")
             };
             var titleRow = new DockPanel { Margin = new Thickness(12, 10, 12, 0) };
+            ComboBox language = LanguagePicker();
+            DockPanel.SetDock(language, Dock.Right);
+            titleRow.Children.Add(language);
             DockPanel.SetDock(headerStatus, Dock.Right);
             titleRow.Children.Add(headerStatus);
             var mark = new Image { Source = Logo.Mark(), Height = 44, Margin = new Thickness(0, 0, 12, 0) };
@@ -575,7 +788,7 @@ namespace StarCitizenTelemetry
         {
             var row = new StackPanel { Margin = new Thickness(0, 4, 0, 6) };
             row.Children.Add(new TextBlock { Text = label, FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
-            row.Children.Add(new TextBlock { Text = text, FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0), Foreground = PageStyle.Soft });
+            row.Children.Add(new TextBlock { Text = text, FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0), Foreground = PageStyle.Soft });
             into.Children.Add(row);
         }
 
@@ -650,7 +863,7 @@ namespace StarCitizenTelemetry
 
         static TextBlock Body(string text)
         {
-            return new TextBlock { Text = text, FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 8) };
+            return new TextBlock { Text = text, FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 8) };
         }
 
         void ToggleDemo()
@@ -661,16 +874,16 @@ namespace StarCitizenTelemetry
         void StartDemo()
         {
             plugin.StartDemo(demoPick.SelectedIndex - 1);
-            demoButton.Content = "Stop demo";
-            demoStatus.Text = "Demo: starting, checking that sample data arrives...";
+            demoButton.Content = T("Stop demo");
+            demoStatus.Text = T("Demo: starting, checking that sample data arrives...");
         }
 
         /// Stops the demo. 'why' is the line shown under the button.
-        void StopDemo(string why = "Demo: stopped")
+        void StopDemo(string why = null)
         {
             plugin.StopDemo();
-            demoButton.Content = "Start demo";
-            demoStatus.Text = why;
+            demoButton.Content = T("Start demo");
+            demoStatus.Text = why ?? T("Demo: stopped");
             UpdateStageCards(-1);
         }
 
@@ -718,8 +931,8 @@ namespace StarCitizenTelemetry
                 stageBorders[i].BorderThickness = on ? new Thickness(2) : new Thickness(0);
                 // On the quantum card, the NOW line also names the sub-phase (Align, Travel, Cool down) of the frame it sent.
                 DemoFrame last = Demo != null ? Demo.Last : null;
-                string phaseTag = on && last != null && last.Stage == i && last.Phase.Length > 0 ? ": " + last.Phase : "";
-                stageTitles[i].Text = (i + 1) + ". " + DemoStages.StageName(i) + (on && Demo != null ? "   -  NOW" + phaseTag : "");
+                string phaseTag = on && last != null && last.Stage == i && last.Phase.Length > 0 ? ": " + T(last.Phase) : "";
+                stageTitles[i].Text = (i + 1) + ". " + T(DemoStages.StageName(i)) + (on && Demo != null ? "   -  " + T("NOW") + phaseTag : "");
                 bool drives = on && running && last != null && last.Stage == i;
                 Reaction[] outputs = stageReactions[i];
                 outputs[0]?.Show(drives);
@@ -748,7 +961,7 @@ namespace StarCitizenTelemetry
         }
 
         static string Percent(double ratio) { return Show(ratio * 100.0, "0") + " %"; }
-        static string YesNo(double flag) { return flag > 0.5 ? "yes" : "no"; }
+        static string YesNo(double flag) { return flag > 0.5 ? T("yes") : T("no"); }
 
         /// Lines up labels and values: label, value, label, value...
         static string Table(params string[] cells)
@@ -763,15 +976,15 @@ namespace StarCitizenTelemetry
         string FromSimHub(string property)
         {
             object value = pm?.GetPropertyValue(property);
-            return value == null ? "SimHub does not know it" : Convert.ToString(value, CultureInfo.InvariantCulture);
+            return value == null ? T("SimHub does not know it") : Convert.ToString(value, CultureInfo.InvariantCulture);
         }
 
         /// What SimHub needs for the bass shakers: Star Citizen chosen as its game.
         string ShakersText()
         {
             return GameDefinition.IsSelected(pm?.GameName)
-                ? "Ready: Star Citizen is SimHub's game"
-                : "Silent: choose " + GamePacket.GameTitle + " on SimHub's Home page";
+                ? T("Ready: Star Citizen is SimHub's game")
+                : T("Silent: choose {0} on SimHub's Home page", GamePacket.GameTitle);
         }
 
         void Refresh()
@@ -780,14 +993,15 @@ namespace StarCitizenTelemetry
             try
             {
                 ShowDemo(feed);
-                bridgeStatus.Text = plugin.Bridge == null ? "The plugin is stopped" : plugin.Bridge.Status();
+                bridgeStatus.Text = plugin.Bridge == null ? T("The plugin is stopped") : plugin.Bridge.Status();
                 ShowTiles(feed);
                 ShowDetails(feed);
+                properties.Refresh();
             }
             catch (Exception problem)
             {
                 // This runs on SimHub's own window thread: an error let through here would close SimHub.
-                headerStatus.Text = "Page error: " + problem.Message;
+                headerStatus.Text = T("Page error: {0}", problem.Message);
             }
         }
 
@@ -815,16 +1029,16 @@ namespace StarCitizenTelemetry
             if (DemoArrives(feed))
             {
                 int st = Demo.Stage;
-                string mode = Demo.Hold >= 0 ? "Repeating stage " + (st + 1) + ". " : "Now stage " + (st + 1) + " of " + DemoStages.StageCount + ". ";
-                demoStatus.Text = "Demo running: sample data is reaching SimHub. " + mode + DemoStages.StageName(st) + ".";
+                demoStatus.Text = Demo.Hold >= 0
+                    ? T("Demo running: sample data is reaching SimHub. Repeating stage {0}. {1}.", st + 1, T(DemoStages.StageName(st)))
+                    : T("Demo running: sample data is reaching SimHub. Now stage {0} of {1}. {2}.", st + 1, DemoStages.StageCount, T(DemoStages.StageName(st)));
                 if (!GameDefinition.IsSelected(pm?.GameName))
-                    demoStatus.Text += "\nBass shakers stay silent: choose " + GamePacket.GameTitle + " on SimHub's Home page, Change active game.";
+                    demoStatus.Text += "\n" + T("Bass shakers stay silent: choose {0} on SimHub's Home page, Change active game.", GamePacket.GameTitle);
                 UpdateStageCards(st);
             }
             else if (DemoFailed(feed))
             {
-                demoStatus.Text = "Demo failed: no sample data arrived on 127.0.0.1:" + SCTelemetry.FeedPort +
-                    ". Another program may use that port. Stop the demo and check the SimHub log.";
+                demoStatus.Text = T("Demo failed: no sample data arrived on 127.0.0.1:{0}. Another program may use that port. Stop the demo and check the SimHub log.", SCTelemetry.FeedPort);
             }
         }
 
@@ -835,16 +1049,16 @@ namespace StarCitizenTelemetry
             // The demo only counts as running once its data arrives, as on the Demo tab.
             bool demoArrives = DemoArrives(feed);
             // While the demo runs, the values here are its samples, not the game's: say so.
-            tileConn.Text = feed == null ? "Off" : demoArrives ? "Demo" : connected ? "Connected" : "Waiting";
+            tileConn.Text = feed == null ? T("Off") : demoArrives ? T("Demo") : connected ? T("Connected") : T("Waiting");
             tilePps.Text = rate;
             // Before the first frame, or out of the ship, every ship value reads 0: a dash, not a ship at 0 %.
             bool levels = feed != null && feed.HasFrame && feed.Text("vehicle.state.name").Length > 0;
             tileHull.Text = levels ? Percent(feed.Number("derived.hull_ratio")) : "-";
             tileShield.Text = levels ? Percent(feed.Number("derived.shield_level")) : "-";
-            headerStatus.Text = demoArrives ? "Demo running, stage " + (Demo.Stage + 1) + " of " + DemoStages.StageCount
-                : DemoFailed(feed) ? "Demo failed: no sample data"
-                : Demo != null ? "Demo starting"
-                : connected ? "Connected  " + rate + " packets/s" : "No data";
+            headerStatus.Text = demoArrives ? T("Demo running, stage {0} of {1}", Demo.Stage + 1, DemoStages.StageCount)
+                : DemoFailed(feed) ? T("Demo failed: no sample data")
+                : Demo != null ? T("Demo starting")
+                : connected ? T("Connected  {0} packets/s", rate) : T("No data");
         }
 
         /// Fills the panels: connection, health and quantum drive on Live status; SimHub's own reading on Build your own.
@@ -855,35 +1069,35 @@ namespace StarCitizenTelemetry
                 "SCTelemetry.vehicle.state.health", FromSimHub("SCTelemetry.vehicle.state.health"));
             if (feed == null)
             {
-                liveSections[0].Text = "The plugin is stopped.";
+                liveSections[0].Text = T("The plugin is stopped.");
                 liveSections[1].Text = liveSections[2].Text = "";
                 return;
             }
             const string drive = "vehicle.state.quantum_travel.";
             liveSections[0].Text = Table(
-                "Receiver", plugin.ReceiverStatus,
-                "Bass shakers", ShakersText(),
-                "Frames received", Show(feed.PacketsTotal, "0"),
-                "Frames it could not read", Show(feed.ParseErrors, "0"));
+                T("Receiver"), plugin.ReceiverStatusShown,
+                T("Bass shakers"), ShakersText(),
+                T("Frames received"), Show(feed.PacketsTotal, "0"),
+                T("Frames it could not read"), Show(feed.ParseErrors, "0"));
             if (!feed.HasFrame)
             {
-                liveSections[1].Text = liveSections[2].Text = "No data yet.";
+                liveSections[1].Text = liveSections[2].Text = T("No data yet.");
                 return;
             }
             liveSections[1].Text = Table(
-                "Hull", Percent(feed.Number("derived.hull_ratio")),
-                "Hull low", YesNo(feed.Number("derived.hull_low")),
-                "Shield", Percent(feed.Number("derived.shield_level")),
-                "Shield hit", YesNo(feed.Number("derived.hit_shield")),
-                "Hull hit", YesNo(feed.Number("derived.hit_hull")),
-                "Downed", YesNo(feed.Number("derived.downed")));
+                T("Hull"), Percent(feed.Number("derived.hull_ratio")),
+                T("Hull low"), YesNo(feed.Number("derived.hull_low")),
+                T("Shield"), Percent(feed.Number("derived.shield_level")),
+                T("Shield hit"), YesNo(feed.Number("derived.hit_shield")),
+                T("Hull hit"), YesNo(feed.Number("derived.hit_hull")),
+                T("Downed"), YesNo(feed.Number("derived.downed")));
             string state = feed.Text(drive + "state").Replace("QUANTUM_TRAVEL_STATE_", "").Replace('_', ' ').ToLowerInvariant();
             liveSections[2].Text = Table(
-                "State", state.Length == 0 ? "-" : state,
-                "Spool", Percent(feed.Number(drive + "spool_ratio")),
-                "Calibration", Percent(feed.Number(drive + "calibration_ratio")),
-                "Seconds to arrival", Show(feed.Number(drive + "eta_seconds"), "0"),
-                "Distance to go", Show(feed.Number(drive + "remaining_distance_m") / 1000.0, "#,0") + " km");
+                T("State"), state.Length == 0 ? "-" : T(state),
+                T("Spool"), Percent(feed.Number(drive + "spool_ratio")),
+                T("Calibration"), Percent(feed.Number(drive + "calibration_ratio")),
+                T("Seconds to arrival"), Show(feed.Number(drive + "eta_seconds"), "0"),
+                T("Distance to go"), Show(feed.Number(drive + "remaining_distance_m") / 1000.0, "#,0") + " km");
         }
     }
 }

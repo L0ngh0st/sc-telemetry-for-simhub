@@ -18,7 +18,10 @@ SimHub plugin (GameFeed)  --UDP, SimHub's external-game format, 127.0.0.1:61711-
   identity, so a program that takes the port before the game receives it. Checking the listener's executable was
   judged too fragile (a game update could rename it).
 - **Bridge window** (`bridge/bridge_app.py`, Tk): four status lines, the passphrase box, a log on demand, the
-  close choice (stop or tray, `pystray`), one copy at a time (a named mutex). Settings hold only the close choice.
+  close choice (stop or tray, `pystray`), one copy at a time (a named mutex). Settings hold only the close choice and the language.
+  Its texts go through `T()` in `bridge/bridge_words.py`, with one file per language in `lang/bridge/`, built into the `.exe`. The plugin
+  gives the language of its page with `--lang` at each start; opened by hand, the window keeps the last one, else takes Windows's.
+  A change of language shows at the next start of the bridge. The log stays in English, for reports.
   What it decides is `bridge/bridge_session.py`, which never imports Tk and is tested without a screen.
   Released as `SC-Telemetry-Bridge.exe` (`tools/build_bridge.ps1`, PyInstaller, one file, no console): two
   processes at run time, so whatever stops it must stop the whole process tree.

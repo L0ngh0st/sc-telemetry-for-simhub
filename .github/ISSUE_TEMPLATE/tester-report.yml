@@ -18,12 +18,15 @@ body:
         the next SimHub receives data again.
         **New in 0.4.0:** leave your seat, then go on a spacewalk: does the HUD change to the spaceman, and are oxygen, health and
         heartbeat right? Do the lights warn when your air runs low, and darken or turn red in hard pulls and pushes?
+        **New in 0.5.0:** does the HUD change by itself at the right moment, for a landing, a quantum jump and a fight? Is LARGE easy to
+        read on your phone? Does the G-force on the HUD ever go below zero in a hard push?
   - type: dropdown
     id: version
     attributes:
       label: Plugin version
       description: Shown at the top of the plugin's page in SimHub. For another version, say which in "Anything else".
       options:
+        - "0.5.0"
         - "0.4.0"
         - "0.3.1"
         - "0.3.0"

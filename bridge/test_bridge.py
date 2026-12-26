@@ -12,6 +12,7 @@ import threading
 import time
 import unittest
 from concurrent import futures
+from unittest import mock
 
 import grpc
 
@@ -22,6 +23,7 @@ sys.path.insert(0, os.path.join(HERE, "gen"))
 import sc_official_bridge as bridge  # noqa: E402
 import passphrase_store  # noqa: E402
 import bridge_app  # noqa: E402
+import bridge_words  # noqa: E402
 import bridge_session  # noqa: E402
 import recording  # noqa: E402
 from sc.game.telemetry.v1 import api_pb2, api_pb2_grpc, types_pb2  # noqa: E402
@@ -390,13 +392,50 @@ class WindowLogicTests(unittest.TestCase):
         self.assertEqual(lines["SimHub"], "Not listening: is SimHub running?")
         self.assertEqual(dict((l, t) for l, t, _ in s.lines(10))["Telemetry"], "No data: in a menu or loading?")
 
-    def test_settings_keep_only_the_close_choice(self):
+    def test_settings_keep_only_the_close_choice_and_the_language(self):
         path = os.path.join(tempfile.mkdtemp(), "sub", "bridge-settings.json")
         self.assertEqual(bridge_app.load_settings(path)["close"], "ask")
         bridge_app.save_settings({"close": "tray", "passphrase": "never"}, path)
         with open(path, encoding="utf-8") as f:
             self.assertEqual(json.load(f), {"close": "tray"})
         self.assertEqual(bridge_app.load_settings(path)["close"], "tray")
+
+
+class LanguageTests(unittest.TestCase):
+    """The window's language: which one, and its texts."""
+
+    def setUp(self):
+        self.addCleanup(bridge_words.use, "en")
+        self.path = os.path.join(tempfile.mkdtemp(), "bridge-settings.json")
+        windows = bridge_words.of_windows
+        self.addCleanup(setattr, bridge_words, "of_windows", windows)
+        bridge_words.of_windows = lambda: "it"
+
+    def test_the_plugin_gives_it_and_it_is_kept(self):
+        self.assertEqual(bridge_app.choose_language(["--tray", "--lang", "fr"], self.path), "fr")
+        self.assertEqual(bridge_app.choose_language([], self.path), "fr", "opened by hand later")
+        self.assertEqual(bridge_app.choose_language(["--lang", "en"], self.path), "en", "English on an Italian Windows")
+        self.assertEqual(bridge_app.load_settings(self.path)["close"], "ask", "the close choice is still there")
+
+    def test_else_windows_else_english(self):
+        self.assertEqual(bridge_app.choose_language([], self.path), "it")
+        bridge_words.of_windows = lambda: "ja"
+        self.assertEqual(bridge_app.choose_language([], self.path), "en")
+        self.assertEqual(bridge_app.choose_language(["--lang"], self.path), "en", "nothing after --lang")
+        self.assertEqual(bridge_app.choose_language(["--lang", "../x"], self.path), "en", "not one of ours")
+
+    def test_the_four_lines_in_every_language(self):
+        for code in bridge_words.codes():
+            bridge_words.use(code)
+            s = bridge_session.Status(61710)
+            s.report("game", "connected", 0)
+            s.report("simhub", True, 0)
+            s.report("frame", "Drake Cutlass Black", 0)
+            texts = " ".join(text for _, text, _ in s.lines(0))
+            self.assertIn("61710", texts)
+            self.assertIn("Drake Cutlass Black", texts)
+            self.assertNotIn("{", texts)
+            self.assertEqual("Connected" in texts, code == "en")
 
 
 class RecordingTests(unittest.TestCase):
@@ -443,6 +482,21 @@ class RecordingTests(unittest.TestCase):
         self.assertEqual(times, sorted(times))
         self.assertEqual(replay[0][1]["vehicle"]["state"]["name"], "RSI Aurora Mk I MR")
         self.assertNotIn("player_name", replay[0][1].get("actor", {}).get("state", {}))
+
+    def test_recordings_follow_a_moved_documents_folder(self):
+        def moved(window, folder, token, flags, buffer):
+            buffer.value = r"E:\Moved\Documents"
+            return 0
+
+        with mock.patch.object(recording.ctypes, "windll", create=True) as windll:
+            windll.shell32.SHGetFolderPathW.side_effect = moved
+            self.assertEqual(recording.default_folder(), os.path.join(r"E:\Moved\Documents", "SC Telemetry recordings"))
+
+    def test_the_usual_documents_folder_when_windows_does_not_answer(self):
+        usual = os.path.join(os.path.expanduser("~"), "Documents", "SC Telemetry recordings")
+        with mock.patch.object(recording.ctypes, "windll", create=True) as windll:
+            windll.shell32.SHGetFolderPathW.return_value = -1
+            self.assertEqual(recording.default_folder(), usual)
 
     def test_stop_without_recording(self):
         self.assertEqual(recording.Recorder(self.folder).stop(), (None, 0))

@@ -32,5 +32,5 @@
   "SimStartArguments": null,
   "UseExtractorProcess": false,
   "ExtractorProcessCommand": null,
-  "IconPath": null
+  "IconPath": "StarCitizen.png"
 }

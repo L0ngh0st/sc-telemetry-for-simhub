@@ -5,6 +5,74 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
+## 0.5.0 (2026-12-27, pre-release)
+
+**One HUD that follows your flight**, on a big or a small screen, and the plugin in five languages.
+
+**To update from 0.4.0:** exit SimHub from the tray, then replace `SCTelemetryUnofficial.dll` **and** `SC-Telemetry-Bridge.exe`.
+Then **import the three profiles again** from the new zip: the dashboard, the ambient lights and the bass shakers. SimHub asks
+whether to overwrite the old ones: say yes. The shaker effects are all off after an import, so switch yours on again.
+
+**Worth trying again:** play the whole demo with the HUD open. Then, in the game: a landing, a quantum jump, a fight, a hard
+push, and LARGE on a phone. The HUD has been seen in flight and on foot in the game. The moments when it changes for a landing or
+a fight, and the G-force limits, are our estimates: a report on them helps most.
+
+### Added
+
+- **One HUD that follows your flight, in place of five tabs.** The ship, its hull and its shield stay in the centre. The
+  columns on both sides change with the moment: flight, landing, quantum, and combat for 15 seconds after a hit or a missile.
+  The keys at the bottom right hold one view; press the key again, or **AUTO**, to let go. Choose *Flight only* in the Dashboard
+  row of Start here to stop the automatic changes. This needs the plugin and the HUD of the same version.
+- **Two sizes in the same HUD, for a big or a small screen.** Press **LARGE** at the bottom left on a phone: only the essentials of
+  each moment stay, with bigger labels and numbers. **FULL** brings everything back. Each screen keeps its own size.
+- **The keys of the HUD can go on a button** of your stick or wheel: `SCTelemetry.HudNext`, `HudAuto`, `HudFlight`, `HudQuantum`,
+  `HudCombat` and `HudSystems`, in SimHub's Controls and events.
+  `SCTelemetry.View`, `ViewFrom`, `ViewChange` and `ViewChoice` give your own dashboards the same signal.
+- **Decoys and noise left**, on the Combat view and as `SCTelemetry.weapons.countermeasures.decoys` and `.noise`. They count the
+  charges; `.count` is only the number of kinds.
+- **The plugin's page, its tutorial and the bridge window in German, Spanish, French and Italian.** It follows SimHub's language; the list at the top right of the page
+  picks another. The bridge window takes the language of the page when the bridge starts. The HUD, the bridge's log and the pictures are in English. Native readers are welcome to correct the texts.
+- **What's new, on the plugin's page.** After an update, Start here opens with what is new, changed and fixed, and what to import again. The
+  earlier major releases are there too, each with a link to its notes. Hide it until the next version with one click.
+- **Every property in one list**, under Build your own, **All the properties**: name, type, the values it can take, and what SimHub
+  reads now. The groups and their sub-groups fold, one by one or all at once. `docs/PROPERTIES.md` has the values too.
+- **Blackout and redout on the HUD.** In a hard pull the edges darken and a banner says BLACKOUT RISK; in a hard push they turn red
+  and it says REDOUT RISK. The G-force number changes colour with them. An estimate, like the light effect.
+- **More to see in the demo**: weapons, countermeasures that go down, a contract, and a G-force that moves.
+- **Water and food on the HUD**, under oxygen and health on the spaceman's view. They turn amber under 25% and red under 10%.
+
+### Changed
+
+- **Star Citizen has its own picture in SimHub**, our logo under the stars, with a flight stick, in the list of games. The small gamepad in the corner is SimHub's own mark. It may take a second
+  start of SimHub to appear.
+- **The light and shaker profiles belong to Star Citizen**, so they show the same logo. Import them again to get it.
+- **The bridge carries the full name**, SC Telemetry for SimHub, and says it is unofficial, in its window and next to the clock.
+  The file is still `SC-Telemetry-Bridge.exe`.
+- The tutorial's table of the four bridge lines shows as a table again.
+- **The demo cards fill the width of the page**, and the text of the whole page is larger with more space between the lines.
+- **The demo takes its time**: 119 seconds. Flying comes first, then the fight, and each warning stays long enough to read.
+- **The demo has one explosion, and eleven stages.** Ship destruction and Death are one stage, as in the game: the pilot dies with
+  the ship. Out of the ship is now stage 11.
+- **Four corner marks frame every view, and give the alarm.** Thin and teal when all is well; longer, amber and filled for a
+  warning; red with a double line when it is critical. They replace the spaceman's visor.
+- **The shield and hull rings are thicker**, as on the old Combat tab.
+- The G-force curve has a dashed line at 0 G, stays inside its box, and runs from -8 to +8 G.
+- The gaps between the shield sides are really empty, so the quantum tunnel shows through them.
+- Without a signal the heartbeat and the rings of the spaceman are empty, instead of keeping the last values.
+- The spaceman is drawn with fewer outlines, on a plain background. His helmet and chest light still beat with your heart.
+- Leaving or taking the seat is now a quick fade. The slow shutter is gone.
+- **The spaceman is now the HUD's default view.** The ship takes his place when you sit in one. Before, the HUD showed a
+  ship even in a menu or without a signal.
+- **The four shield zones are easier to tell apart.** On a ship with four, wide gaps now separate front, right, back and left. A ship with a single shield keeps one ring.
+- The "unofficial" notice at the bottom of the HUD is smaller.
+
+### Fixed
+
+- Without a signal, the air, pressure, gravity and temperature read `--` instead of zero.
+- **Recordings now go to your real Documents folder.** If you had moved Documents to another drive or to OneDrive, the bridge
+  still saved flights in `C:\Users\<you>\Documents\SC Telemetry recordings`. Flights you already recorded stay there: move
+  them yourself if you want them all in one place.
+
 ## 0.4.0 (2026-12-25, pre-release)
 
 **The HUD and the lights now follow you out of the ship**, on foot and on a spacewalk.

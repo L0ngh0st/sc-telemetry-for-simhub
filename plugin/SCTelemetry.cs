@@ -24,7 +24,7 @@ namespace StarCitizenTelemetry
     [PluginName("SC Telemetry (unofficial)")]
     public class SCTelemetry : IPlugin, IDataPlugin, IWPFSettingsV2
     {
-        public const string Version = "0.4.0";
+        public const string Version = "0.5.0";
         public const int FeedPort = 61710;
 
         public PluginManager PluginManager { get; set; }
@@ -33,6 +33,9 @@ namespace StarCitizenTelemetry
         Receiver receiver;
 
         ThemeSettings themeSettings = new ThemeSettings();
+        HudSettings hudSettings = new HudSettings();
+        LanguageSettings languageSettings = new LanguageSettings();
+        NewsSettings newsSettings = new NewsSettings();
         BridgeSettings bridgeSettings = new BridgeSettings();
         BridgeLauncher bridge;
         GameFeed gameFeed;
@@ -43,6 +46,13 @@ namespace StarCitizenTelemetry
         internal BridgeSettings BridgeChoice { get { return bridgeSettings; } }
 
         /// Saves the bridge settings after the page changed them.
+        /// Whether the player put the news away. Saved. A fix release (0.5.1) does not bring it back.
+        internal bool NewsHidden
+        {
+            get { return newsSettings.Hidden == News.For; }
+            set { newsSettings.Hidden = value ? News.For : ""; this.SaveCommonSettings("News", newsSettings); }
+        }
+
         internal void SaveBridgeChoice() { this.SaveCommonSettings("Bridge", bridgeSettings); }
 
         /// The dashboard theme chosen on the left-menu page. Setting it saves it.
@@ -50,6 +60,13 @@ namespace StarCitizenTelemetry
         {
             get { return themeSettings.Theme; }
             set { themeSettings.Theme = value; this.SaveCommonSettings("Theme", themeSettings); }
+        }
+
+        /// Whether the HUD follows the flight by itself. Setting it saves it.
+        internal bool AutoViews
+        {
+            get { return hudSettings.AutoViews; }
+            set { hudSettings.AutoViews = value; if (feed != null) feed.AutoViews = value; this.SaveCommonSettings("Hud", hudSettings); }
         }
 
         /// Feed of the current Init/End cycle (null between End and Init). Read by the left-menu page.
@@ -75,6 +92,16 @@ namespace StarCitizenTelemetry
         /// What the receiver is doing, in one line. Read by the left-menu page.
         internal string ReceiverStatus { get { return receiver == null ? "Stopped" : receiver.State; } }
 
+        /// The same line in the page's language.
+        internal string ReceiverStatusShown { get { return receiver == null ? Words.T("Stopped") : receiver.Shown(); } }
+
+        /// The language of the page. Setting it saves it.
+        internal string LanguageChoice
+        {
+            get { return languageSettings.Language; }
+            set { languageSettings.Language = value; this.SaveCommonSettings("Language", languageSettings); }
+        }
+
         /// Icon of the left-menu entry (drawn in code, no resource file).
         public System.Windows.Media.ImageSource PictureIcon { get; } = Logo.MenuIcon();
 
@@ -91,13 +118,20 @@ namespace StarCitizenTelemetry
         {
             SimHub.Logging.Current.Info("SC Telemetry " + Version + ": starting, UDP 127.0.0.1:" + FeedPort);
             themeSettings = this.ReadCommonSettings("Theme", () => new ThemeSettings()) ?? new ThemeSettings();
+            hudSettings = this.ReadCommonSettings("Hud", () => new HudSettings()) ?? new HudSettings();
+            languageSettings = this.ReadCommonSettings("Language", () => new LanguageSettings()) ?? new LanguageSettings();
             bridgeSettings = this.ReadCommonSettings("Bridge", () => new BridgeSettings()) ?? new BridgeSettings();
             feed = new Feed();
             receiver = new Receiver(FeedPort, feed.Accept);
             GameDefinition.Install();
             gameFeed = new GameFeed(feed);
-            BridgeMark mark = this.ReadCommonSettings("BridgeMark", () => new BridgeMark()) ?? new BridgeMark();
-            bridge = new BridgeLauncher(bridgeSettings, mark, m => this.SaveCommonSettings("BridgeMark", m));
+            bool firstRun = false;
+            BridgeMark mark = this.ReadCommonSettings("BridgeMark", () => { firstRun = true; return new BridgeMark(); }) ?? new BridgeMark();
+            newsSettings = this.ReadCommonSettings("News", () => new NewsSettings()) ?? new NewsSettings();
+            // Nothing is new to somebody who never had the plugin: they start with Get started.
+            if (firstRun) NewsHidden = true;
+            bridge = new BridgeLauncher(bridgeSettings, mark, m => this.SaveCommonSettings("BridgeMark", m),
+                () => Words.Pick(LanguageChoice, System.Globalization.CultureInfo.CurrentUICulture));
             bridge.StartIfWanted();
             Feed f = feed;
 
@@ -116,6 +150,18 @@ namespace StarCitizenTelemetry
             this.AttachDelegate("GStrain", () => f.GStrain);
             this.AttachDelegate("Stance", () => f.Stance);
             this.AttachDelegate("StanceChange", () => f.StanceChange);
+            f.AutoViews = hudSettings.AutoViews;
+            this.AttachDelegate("View", () => f.View);
+            this.AttachDelegate("ViewFrom", () => f.ViewFrom);
+            this.AttachDelegate("ViewChange", () => f.ViewChange);
+            this.AttachDelegate("ViewChoice", () => f.ViewChoice);
+            // The keys of the HUD. A button of the stick or the wheel can be mapped to them too, in SimHub's Controls and events.
+            foreach (string[] key in HudKeys)
+            {
+                string view = key[1];
+                this.AddAction(key[0], (manager, input) => f.ChooseView(view));
+            }
+            this.AddAction("HudNext", (manager, input) => f.ChooseView(NextView(f.ViewChoice)));
             this.AttachDelegate("Heartbeat", () => f.Heartbeat);
             this.AttachDelegate("Theme", () => Themes.Pick(themeSettings.Theme, f.Text("vehicle.state.class_name")));
 
@@ -130,6 +176,19 @@ namespace StarCitizenTelemetry
                 this.AttachDelegate(path, () => f.Text(path));
             }
 
+        }
+
+        // Action, view. tools/build_dashboard.py presses them by these names.
+        static readonly string[][] HudKeys =
+        {
+            new[] { "HudAuto", "" }, new[] { "HudFlight", "ship" }, new[] { "HudQuantum", "quantum" },
+            new[] { "HudCombat", "combat" }, new[] { "HudSystems", "systems" }
+        };
+
+        static string NextView(string choice)
+        {
+            int at = System.Array.FindIndex(HudKeys, k => k[1] == (choice == "auto" ? "" : choice));
+            return HudKeys[(at + 1) % HudKeys.Length][1];
         }
 
         public void DataUpdate(PluginManager pluginManager, ref GameData data)

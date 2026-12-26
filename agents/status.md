@@ -1,6 +1,6 @@
 # Status
 
-What is proven, and how. Update the row when you test something. As of 2026-12-24, version 0.4.0.
+What is proven, and how. Update the row when you test something. As of 2026-12-27, the coming version 0.5.0.
 
 | Item | State | Evidence |
 |---|---|---|
@@ -12,7 +12,7 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | `Stance`, `StanceChange` and `Heartbeat` | Work in SimHub with the demo's frames, and checked by tests | SimHub 9.13.14, 2026-12-24. Whether the game really fills `actor.state.locomotion`, and how fast it changes, needs a recorded walk and spacewalk |
 | HUD, spaceman out of the ship | Seen in SimHub's web view with the demo's frames: on foot, spacewalk, low oxygen, the sweep, back in the ship, an even heartbeat. No formula error in the log | 2026-12-24. Low health, another theme and an older plugin were drawn outside SimHub only. Not checked: SimHub's own window, a phone, live game data. The amber heartbeat is seen in SimHub's web view too. On a screen that draws only about 12 frames a second, the heartbeat line loses some peaks; at 60 it is even. The limits for low oxygen, low health and a high heart rate are guesses |
 | `Explosion` value | Works in SimHub: one death frame plays the whole HUD explosion once | Web view, 2026-12-20 |
-| Dashboard, HUD | Shipped. All five tabs, tab clicks, quantum jump, missile, hit, red shift and explosion seen in SimHub's own window, with the real demo and sample flights | Not checked: importing the package through SimHub's button, a phone, the jump flash in motion |
+| Dashboard, HUD | Shipped with five tabs, replaced by one screen (row below). Tabs, clicks, quantum jump, missile, hit, red shift and explosion seen in SimHub's own window, with the real demo and sample flights | Not checked: importing the package through SimHub's button, a phone, the jump flash in motion |
 | HUD hit and missile warnings | Work in SimHub with the installed plugin and the demo | 2026-12-20 |
 | Manufacturer themes | All seen in the web view. In SimHub the theme follows the ship's class name (tried with Drake and RSI) | The selector is seen in SimHub in the Dashboard row of Start here (0.2.1); its saving is not checked. Class name prefixes are not checked against the live game |
 | Ship drawings, 88 models | All drawn and looked at on a sheet. Thirteen seen on the HUD in the web view, with 25 class names checked against the choosing rule | Not checked: the real class names of every ship. Meteor, Clipper, Ironclad, Wolf and Paladin are drawn from angled pictures, so they are looser. Ground vehicles and ships not in the list show their maker's ship |
@@ -24,10 +24,21 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | Bridge window and tray | Status lines, passphrase box, log, close choice, tray | Stand-in game; owner tried the window and tray, 2026-12-21 |
 | Passphrase in Credential Manager | Saved, read, replaced, removed | Real Credential Manager, 2026-12-21 |
 | SimHub starts and stops the bridge | Starts in the tray with SimHub; the Live status card shows it; its button opens the window; SimHub's Exit stops it cleanly | Inside SimHub 9.13.13; Exit checked by the owner, 2026-12-21 |
-| Record | Saves frames in time order, without the player's name or server | Stand-in game, 2026-12-21. Not yet a real flight |
-| **Live data from the game** | **Not tested** | None |
+| Record | Saves frames in time order, without the player's name or server | One real flight, 2026-12-26: 60 s, 1159 frames, no gap over 0.06 s, none of the left-out fields |
+| **Live data from the game** | Partly: the author sees right values on the HUD in flight, and the change between ship and spaceman works | 2026-12-26, author's word and one recorded flight. Not yet: spacewalk, low oxygen, hits, missiles, quantum |
+| Negative G | Unknown | 2026-12-26: 1159 recorded frames show 0.12 to 6.0, never below zero. If the game sends only the strength, the lower half of the G curve and the redout light never react. Needs a recorded hard push with G-safe off |
+| One HUD with changing columns, in two sizes | Rules and keys checked by tests; every view of both sizes drawn outside SimHub. The author runs it in SimHub with the demo and says it works | 2026-12-26. The limits (150 m, 150 m/s, 15 s of combat) are guesses. Not yet: the actions on a real stick button, a phone, a live landing, fight or jump |
+| Blackout and redout on the HUD, slower demo (119 s, one explosion) | Checked by tests, and drawn outside SimHub | 2026-12-26. Installed; the author has not reported on it yet. The G limits are guesses |
+| The page and tutorial in German, Spanish, French, Italian | Every text of the tutorial is translated, checked by drawing all 14 sections; every text of the page too | 2026-12-26. The French page seen in SimHub by the author. The language list changing the page, Auto, and the tutorial tab are not checked in SimHub. **No native reader has checked German, Spanish or Italian** |
+| The bridge window in German, Spanish, French, Italian | Every state and the closing question drawn in the four languages: no cut text | 2026-12-26: SimHub started the installed bridge in French. Not checked: native readers |
+| What's new on Start here | Drawn outside SimHub; the links of the published releases open | 2026-12-26. Hiding it, its saving, and a first start without it are not checked in SimHub |
+| All the properties, on Build your own | Every property in its group, checked by drawing all groups open outside SimHub; its own list compared with the code by check_paths.py | 2026-12-26, in SimHub 9.13.15 with the demo: folds, Expand all, Collapse all, and Now moves |
+| Importing the three profiles again over older ones | SimHub asks to overwrite, then shows the light and shaker profiles under our logo. The shaker effects the user had switched on go off again | 2026-12-27, SimHub 9.13.15. A shaker or light output was not tested |
+| Our logo for the game in SimHub | The two files are in place after a start | 2026-12-26, seen on Home and in the list of games, SimHub 9.13.15 |
+| The What's new card and the language list | In SimHub 9.13.15: hide, show again, English and French, and all are saved | 2026-12-26. German, Spanish and Italian drawn outside SimHub only |
+| HUD changes after 0.4.0: spaceman by default, water and food, shield zones, smaller notice | Drawn outside SimHub with the real formulas: no formula error in 9 states. The imported HUD ran the whole demo in SimHub | 2026-12-27, SimHub 9.13.15, demo only |
 | Receiver and frame reader | Works in SimHub with the demo: 20 packets a second, none unreadable. Broken packets are refused and counted | SimHub and a test outside it, 2026-12-20 |
-| Tutorial tab and logo | All 13 sections open. Introduction and Ambient lights seen in SimHub | The Copy links and the menu icon are not checked |
+| Tutorial tab and logo | All 14 sections open. Introduction and Ambient lights seen in SimHub | The Copy links and the menu icon are not checked |
 | Start here page | Seen in SimHub with the HUD row and the theme list | Saving a chosen theme is not checked |
 
 ## Known issues

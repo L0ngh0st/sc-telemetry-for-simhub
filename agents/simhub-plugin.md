@@ -15,6 +15,11 @@
 | `Frame.cs` | Frame reader (`Frame`). Reads JSON with the Newtonsoft.Json that SimHub ships. Tested in `plugin.Tests` |
 | `PageStyle.cs` | The two pages' shared greys (`Soft`, `Muted`, `Panel`), frozen brushes, and `OpenInBrowser`, which never lets an error close SimHub |
 | `TutorialPage.cs` | The Tutorial tab: shows `docs/TUTORIAL.md`, built into the DLL with its pictures. Edit the Markdown, then rebuild. The header of the file lists the Markdown it understands |
+| `Words.cs`, `../lang/*.json` | The page's languages. Every text on the page goes through `T("English sentence")`, and the file of a language gives the translation of that sentence. Missing or changed English shows in English. A new file is a new language. Run `python tools/check_words.py fr` for what is left to do. The tutorial's texts are in `../lang/tutorial/*.json`, one per title, paragraph, list item, caption or table cell of `docs/TUTORIAL.md`: change the English and that one text shows in English until it is translated again. The bridge window has its own files, `../lang/bridge/*.json`; the tutorial must name its buttons in the same words, and `check_words.py` fails when it does not. SimHub properties and the HUD stay in English |
+| `News.cs` | What's new on Start here: the latest major release with its additions, changes and fixes, the earlier ones with their additions only, no fix release (0.3.1). Add an entry for a new major release: `tools/check_words.py` fails until it is about the plugin's major release |
+| `PropertyPage.cs` | All the properties, on Build your own: groups that fold, type, values, and SimHub's own reading. The game's values come from `Fields.g.cs` (`tools/gen_fields.py`, `VALUES`); a property of the plugin itself is added by hand in `Own`, and `tools/check_paths.py` fails until it is |
+| `StarCitizen.png` | The picture of the game and its profiles. Drawn by `python tools/make_game_picture.py`: change it there |
+| `Flags.cs` | The small flags of the language list. A language without one shows its name only |
 | `Logo.cs` | The logo, same shapes as `docs/images/logo.svg` |
 | `TelemetryPage.cs` | The page in SimHub: one builder per tab, in the order players see them (`StartTab`, `DemoTab`, `LiveTab`, `BuildYourOwnTab`), then the refresh |
 | `Demo.cs` | The demo: the scenario (`DemoStages`, one record per stage), one frame and its JSON (`DemoFrame`), the 20 Hz clock and stage (`DemoSender`). No SimHub: tested in `plugin.Tests` |
@@ -41,13 +46,14 @@
 
 ## The demo
 
-Twelve stages of 5 s, 20 s for the quantum jump and for Out of the ship, 10 s for High G, sent at 20 Hz. Each stage is one record in `DemoStages.Stages`: its name, what should
+Eleven stages, 119 s in all, sent at 20 Hz. The flying stages come before the fight: a hit or a missile holds the Combat view for 15 s, and that view has no G curve and no warning panel (a test checks both). Each stage is one record in `DemoStages.Stages`: its name, what should
 react (HUD, lights, shaker effects by their profile names), the values sent, its length and the frames it makes, warning panel and shield faces included. In code, adding or changing a stage touches that record only; then update the table below and the stage names in `docs/TUTORIAL.md`.
 
 | Stage | Drives |
 |---|---|
-| 2 Quantum jump | Align 0 to 6 s, Travel 6 to 14 s, Cool down 14 to 20 s |
-| 3 Enemy alert | `missile_warning_active` on |
-| 5 High G | G-load to 8.5, then to -4.5: `GStrain` runs to 1, then to -1, and is back at 0 |
-| 6 Hit taken | hit flags for one frame each (0 s and 2 s), `hit_annunciator_active` for 4 s |
-| 12 Out of the ship | on foot 0 to 8 s, spacewalk 8 to 16 s, back in the seat: `Stance` and `StanceChange`. No `vehicle` block while out, as the schema says |
+| 4 Quantum jump | Align 0 to 6 s, Travel 6 to 14 s, Cool down 14 to 20 s |
+| 5 Enemy alert | `missile_warning_active` on |
+| 3 High G | G-load to 8.5 for 3 s, then to -4.5 for 3 s: `GStrain` runs to 1, then to -1, and is back at 0 |
+| 6 Hit taken | hit flags for one frame each (0 s and 3.5 s), `hit_annunciator_active` for 7 s |
+| 10 Ship destruction | hull to 0 in 4 s, then `downed` and `dead` on one frame: one explosion. A test checks that the whole demo explodes once |
+| 11 Out of the ship | on foot 0 to 8 s, spacewalk 8 to 16 s, back in the seat: `Stance` and `StanceChange`. No `vehicle` block while out, as the schema says |

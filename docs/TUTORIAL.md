@@ -51,6 +51,7 @@ To update to a new version, do the same: exit SimHub from the tray, then copy bo
 2. In the left-hand vertical tab bar, click **Additional plugins** (the last item in the upper list).
 3. Across the top of that page, click the tab **SC Telemetry (unofficial)**.
 4. The page has five tabs: Start here, Tutorial, Demo, Live status, Build your own. The Tutorial tab shows this same guide.
+5. The list at the top right picks the language of the page. **Auto** follows SimHub's language.
 
 ![The Start here tab](images/page-start-here.jpg)
 
@@ -71,7 +72,7 @@ SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them un
    - `Demo running: sample data is reaching SimHub` means the plugin works.
    - `Demo failed: no sample data arrived` means another program may use port 61710. Stop the demo, close that
      program, then start the demo again, or check the SimHub log.
-3. Watch the cards. The sequence has twelve stages: five seconds each, twenty for the quantum jump, ten for High G and twenty out of the ship. The running stage is outlined and
+3. Watch the cards. The sequence has eleven stages and lasts 119 seconds: flying first, then a fight, then a walk outside. The running stage is outlined and
    marked NOW. Each card says what the HUD, the lights and the bass shakers should do, or *nothing here*. A line lights up
    while the demo drives it. To repeat one stage, click **Try this stage**, at the bottom right of its card.
 4. Use the demo with the game closed. Live game data arrives on the same port, so the demo stops by itself when it
@@ -86,7 +87,7 @@ It stops by itself after 10 minutes, or when live game data arrives.
 
 A ship HUD for a second screen, a tablet or a phone.
 
-![The HUD, Main tab, in an RSI Constellation](images/hud-main.jpg)
+![The HUD in flight, in an RSI Constellation](images/hud-main.jpg)
 
 **Import the HUD** — context: SimHub main window, **Dash Studio**, tab **Dashboards**.
 
@@ -99,16 +100,26 @@ A ship HUD for a second screen, a tablet or a phone.
 **Try it** — context: the SC Telemetry page, tab **Demo**.
 
 1. Place the HUD window beside SimHub.
-2. Click **Try this stage** on **2. Quantum jump**, **3. Enemy alert**, **6. Hit taken** and **10. Ship destruction**.
+2. Click **Try this stage** on **3. High G**, **4. Quantum jump**, **5. Enemy alert**, **6. Hit taken** and **10. Ship destruction**.
 
-**The five tabs.** Click or touch a name at the bottom right. Main is the one to keep on screen.
+**One HUD, five keys.** Your ship, its hull and its shield always stay in the centre. The two columns beside them follow your
+flight by themselves: flight, landing, quantum jump, and combat for 15 seconds after a hit or a missile.
 
-![Systems, Quantum, Flight and Combat tabs](images/hud-tabs.jpg)
+To hold one view, click or touch **FLIGHT**, **QUANTUM**, **COMBAT** or **SYSTEMS** at the bottom right. Press it again, or press
+**AUTO**, to follow the flight again. Leaving the ship goes back to AUTO too. You can also put `SCTelemetry.HudNext` on a button of
+your stick, in SimHub's **Controls and events**.
 
-**Out of the ship.** Leave the seat and a spaceman takes the ship's place on the Main tab: the outer ring is your oxygen, the
-inner ring your health, with your heartbeat on the right. On a spacewalk the title reads **EVA** and
-the spaceman glides among stars: only a picture, since the game sends no direction. Try it with stage **12. Out of the ship**. When the oxygen runs low where you
-cannot breathe, a banner says **LOW AIR**. It is not yet checked with the live game.
+**On a phone, press LARGE** at the bottom left. The HUD keeps the essentials and shows them bigger. Its two keys are **AUTO** and the
+view on screen, which steps to the next one. **FULL** brings everything back. Each screen keeps its own size.
+
+**Too much G.** In a hard pull the edges darken and a banner says **BLACKOUT RISK**. In a hard push they turn red and it says
+**REDOUT RISK**. It is an estimate: the game sends the G-force, not what your pilot sees. Try it with stage **3. High G**. Not yet
+confirmed in the live game.
+
+**The spaceman and the ship.** The HUD shows a spaceman, and your ship when you sit in one. The outer ring is your oxygen, the
+inner ring your health, with water and food below them and your heartbeat on the right. On a spacewalk the title reads **EVA** and
+the spaceman glides among stars: only a picture, since the game sends no direction. Try it with stage **11. Out of the ship**. When the oxygen runs low where you
+cannot breathe, a banner says **LOW AIR**. The change between ship and spaceman is confirmed in the live game; the spacewalk and the banner are not yet.
 
 ![On foot, on a spacewalk, low air, air very low](images/hud-on-foot.jpg)
 
@@ -180,12 +191,12 @@ From top to bottom: hit, missile, quantum, explosion, G-force, low air.
 
 1. On the Ambient lights page, click **Force enable**. Without a game, SimHub keeps the lights off until you do.
 2. On the SC Telemetry page, open **Demo** and click **Try this stage** on a card:
-   - **2. Quantum jump**: align (6 s), travel (8 s), cool down (6 s). The card names the phase.
-   - **3. Enemy alert**: the amber wave.
-   - **5. High G**: the light darkens, comes back, then turns deep red.
-   - **6. Hit taken**: red for 4 seconds of every 5.
-   - **10. Ship destruction** or **11. Death**: the explosion.
-   - **12. Out of the ship**: the amber wave, then red, near the end of the spacewalk.
+   - **4. Quantum jump**: align (6 s), travel (8 s), cool down (6 s). The card names the phase.
+   - **5. Enemy alert**: the amber wave.
+   - **3. High G**: the light darkens, comes back, then turns deep red.
+   - **6. Hit taken**: red for 7 seconds of every 8.
+   - **10. Ship destruction**: the explosion.
+   - **11. Out of the ship**: the amber wave, then red, near the end of the spacewalk.
 3. Click **Stop demo**.
 
 The scripts are in `profiles/ambient-lights/src`, one commented file per effect.
@@ -299,8 +310,9 @@ Not supported yet. The plugin drives no motion output, and no motion platform pr
 
 ## Property reference
 
-The plugin publishes 210 properties: 194 from the game and the bridge (155 numbers, 39 text), and 16 of its own.
+The plugin publishes 216 properties: 196 from the game and the bridge (157 numbers, 39 text), and 20 of its own.
 Twelve of the numbers are values the bridge computes.
+The **Build your own** tab lists them under **All the properties**, with the values each can take and what SimHub reads now.
 The full list is in [PROPERTIES.md](PROPERTIES.md), one row per property, with:
 
 - the **output** property you bind in SimHub (`SCTelemetry.<path>`),
@@ -346,6 +358,6 @@ Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.ve
 | Bridge says the passphrase was refused | Copied wrongly, or regenerated in the game. Paste the current one in the bridge window |
 | Lights stay off in the demo | Click **Force enable** on the Ambient lights page |
 | Shakers stay silent | **Live status › Connection › Bass shakers** says **Ready**. If not, choose the game on SimHub's Home page (section 5). Then check the effect is on, and that **Sound Output** has an active output |
-| Star Citizen is not in SimHub's list of games | Look for `could not add Star Citizen` in the SimHub log. To add it by hand, copy `StarCitizen.simdef` from the zip to `%LOCALAPPDATA%\SimHub\ExternalSims\Definitions\StarCitizen` |
+| Star Citizen is not in SimHub's list of games | Look for `could not add Star Citizen` in the SimHub log. To add it by hand, copy `StarCitizen.simdef` and `StarCitizen.png` from the zip to `%LOCALAPPDATA%\SimHub\ExternalSims\Definitions\StarCitizen` |
 | Star Citizen is chosen but SimHub never says *Running* | Another program may use port 61711 |
 | Values stay at 0 | You are not in a vehicle (vehicle fields are only sent in a ship) |

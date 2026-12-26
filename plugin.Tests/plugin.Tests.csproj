@@ -19,7 +19,10 @@
     <Compile Include="../plugin/Fields.g.cs" Link="Plugin/Fields.g.cs" />
     <Compile Include="../plugin/GamePacket.cs" Link="Plugin/GamePacket.cs" />
     <Compile Include="../plugin/LoopbackSender.cs" Link="Plugin/LoopbackSender.cs" />
+    <Compile Include="../plugin/Words.cs" Link="Plugin/Words.cs" />
     <Compile Include="../plugin/ChildProcess.cs" Link="Plugin/ChildProcess.cs" />
+    <EmbeddedResource Include="../lang/*.json" LogicalName="lang/%(Filename).json" WithCulture="false" />
+    <EmbeddedResource Include="../lang/tutorial/*.json" LogicalName="tutorial/%(Filename).json" WithCulture="false" />
     <EmbeddedResource Include="../plugin/StarCitizen.simdef" LogicalName="StarCitizen.simdef" />
     <EmbeddedResource Include="../profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile" LogicalName="shakeit.siprofile" />
   </ItemGroup>
