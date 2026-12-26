@@ -641,7 +641,8 @@ def explosion():
 
 
 # The tabs: small keys tucked into the bottom right corner mark, 10 px inside its critical line, with the same cut.
-TAB_W, TAB_H, TAB_STEP, TAB_X, TAB_Y = 88, 26, 93, 786, 660
+# The row ends where the columns end, clear of the corner marks when an alarm makes them longer.
+TAB_W, TAB_H, TAB_STEP, TAB_X, TAB_Y = 78, 24, 82, 824, 658
 
 
 def tab_svg(on):
@@ -665,10 +666,10 @@ def navigation():
         shown = f"({VIEW} == '{'landing' if view == 'ship' else view}' || {VIEW} == '{view}')"
         out += [svg(f"KeyOff{i}", "tab_off.svg", tab_svg(False), x, TAB_Y, TAB_W, TAB_H, show(f"!{held}")),
                 svg(f"KeyOn{i}", "tab_on.svg", tab_svg(True), x, TAB_Y, TAB_W, TAB_H, show(held)),
-                text(f"Key{i}", x, TAB_Y, TAB_W, TAB_H, label, 14, MUTED, 1, "Bold",
+                text(f"Key{i}", x, TAB_Y, TAB_W, TAB_H, label, 13, MUTED, 1, "Bold",
                      js("TextColor", f"{held} ? '{BRIGHT}' : {shown} ? '{ACCENT}' : '{MUTED}'"))]
-    return only(ABOARD, out) + size_key("LARGE", 50, TAB_Y, TAB_W, TAB_H, 14) + [
-        text("Footer", 152, 665, 460, 18, FOOTER, 11, MUTED),
+    return only(ABOARD, out) + size_key("LARGE", 50, TAB_Y, TAB_W, TAB_H, 13) + [
+        text("Footer", 140, 661, 460, 18, FOOTER, 11, MUTED),
         text("NoSignal", 50, 32, 330, 30, "NO SIGNAL  ·  start the bridge or the demo", 17, WARNING, 0, "Bold", show(f"!{LIVE}"))]
 
 
@@ -739,7 +740,7 @@ def panel(views, items, slide=0):
 def fact(name, x, y, label, value, size=46, h=0, color=None, w=SIDE, wrap=False):
     """A title, a line, and one value under it. value: a formula for the text."""
     return heading(name + "Head", x, y, w, label) + [
-        text(name, x, y + 26, w, h or size * 1.3, "--", size, TEXT, 0, "Bold",
+        text(name, x, y + 34, w, h or size * 1.3, "--", size, TEXT, 0, "Bold",
              {**js("Text", value), **(js("TextColor", color) if color else {})}, wrap=wrap)]
 
 
@@ -971,7 +972,7 @@ def big_centre():
         ["SpeedMark"])
 
 
-BIG_KEY = 176, 62
+BIG_KEY = 148, 48
 
 
 def big_navigation():
@@ -981,19 +982,19 @@ def big_navigation():
     held = f"(({P('ViewChoice')} || 'auto') != 'auto')"
     word = f"({{ship: 'FLIGHT', landing: 'LANDING', quantum: 'QUANTUM', combat: 'COMBAT', systems: 'SYSTEMS'}}[{VIEW}] || '') + '  ›'"
     out = []
-    for name, x, lit, rules in (("Auto", 886, f"!{held}", {}), ("Next", 1070, held, js("Text", word))):
+    for name, x, lit, rules in (("Auto", 932, f"!{held}", {}), ("Next", 1088, held, js("Text", word))):
         for on in (False, True):
             out.append(svg(f"Key{name}{'On' if on else 'Off'}", f"key_big_{'on' if on else 'off'}.svg", f'<path d="{key}" fill="{T}" fill-opacity="{.22 if on else .05}" '
-                           f'stroke="{T}" stroke-opacity="{1 if on else .4}" stroke-width="2"/>', x, 624, w, h, show(lit if on else f"!({lit})")))
-        out.append(text(f"Key{name}", x, 624, w, h, "AUTO", 25, ACCENT, 1, "Bold", {**rules, **js("TextColor", f"{lit} ? '{BRIGHT}' : '{ACCENT}'")}))
-    return only(ABOARD, out) + size_key("FULL", 44, 636, 120, 50, 22) + [
-        text("Footer", 180, 650, 560, 24, FOOTER, 15, MUTED),
+                           f'stroke="{T}" stroke-opacity="{1 if on else .4}" stroke-width="2"/>', x, 634, w, h, show(lit if on else f"!({lit})")))
+        out.append(text(f"Key{name}", x, 634, w, h, "AUTO", 21, ACCENT, 1, "Bold", {**rules, **js("TextColor", f"{lit} ? '{BRIGHT}' : '{ACCENT}'")}))
+    return only(ABOARD, out) + size_key("FULL", 44, 638, 96, 40, 19) + [
+        text("Footer", 154, 647, 560, 24, FOOTER, 15, MUTED),
         text("NoSignal", 44, 30, 420, 38, "NO SIGNAL", 30, WARNING, 0, "Bold", show(f"!{LIVE}"))]
 
 
 def big_buttons():
-    return [item("ButtonItem", "Key" + action, x, 612, 184, 92, show(ABOARD), IsEnabled=True, PressedOpacity=100,
-                 TriggerAction="SCTelemetry." + action, ButtonStyle=0) for action, x in (("HudAuto", 882), ("HudNext", 1066))] + size_button("FULL", 24, 616, 150, 90)
+    return [item("ButtonItem", "Key" + action, x, 612, 156, 92, show(ABOARD), IsEnabled=True, PressedOpacity=100,
+                 TriggerAction="SCTelemetry." + action, ButtonStyle=0) for action, x in (("HudAuto", 928), ("HudNext", 1084))] + size_button("FULL", 24, 616, 150, 90)
 
 
 def ship_screen():
