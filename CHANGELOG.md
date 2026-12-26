@@ -22,8 +22,8 @@ import that profile again from the new zip.
   `SCTelemetry.View`, `ViewFrom`, `ViewChange` and `ViewChoice` give your own dashboards the same signal.
 - **Decoys and noise left**, on the Combat view and as `SCTelemetry.weapons.countermeasures.decoys` and `.noise`. They count the
   charges; `.count` is only the number of kinds.
-- **The plugin's page in German, Spanish, French and Italian.** It follows SimHub's language; the list at the top right of the page
-  picks another. The tutorial, the HUD and the bridge window are in English. Native readers are welcome to correct the texts.
+- **The plugin's page and its tutorial in German, Spanish, French and Italian.** It follows SimHub's language; the list at the top right of the page
+  picks another. The HUD, the bridge window and the pictures are in English. Native readers are welcome to correct the texts.
 - **Blackout and redout on the HUD.** In a hard pull the edges darken and a banner says BLACKOUT RISK; in a hard push they turn red
   and it says REDOUT RISK. The G-force number changes colour with them. An estimate, like the light effect.
 - **More to see in the demo**: weapons, countermeasures that go down, a contract, and a G-force that moves.
@@ -36,6 +36,7 @@ import that profile again from the new zip.
 - **The light and shaker profiles belong to Star Citizen**, so they show the same logo. Import them again to get it.
 - **The bridge carries the full name**, SC Telemetry for SimHub, and says it is unofficial, in its window and next to the clock.
   The file is still `SC-Telemetry-Bridge.exe`.
+- The tutorial's table of the four bridge lines shows as a table again.
 - **The demo cards fill the width of the page**, and the text of the whole page is larger with more space between the lines.
 - **The demo takes its time**: 119 seconds. Flying comes first, then the fight, and each warning stays long enough to read.
 - **The demo has one explosion, and eleven stages.** Ship destruction and Death are one stage, as in the game: the pilot dies with

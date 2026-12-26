@@ -47,6 +47,7 @@ namespace StarCitizenTelemetry.Tests
             {
                 Assert.True(Words.NameOf(code).Length > 1);
                 Words.Use(code);
+                Assert.Contains("What you need", Words.Read(code).Keys);   // the tutorial came with it
                 foreach (string english in Words.Read(code).Keys)
                     Assert.NotEqual("", Words.T(english, 1, 2, 3, 4));   // a broken {placeholder} throws here
             }

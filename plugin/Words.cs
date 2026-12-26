@@ -24,7 +24,7 @@ namespace StarCitizenTelemetry
     static class Words
     {
         public const string Auto = "auto", English = "en";
-        const string Folder = "lang/", Ending = ".json";
+        const string Folder = "lang/", Tutorial = "tutorial/", Ending = ".json";
 
         /// Replaced as a whole, never changed: the sender and receiver threads read it too.
         static volatile Dictionary<string, string> current = new Dictionary<string, string>();
@@ -56,10 +56,20 @@ namespace StarCitizenTelemetry
             current = code == English ? new Dictionary<string, string>() : Read(code);
         }
 
+        /// The texts of the page, and those of the tutorial when that language has them.
         public static Dictionary<string, string> Read(string code)
         {
-            using (var file = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(Folder + code + Ending)))
-                return JsonConvert.DeserializeObject<Dictionary<string, string>>(file.ReadToEnd());
+            Dictionary<string, string> texts = ReadFile(Folder + code + Ending);
+            foreach (KeyValuePair<string, string> text in ReadFile(Tutorial + code + Ending)) texts[text.Key] = text.Value;
+            return texts;
+        }
+
+        static Dictionary<string, string> ReadFile(string name)
+        {
+            Stream file = Assembly.GetExecutingAssembly().GetManifestResourceStream(name);
+            if (file == null) return new Dictionary<string, string>();
+            using (var text = new StreamReader(file))
+                return JsonConvert.DeserializeObject<Dictionary<string, string>>(text.ReadToEnd());
         }
 
         /// The text in the chosen language, with {0}, {1}... filled in.

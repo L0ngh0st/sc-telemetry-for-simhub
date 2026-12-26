@@ -1,7 +1,8 @@
-"""check_words.py - compares the page's languages (lang/*.json) with the English texts in the code.
+"""check_words.py - compares the languages (lang/*.json, and lang/tutorial/*.json for the tutorial) with the English texts
+in the code and in docs/TUTORIAL.md.
 
 Fails on a real mistake: a file that cannot be read, a text given twice, or a translation that loses a {0},
-a number or a property name.
+a number, a link or a property name.
 Only tells: texts still in English, and translations whose English sentence is gone from the code.
 Neither stops a release or a contribution: the page shows English for what is missing.
 
@@ -16,6 +17,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LITERAL = r'"(?:[^"\\\n]|\\.)*"'
 RUN = LITERAL + r"(?:\s*\+\s*" + LITERAL + ")*"
+# Values of a property that are plain words.
+NAMES = set("front back left right seated foot eva origin rsi aegis anvil drake crusader misc default listening".split())
 # Texts the code builds from data: yes or no is written in it, the state of the quantum drive comes from the game.
 FROM_DATA = ("off", "idle", "aligning", "traveling", "cooldown")
 
@@ -44,10 +47,43 @@ def english():
     return list(texts)
 
 
+def tutorial():
+    """The texts of docs/TUTORIAL.md, cut the way plugin/TutorialPage.cs cuts them."""
+    item, picture = re.compile(r"^(\s*)(\d+\.|-) (.*)$"), re.compile(r"^!\[(.*)\]\((.*)\)$")
+    lines = (ROOT / "docs" / "TUTORIAL.md").read_text(encoding="utf-8").split("\n")
+    lines = [line if item.match(line) else line.strip() for line in lines]
+    texts, i = {"Introduction": None}, 0
+    while i < len(lines):
+        line = lines[i]
+        i += 1
+        if line.startswith("## "):
+            texts[line[3:]] = None
+        elif not line or line.startswith(("# ", "<img")):
+            continue
+        elif picture.match(line):
+            texts[picture.match(line)[1]] = None
+        elif line.startswith("|"):
+            cells = [cell.strip() for cell in line.strip("| ").split("|")]
+            if any(cell.strip("-") for cell in cells):
+                texts.update(dict.fromkeys(cells))
+        else:
+            text = item.match(line)[3] if item.match(line) else line
+            while i < len(lines) and lines[i] and lines[i][0] != "|" and not item.match(lines[i]) and not picture.match(lines[i]):
+                text += " " + lines[i].strip()
+                i += 1
+            if not text.startswith("**On this page:**"):
+                texts[text] = None
+    # A cell with only a number, a code or a link to a name is the same in every language.
+    return [text for text in texts if re.search(r"[A-Za-z]", re.sub(r"`[^`]*`", "", text))]
+
+
 def must_stay(text):
-    """What a translation has to keep: placeholders, numbers and property names."""
+    """What a translation has to keep: placeholders, numbers, links, and code such as file and property names."""
     kept = re.findall(r"\{\d[^}]*\}", text) + re.findall(r"SCTelemetry[\w.<>*]*\w", text)
     kept += re.findall(r"\d+", re.sub(r"\{\d[^}]*\}", "", text))
+    # A word or a message quoted from the page is in the page's language, so it may change.
+    kept += re.findall(r"\]\(([^)]*)\)", text)
+    kept += [code for code in re.findall(r"`([^`]+)`", text) if not re.fullmatch(r"[^\W\d_]+|.* .*", code) or code in NAMES]
     return sorted(kept)
 
 
@@ -61,24 +97,27 @@ def pairs_once(pairs):
 
 
 def main():
-    texts, wrong = english(), 0
+    texts = page = english()
+    wrong = 0
     wanted = sys.argv[1] if len(sys.argv) > 1 else None
-    print(f"English: {len(texts)} texts")
-    for path in sorted((ROOT / "lang").glob("*.json")):
+    guide = [t for t in tutorial() if t not in texts]
+    print(f"English: {len(texts)} texts on the page, {len(guide)} in the tutorial")
+    for path in sorted((ROOT / "lang").glob("**/*.json")):
         code = path.stem
+        texts = guide if path.parent.name == "tutorial" else page
         try:
             words = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=pairs_once)
         except ValueError as problem:
-            print(f"{code}: cannot be read, {problem}")
+            print(f"{path.relative_to(ROOT)}: cannot be read, {problem}")
             wrong += 1
             continue
         for source, translated in words.items():
             if not translated.strip() or must_stay(source) != must_stay(translated):
-                print(f"{code}: a placeholder, a number or a property name differs in: {source[:70]}")
+                print(f"{path.relative_to(ROOT)}: a placeholder, a number, a link or a name differs in: {source[:70]}")
                 wrong += 1
         missing = [t for t in texts if t not in words]
         old = [t for t in words if t not in texts]
-        print(f"{code}: {len(texts) - len(missing)} translated, {len(missing)} still in English, {len(old)} out of date")
+        print(f"{path.relative_to(ROOT)}: {len(texts) - len(missing)} translated, {len(missing)} still in English, {len(old)} out of date")
         if code == wanted:
             for t in missing:
                 print("  to translate:", t)

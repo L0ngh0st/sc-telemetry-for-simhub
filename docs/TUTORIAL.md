@@ -51,6 +51,7 @@ To update to a new version, do the same: exit SimHub from the tray, then copy bo
 2. In the left-hand vertical tab bar, click **Additional plugins** (the last item in the upper list).
 3. Across the top of that page, click the tab **SC Telemetry (unofficial)**.
 4. The page has five tabs: Start here, Tutorial, Demo, Live status, Build your own. The Tutorial tab shows this same guide.
+5. The list at the top right picks the language of the page. **Auto** follows SimHub's language.
 
 ![The Start here tab](images/page-start-here.jpg)
 
@@ -86,7 +87,7 @@ It stops by itself after 10 minutes, or when live game data arrives.
 
 A ship HUD for a second screen, a tablet or a phone.
 
-![The HUD, Main tab, in an RSI Constellation](images/hud-main.jpg)
+![The HUD in flight, in an RSI Constellation](images/hud-main.jpg)
 
 **Import the HUD** — context: SimHub main window, **Dash Studio**, tab **Dashboards**.
 

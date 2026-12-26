@@ -1,6 +1,7 @@
 // The Tutorial tab: shows docs/TUTORIAL.md, which is built into the plugin together with its pictures.
 // It understands the parts of Markdown that file uses: ## sections, paragraphs, numbered and bulleted lists, tables,
 // pictures, bold, italic, code and links. Other Markdown shows as plain text.
+// Each title, paragraph, list item, caption and table cell is translated on its own (lang/tutorial/<code>.json).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -20,9 +21,10 @@ namespace StarCitizenTelemetry
     {
         sealed class Section
         {
+            /// In English: the links between sections are made from it.
             public string Title { get; set; }
             public readonly List<string> Lines = new List<string>();
-            public override string ToString() { return Title; }
+            public override string ToString() { return T(Title); }
         }
 
         const double TextSize = 14;
@@ -60,14 +62,15 @@ namespace StarCitizenTelemetry
 
         static List<Section> ReadSections()
         {
-            var list = new List<Section> { new Section { Title = T("Introduction") } };
+            var list = new List<Section> { new Section { Title = "Introduction" } };
             using (var text = new StreamReader(Resource("TUTORIAL.md")))
             {
                 string line;
                 while ((line = text.ReadLine()) != null)
                 {
                     if (line.StartsWith("## ", StringComparison.Ordinal)) list.Add(new Section { Title = line.Substring(3) });
-                    else list[list.Count - 1].Lines.Add(line);
+                    // Text and tables inside a step are indented. Only the lists use the indent.
+                    else list[list.Count - 1].Lines.Add(ListItem.IsMatch(line) ? line : line.Trim());
                 }
             }
             return list;
@@ -84,7 +87,7 @@ namespace StarCitizenTelemetry
             var page = new StackPanel { Margin = new Thickness(16, 12, 24, 24), MaxWidth = 1000, HorizontalAlignment = HorizontalAlignment.Left };
             int index = sections.IndexOf(section);
             if (index == 0) page.Children.Add(new Image { Source = Logo.Full(), Height = 150, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 12) });
-            page.Children.Add(new TextBlock { Text = index == 0 ? T("SC Telemetry: tutorial") : section.Title, FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
+            page.Children.Add(new TextBlock { Text = index == 0 ? T("SC Telemetry: tutorial") : T(section.Title), FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
             foreach (UIElement block in Blocks(section.Lines)) page.Children.Add(block);
             if (index + 1 < sections.Count) page.Children.Add(NextButton(index + 1));
             reader.Content = page;
@@ -93,7 +96,7 @@ namespace StarCitizenTelemetry
 
         Button NextButton(int index)
         {
-            var next = new Button { Content = T("Next: {0}", sections[index].Title), Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 18, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+            var next = new Button { Content = T("Next: {0}", T(sections[index].Title)), Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 18, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
             next.Click += (s, e) => Open(index);
             return next;
         }
@@ -166,6 +169,7 @@ namespace StarCitizenTelemetry
             bitmap.StreamSource = Resource(name);
             bitmap.EndInit();
             bitmap.Freeze();
+            caption = T(caption);
             var image = new Image { Source = bitmap, StretchDirection = StretchDirection.DownOnly, MaxHeight = 620, HorizontalAlignment = HorizontalAlignment.Left };
             RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
             System.Windows.Automation.AutomationProperties.SetName(image, caption);
@@ -205,8 +209,10 @@ namespace StarCitizenTelemetry
             return new Border { Margin = new Thickness(0, 6, 0, 14), Child = grid };
         }
 
+        /// One paragraph, list item or table cell, in the chosen language: each is one text in lang/tutorial.
         TextBlock Text(string markdown, Thickness margin)
         {
+            markdown = T(markdown);
             var block = new TextBlock { FontSize = TextSize, LineHeight = 21, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, Margin = margin };
             int done = 0;
             foreach (Match m in Inline.Matches(markdown))
@@ -272,7 +278,7 @@ namespace StarCitizenTelemetry
             border.SetValue(Border.PaddingProperty, new Thickness(12, 7, 8, 7));
             border.SetValue(Border.BackgroundProperty, Brushes.Transparent);
             var label = new FrameworkElementFactory(typeof(TextBlock));
-            label.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding("Title"));
+            label.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding());
             label.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
             border.AppendChild(label);
             var template = new ControlTemplate(typeof(ListBoxItem)) { VisualTree = border };

@@ -29,6 +29,7 @@
   <!-- The page in other languages (Words.cs). WithCulture: or the build would move them to a DLL of their own. -->
   <ItemGroup>
     <EmbeddedResource Include="../lang/*.json" LogicalName="lang/%(Filename).json" WithCulture="false" />
+    <EmbeddedResource Include="../lang/tutorial/*.json" LogicalName="tutorial/%(Filename).json" WithCulture="false" />
   </ItemGroup>
 
   <!-- Star Citizen as a game in SimHub's list: GameFeed.cs writes it where SimHub looks for games. -->
