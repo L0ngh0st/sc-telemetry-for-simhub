@@ -5,6 +5,7 @@ Each line is one frame: {"t": seconds since the recording started, "frame": the 
 Recordings are made to be shared by testers, so what says who the player is, where, and how rich is left out.
 """
 import copy
+import ctypes
 import datetime
 import gzip
 import json
@@ -27,8 +28,21 @@ LEFT_OUT = (
 )
 
 
+def documents_folder():
+    """The Documents folder Windows shows the player. It is not always <user>/Documents: it can be moved to
+    another drive or to OneDrive. When Windows does not answer, the usual place is used."""
+    try:
+        # CSIDL_PERSONAL (5) is Documents; SHGFP_TYPE_CURRENT (0) asks where it is now. 260 is MAX_PATH.
+        buffer = ctypes.create_unicode_buffer(260)
+        if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buffer) == 0 and buffer.value:
+            return buffer.value
+    except (AttributeError, OSError):
+        pass
+    return os.path.join(os.path.expanduser("~"), "Documents")
+
+
 def default_folder():
-    return os.path.join(os.path.expanduser("~"), "Documents", "SC Telemetry recordings")
+    return os.path.join(documents_folder(), "SC Telemetry recordings")
 
 
 def scrub(frame):
