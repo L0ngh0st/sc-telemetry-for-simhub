@@ -29,6 +29,7 @@
   <!-- Star Citizen as a game in SimHub's list: GameFeed.cs writes it where SimHub looks for games. -->
   <ItemGroup>
     <EmbeddedResource Include="StarCitizen.simdef" LogicalName="StarCitizen.simdef" />
+    <EmbeddedResource Include="StarCitizen.png" LogicalName="StarCitizen.png" />
   </ItemGroup>
 
   <!-- Windows' own user interface libraries, for the plugin's page. -->

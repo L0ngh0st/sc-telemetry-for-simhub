@@ -29,6 +29,8 @@ import that profile again from the new zip.
 
 ### Changed
 
+- **Star Citizen has its own picture in SimHub**, our logo in place of the gamepad, in the list of games. It may take a second
+  start of SimHub to appear.
 - **The bridge carries the full name**, SC Telemetry for SimHub, and says it is unofficial, in its window and next to the clock.
   The file is still `SC-Telemetry-Bridge.exe`.
 - **The demo takes its time**: 119 seconds. Flying comes first, then the fight, and each warning stays long enough to read.

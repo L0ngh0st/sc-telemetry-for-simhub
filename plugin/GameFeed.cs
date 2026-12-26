@@ -6,33 +6,48 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 
 namespace StarCitizenTelemetry
 {
     static class GameDefinition
     {
-        const string FileName = "StarCitizen.simdef";
+        /// SimHub shows the picture for the game and for the profiles made for it. The definition names it (IconPath).
+        const string FileName = "StarCitizen.simdef", LogoName = "StarCitizen.png";
 
-        /// Writes the definition where SimHub looks for games, if it is missing or from another version.
+        /// Writes the definition and its logo where SimHub looks for games, if they are missing or from another version.
         public static void Install()
         {
-            string file = Path.Combine(
+            string folder = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "SimHub", "ExternalSims", "Definitions", "StarCitizen", FileName);
+                "SimHub", "ExternalSims", "Definitions", "StarCitizen");
             try
             {
-                string wanted;
-                using (var text = new StreamReader(typeof(GameDefinition).Assembly.GetManifestResourceStream(FileName)))
-                    wanted = text.ReadToEnd();
-                if (File.Exists(file) && File.ReadAllText(file) == wanted) return;
-                Directory.CreateDirectory(Path.GetDirectoryName(file));
-                File.WriteAllText(file, wanted);
-                SimHub.Logging.Current.Info("SC Telemetry: added Star Citizen to SimHub's games, " + file);
+                Directory.CreateDirectory(folder);
+                // The logo first: SimHub looks for it once it has read the definition.
+                bool changed = Write(folder, LogoName);
+                changed |= Write(folder, FileName);
+                if (changed) SimHub.Logging.Current.Info("SC Telemetry: added Star Citizen to SimHub's games, " + folder);
             }
             catch (Exception problem)
             {
                 // Without it only the shakers stay silent: the rest of the plugin works.
                 SimHub.Logging.Current.Warn("SC Telemetry: could not add Star Citizen to SimHub's games: " + problem.Message);
+            }
+        }
+
+        /// Copies one built-in file to the folder. False when the same file is already there.
+        static bool Write(string folder, string name)
+        {
+            string file = Path.Combine(folder, name);
+            using (var source = typeof(GameDefinition).Assembly.GetManifestResourceStream(name))
+            using (var copy = new MemoryStream())
+            {
+                source.CopyTo(copy);
+                byte[] wanted = copy.ToArray();
+                if (File.Exists(file) && wanted.SequenceEqual(File.ReadAllBytes(file))) return false;
+                File.WriteAllBytes(file, wanted);
+                return true;
             }
         }
 
