@@ -387,12 +387,18 @@ def flames_svg(length, ship):
     return "\n".join(out)
 
 
-def brackets_svg(color):
-    out = []
+def corners_svg(color, level):
+    """A mark in each corner of the screen. The shape says the level too, so colour is never the only sign:
+    0 calm, short and thin; 1 warning, longer, with the corner filled; 2 critical, with a second line inside."""
+    down, across = ((64, 100), (110, 190), (110, 190))[level]
+    lines, out = ((8, .1), (2, .8)) if level == 0 else ((14, .12), (9, .2), (3, 1)), []
     for x, y, a, b in ((14, 14, 1, 1), (1266, 14, -1, 1), (14, 706, 1, -1), (1266, 706, -1, -1)):
-        d = f"M{x},{y + 110 * b} V{y + 22 * b} L{x + 22 * a},{y} H{x + 190 * a}"
-        out += [f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{w}" stroke-opacity="{o}"/>'
-                for w, o in ((14, .12), (9, .2), (3, 1))]
+        paths = [(f"M{x},{y + down * b} V{y + 22 * b} L{x + 22 * a},{y} H{x + across * a}", lines)]
+        if level == 2:
+            paths.append((f"M{x + 10 * a},{y + 80 * b} V{y + 26 * b} L{x + 26 * a},{y + 10 * b} H{x + 140 * a}", ((3, .8),)))
+        out += [f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{w}" stroke-opacity="{o}"/>' for d, ws in paths for w, o in ws]
+        if level:
+            out.append(f'<polygon points="{x - 2 * a},{y - 2 * b} {x + 14 * a},{y - 2 * b} {x - 2 * a},{y + 14 * b}" fill="{color}"/>')
     return "\n".join(out)
 
 
@@ -530,7 +536,7 @@ def low_air():
 
 
 def alerts(rings):
-    """Edge glow, corner brackets and one banner, all in a soft wave. A hit wins over a missile, and both win
+    """Edge glow and one banner, in a soft wave (the corners are corners()). A hit wins over a missile, and both win
     over low hull. rings: this tab has the rings, so impacts and the missile lock are drawn around them."""
     missile = f"({MISSILE} && !{HIT})"
     punch = f"{CLOCK} var h = {N('Hit')}, fade = h > 0 ? Math.pow(1 - h, 1.6) : 0;"
@@ -542,11 +548,7 @@ def alerts(rings):
     out = [svg("HitEdges", "edges_hit.svg", edges_svg(C), bindings=js(
                "Opacity", f"{punch} return Math.min(100, Math.max({flare}, {HIT} ? 25 + 20 * wave : 0));"), Opacity=0.0),
            svg("MissileEdges", "edges_missile.svg", edges_svg(W), bindings=js(
-               "Opacity", f"{CLOCK} return {missile} ? 25 + 45 * wave : 0;"), Opacity=0.0),
-           svg("HitBrackets", "alert_hit.svg", brackets_svg(C), bindings=js(
-               "Opacity", f"{CLOCK} return {HIT} ? 55 + 45 * wave : 0;"), Opacity=0.0),
-           svg("MissileBrackets", "alert_missile.svg", brackets_svg(W), bindings=js(
-               "Opacity", f"{CLOCK} return {missile} ? 45 + 55 * wave : 0;"), Opacity=0.0)]
+               "Opacity", f"{CLOCK} return {missile} ? 25 + 45 * wave : 0;"), Opacity=0.0)]
     if rings:
         out += closing_in() + impact()
         # Hit: three arrowheads on each side of the banner; the light runs inwards.
@@ -621,10 +623,10 @@ def navigation(active):
     out = []
     for i, (title, _) in enumerate(TABS):
         x, on = 700 + i * 106, i == active
-        out += [text(f"Tab{i}", x, 672, 100, 26, title, 17, BRIGHT if on else MUTED, 1, "Bold" if on else "Normal"),
-                rect(f"TabLine{i}", x + 6, 701, 88, 4 if on else 2, ACCENT if on else OFF)]
-    return out + [text("Footer", 50, 684, 560, 18, FOOTER, 11, MUTED),
-                  text("NoSignal", 110, 36, 330, 30, "NO SIGNAL  ·  start the bridge or the demo", 17, WARNING, 0,
+        out += [text(f"Tab{i}", x, 656, 100, 26, title, 17, BRIGHT if on else MUTED, 1, "Bold" if on else "Normal"),
+                rect(f"TabLine{i}", x + 6, 685, 88, 4 if on else 2, ACCENT if on else OFF)]
+    return out + [text("Footer", 50, 668, 560, 18, FOOTER, 11, MUTED),
+                  text("NoSignal", 50, 32, 330, 30, "NO SIGNAL  ·  start the bridge or the demo", 17, WARNING, 0,
                        "Bold", show(f"!{LIVE}"))]
 
 
@@ -632,7 +634,7 @@ def tab_buttons():
     """Invisible touch areas over the tab names. They must be the last items: anything above them,
     even at zero opacity, takes the touch."""
     behavior = "SimHub.Plugins.OutputPlugins.GraphicalDash.Behaviors.Buttons.GotoScreenBehavior, SimHub.Plugins"
-    return [item("ButtonItem", f"TabButton{i}", 697 + i * 106, 662, 106, 50, IsEnabled=True, PressedOpacity=100,
+    return [item("ButtonItem", f"TabButton{i}", 697 + i * 106, 648, 106, 50, IsEnabled=True, PressedOpacity=100,
                  TriggerAction="None", ButtonStyle=0, Behavior={"$type": behavior, "Settings": {
                      "ScreenId": screen_id(title), "DisableButtonIfCurrentScreen": True,
                      "ClearNavigationHistory": True}})
@@ -812,7 +814,7 @@ def main_screen():
     out += panel(CRUISING, cruise) + panel(LANDING, landing_panel()) + panel(JUMPING, quantum_panel())
     # The ship's own warning panel
     for i, code in enumerate(("pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox")):
-        out.append(tile("Warn_" + code, 66 + i % 4 * 82, 500 + i // 4 * 42, 76, code.upper(), annunciator(code), 16))
+        out.append(tile("Warn_" + code, 50 + i % 4 * 82, 520 + i // 4 * 42, 76, code.upper(), annunciator(code), 16))
     return out + phases()
 
 
@@ -956,17 +958,29 @@ def suit_screen():
     return out
 
 
-def visor():
-    """The visor you look out of, around the screen: the same on every view, so only what is inside it changes."""
-    shape = "M150,14 H1130 Q1262,14 1262,130 V480 Q1262,626 1120,638 L820,654 H460 L160,638 Q18,626 18,480 V130 Q18,14 150,14 Z"
-    return svg("VisorFrame", "visor_frame.svg", "".join(
-        f'<path d="{shape}" fill="none" stroke="{T}" stroke-width="{w}" stroke-opacity="{o}"/>'
-        for w, o in ((30, .04), (16, .07), (7, .12), (2, .7))))
+def corners():
+    """The frame of every view: four marks that also give the alarm. Teal, then amber, then red, in the levels of
+    corners_svg. They breathe while something is happening now, and stay lit for what lasts."""
+    lights = "[" + ",".join(P("vehicle.state.annunciators." + c) for c in
+                            ("pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox")) + "].join()"
+    def share(name):
+        now, top = N(f"actor.vitals.{name}.current"), N(f"actor.vitals.{name}.max")
+        return f"({top} > 0 ? {now} / {top} : 1)"
+    air = f"({OUTSIDE} && !({N('actor.environment.breathable_atmosphere')} > 0) ? {share('oxygen')} : 1)"
+    level = (f"var p = {HAS_SHIP} ? {lights} : '', air = {air}, now = {ALERT} || air < .5, "
+             f"n = !{LIVE} ? 0 : {HIT} || {N('derived.hull_low')} > 0 || air < .25 || {share('health')} < .25 || p.indexOf('MAJOR') >= 0 ? 2 : "
+             f"{MISSILE} || air < .5 || {share('health')} < .5 || p.indexOf('MINOR') >= 0 || "
+             f"({HAS_SHIP} && {N('derived.has_shields')} > 0 && {SHIELD} < .25) ? 1 : 0;")
+    out = [svg("CornersCalm", "corners_calm.svg", corners_svg(T, 0), bindings=js("Visible", f"{level} return n == 0 ? 1 : 0;"))]
+    for n, name, color in ((1, "Warning", W), (2, "Critical", C)):
+        out.append(svg("Corners" + name, f"corners_{name.lower()}.svg", corners_svg(color, n), Opacity=0.0,
+                       bindings=js("Opacity", f"{CLOCK} {level} return n != {n} ? 0 : now ? 50 + 50 * wave : 100;")))
+    return out
 
 
 def boarding():
-    """Leaving or taking the seat: the new view comes up out of the dark in 0.4 s, under a visor that stays."""
-    return [rect("StanceVeil", 0, 0, 1280, 660, BG, js("Opacity",
+    """Leaving or taking the seat: the new view comes up out of the dark in 0.4 s, inside corners that stay."""
+    return [rect("StanceVeil", 0, 0, 1280, 648, BG, js("Opacity",
                  f"var c = {N('StanceChange')} * 1.5 / .4; return c > 0 && c < 1 ? 100 * (1 - c) * (1 - c) : 0;"), Opacity=0.0)]
 
 
@@ -1052,11 +1066,11 @@ def flight_screen():
              ("CRUISE", "ifcs_cruise_mode"), ("LIMITER", "ifcs_speed_limiter"), ("PROXIMITY", "ifcs_proximity_assist"),
              ("STABILITY", "ifcs_stability"), ("ESP", "ifcs_esp"))
     for i, (label, path) in enumerate(flags):
-        out.append(tile("Flag" + label, 60 + i * 146, 514, 138, label,
+        out.append(tile("Flag" + label, 60 + i * 146, 560, 138, label,
                         on_off(f"vehicle.state.flight.settings.{path}.active"), 18, 40))
     gear = f"('' + {P('vehicle.state.flight.state.gear')}).replace('VEHICLE_COMPONENT_DEPLOYMENT_STATE_', '')"
     landed = f"{N('vehicle.state.flight.state.is_landed')} > 0"
-    out.append(text("Gear", 90, 570, 560, 30, "--", 20, MUTED, 0, "Bold",
+    out.append(text("Gear", 60, 608, 560, 30, "--", 20, MUTED, 0, "Bold",
                     js("Text", f"!{LIVE} ? '--' : 'GEAR ' + ({gear}.replace('UNSPECIFIED', '').replace('null', '') || '--')"
                        f" + '     ' + ({landed} ? 'LANDED' : 'IN FLIGHT')")))
     return out
@@ -1111,7 +1125,7 @@ def screen(index, title, build):
     body = [*back, *build()]
     if title == "MAIN":
         body = only(ABOARD, body) + only(f"!{ABOARD}", suit_screen()) + boarding()
-    body.append(visor())
+    body += corners()
     return {"InGameScreen": True, "IdleScreen": True, "PitScreen": False, "ScreenId": screen_id(title),
             "ForegroundLayerScreenId": gid("screen:fg:" + title), "BackgroundLayerScreenId": gid("screen:bg:" + title),
             "IsForegroundLayer": False, "IsBackgroundLayer": False, "BackgroundColor": BG, "IsSelected": index == 0,

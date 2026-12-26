@@ -65,7 +65,7 @@ Learned by testing:
 - `View` (`ship`, `landing`, `quantum`, or empty) picks the MAIN tab's side panel: `panel()` in `tools/build_dashboard.py`, rules in
   `Effects.Moment`. The rings and the ship never move, only the panel slides in, driven by `ViewChange`.
 - `suit_screen` is the MAIN tab's default; the ship replaces it while `ABOARD` holds (a ship is reported, and the player is not on foot or on a spacewalk): `only()` adds the rule to each item's `Visible`. `boarding` fades the
-  new view in, driven by `StanceChange`; `visor` frames every tab and never changes. A plugin without `Stance` shows the ship whenever one is reported.
+  new view in, driven by `StanceChange`; `corners` frames every tab and shows the alarm level (its rules are in that function). A plugin without `Stance` shows the ship whenever one is reported.
 - The spaceman is `profiles/dashboard/src/suit.json`: one generic suit, drawn by hand. The spacewalk pose is the same drawing, its limbs turned at the joints (`GLIDING` in `tools/build_dashboard.py`). The same rule as the ships: never trace a game armour.
 - `Heartbeat` (0 to 1 through each beat) drives the visor, the pulse and the heartbeat line. The plugin keeps the place in the beat, because
   a formula working it out from the clock would jump each time the heart rate changes.
