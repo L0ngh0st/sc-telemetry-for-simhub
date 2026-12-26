@@ -245,15 +245,28 @@ def chart(name, x, y, w, h, value, low, high, label, digits=1, unit=""):
                  PointsCount=160.0, MinimumRefreshIntervalMS=50.0)]
 
 
+def cut_tile(w, h, inset=0):
+    """The outline of a tile: one cut corner, at the bottom right. The keys have two, so a tile does not look like a button."""
+    c, r, b = min(20, h * .3), w - inset, h - inset
+    return f"M{inset},{inset} H{r} V{b - c:.1f} L{r - c:.1f},{b} H{inset} Z"
+
+
 def tile(name, x, y, w, label, state_js, size=17, h=34):
     """Status tile. state_js returns 0 no data, 1 normal or on, 2 off, 3 minor, 4 major.
     The word changes with the colour, so colour is never the only sign."""
     def pick(*values):
         return f"var s = {state_js}; return [{','.join(repr(v) for v in values)}][s];"
-    return text(name, x, y, w, h, label, size, MUTED, 1, bindings={
-        **js("Text", pick(label, label, label + " OFF", label + " !", label + " !!")),
-        **js("TextColor", pick("#FF56606E", ACCENT, MUTED, BG, BG)),
-        **js("BackgroundColor", pick("#0A2EC4B6", OFF, "#0A2EC4B6", WARNING, CRITICAL))})
+    path, box = cut_tile(w, h), f"tile_{w}x{h}"
+    draw(f"{box}_dim.svg", f'<path d="{path}" fill="{T}" fill-opacity=".04"/>', w, h)
+    return [svg(name + "Back", f"{box}.svg", f'<path d="{path}" fill="{T}" fill-opacity=".14"/>', x, y, w, h,
+                {**js("SVGFile", pick(f"{box}_dim.svg", f"{box}.svg", f"{box}_dim.svg", f"{box}.svg", f"{box}.svg")), **show(f"{state_js} < 3")}),
+            # TX, not T: the theme leaves the alarm colours alone.
+            svg(name + "Alarm", f"{box}_alarm.svg", f'<path d="{path}" fill="{TX}"/>', x, y, w, h,
+                {**js("FillColor", f"{state_js} == 4 ? '{CRITICAL}' : '{WARNING}'"), **show(f"{state_js} >= 3")},
+                UseFillColor=True, FillMode=0, FillColor=WARNING),
+            text(name, x, y, w, h, label, size, MUTED, 1, bindings={
+                **js("Text", pick(label, label, label + " OFF", label + " !", label + " !!")),
+                **js("TextColor", pick("#FF56606E", ACCENT, MUTED, BG, BG))})]
 
 
 def annunciator(code):
@@ -745,8 +758,9 @@ def assists():
     """The flight assists, a mirror of the warnings on the left. On: a filled tile with a lit bar under the name.
     Off: an empty frame without the bar, so the colour is never the only sign."""
     left, w, h = 1230 - 322, 76, 34
-    frame = f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" fill="{T}" fill-opacity="%s" stroke="{T}" stroke-opacity="%s" stroke-width="1.5"/>'
-    bar = f'<rect x="10" y="{h - 7}" width="{w - 20}" height="3" fill="{HI}"/>'
+    frame = f'<path d="{cut_tile(w, h, 1)}" fill="{T}" fill-opacity="%s" stroke="{T}" stroke-opacity="%s" stroke-width="1.5"/>'
+    # One colour only, or the drawing would not follow the ship's maker.
+    bar = f'<rect x="10" y="{h - 7}" width="{w - 20}" height="3" fill="{T}"/>'
     out = heading("AssistHead", left, 480, 322, "FLIGHT ASSISTS")
     for i, (label, path) in enumerate(ASSISTS):
         x, y, state = left + i % 4 * 82, 520 + i // 4 * 42, on_off(f"vehicle.state.flight.settings.{path}.active")
@@ -759,8 +773,7 @@ def assists():
 def flight_view():
     fuel = [e for i, (path, label) in enumerate((("hydrogen_fuel", "H2"), ("quantum_fuel", "QT"), ("boost.reserves", "BST")))
             for e in column("Fuel" + label, 1090 + i * 52, 118, N(FLIGHT + path), label, 12)]
-    warnings = [tile("Warn_" + code, LEFT + i % 4 * 82, 520 + i // 4 * 42, 76, code.upper(), annunciator(code), 16)
-                for i, code in enumerate(("pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox"))]
+    warnings = [e for i, code in enumerate(("pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox")) for e in tile("Warn_" + code, LEFT + i % 4 * 82, 520 + i // 4 * 42, 76, code.upper(), annunciator(code), 16)]
     return (panel("ship", chart("GForce", LEFT, 78, 280, 94, N(FLIGHT + "g_meter.current"), -4, 10, "G-FORCE")
                   + heading("WarningsHead", LEFT, 480, 322, "WARNINGS") + warnings, -1)
             + panel("ship", number("Boost", 915, 312, 140, 50, N(FLIGHT + "boost.output"), "BOOST", "%", scale=100) + fuel, 1)
@@ -809,7 +822,7 @@ def combat_view():
                   + number("Weapons", LEFT, 164, 120, 56, N("weapons.weapons.count"), "WEAPONS", align=0)
                   + number("Counter", LEFT + 126, 164, 160, 56, N("weapons.countermeasures.count"), "COUNTERMEASURES", align=0)
                   + fact("Mode", LEFT, 440, "MASTER MODE", f"{mode} || '--'", 30)
-                  + [tile("CHit", LEFT, 540, 121, "HIT", annunciator("hit"), 19, 52), tile("CMissile", LEFT + 129, 540, 121, "MISSILE", annunciator("misl"), 20, 52)], -1)
+                  + tile("CHit", LEFT, 540, 121, "HIT", annunciator("hit"), 19, 52) + tile("CMissile", LEFT + 129, 540, 121, "MISSILE", annunciator("misl"), 19, 52), -1)
             + panel("combat",
                     heading("SidesHead", RIGHT, 118, SIDE, "SHIELD SIDES") + rows("Side", RIGHT, 150, sides)
                     + fact("Task", RIGHT, 320, "CONTRACT", f"{P(task + 'title')} || '--'", 22, 62, wrap=True)
@@ -831,7 +844,7 @@ def systems_view():
               f"{LIVE} && {N('vehicle.state.power.' + path)} > 0 ? '{ACCENT}' : '{MUTED}'") for label, path in groups]
     return (panel("systems", heading("PowerHead", LEFT, 118, SIDE, "POWER") + rows("Power", LEFT, 152, power, 46, 19), -1)
             + panel("systems", heading("WarnHead", RIGHT, 118, SIDE, "WARNING PANEL")
-                    + [tile("Panel_" + code, RIGHT + i % 2 * 129, 152 + i // 2 * 78, 121, label, annunciator(code), 16, 66) for i, (code, label) in enumerate(WARN_CODES)]
+                    + [e for i, (code, label) in enumerate(WARN_CODES) for e in tile("Panel_" + code, RIGHT + i % 2 * 129, 152 + i // 2 * 78, 121, label, annunciator(code), 16, 66)]
                     + [text("WarnLegend", RIGHT, 546, SIDE, 24, "!  minor issue     !!  major issue", 15, MUTED)], 1))
 
 
@@ -937,8 +950,7 @@ def big_views():
             + panel("combat", bars("Side", 100, [(label, f"({N(face + 'count')} >= {least} ? {N(f'{face}{i}')} : 0)", f"Side{i}")
                                                  for i, (label, least) in enumerate((("FRONT", 2), ("BACK", 2), ("LEFT", 4), ("RIGHT", 4)))]), 1)
             + panel("systems", systems, -1)
-            + panel("systems", [tile("Big_" + code, BIG_RIGHT + i % 2 * 153, 100 + i // 2 * 98, 145, label, annunciator(code), 21, 88)
-                                for i, (code, label) in enumerate(WARN_CODES)], 1))
+            + panel("systems", [e for i, (code, label) in enumerate(WARN_CODES) for e in tile("Big_" + code, BIG_RIGHT + i % 2 * 153, 100 + i // 2 * 98, 145, label, annunciator(code), 21, 88)], 1))
 
 
 def big_centre():
