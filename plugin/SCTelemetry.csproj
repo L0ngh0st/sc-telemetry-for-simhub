@@ -26,6 +26,11 @@
     <EmbeddedResource Include="../docs/images/*.jpg;../docs/images/*.png" Exclude="../docs/images/page-features.jpg" LogicalName="images/%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!-- The page in other languages (Words.cs). WithCulture: or the build would move them to a DLL of their own. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../lang/*.json" LogicalName="lang/%(Filename).json" WithCulture="false" />
+  </ItemGroup>
+
   <!-- Star Citizen as a game in SimHub's list: GameFeed.cs writes it where SimHub looks for games. -->
   <ItemGroup>
     <EmbeddedResource Include="StarCitizen.simdef" LogicalName="StarCitizen.simdef" />

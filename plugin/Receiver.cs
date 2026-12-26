@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
+using static StarCitizenTelemetry.Words;
 
 namespace StarCitizenTelemetry
 {
@@ -20,6 +21,15 @@ namespace StarCitizenTelemetry
 
         /// One line for the user: what the receiver is doing now.
         public volatile string State = "Starting";
+        /// The same line in the page's language. State stays in English: it is a SimHub property too.
+        public Func<string> Shown { get { return shown; } }
+        volatile Func<string> shown = () => T("Starting");
+
+        void Report(string text, params object[] values)
+        {
+            State = string.Format(System.Globalization.CultureInfo.InvariantCulture, text, values);
+            shown = () => T(text, values);
+        }
 
         public Receiver(int port, Action<byte[]> onPacket)
         {
@@ -37,7 +47,7 @@ namespace StarCitizenTelemetry
                     using (var client = new UdpClient(address))
                     using (cancel.Token.Register(client.Close))
                     {
-                        State = "Listening on UDP port " + address.Port;
+                        Report("Listening on UDP port {0}", address.Port);
                         SimHub.Logging.Current.Info("SC Telemetry: listening on " + address);
                         while (true)
                             onPacket((await client.ReceiveAsync().ConfigureAwait(false)).Buffer);
@@ -47,11 +57,11 @@ namespace StarCitizenTelemetry
                 {
                     // Closing the client is also how Dispose ends the wait for a packet.
                     if (cancel.IsCancellationRequested) break;
-                    State = "UDP port " + address.Port + " is not available, trying again: " + problem.Message;
+                    Report("UDP port {0} is not available, trying again: {1}", address.Port, problem.Message);
                 }
                 await Task.WhenAny(Task.Delay(RetryDelay, cancel.Token)).ConfigureAwait(false);
             }
-            State = "Stopped";
+            Report("Stopped");
         }
 
         /// Waits for the loop to end, so the port is free again when SimHub restarts the plugin.

@@ -34,6 +34,7 @@ namespace StarCitizenTelemetry
 
         ThemeSettings themeSettings = new ThemeSettings();
         HudSettings hudSettings = new HudSettings();
+        LanguageSettings languageSettings = new LanguageSettings();
         BridgeSettings bridgeSettings = new BridgeSettings();
         BridgeLauncher bridge;
         GameFeed gameFeed;
@@ -83,6 +84,16 @@ namespace StarCitizenTelemetry
         /// What the receiver is doing, in one line. Read by the left-menu page.
         internal string ReceiverStatus { get { return receiver == null ? "Stopped" : receiver.State; } }
 
+        /// The same line in the page's language.
+        internal string ReceiverStatusShown { get { return receiver == null ? Words.T("Stopped") : receiver.Shown(); } }
+
+        /// The language of the page. Setting it saves it.
+        internal string LanguageChoice
+        {
+            get { return languageSettings.Language; }
+            set { languageSettings.Language = value; this.SaveCommonSettings("Language", languageSettings); }
+        }
+
         /// Icon of the left-menu entry (drawn in code, no resource file).
         public System.Windows.Media.ImageSource PictureIcon { get; } = Logo.MenuIcon();
 
@@ -100,6 +111,7 @@ namespace StarCitizenTelemetry
             SimHub.Logging.Current.Info("SC Telemetry " + Version + ": starting, UDP 127.0.0.1:" + FeedPort);
             themeSettings = this.ReadCommonSettings("Theme", () => new ThemeSettings()) ?? new ThemeSettings();
             hudSettings = this.ReadCommonSettings("Hud", () => new HudSettings()) ?? new HudSettings();
+            languageSettings = this.ReadCommonSettings("Language", () => new LanguageSettings()) ?? new LanguageSettings();
             bridgeSettings = this.ReadCommonSettings("Bridge", () => new BridgeSettings()) ?? new BridgeSettings();
             feed = new Feed();
             receiver = new Receiver(FeedPort, feed.Accept);

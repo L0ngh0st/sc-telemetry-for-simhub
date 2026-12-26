@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using static StarCitizenTelemetry.Words;
 
 namespace StarCitizenTelemetry
 {
@@ -160,7 +161,7 @@ namespace StarCitizenTelemetry
             get
             {
                 if (ShakerEffects.Length == 0) return null;
-                return string.Join(", ", ShakerEffects) + (ShakerNote == null ? "" : ": " + ShakerNote) + ".";
+                return string.Join(", ", ShakerEffects) + (ShakerNote == null ? "" : ": " + T(ShakerNote)) + ".";
             }
         }
 
@@ -504,8 +505,8 @@ namespace StarCitizenTelemetry
         /// Why the demo should stop by itself now, or null to go on.
         internal static string StopReason(double framesPerSec, double minutesRunning)
         {
-            if (framesPerSec > LiveRate) return "Demo stopped: live game data arrived, and the two would mix.";
-            if (minutesRunning >= MaxMinutes) return "Demo stopped after " + MaxMinutes + " minutes. Start it again to go on.";
+            if (framesPerSec > LiveRate) return T("Demo stopped: live game data arrived, and the two would mix.");
+            if (minutesRunning >= MaxMinutes) return T("Demo stopped after {0} minutes. Start it again to go on.", MaxMinutes);
             return null;
         }
 

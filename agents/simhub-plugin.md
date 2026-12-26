@@ -15,6 +15,7 @@
 | `Frame.cs` | Frame reader (`Frame`). Reads JSON with the Newtonsoft.Json that SimHub ships. Tested in `plugin.Tests` |
 | `PageStyle.cs` | The two pages' shared greys (`Soft`, `Muted`, `Panel`), frozen brushes, and `OpenInBrowser`, which never lets an error close SimHub |
 | `TutorialPage.cs` | The Tutorial tab: shows `docs/TUTORIAL.md`, built into the DLL with its pictures. Edit the Markdown, then rebuild. The header of the file lists the Markdown it understands |
+| `Words.cs`, `../lang/*.json` | The page's languages. Every text on the page goes through `T("English sentence")`, and the file of a language gives the translation of that sentence. Missing or changed English shows in English. A new file is a new language. Run `python tools/check_words.py fr` for what is left to do. SimHub properties and the tutorial stay in English |
 | `Logo.cs` | The logo, same shapes as `docs/images/logo.svg` |
 | `TelemetryPage.cs` | The page in SimHub: one builder per tab, in the order players see them (`StartTab`, `DemoTab`, `LiveTab`, `BuildYourOwnTab`), then the refresh |
 | `Demo.cs` | The demo: the scenario (`DemoStages`, one record per stage), one frame and its JSON (`DemoFrame`), the 20 Hz clock and stage (`DemoSender`). No SimHub: tested in `plugin.Tests` |

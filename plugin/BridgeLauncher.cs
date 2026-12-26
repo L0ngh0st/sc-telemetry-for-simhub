@@ -8,6 +8,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
+using static StarCitizenTelemetry.Words;
 
 namespace StarCitizenTelemetry
 {
@@ -78,10 +79,10 @@ namespace StarCitizenTelemetry
         /// One line for the plugin's page.
         public string Status()
         {
-            if (StartedByUs()) return "Running, started by SimHub";
-            if (Running()) return "Running, started outside SimHub";
-            if (Find() == null) return "Not found: put " + ExeName + " next to SimHub, or choose where it is";
-            return settings.StartWithSimHub ? "Not running" : "Not running (starting with SimHub is off)";
+            if (StartedByUs()) return T("Running, started by SimHub");
+            if (Running()) return T("Running, started outside SimHub");
+            if (Find() == null) return T("Not found: put {0} next to SimHub, or choose where it is", ExeName);
+            return settings.StartWithSimHub ? T("Not running") : T("Not running (starting with SimHub is off)");
         }
 
         /// Called when SimHub starts the plugin.
@@ -115,9 +116,9 @@ namespace StarCitizenTelemetry
         public string Start(bool quiet)
         {
             string exe = Find();
-            if (exe == null) return "The bridge was not found.";
+            if (exe == null) return T("The bridge was not found.");
             bool wasRunning = Running();
-            if (quiet && wasRunning) return "The bridge already runs.";
+            if (quiet && wasRunning) return T("The bridge already runs.");
             try
             {
                 // Not Process.Start: it would hand the bridge SimHub's UDP ports (ChildProcess.cs says why).
@@ -135,7 +136,7 @@ namespace StarCitizenTelemetry
             catch (Exception e)
             {
                 SimHub.Logging.Current.Warn("SC Telemetry: could not start the bridge: " + e.Message);
-                return "Could not start the bridge: " + e.Message;
+                return T("Could not start the bridge: {0}", e.Message);
             }
         }
 

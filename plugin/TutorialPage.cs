@@ -12,6 +12,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using static StarCitizenTelemetry.Words;
 
 namespace StarCitizenTelemetry
 {
@@ -47,7 +48,7 @@ namespace StarCitizenTelemetry
                 ItemContainerStyle = MenuItemStyle()
             };
             ScrollViewer.SetHorizontalScrollBarVisibility(menu, ScrollBarVisibility.Disabled);
-            System.Windows.Automation.AutomationProperties.SetName(menu, "Tutorial sections");
+            System.Windows.Automation.AutomationProperties.SetName(menu, T("Tutorial sections"));
             menu.SelectionChanged += (s, e) => Show(menu.SelectedItem as Section);
             SetDock(menu, Dock.Left);
             Children.Add(menu);
@@ -59,7 +60,7 @@ namespace StarCitizenTelemetry
 
         static List<Section> ReadSections()
         {
-            var list = new List<Section> { new Section { Title = "Introduction" } };
+            var list = new List<Section> { new Section { Title = T("Introduction") } };
             using (var text = new StreamReader(Resource("TUTORIAL.md")))
             {
                 string line;
@@ -83,7 +84,7 @@ namespace StarCitizenTelemetry
             var page = new StackPanel { Margin = new Thickness(16, 12, 24, 24), MaxWidth = 1000, HorizontalAlignment = HorizontalAlignment.Left };
             int index = sections.IndexOf(section);
             if (index == 0) page.Children.Add(new Image { Source = Logo.Full(), Height = 150, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 12) });
-            page.Children.Add(new TextBlock { Text = index == 0 ? "SC Telemetry: tutorial" : section.Title, FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
+            page.Children.Add(new TextBlock { Text = index == 0 ? T("SC Telemetry: tutorial") : section.Title, FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
             foreach (UIElement block in Blocks(section.Lines)) page.Children.Add(block);
             if (index + 1 < sections.Count) page.Children.Add(NextButton(index + 1));
             reader.Content = page;
@@ -92,7 +93,7 @@ namespace StarCitizenTelemetry
 
         Button NextButton(int index)
         {
-            var next = new Button { Content = "Next: " + sections[index].Title, Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 18, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+            var next = new Button { Content = T("Next: {0}", sections[index].Title), Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 18, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
             next.Click += (s, e) => Open(index);
             return next;
         }
@@ -227,17 +228,17 @@ namespace StarCitizenTelemetry
             block.Inlines.Add(new Run(code) { FontFamily = new FontFamily("Consolas"), Background = PageStyle.Panel, Foreground = PageStyle.AccentLight });
             // Commands are there to be pasted somewhere else.
             if (!code.StartsWith("python ", StringComparison.Ordinal) && !code.StartsWith("$env:", StringComparison.Ordinal)) return;
-            var copy = new Hyperlink(new Run("Copy")) { Foreground = PageStyle.AccentLight };
+            var copy = new Hyperlink(new Run(T("Copy"))) { Foreground = PageStyle.AccentLight };
             copy.Click += (s, e) =>
             {
                 try
                 {
                     Clipboard.SetText(code);
-                    ((Run)copy.Inlines.FirstInline).Text = "Copied";
+                    ((Run)copy.Inlines.FirstInline).Text = T("Copied");
                 }
                 catch (System.Runtime.InteropServices.ExternalException)
                 {
-                    ((Run)copy.Inlines.FirstInline).Text = "The clipboard is busy, try again";
+                    ((Run)copy.Inlines.FirstInline).Text = T("The clipboard is busy, try again");
                 }
             };
             block.Inlines.Add(new Run("  "));

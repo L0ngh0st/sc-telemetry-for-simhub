@@ -2,6 +2,7 @@
 // The theme's colour and ship drawing live in profiles/dashboard/src/ships.json. The ids here must match it:
 // tools/build_dashboard.py stops if they do not.
 using System;
+using static StarCitizenTelemetry.Words;
 
 namespace StarCitizenTelemetry
 {
@@ -39,9 +40,9 @@ namespace StarCitizenTelemetry
         public static string[][] Choices()
         {
             var all = new string[Makers.Length + 2][];
-            all[0] = new[] { Auto, "Automatic: follow the ship I fly" };
-            all[1] = new[] { Default, "Always teal" };
-            for (int i = 0; i < Makers.Length; i++) all[i + 2] = new[] { Makers[i][0], "Always " + Makers[i][1] };
+            all[0] = new[] { Auto, T("Automatic: follow the ship I fly") };
+            all[1] = new[] { Default, T("Always teal") };
+            for (int i = 0; i < Makers.Length; i++) all[i + 2] = new[] { Makers[i][0], T("Always {0}", Makers[i][1]) };
             return all;
         }
 
