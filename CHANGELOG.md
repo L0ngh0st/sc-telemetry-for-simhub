@@ -29,6 +29,8 @@ import that profile again from the new zip.
 
 ### Changed
 
+- **The bridge carries the full name**, SC Telemetry for SimHub, and says it is unofficial, in its window and next to the clock.
+  The file is still `SC-Telemetry-Bridge.exe`.
 - **The demo takes its time**: 119 seconds. Flying comes first, then the fight, and each warning stays long enough to read.
 - **The demo has one explosion, and eleven stages.** Ship destruction and Death are one stage, as in the game: the pilot dies with
   the ship. Out of the ship is now stage 11.

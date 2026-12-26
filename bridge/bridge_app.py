@@ -26,7 +26,10 @@ import passphrase_store  # noqa: E402
 import recording  # noqa: E402
 from bridge_session import AMBER, DIM, MUTED, RED, TEAL, BridgeSession  # noqa: E402
 
-TITLE = "SC Telemetry bridge"
+NAME = "SC Telemetry for SimHub"
+TITLE = NAME + " (unofficial)"
+# Every screen a player sees says this (RSI-LICENSE.txt, Branding).
+TAGLINE = "Unofficial bridge. Not made or endorsed by RSI or Cloud Imperium Games."
 
 # The logo's colours (plugin/Logo.cs) and the HUD's dark panels.
 PLATE, PANEL, LINE = "#0B1116", "#111A21", "#24313A"
@@ -165,9 +168,9 @@ class BridgeWindow:
         draw_logo(logo, 44)
         logo.pack(side="left", padx=(12, 10), pady=10)
         words = tk.Frame(head, bg=PANEL)
-        words.pack(side="left")
-        tk.Label(words, text="SC Telemetry", font=("Segoe UI Semibold", 12), fg=WHITE, bg=PANEL).pack(anchor="w")
-        tk.Label(words, text="Star Citizen to SimHub bridge", font=small, fg=MUTED, bg=PANEL).pack(anchor="w")
+        words.pack(side="left", padx=(0, 14))
+        tk.Label(words, text=NAME, font=("Segoe UI Semibold", 12), fg=WHITE, bg=PANEL).pack(anchor="w")
+        tk.Label(words, text=TAGLINE, font=small, fg=MUTED, bg=PANEL).pack(anchor="w")
         tk.Frame(r, bg=LINE, height=1).pack(fill="x")
 
         body = tk.Frame(r, bg=PLATE, padx=14, pady=10)
