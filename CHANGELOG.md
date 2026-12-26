@@ -20,6 +20,7 @@ import that profile again from the new zip.
 
 - **Four corner marks frame every view, and give the alarm.** Thin and teal when all is well; longer, amber and filled for a
   warning; red with a double line when it is critical. They replace the spaceman's visor, and the tabs now sit inside them.
+- **The tabs are small keys with cut corners**, set into the bottom right corner mark.
 - The spaceman is drawn with fewer outlines, on a plain background. His helmet and chest light still beat with your heart.
 - Leaving or taking the seat is now a quick fade. The slow shutter is gone.
 - **The spaceman is now the Main tab's default view.** The ship takes his place when you sit in one. Before, the HUD showed a

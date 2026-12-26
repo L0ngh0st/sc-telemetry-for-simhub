@@ -621,12 +621,22 @@ def explosion():
              bindings=js("Opacity", t + words), Opacity=0.0)]
 
 
+# The tabs: small keys tucked into the bottom right corner mark, 10 px inside its critical line, with the same cut.
+TAB_W, TAB_H, TAB_STEP, TAB_X, TAB_Y = 88, 26, 93, 786, 660
+
+
+def tab_svg(on):
+    key = f"M1,{TAB_H - 1} V11 L11,1 H{TAB_W - 1} V{TAB_H - 11} L{TAB_W - 11},{TAB_H - 1} Z"
+    return (f'<path d="{key}" fill="{T}" fill-opacity="{.22 if on else .04}" stroke="{T}" '
+            f'stroke-opacity="{1 if on else .32}" stroke-width="{2 if on else 1.3}"/>')
+
+
 def navigation(active):
     out = []
     for i, (title, _) in enumerate(TABS):
-        x, on = 700 + i * 106, i == active
-        out += [text(f"Tab{i}", x, 656, 100, 26, title, 17, BRIGHT if on else MUTED, 1, "Bold" if on else "Normal"),
-                rect(f"TabLine{i}", x + 6, 685, 88, 4 if on else 2, ACCENT if on else OFF)]
+        x, on = TAB_X + i * TAB_STEP, i == active
+        out += [svg(f"TabKey{i}", f"tab_{'on' if on else 'off'}.svg", tab_svg(on), x, TAB_Y, TAB_W, TAB_H),
+                text(f"Tab{i}", x, TAB_Y, TAB_W, TAB_H, title, 14, BRIGHT if on else MUTED, 1, "Bold" if on else "Normal")]
     return out + [text("Footer", 50, 668, 560, 18, FOOTER, 11, MUTED),
                   text("NoSignal", 50, 32, 330, 30, "NO SIGNAL  ·  start the bridge or the demo", 17, WARNING, 0,
                        "Bold", show(f"!{LIVE}"))]
@@ -636,7 +646,7 @@ def tab_buttons():
     """Invisible touch areas over the tab names. They must be the last items: anything above them,
     even at zero opacity, takes the touch."""
     behavior = "SimHub.Plugins.OutputPlugins.GraphicalDash.Behaviors.Buttons.GotoScreenBehavior, SimHub.Plugins"
-    return [item("ButtonItem", f"TabButton{i}", 697 + i * 106, 648, 106, 50, IsEnabled=True, PressedOpacity=100,
+    return [item("ButtonItem", f"TabButton{i}", TAB_X - 2 + i * TAB_STEP, 648, TAB_STEP, 50, IsEnabled=True, PressedOpacity=100,
                  TriggerAction="None", ButtonStyle=0, Behavior={"$type": behavior, "Settings": {
                      "ScreenId": screen_id(title), "DisableButtonIfCurrentScreen": True,
                      "ClearNavigationHistory": True}})
