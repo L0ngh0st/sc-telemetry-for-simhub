@@ -1,5 +1,6 @@
-// "What's new" on the Start here tab: what each major release (0.4.0, 0.5.0) added, newest first. No fix releases (0.3.1). Additions only: the changes and the fixes are
-// in the release's notes on GitHub, one click away.
+// "What's new" on the Start here tab: what each major release (0.4.0, 0.5.0) added, newest first. No fix releases (0.3.1). The latest one
+// also says what changed and what is fixed, so players know what to test. Its predecessors keep their additions only: the
+// rest is in their notes on GitHub, one click away.
 // Add an entry for every major release: tools/check_words.py fails while 'For' is not the one the plugin belongs to.
 using static StarCitizenTelemetry.Words;
 
@@ -23,6 +24,29 @@ namespace StarCitizenTelemetry
             return T("If you updated: copy the new {0} too, and import the dashboard, light and shaker profiles again, from the new zip.", BridgeLauncher.ExeName);
         }
 
+        /// What works differently in the latest major release: testers look at these too.
+        public static string[] Changed()
+        {
+            return new[]
+            {
+                T("The HUD opens on the spaceman. The ship takes his place when you sit in one, with a quick fade."),
+                T("Marks in the four corners of the HUD give the alarm, in place of the visor: amber for a warning, red when it is critical."),
+                T("The hull and shield rings are thicker, with wide gaps between the four sides of the shield."),
+                T("The G-force curve runs from -8 to +8 G, with a dashed line at 0 G."),
+                T("The demo lasts 119 seconds, in 11 stages: flying first, then the fight, with a single explosion."),
+                T("Our logo in SimHub, for Star Citizen and for its light and shaker profiles."),
+            };
+        }
+
+        public static string[] Fixed()
+        {
+            return new[]
+            {
+                T("Without a signal, the HUD shows -- instead of zero, and the spaceman's rings and heartbeat are empty."),
+                T("Recordings go to your real Documents folder, also when you moved it."),
+            };
+        }
+
         public static (string Version, string[] Added)[] Releases()
         {
             return new[]
@@ -34,6 +58,7 @@ namespace StarCitizenTelemetry
                     T("On the HUD: blackout and redout warnings, water and food, and the decoys and noise you have left."),
                     T("The keys of the HUD on a button of your stick or wheel, in SimHub's Controls and events."),
                     T("This page and its tutorial in German, Spanish, French and Italian. Pick yours at the top right."),
+                    T("In the demo: weapons, countermeasures that go down, a contract, and a G-force that moves."),
                 }),
                 ("0.4.0", new[]
                 {

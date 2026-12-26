@@ -198,5 +198,17 @@
  "First version: the plugin with its demo and tutorial, the HUD with 88 ships, the light warnings and fourteen shaker effects.": "Primera versión: el plugin con su demo y su tutorial, el HUD con 88 naves, los avisos de luz y catorce efectos de shaker.",
  "Show the earlier releases": "Mostrar las versiones anteriores",
  "Hide the earlier releases": "Ocultar las versiones anteriores",
- "Patch notes of {0} on GitHub": "Notas de la versión {0} en GitHub (en inglés)"
+ "Patch notes of {0} on GitHub": "Notas de la versión {0} en GitHub (en inglés)",
+ "New": "Nuevo",
+ "Changed": "Cambios",
+ "Fixed": "Corregido",
+ "In the demo: weapons, countermeasures that go down, a contract, and a G-force that moves.": "En la demo: armas, contramedidas que se gastan, un contrato y una fuerza G que se mueve.",
+ "The HUD opens on the spaceman. The ship takes his place when you sit in one, with a quick fade.": "El HUD se abre con el astronauta. La nave ocupa su lugar cuando te sientas en una, con un fundido rápido.",
+ "Marks in the four corners of the HUD give the alarm, in place of the visor: amber for a warning, red when it is critical.": "Unas marcas en las cuatro esquinas del HUD dan la alarma, en lugar del visor: ámbar para un aviso, rojo si es crítico.",
+ "The hull and shield rings are thicker, with wide gaps between the four sides of the shield.": "Los anillos del casco y del escudo son más gruesos, con huecos anchos entre los cuatro lados del escudo.",
+ "The G-force curve runs from -8 to +8 G, with a dashed line at 0 G.": "La curva de la fuerza G va de -8 a +8 G, con una línea discontinua en 0 G.",
+ "The demo lasts 119 seconds, in 11 stages: flying first, then the fight, with a single explosion.": "La demo dura 119 segundos, en 11 etapas: primero el vuelo, luego el combate, con una sola explosión.",
+ "Our logo in SimHub, for Star Citizen and for its light and shaker profiles.": "Nuestro logo en SimHub, para Star Citizen y para sus perfiles de luces y shakers.",
+ "Without a signal, the HUD shows -- instead of zero, and the spaceman's rings and heartbeat are empty.": "Sin señal, el HUD muestra -- en lugar de cero, y los anillos y los latidos del astronauta están vacíos.",
+ "Recordings go to your real Documents folder, also when you moved it.": "Las grabaciones van a tu carpeta Documentos real, aunque la hayas movido."
 }

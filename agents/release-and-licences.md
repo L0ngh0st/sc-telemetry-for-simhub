@@ -5,7 +5,7 @@
 1. Set the version in `plugin/SCTelemetry.cs` (`Version`) and `plugin/SCTelemetry.csproj`. They must match. Also put
    it in the banner of `README.md` and in the version list of `.github/ISSUE_TEMPLATE/tester-report.yml`:
    `package.ps1` stops if either lacks it.
-   For a major release (0.5.0, not 0.5.1), in `plugin/News.cs`, add what the release adds (additions only, a few short lines) and what to import again, and set
+   For a major release (0.5.0, not 0.5.1), in `plugin/News.cs`, add what is new, changed and fixed, in short lines a tester can check, and what to import again. Set
    `For` to the version. Then `python tools/check_words.py` lists, per language, the texts still in English.
    Translate them, or say in the release notes that they are not.
 2. Run every command in `AGENTS.md`. `git status` must show no unexpected change in generated files.

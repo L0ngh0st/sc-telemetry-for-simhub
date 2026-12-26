@@ -24,7 +24,7 @@ import that profile again from the new zip.
   charges; `.count` is only the number of kinds.
 - **The plugin's page and its tutorial in German, Spanish, French and Italian.** It follows SimHub's language; the list at the top right of the page
   picks another. The HUD, the bridge window and the pictures are in English. Native readers are welcome to correct the texts.
-- **What's new, on the plugin's page.** After an update, Start here opens with what the version adds and what to import again. The
+- **What's new, on the plugin's page.** After an update, Start here opens with what is new, changed and fixed, and what to import again. The
   earlier major releases are there too, each with a link to its notes. Hide it until the next version with one click.
 - **Blackout and redout on the HUD.** In a hard pull the edges darken and a banner says BLACKOUT RISK; in a hard push they turn red
   and it says REDOUT RISK. The G-force number changes colour with them. An estimate, like the light effect.

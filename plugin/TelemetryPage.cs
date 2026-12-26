@@ -214,12 +214,16 @@ namespace StarCitizenTelemetry
                 news.Children.Add(new TextBlock { Text = T("What's new in {0}", News.For), FontWeight = FontWeights.Bold, FontSize = 15, Foreground = Brushes.White });
                 news.Children.Add(new TextBlock { Text = News.ToDo(), FontWeight = FontWeights.SemiBold, FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.AccentLight, Margin = new Thickness(0, 4, 0, 2) });
                 (string Version, string[] Added)[] releases = News.Releases();
-                AddRelease(news, releases[0].Version, releases[0].Added);
+                AddPart(news, T("New"), releases[0].Added);
+                AddPart(news, T("Changed"), News.Changed());
+                AddPart(news, T("Fixed"), News.Fixed());
+                AddNotesLink(news, releases[0].Version);
                 var earlier = new StackPanel { Visibility = Visibility.Collapsed };
                 foreach ((string Version, string[] Added) release in releases.Skip(1))
                 {
                     earlier.Children.Add(new TextBlock { Text = release.Version, FontWeight = FontWeights.Bold, FontSize = 14, Foreground = Brushes.White, Margin = new Thickness(0, 14, 0, 0) });
-                    AddRelease(earlier, release.Version, release.Added);
+                    AddLines(earlier, release.Added);
+                    AddNotesLink(earlier, release.Version);
                 }
                 news.Children.Add(earlier);
                 var links = new DockPanel { Margin = new Thickness(0, 14, 0, 0), LastChildFill = false };
@@ -241,10 +245,16 @@ namespace StarCitizenTelemetry
             return place;
         }
 
-        /// What one release added, and the way to its notes.
-        static void AddRelease(StackPanel into, string version, string[] added)
+        /// One titled part of the latest release: new, changed or fixed.
+        static void AddPart(StackPanel into, string title, string[] lines)
         {
-            foreach (string line in added)
+            into.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.Bold, FontSize = 14, Foreground = Brushes.White, Margin = new Thickness(0, 12, 0, 0) });
+            AddLines(into, lines);
+        }
+
+        static void AddLines(StackPanel into, string[] lines)
+        {
+            foreach (string line in lines)
             {
                 var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
                 var dot = new TextBlock { Text = "\u2022", FontSize = 14, LineHeight = PageStyle.TextLine, Foreground = PageStyle.AccentLight, Margin = new Thickness(0, 0, 10, 0) };
@@ -253,6 +263,10 @@ namespace StarCitizenTelemetry
                 row.Children.Add(new TextBlock { Text = line, FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White });
                 into.Children.Add(row);
             }
+        }
+
+        static void AddNotesLink(StackPanel into, string version)
+        {
             TextBlock notes = LinkLine(T("Patch notes of {0} on GitHub", version), () => PageStyle.OpenInBrowser(News.PatchNotes(version)));
             notes.Margin = new Thickness(0, 6, 0, 0);
             into.Children.Add(notes);
