@@ -33,6 +33,7 @@ namespace StarCitizenTelemetry
         Receiver receiver;
 
         ThemeSettings themeSettings = new ThemeSettings();
+        HudSettings hudSettings = new HudSettings();
         BridgeSettings bridgeSettings = new BridgeSettings();
         BridgeLauncher bridge;
         GameFeed gameFeed;
@@ -50,6 +51,13 @@ namespace StarCitizenTelemetry
         {
             get { return themeSettings.Theme; }
             set { themeSettings.Theme = value; this.SaveCommonSettings("Theme", themeSettings); }
+        }
+
+        /// Whether the Main tab changes its view by itself. Setting it saves it.
+        internal bool AutoViews
+        {
+            get { return hudSettings.AutoViews; }
+            set { hudSettings.AutoViews = value; this.SaveCommonSettings("Hud", hudSettings); }
         }
 
         /// Feed of the current Init/End cycle (null between End and Init). Read by the left-menu page.
@@ -91,6 +99,7 @@ namespace StarCitizenTelemetry
         {
             SimHub.Logging.Current.Info("SC Telemetry " + Version + ": starting, UDP 127.0.0.1:" + FeedPort);
             themeSettings = this.ReadCommonSettings("Theme", () => new ThemeSettings()) ?? new ThemeSettings();
+            hudSettings = this.ReadCommonSettings("Hud", () => new HudSettings()) ?? new HudSettings();
             bridgeSettings = this.ReadCommonSettings("Bridge", () => new BridgeSettings()) ?? new BridgeSettings();
             feed = new Feed();
             receiver = new Receiver(FeedPort, feed.Accept);
@@ -116,6 +125,9 @@ namespace StarCitizenTelemetry
             this.AttachDelegate("GStrain", () => f.GStrain);
             this.AttachDelegate("Stance", () => f.Stance);
             this.AttachDelegate("StanceChange", () => f.StanceChange);
+            // Main only: every view of a flight is the ship.
+            this.AttachDelegate("View", () => hudSettings.AutoViews || f.View.Length == 0 ? f.View : "ship");
+            this.AttachDelegate("ViewChange", () => hudSettings.AutoViews ? f.ViewChange : 0.0);
             this.AttachDelegate("Heartbeat", () => f.Heartbeat);
             this.AttachDelegate("Theme", () => Themes.Pick(themeSettings.Theme, f.Text("vehicle.state.class_name")));
 

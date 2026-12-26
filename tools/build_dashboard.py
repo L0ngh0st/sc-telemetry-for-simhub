@@ -653,6 +653,57 @@ def phases(y=604):
     return out
 
 
+# The Main tab's side panel follows the moment. An older plugin has no View: plain flight stays.
+LANDING, JUMPING = f"({P('View')} == 'landing')", f"({P('View')} == 'quantum')"
+CRUISING = f"(!{LANDING} && !{JUMPING})"
+
+
+def panel(condition, items, x=40):
+    """A side panel of the Main tab, shown while the condition holds. It slides in from the right, x pixels, as it fades in."""
+    c = f"var c = {N('ViewChange')}; c = c > 0 ? Math.min(1, c / .5) : 1; c = 1 - Math.pow(1 - c, 3); "
+    for entry in items:
+        bindings = entry.setdefault("Bindings", {})
+        assert "Left" not in bindings and "Opacity" not in bindings, entry["Name"]
+        bindings.update({**js("Left", f"{c}return {entry['Left']:g} + {x} * (1 - c);"), **js("Opacity", f"{c}return 100 * c;")})
+    return only(condition, items)
+
+
+def landing_panel():
+    """Height, climb and gear, beside the ship."""
+    left, height, climb = 960, N(FLIGHT + "radar_altitude"), N(FLIGHT + "vertical_speed_indicator")
+    gear = f"('' + {P('vehicle.state.flight.state.gear')})"
+    down = f"{N('vehicle.state.flight.state.is_landed')} > 0"
+    return [*heading("LandHead", left, 150, 270, "HEIGHT ABOVE GROUND"),
+            text("LandHeight", left, 178, 270, 84, "--", 70, TEXT, 0, "Bold", js("Text",
+                 f"var a = {height}; return a <= 0 ? '--' : a > 10000 ? (a / 1000).toFixed(1) + ' km' : a.toFixed(0) + ' m';")),
+            *heading("LandClimbHead", left, 286, 270, "CLIMB OR DESCENT"),
+            text("LandClimb", left, 314, 270, 58, "--", 46, TEXT, 0, "Bold", js("Text",
+                 f"var v = {climb}; return (v > 0.5 ? '▲ ' : v < -0.5 ? '▼ ' : '') + Math.abs(v).toFixed(0) + ' m/s';")),
+            *heading("LandGearHead", left, 400, 270, "LANDING GEAR"),
+            text("LandGear", left, 428, 270, 46, "--", 34, TEXT, 0, "Bold", {
+                **js("Text", f"var g = {gear}; return {down} ? 'LANDED' : g.indexOf('_DEPLOYED') > 0 ? 'DOWN' : g.indexOf('_DEPLOYING') > 0 || "
+                             f"g.indexOf('_RETRACTING') > 0 ? 'MOVING' : g.indexOf('_RETRACTED') > 0 ? 'UP' : '--';"),
+                **js("TextColor", f"var g = {gear}; return !({down}) && g.indexOf('_RETRACTED') > 0 ? '{WARNING}' : '{TEXT}';")})]
+
+
+def quantum_panel():
+    """Where the jump goes, beside the countdown the rings already show."""
+    left = 960
+    return [*heading("JumpDestHead", left, 150, 270, "DESTINATION"),
+            text("JumpDest", left, 178, 270, 76, "--", 28, TEXT, 0, "Bold",
+                 js("Text", f"{P(QUANTUM + 'destination.display_name')} || '--'"), wrap=True),
+            *heading("JumpDistHead", left, 270, 270, "DISTANCE LEFT"),
+            text("JumpDist", left, 298, 270, 58, "--", 46, TEXT, 0, "Bold", js("Text",
+                 f"var m = {N(QUANTUM + 'remaining_distance_m')}; return m <= 0 ? '--' : m > 1e9 ? (m / 1e9).toFixed(2) + ' Gm' : "
+                 "m > 1e6 ? (m / 1e6).toFixed(1) + ' Mm' : (m / 1000).toFixed(0) + ' km';")),
+            *heading("JumpCalHead", left, 384, 130, "CALIBRATION"),
+            text("JumpCal", left, 412, 130, 46, "--", 34, TEXT, 0, "Bold",
+                 js("Text", f"Math.round({N(QUANTUM + 'calibration_ratio')} * 100) + '%'")),
+            *heading("JumpFuelHead", left + 140, 384, 130, "QT FUEL"),
+            text("JumpFuel", left + 140, 412, 130, 46, "--", 34, TEXT, 0, "Bold",
+                 js("Text", f"Math.round({N(FLIGHT + 'quantum_fuel')} * 100) + '%'"))]
+
+
 FOUR_SIDES = f"{N('vehicle.state.shields.faces.count')} >= 4"
 
 
@@ -754,10 +805,11 @@ def main_screen():
              {**js("Text", f"'SHIELD ' + ({HAS_SHIP} ? Math.round({SHIELD} * 100) + '%' : '--')"), **js("TextColor", SHIELD_COLOR)})]
     # Sides
     out += number("Speed", 120, 292, 200, 78, speed, "SPEED  M/S")
-    out += number("Boost", 915, 312, 140, 50, boost, "BOOST", "%", scale=100)
+    cruise = number("Boost", 915, 312, 140, 50, boost, "BOOST", "%", scale=100)
     out += chart("GForce", 50, 78, 280, 94, N(FLIGHT + "g_meter.current"), 0, 6, "G-FORCE")
     for i, (path, label) in enumerate((("hydrogen_fuel", "H2"), ("quantum_fuel", "QT"), ("boost.reserves", "BST"))):
-        out += column("Fuel" + label, 1090 + i * 52, 190, N(FLIGHT + path), label)
+        cruise += column("Fuel" + label, 1090 + i * 52, 190, N(FLIGHT + path), label)
+    out += panel(CRUISING, cruise) + panel(LANDING, landing_panel()) + panel(JUMPING, quantum_panel())
     # The ship's own warning panel
     for i, code in enumerate(("pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox")):
         out.append(tile("Warn_" + code, 50 + i % 4 * 82, 520 + i // 4 * 42, 76, code.upper(), annunciator(code), 16))

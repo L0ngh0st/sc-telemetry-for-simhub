@@ -226,5 +226,7 @@ Computed by the plugin itself, for effects that last longer than one frame.
 | `SCTelemetry.Jump` | number | 0 to 1 over one second when a quantum jump starts; 0 otherwise |
 | `SCTelemetry.Stance` | text | Where the player is: `seated`, `foot`, `eva` (a spacewalk), or empty when the game does not say |
 | `SCTelemetry.StanceChange` | number | 0 to 1 over 1.5 seconds when the player goes from one to another; 0 otherwise |
+| `SCTelemetry.View` | text | What the moment asks a dashboard to show: `ship`, `landing`, `quantum`, or empty out of a ship. Always `ship` in a flight when Auto is off on Start here |
+| `SCTelemetry.ViewChange` | number | 0 to 1 over a second when the view changes; 0 otherwise |
 | `SCTelemetry.Heartbeat` | number | 0 to 1 through each heartbeat, repeating at the player's heart rate; the beat is at 0. Stays 0 without a heart rate |
 | `SCTelemetry.Theme` | text | The dashboard theme: `origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc` or `default` |

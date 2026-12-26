@@ -26,6 +26,7 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | SimHub starts and stops the bridge | Starts in the tray with SimHub; the Live status card shows it; its button opens the window; SimHub's Exit stops it cleanly | Inside SimHub 9.13.13; Exit checked by the owner, 2026-12-21 |
 | Record | Saves frames in time order, without the player's name or server | One real flight, 2026-12-26: 60 s, 1159 frames, no gap over 0.06 s, none of the left-out fields |
 | **Live data from the game** | Partly: the author sees right values on the HUD in flight, and the change between ship and spaceman works | 2026-12-26, author's word and one recorded flight. Not yet: spacewalk, low oxygen, hits, missiles, quantum |
+| Main tab's landing and quantum panels (trial) | Rules checked by tests, and by one recorded flight (high cruise: stays on the ship). Panels drawn outside SimHub only | 2026-12-26. The limits (150 m, 150 m/s) are guesses. Not yet: SimHub, a live landing, a live jump, the setting |
 | HUD changes after 0.4.0: spaceman by default, water and food, shield zones, smaller notice | Drawn outside SimHub only, with the real formulas: no formula error in 9 states | 2026-12-26. Not yet seen in SimHub or in the game |
 | Receiver and frame reader | Works in SimHub with the demo: 20 packets a second, none unreadable. Broken packets are refused and counted | SimHub and a test outside it, 2026-12-20 |
 | Tutorial tab and logo | All 13 sections open. Introduction and Ambient lights seen in SimHub | The Copy links and the menu icon are not checked |

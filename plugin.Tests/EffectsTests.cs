@@ -108,6 +108,55 @@ namespace StarCitizenTelemetry.Tests
             Assert.Equal("seated", e.Stance);
         }
 
+        static Dictionary<string, object> Flight(string gear, double height, double speed, string drive = "IDLE", string type = "SPACESHIP")
+        {
+            return F("{\"vehicle\":{\"state\":{\"name\":\"X\",\"type\":\"VEHICLE_TYPE_" + type + "\",\"flight\":{\"state\":{\"gear\":"
+                + "\"VEHICLE_COMPONENT_DEPLOYMENT_STATE_" + gear + "\"},\"instruments\":{\"radar_altitude\":" + (int)height + ",\"speed\":" + (int)speed
+                + "}},\"quantum_travel\":{\"state\":\"QUANTUM_TRAVEL_STATE_" + drive + "\"}}}}");
+        }
+
+        /// Three seconds of the same flight. Returns the view at the end.
+        static string Fly(Effects e, ref double t, Dictionary<string, object> frame, double seconds = 3)
+        {
+            for (double end = t + seconds; t < end; t += 0.05) e.Update(frame, t);
+            return e.View;
+        }
+
+        [Fact]
+        public void The_view_follows_take_off_flight_quantum_and_landing()
+        {
+            var e = new Effects();
+            double t = 0;
+            Assert.Equal("landing", Fly(e, ref t, Flight("DEPLOYED", 2, 0)));
+            Assert.Equal("ship", Fly(e, ref t, Flight("RETRACTED", 5000, 300)));
+            Assert.Equal("quantum", Fly(e, ref t, Flight("RETRACTED", 0, 100, "ALIGNING")));
+            Assert.Equal("quantum", Fly(e, ref t, Flight("RETRACTED", 0, 9000, "TRAVELING")));
+            Assert.Equal("ship", Fly(e, ref t, Flight("RETRACTED", 0, 100, "COOLDOWN")));
+            Assert.Equal("landing", Fly(e, ref t, Flight("RETRACTED", 140, 60)));
+            Assert.Equal("landing", Fly(e, ref t, Flight("RETRACTED", 180, 60)));   // the way out is higher
+            Assert.Equal("ship", Fly(e, ref t, Flight("RETRACTED", 220, 60)));
+            Assert.Equal("ship", Fly(e, ref t, Flight("RETRACTED", 180, 60)));
+            Assert.Equal("ship", Fly(e, ref t, Flight("RETRACTED", 100, 400)));     // a fast low pass is not a landing
+            Assert.Equal("ship", Fly(e, ref t, Flight("UNSPECIFIED", 1, 10, "OFF", "GROUND")));
+            Assert.Equal("", Fly(e, ref t, Locomotion("ON_FOOT")));
+        }
+
+        [Fact]
+        public void The_view_changes_once_and_not_for_a_flicker()
+        {
+            var e = new Effects();
+            double t = 0;
+            Fly(e, ref t, Flight("RETRACTED", 5000, 300));
+            Assert.Equal(0.0, e.ViewChange(t));   // the first view is not a change
+            Assert.Equal("ship", Fly(e, ref t, Flight("DEPLOYING", 5000, 300), 0.2));
+            Assert.Equal("ship", Fly(e, ref t, Flight("RETRACTED", 5000, 300), 1));
+            Assert.Equal(0.0, e.ViewChange(t));
+            Assert.Equal("landing", Fly(e, ref t, Flight("DEPLOYED", 5000, 300), 0.6));
+            Assert.InRange(e.ViewChange(t), 0.1, 0.5);
+            Fly(e, ref t, Flight("DEPLOYED", 5000, 300), 2);
+            Assert.Equal(0.0, e.ViewChange(t));   // over
+        }
+
         static Dictionary<string, object> Heart(string rate)
         {
             return F("{\"actor\":{\"vitals\":{\"heart_rate\":" + rate + "}}}");

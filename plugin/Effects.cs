@@ -24,6 +24,14 @@ namespace StarCitizenTelemetry
         const double StanceHold = 0.3;        // a new stance must last this long, so a flicker does not switch the screens
         const double StanceGap = 0.5;         // after this long without a frame, the stance is taken as found, with no change
 
+        const double ViewSeconds = 1.0;       // length of the change from one view of the HUD to another
+        const double ViewIn = 0.3, ViewOut = 1.5;   // how long a moment must last to open its view, and to give way to the ship again
+        // Close to the ground and slow enough to be landing, in metres and m/s. Guesses, until recorded landings. The way
+        // out is higher than the way in, so hovering at the limit does not flip the view.
+        const double LandingHeight = 150.0, LandingHeightOut = 200.0, LandingSpeed = 150.0;
+
+        string view = "", nextView = "";
+        double nextViewAt, viewSeenAt = -1.0, viewChangedAt = -1.0;
         string stance = "", nextStance = "";
         double nextStanceAt, stanceSeenAt = -1.0, stanceChangedAt = -1.0;
         double beat, beatsPerSecond, beatAt = -1.0;
@@ -46,6 +54,7 @@ namespace StarCitizenTelemetry
             WatchJump(frame, now);
             WatchStrain(frame, now);
             WatchStance(frame, now);
+            WatchView(frame, now);
             WatchHeart(frame, now);
         }
 
@@ -67,6 +76,46 @@ namespace StarCitizenTelemetry
         public string Stance { get { return stance; } }
         /// 0 to 1 over 1.5 seconds when the stance changes. 0 the rest of the time.
         public double StanceChange(double now) { return Progress(stanceChangedAt, StanceSeconds, now); }
+
+        /// What the moment asks the HUD to show: ship, landing or quantum. Empty out of a ship.
+        public string View { get { return view; } }
+        /// 0 to 1 over a second when the view changes. 0 the rest of the time.
+        public double ViewChange(double now) { return Progress(viewChangedAt, ViewSeconds, now); }
+
+        /// Follows the flight: the quantum drive first, then the ground, then plain flight.
+        void WatchView(Dictionary<string, object> flat, double now)
+        {
+            string found = Moment(flat);
+            bool fresh = viewSeenAt < 0 || now - viewSeenAt > StanceGap;
+            viewSeenAt = now;
+            if (found != nextView) { nextView = found; nextViewAt = now; }
+            if (found == view) return;
+            // Taking or leaving a ship has its own change, StanceChange.
+            if (fresh || view.Length == 0 || found.Length == 0) { view = found; return; }
+            if (now - nextViewAt < (found == "ship" ? ViewOut : ViewIn)) return;
+            viewChangedAt = now;
+            view = found;
+        }
+
+        string Moment(Dictionary<string, object> flat)
+        {
+            if (Frame.Text(flat, "vehicle.state.name").Length == 0 || stance == "foot" || stance == "eva") return "";
+            string drive = Frame.Text(flat, "vehicle.state.quantum_travel.state");
+            if (drive.EndsWith("_ALIGNING", StringComparison.Ordinal) || drive.EndsWith("_TRAVELING", StringComparison.Ordinal)) return "quantum";
+            // A rover, a hover bike or a boat is always close to the ground.
+            string type = Frame.Text(flat, "vehicle.state.type");
+            if (type.EndsWith("_GROUND", StringComparison.Ordinal) || type.EndsWith("_GRAVLEV", StringComparison.Ordinal)
+                || type.EndsWith("_BOAT", StringComparison.Ordinal)) return "ship";
+            string gear = Frame.Text(flat, "vehicle.state.flight.state.gear");
+            if (gear.EndsWith("_DEPLOYED", StringComparison.Ordinal) || gear.EndsWith("_DEPLOYING", StringComparison.Ordinal)
+                || Frame.Flag(flat, "vehicle.state.flight.state.is_landed")) return "landing";
+            double height;
+            // The game sends 0 when there is no ground below.
+            bool close = Frame.TryNumber(flat, "vehicle.state.flight.instruments.radar_altitude", out height) && height > 0
+                && height < (view == "landing" ? LandingHeightOut : LandingHeight)
+                && Frame.Number(flat, "vehicle.state.flight.instruments.speed") < LandingSpeed;
+            return close ? "landing" : "ship";
+        }
 
         /// Follows the player from the seat to the ground to open space. The first stance of a feed is not a change.
         void WatchStance(Dictionary<string, object> flat, double now)

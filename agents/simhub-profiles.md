@@ -62,6 +62,8 @@ Learned by testing:
   to go, never a flash.
 - `Stance` (`seated`, `foot`, `eva`, or empty) says where the player is, and `StanceChange` (0 to 1 in 1.5 seconds) plays when it changes.
   Out of the ship the game sends no `vehicle.*` at all: a tab for the ship has nothing to show, `actor.*` goes on.
+- `View` (`ship`, `landing`, `quantum`, or empty) picks the MAIN tab's side panel: `panel()` in `tools/build_dashboard.py`, rules in
+  `Effects.Moment`. The rings and the ship never move, only the panel slides in, driven by `ViewChange`.
 - `suit_screen` is the MAIN tab's default; the ship replaces it while `ABOARD` holds (a ship is reported, and the player is not on foot or on a spacewalk): `only()` adds the rule to each item's `Visible`. `boarding` uncovers the
   new screen under one line, driven by `StanceChange`. A plugin without `Stance` shows the ship whenever one is reported.
 - The spaceman is `profiles/dashboard/src/suit.json`: one generic suit, drawn by hand. The spacewalk pose is the same drawing, its limbs turned at the joints (`GLIDING` in `tools/build_dashboard.py`). The same rule as the ships: never trace a game armour.

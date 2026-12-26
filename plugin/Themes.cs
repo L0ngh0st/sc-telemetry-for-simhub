@@ -12,6 +12,13 @@ namespace StarCitizenTelemetry
         public string Theme = Themes.Auto;
     }
 
+    /// What SimHub saves for the dashboard's views.
+    public class HudSettings
+    {
+        /// True: the Main tab opens its landing and quantum views by itself. False: it always shows plain flight.
+        public bool AutoViews = true;
+    }
+
     static class Themes
     {
         public const string Auto = "auto", Default = "default";

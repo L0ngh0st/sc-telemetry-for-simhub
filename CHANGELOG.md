@@ -11,6 +11,9 @@ import that profile again from the new zip.
 
 ### Added
 
+- **The Main tab follows the moment (trial).** Height, climb and landing gear slide in when you land or take off, and the
+  destination, distance and quantum fuel when you jump. Choose *Main only* in the Dashboard row of Start here to turn it off.
+  `SCTelemetry.View` and `SCTelemetry.ViewChange` give your own dashboards the same signal.
 - **Water and food on the HUD**, under oxygen and health on the spaceman's view. They turn amber under 25% and red under 10%.
 
 ### Changed
