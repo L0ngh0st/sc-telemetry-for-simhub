@@ -46,11 +46,11 @@ namespace StarCitizenTelemetry
         internal BridgeSettings BridgeChoice { get { return bridgeSettings; } }
 
         /// Saves the bridge settings after the page changed them.
-        /// Whether the player put this version's news away. Saved.
+        /// Whether the player put the news away. Saved. A fix release (0.5.1) does not bring it back.
         internal bool NewsHidden
         {
-            get { return newsSettings.Hidden == Version; }
-            set { newsSettings.Hidden = value ? Version : ""; this.SaveCommonSettings("News", newsSettings); }
+            get { return newsSettings.Hidden == News.For; }
+            set { newsSettings.Hidden = value ? News.For : ""; this.SaveCommonSettings("News", newsSettings); }
         }
 
         internal void SaveBridgeChoice() { this.SaveCommonSettings("Bridge", bridgeSettings); }

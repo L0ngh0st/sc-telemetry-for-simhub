@@ -103,8 +103,9 @@ def main():
     guide = [t for t in tutorial() if t not in texts]
     print(f"English: {len(texts)} texts on the page, {len(guide)} in the tutorial")
     version = re.search(r"<Version>(.*?)<", (ROOT / "plugin" / "SCTelemetry.csproj").read_text(encoding="utf-8"))[1]
-    if f'For = "{version}"' not in (ROOT / "plugin" / "News.cs").read_text(encoding="utf-8"):
-        print(f"plugin/News.cs is not about version {version}: write what is new in it")
+    major = ".".join(version.split(".")[:2]) + ".0"  # 0.5.1 only fixes: it keeps the news of 0.5.0
+    if f'For = "{major}"' not in (ROOT / "plugin" / "News.cs").read_text(encoding="utf-8"):
+        print(f"plugin/News.cs is not about version {major}: write what is new in it")
         wrong += 1
     for path in sorted((ROOT / "lang").glob("**/*.json")):
         code = path.stem

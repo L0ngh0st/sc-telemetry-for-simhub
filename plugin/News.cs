@@ -1,11 +1,11 @@
-// "What's new" on the Start here tab: what each release added, newest first. Additions only: the changes and the fixes are
+// "What's new" on the Start here tab: what each major release (0.4.0, 0.5.0) added, newest first. No fix releases (0.3.1). Additions only: the changes and the fixes are
 // in the release's notes on GitHub, one click away.
-// Add a release for every version: tools/check_words.py fails while 'For' is not the plugin's version.
+// Add an entry for every major release: tools/check_words.py fails while 'For' is not the one the plugin belongs to.
 using static StarCitizenTelemetry.Words;
 
 namespace StarCitizenTelemetry
 {
-    /// Saved: the last version whose news the player put away.
+    /// Saved: the last major release whose news the player put away.
     public class NewsSettings
     {
         public string Hidden = "";
@@ -41,9 +41,7 @@ namespace StarCitizenTelemetry
                     T("Two light effects: G-force and low air."),
                     T("Two demo stages: High G and Out of the ship."),
                 }),
-                ("0.3.1", new[] { T("The Demo tab says what to switch on before you watch.") }),
                 ("0.3.0", new[] { T("Star Citizen in SimHub's list of games, so the bass shakers can play.") }),
-                ("0.2.1", new[] { T("Nothing added: a clearer page, and fixes.") }),
                 ("0.2.0", new[]
                 {
                     T("The bridge as one program with its own window, started and stopped by SimHub. No more Python."),
