@@ -158,6 +158,50 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
+        public void A_hit_opens_the_combat_view_until_the_fight_is_over()
+        {
+            var e = new Effects();
+            double t = 0;
+            Fly(e, ref t, Flight("RETRACTED", 5000, 300));
+            var hit = Flight("RETRACTED", 5000, 300);
+            hit["derived.hit_annunciator_active"] = 1.0;
+            Fly(e, ref t, hit, 0.06);   // a single light is enough
+            Assert.Equal("combat", Fly(e, ref t, Flight("RETRACTED", 5000, 300), 1));
+            Assert.Equal("ship", e.ViewFrom);
+            Assert.Equal("combat", Fly(e, ref t, Flight("RETRACTED", 5000, 300), 13));
+            Assert.Equal("ship", Fly(e, ref t, Flight("RETRACTED", 5000, 300), 4));
+        }
+
+        [Fact]
+        public void A_key_holds_its_view_until_it_is_pressed_again_or_the_ship_is_left()
+        {
+            var e = new Effects();
+            double t = 0;
+            Fly(e, ref t, Flight("RETRACTED", 5000, 300));
+            e.Choose("systems", t);
+            Assert.Equal("systems", e.View);
+            Assert.True(e.ViewChange(t) > 0);
+            Assert.Equal("systems", Fly(e, ref t, Flight("RETRACTED", 0, 100, "ALIGNING")));
+            e.Choose("systems", t);
+            Assert.Equal("quantum", e.View);
+            e.Choose("combat", t);
+            Assert.Equal("", Fly(e, ref t, Locomotion("ON_FOOT")));
+            e.Choose("combat", t);   // no ship, nothing to hold
+            Assert.Equal("ship", Fly(e, ref t, Flight("RETRACTED", 5000, 300)));
+            Assert.Equal("", e.Choice);
+        }
+
+        [Fact]
+        public void Without_auto_the_view_stays_on_flight_until_a_key_is_pressed()
+        {
+            var e = new Effects { AutoViews = false };
+            double t = 0;
+            Assert.Equal("ship", Fly(e, ref t, Flight("DEPLOYED", 2, 0)));
+            e.Choose("quantum", t);
+            Assert.Equal("quantum", Fly(e, ref t, Flight("DEPLOYED", 2, 0)));
+        }
+
+        [Fact]
         public void Leaving_and_taking_the_seat_change_the_view_and_the_stance_on_the_same_frame()
         {
             var e = new Effects();

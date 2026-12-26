@@ -11,25 +11,28 @@ import that profile again from the new zip.
 
 ### Added
 
-- **The Main tab follows the moment (trial).** Height, climb and landing gear slide in when you land or take off, and the
-  destination, distance and quantum fuel when you jump. Choose *Main only* in the Dashboard row of Start here to turn it off.
-  `SCTelemetry.View` and `SCTelemetry.ViewChange` give your own dashboards the same signal.
+- **One HUD that follows your flight, in place of five tabs (trial).** The ship, its hull and its shield stay in the centre. The
+  columns on both sides change with the moment: flight, landing, quantum, and combat for 15 seconds after a hit or a missile.
+  The keys at the bottom right hold one view; press the key again, or **AUTO**, to let go. Choose *Flight only* in the Dashboard
+  row of Start here to stop the automatic changes. This needs the plugin and the HUD of the same version.
+- **The keys of the HUD can go on a button** of your stick or wheel: `SCTelemetry.HudNext`, `HudAuto`, `HudFlight`, `HudQuantum`,
+  `HudCombat` and `HudSystems`, in SimHub's Controls and events.
+  `SCTelemetry.View`, `ViewFrom`, `ViewChange` and `ViewChoice` give your own dashboards the same signal.
 - **Water and food on the HUD**, under oxygen and health on the spaceman's view. They turn amber under 25% and red under 10%.
 
 ### Changed
 
 - **Four corner marks frame every view, and give the alarm.** Thin and teal when all is well; longer, amber and filled for a
-  warning; red with a double line when it is critical. They replace the spaceman's visor, and the tabs now sit inside them.
-- **The tabs are small keys with cut corners**, set into the bottom right corner mark.
-- The G-force and speed curves stay inside their box, and pulls up to 10 G and pushes down to -4 G now fit in it.
+  warning; red with a double line when it is critical. They replace the spaceman's visor.
+- **The shield and hull rings are thicker**, as on the old Combat tab.
+- The G-force curve stays inside its box, and pulls up to 10 G and pushes down to -4 G now fit in it.
 - The gaps between the shield sides are really empty, so the quantum tunnel shows through them.
 - Without a signal the heartbeat and the rings of the spaceman are empty, instead of keeping the last values.
 - The spaceman is drawn with fewer outlines, on a plain background. His helmet and chest light still beat with your heart.
 - Leaving or taking the seat is now a quick fade. The slow shutter is gone.
-- **The spaceman is now the Main tab's default view.** The ship takes his place when you sit in one. Before, the HUD showed a
+- **The spaceman is now the HUD's default view.** The ship takes his place when you sit in one. Before, the HUD showed a
   ship even in a menu or without a signal.
-- **The four shield zones are easier to tell apart.** On a ship with four, wide gaps now separate front, right, back and left
-  on the Main and Combat tabs. A ship with a single shield keeps one ring.
+- **The four shield zones are easier to tell apart.** On a ship with four, wide gaps now separate front, right, back and left. A ship with a single shield keeps one ring.
 - The "unofficial" notice at the bottom of the HUD is smaller.
 
 ### Fixed

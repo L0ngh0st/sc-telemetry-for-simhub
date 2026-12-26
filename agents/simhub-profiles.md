@@ -47,7 +47,7 @@ Learned by testing:
 - NCalc formulas on the quantum values stayed blank. Use Javascript for those.
 - SimHub counts as idle until it recognises a running game, and then offers only the idle screens. Mark **every** tab
   as an idle screen, or the user is stuck on the first one.
-- An item at zero opacity still takes the touch. Keep the tab buttons last in the list.
+- An item at zero opacity still takes the touch. Keep the key buttons last in the list.
 - Text wraps with `TextWrapping: 2`. 1 means no wrapping.
 - "Roboto Condensed" falls back to a serif in the web view. "Roboto" works in both.
 - The web view does not draw a gauge's own background. The unlit track is part of the drawing under the dark gaps.
@@ -62,10 +62,11 @@ Learned by testing:
   to go, never a flash.
 - `Stance` (`seated`, `foot`, `eva`, or empty) says where the player is, and `StanceChange` (0 to 1 in 1.5 seconds) plays when it changes.
   Out of the ship the game sends no `vehicle.*` at all: a tab for the ship has nothing to show, `actor.*` goes on.
-- `View` (`ship`, `landing`, `quantum`, or empty) picks the MAIN tab's side panel: `panel()` in `tools/build_dashboard.py`, rules in
-  `Effects.Moment`. The rings and the ship never move, only the panel slides in, driven by `ViewChange`.
-- `suit_screen` is the MAIN tab's default; the ship replaces it while `ABOARD` holds (a ship is reported, and the player is not on foot or on a spacewalk): `only()` adds the rule to each item's `Visible`. `boarding` fades the
-  new view in, driven by `StanceChange`; `corners` frames every tab and shows the alarm level (its rules are in that function). A plugin without `Stance` shows the ship whenever one is reported.
+- The HUD is one screen. `View` (`ship`, `landing`, `quantum`, `combat`, `systems`, or empty) picks the columns: `panel()` in
+  `tools/build_dashboard.py`, rules in `Effects.Moment`. The rings and the ship never move. `ViewFrom` and `ViewChange` drive the
+  change; an item listed for both views stays still. The keys press plugin actions (`HudKeys` in `SCTelemetry.cs`).
+- `suit_screen` is the HUD's default; the ship replaces it while `ABOARD` holds (a ship is reported, and the player is not on foot or on a spacewalk): `only()` adds the rule to each item's `Visible`. `boarding` fades the
+  new view in, driven by `StanceChange`; `corners` frames every view and shows the alarm level (its rules are in that function). A plugin without `Stance` shows the ship whenever one is reported.
 - The spaceman is `profiles/dashboard/src/suit.json`: one generic suit, drawn by hand. The spacewalk pose is the same drawing, its limbs turned at the joints (`GLIDING` in `tools/build_dashboard.py`). The same rule as the ships: never trace a game armour.
 - `Heartbeat` (0 to 1 through each beat) drives the visor and the heartbeat line. The plugin keeps the place in the beat, because
   a formula working it out from the clock would jump each time the heart rate changes.

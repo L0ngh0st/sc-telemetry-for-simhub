@@ -103,7 +103,7 @@ namespace StarCitizenTelemetry
                 "They play only while " + GamePacket.GameTitle + " is the game chosen in SimHub.");
             profileRows.Children.Add(TutorialLink("How to import it: Tutorial, 5. Bass shakers", "5-bass-shakers-shakeit"));
             AddFeatureRow(profileRows, "Dashboard: SC Telemetry",
-                "A ship HUD with five tabs: Main, Systems, Quantum, Flight, Combat. It draws the ship you fly (88 models) in its maker's colour, " +
+                "One HUD that follows your flight: flight, landing, quantum, combat. It draws the ship you fly (88 models) in its maker's colour, " +
                 "warns of missiles, shows which side was hit, and turns red as the hull fails. " +
                 "On foot or on a spacewalk (EVA), a spaceman takes the ship's place, with your oxygen, health and heartbeat. " +
                 "Open it in SimHub, on a second screen or on a phone.");
@@ -120,8 +120,8 @@ namespace StarCitizenTelemetry
             profileRows.Children.Add(ThemePicker());
             profileRows.Children.Add(new TextBlock
             {
-                Text = "Main tab in flight: Auto shows height, climb and gear when you land, and the destination on a quantum jump. " +
-                    "The other tabs stay a touch away. On foot, the Main tab always shows the spaceman.",
+                Text = "Hull and shield always stay in the centre. With Auto, the two columns beside them follow the flight. " +
+                    "The keys at the bottom right hold one view; press the key again, or AUTO, to let go. On foot, the HUD shows the spaceman.",
                 FontSize = 13,
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 8, 0, 4),
@@ -156,13 +156,13 @@ namespace StarCitizenTelemetry
             return themePick;
         }
 
-        /// Whether the Main tab changes with the moment. Choosing saves it.
+        /// Whether the columns of the HUD change with the moment. Choosing saves it.
         ComboBox ViewPicker()
         {
             var pick = new ComboBox { Width = 320, MinHeight = 32, Margin = new Thickness(0, 2, 0, 4), HorizontalAlignment = HorizontalAlignment.Left };
-            System.Windows.Automation.AutomationProperties.SetName(pick, "Main tab in flight");
+            System.Windows.Automation.AutomationProperties.SetName(pick, "HUD columns in flight");
             pick.Items.Add("Auto: changes with the moment");
-            pick.Items.Add("Main only: never changes");
+            pick.Items.Add("Flight only: until you press a key");
             pick.SelectedIndex = plugin.AutoViews ? 0 : 1;
             pick.SelectionChanged += (s, e) => plugin.AutoViews = pick.SelectedIndex == 0;
             return pick;
@@ -501,7 +501,7 @@ namespace StarCitizenTelemetry
                 "GStrain estimates blackout (up to 1) and redout (down to -1) from the G-force, and moves slowly.");
             AddFeatureRow(featureRows, "On foot or in the ship",
                 "SCTelemetry.Stance: seated, foot, eva (a spacewalk), or empty. StanceChange runs once from 0 to 1 (1.5 s) when it changes. " +
-                "SCTelemetry.View: ship, landing, quantum, or empty out of a ship. ViewChange runs once from 0 to 1 (1 s) when it changes. " +
+                "SCTelemetry.View: ship, landing, quantum, combat, systems, or empty out of a ship. ViewChange runs once from 0 to 1 (1 s) when it changes, ViewFrom says what it was. " +
                 "Heartbeat runs from 0 to 1 through each beat of your heart. " +
                 "The ship's values stop while you are out of it; SCTelemetry.actor.* goes on: health, oxygen, heart rate, gravity.");
             AddFeatureRow(featureRows, "Dashboard theme",

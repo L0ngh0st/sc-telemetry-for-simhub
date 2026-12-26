@@ -15,7 +15,7 @@ namespace StarCitizenTelemetry
     /// What SimHub saves for the dashboard's views.
     public class HudSettings
     {
-        /// True: the Main tab opens its landing and quantum views by itself. False: it always shows plain flight.
+        /// True: the HUD's columns follow the flight by themselves. False: they stay on plain flight until a key is pressed.
         public bool AutoViews = true;
     }
 

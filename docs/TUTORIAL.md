@@ -101,11 +101,14 @@ A ship HUD for a second screen, a tablet or a phone.
 1. Place the HUD window beside SimHub.
 2. Click **Try this stage** on **2. Quantum jump**, **3. Enemy alert**, **6. Hit taken** and **10. Ship destruction**.
 
-**The five tabs.** Click or touch a name at the bottom right. Main is the one to keep on screen.
+**One HUD, five keys.** Your ship, its hull and its shield always stay in the centre. The two columns beside them follow your
+flight by themselves: flight, landing, quantum jump, and combat for 15 seconds after a hit or a missile.
 
-![Systems, Quantum, Flight and Combat tabs](images/hud-tabs.jpg)
+To hold one view, click or touch **FLIGHT**, **QUANTUM**, **COMBAT** or **SYSTEMS** at the bottom right. Press it again, or press
+**AUTO**, to follow the flight again. Leaving the ship goes back to AUTO too. You can also put `SCTelemetry.HudNext` on a button of
+your stick, in SimHub's **Controls and events**.
 
-**The spaceman and the ship.** The Main tab shows a spaceman, and your ship when you sit in one. The outer ring is your oxygen, the
+**The spaceman and the ship.** The HUD shows a spaceman, and your ship when you sit in one. The outer ring is your oxygen, the
 inner ring your health, with water and food below them and your heartbeat on the right. On a spacewalk the title reads **EVA** and
 the spaceman glides among stars: only a picture, since the game sends no direction. Try it with stage **12. Out of the ship**. When the oxygen runs low where you
 cannot breathe, a banner says **LOW AIR**. The change between ship and spaceman is confirmed in the live game; the spacewalk and the banner are not yet.

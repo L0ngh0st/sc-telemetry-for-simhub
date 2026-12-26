@@ -347,7 +347,8 @@ def suit_side(half, style, pose):
 
 def suit_svg(layer, floating=False):
     """The spaceman of profiles/dashboard/src/suit.json, in four drawings of one colour each, so SimHub can recolour
-    them: a solid shape in the colour of the screen, which hides the floor and the stars behind the suit, the body and the visor in the theme's colour, the outline in the colour of the player's health."""
+    them: a solid shape in the colour of the screen, which hides the floor and the stars behind the suit, the body
+    and the visor in the theme's colour, the outline in the colour of the player's health."""
     # The floating suit is shown smaller, so its outline is drawn thicker.
     line = f'fill="none" stroke="{TX}" stroke-width="{3.6 if floating else 2.4}" stroke-linejoin="round"'
     faint = f'fill="{T}" fill-opacity="0.26"'
@@ -539,9 +540,9 @@ def low_air():
         **js("Text", f"{last} ? '▲  AIR VERY LOW' : '▲  LOW AIR'"), **show(alarm)})]
 
 
-def alerts(rings):
+def alerts():
     """Edge glow and one banner, in a soft wave (the corners are corners()). A hit wins over a missile, and both win
-    over low hull. rings: this tab has the rings, so impacts and the missile lock are drawn around them."""
+    over low hull."""
     missile = f"({MISSILE} && !{HIT})"
     punch = f"{CLOCK} var h = {N('Hit')}, fade = h > 0 ? Math.pow(1 - h, 1.6) : 0;"
     slab = '<polygon points="0,0 328,0 312,40 16,40" fill="{}"/>'
@@ -553,16 +554,15 @@ def alerts(rings):
                "Opacity", f"{punch} return Math.min(100, Math.max({flare}, {HIT} ? 25 + 20 * wave : 0));"), Opacity=0.0),
            svg("MissileEdges", "edges_missile.svg", edges_svg(W), bindings=js(
                "Opacity", f"{CLOCK} return {missile} ? 25 + 45 * wave : 0;"), Opacity=0.0)]
-    if rings:
-        out += closing_in() + impact()
-        # Hit: three arrowheads on each side of the banner; the light runs inwards.
-        for i in range(3):
-            for flip, x in ((False, 400 + i * 22), (True, 862 - i * 22)):
-                d = "M15,3 L4,20 L15,37" if flip else "M3,3 L14,20 L3,37"
-                run = f"{CLOCK} return {HIT} ? 15 + 85 * Math.pow(Math.max(0, Math.cos((t - {i * .18:.2f}) * 2 * Math.PI)), 2) : 0;"
-                way = "left" if flip else "right"
-                out.append(svg(f"Run_{way}{i}", f"run_{way}.svg", f'<path d="{d}" fill="none" stroke="{C}" '
-                               'stroke-width="5"/>', x, 104, 18, 40, js("Opacity", run), Opacity=0.0))
+    out += closing_in() + impact()
+    # Hit: three arrowheads on each side of the banner; the light runs inwards.
+    for i in range(3):
+        for flip, x in ((False, 400 + i * 22), (True, 862 - i * 22)):
+            d = "M15,3 L4,20 L15,37" if flip else "M3,3 L14,20 L3,37"
+            run = f"{CLOCK} return {HIT} ? 15 + 85 * Math.pow(Math.max(0, Math.cos((t - {i * .18:.2f}) * 2 * Math.PI)), 2) : 0;"
+            way = "left" if flip else "right"
+            out.append(svg(f"Run_{way}{i}", f"run_{way}.svg", f'<path d="{d}" fill="none" stroke="{C}" '
+                           'stroke-width="5"/>', x, 104, 18, 40, js("Opacity", run), Opacity=0.0))
     # The ship's light gives no side and no target: those come from the last impact.
     words = (f"var side = ('' + {P('HitSide')}).toUpperCase(); return {HIT} ? ({N('HitHull')} > 0 ? 'HULL HIT' : 'SHIELD HIT') "
              f"+ (side ? '  ·  ' + side : '') : '▲  MISSILE WARNING';")
@@ -633,26 +633,34 @@ def tab_svg(on):
             f'stroke-opacity="{1 if on else .32}" stroke-width="{2 if on else 1.3}"/>')
 
 
-def navigation(active):
+# The keys at the bottom right: label, the view it holds, the plugin's action. See HudKeys in plugin/SCTelemetry.cs.
+KEYS = (("AUTO", "auto", "HudAuto"), ("FLIGHT", "ship", "HudFlight"), ("QUANTUM", "quantum", "HudQuantum"),
+        ("COMBAT", "combat", "HudCombat"), ("SYSTEMS", "systems", "HudSystems"))
+
+
+def navigation():
+    """The bright key is the player's choice. On AUTO, the name of the view on screen is lit too, without a frame.
+    Out of a ship there is nothing to choose, so the keys go."""
     out = []
-    for i, (title, _) in enumerate(TABS):
-        x, on = TAB_X + i * TAB_STEP, i == active
-        out += [svg(f"TabKey{i}", f"tab_{'on' if on else 'off'}.svg", tab_svg(on), x, TAB_Y, TAB_W, TAB_H),
-                text(f"Tab{i}", x, TAB_Y, TAB_W, TAB_H, title, 14, BRIGHT if on else MUTED, 1, "Bold" if on else "Normal")]
-    return out + [text("Footer", 50, 668, 560, 18, FOOTER, 11, MUTED),
-                  text("NoSignal", 50, 32, 330, 30, "NO SIGNAL  ·  start the bridge or the demo", 17, WARNING, 0,
-                       "Bold", show(f"!{LIVE}"))]
+    for i, (label, view, _) in enumerate(KEYS):
+        x = TAB_X + i * TAB_STEP
+        held = f"(({P('ViewChoice')} || 'auto') == '{view}')"
+        shown = f"({VIEW} == '{'landing' if view == 'ship' else view}' || {VIEW} == '{view}')"
+        out += [svg(f"KeyOff{i}", "tab_off.svg", tab_svg(False), x, TAB_Y, TAB_W, TAB_H, show(f"!{held}")),
+                svg(f"KeyOn{i}", "tab_on.svg", tab_svg(True), x, TAB_Y, TAB_W, TAB_H, show(held)),
+                text(f"Key{i}", x, TAB_Y, TAB_W, TAB_H, label, 14, MUTED, 1, "Bold",
+                     js("TextColor", f"{held} ? '{BRIGHT}' : {shown} ? '{ACCENT}' : '{MUTED}'"))]
+    return only(ABOARD, out) + [
+        text("Footer", 50, 668, 560, 18, FOOTER, 11, MUTED),
+        text("NoSignal", 50, 32, 330, 30, "NO SIGNAL  ·  start the bridge or the demo", 17, WARNING, 0, "Bold", show(f"!{LIVE}"))]
 
 
-def tab_buttons():
-    """Invisible touch areas over the tab names. They must be the last items: anything above them,
-    even at zero opacity, takes the touch."""
-    behavior = "SimHub.Plugins.OutputPlugins.GraphicalDash.Behaviors.Buttons.GotoScreenBehavior, SimHub.Plugins"
-    return [item("ButtonItem", f"TabButton{i}", TAB_X - 2 + i * TAB_STEP, 648, TAB_STEP, 50, IsEnabled=True, PressedOpacity=100,
-                 TriggerAction="None", ButtonStyle=0, Behavior={"$type": behavior, "Settings": {
-                     "ScreenId": screen_id(title), "DisableButtonIfCurrentScreen": True,
-                     "ClearNavigationHistory": True}})
-            for i, (title, _) in enumerate(TABS)]
+def key_buttons():
+    """Invisible touch areas over the keys. They must be the last items: anything above them, even at zero opacity,
+    takes the touch."""
+    return [item("ButtonItem", f"KeyButton{i}", TAB_X - 2 + i * TAB_STEP, 648, TAB_STEP, 50, show(ABOARD), IsEnabled=True,
+                 PressedOpacity=100, TriggerAction="SCTelemetry." + action, ButtonStyle=0)
+            for i, (_, _, action) in enumerate(KEYS)]
 
 
 def phases(y=604):
@@ -669,61 +677,146 @@ def phases(y=604):
     return out
 
 
-# The Main tab's side panel follows the moment. An older plugin has no View: plain flight stays.
-LANDING, JUMPING = f"({P('View')} == 'landing')", f"({P('View')} == 'quantum')"
-CRUISING = f"(!{LANDING} && !{JUMPING})"
+# What stands left and right of the ship. An older plugin has no View: plain flight stays.
+VIEW = f"({P('View')} || 'ship')"
+LEFT, RIGHT, SIDE = 50, 980, 250
 
 
-def panel(condition, items, x=40):
-    """A side panel of the Main tab, shown while the condition holds. It slides in from the right, x pixels, as it fades in."""
-    c = f"var c = {N('ViewChange')}; c = c > 0 ? Math.min(1, c / .5) : 1; c = 1 - Math.pow(1 - c, 3); "
+def panel(views, items, slide=0):
+    """Items of one or more views. When the view changes, those of the old one leave towards the edge (slide: -1 left, 1 right)
+    and those of the new one come in from there, from top to bottom. An item both views share does not move."""
+    listed = "|" + "|".join(views.split()) + "|"
     for entry in items:
+        later = max(0, entry["Top"] - 78) / 560 * .22
+        c = (f"var p = {N('ViewChange')}, on = '{listed}'.indexOf('|' + {VIEW} + '|') >= 0, "
+             f"was = p > 0 && '{listed}'.indexOf('|' + {P('ViewFrom')} + '|') >= 0, "
+             f"c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - {.2 + later:.3f}) / .4)) : 1) : was ? Math.max(0, 1 - p / .2) : 0; "
+             "c = 1 - Math.pow(1 - c, 3); ")
         bindings = entry.setdefault("Bindings", {})
         assert "Left" not in bindings and "Opacity" not in bindings, entry["Name"]
-        bindings.update({**js("Left", f"{c}return {entry['Left']:g} + {x} * (1 - c);"), **js("Opacity", f"{c}return 100 * c;")})
-    return only(condition, items)
+        if slide:
+            bindings.update(js("Left", f"{c}return {entry['Left']:g} + {36 * slide} * (1 - c);"))
+        bindings.update(js("Opacity", f"{c}return 100 * c;"))
+        # Hidden, not only faded: what nobody sees costs nothing to draw.
+        own = bindings["Visible"]["Formula"]["Expression"] if "Visible" in bindings else "return 1;"
+        bindings.update(js("Visible", f"{c}if (c <= 0) return 0; {own}"))
+    return items
 
 
-def landing_panel():
-    """Height, climb and gear, beside the ship."""
-    left, height, climb = 960, N(FLIGHT + "radar_altitude"), N(FLIGHT + "vertical_speed_indicator")
+def fact(name, x, y, label, value, size=46, h=0, color=None, w=SIDE, wrap=False):
+    """A title, a line, and one value under it. value: a formula for the text."""
+    return heading(name + "Head", x, y, w, label) + [
+        text(name, x, y + 26, w, h or size * 1.3, "--", size, TEXT, 0, "Bold",
+             {**js("Text", value), **(js("TextColor", color) if color else {})}, wrap=wrap)]
+
+
+def rows(name, x, y, entries, step=34, size=18):
+    """Lines of a label and a value: (label, formula for the text, formula for the colour or None)."""
+    out = []
+    for i, (label, value, color) in enumerate(entries):
+        out += [text(f"{name}{i}Label", x, y + i * step, SIDE - 80, 28, label, 16, MUTED),
+                text(f"{name}{i}", x + SIDE - 130, y + i * step, 130, 28, "--", size, TEXT, 2, "Bold",
+                     {**js("Text", value), **(js("TextColor", color) if color else {})})]
+    return out
+
+
+def switch(path):
+    """Formulas for a row that is ON or OFF, or -- when nothing is known."""
+    state = on_off(path)
+    return f"['--', 'ON', 'OFF'][{state}]", f"{state} == 1 ? '{ACCENT}' : '{MUTED}'"
+
+
+ASSISTS = (("COUPLED", "ifcs_coupled"), ("G-SAFE", "ifcs_g_safe"), ("GRAVITY", "ifcs_gravity_compensation"),
+           ("CRUISE", "ifcs_cruise_mode"), ("LIMITER", "ifcs_speed_limiter"), ("PROXIMITY", "ifcs_proximity_assist"),
+           ("STABILITY", "ifcs_stability"), ("ESP", "ifcs_esp"))
+
+
+def assists(name, y, wanted):
+    return heading(name + "Head", RIGHT, y, SIDE, "FLIGHT ASSISTS") + rows(
+        name, RIGHT, y + 30, [(label, *switch(f"vehicle.state.flight.settings.{path}.active")) for label, path in ASSISTS if label in wanted], 26, 16)
+
+
+def flight_view():
+    fuel = [e for i, (path, label) in enumerate((("hydrogen_fuel", "H2"), ("quantum_fuel", "QT"), ("boost.reserves", "BST")))
+            for e in column("Fuel" + label, 1090 + i * 52, 118, N(FLIGHT + path), label, 12)]
+    warnings = [tile("Warn_" + code, LEFT + i % 4 * 82, 520 + i // 4 * 42, 76, code.upper(), annunciator(code), 16)
+                for i, code in enumerate(("pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox"))]
+    return (panel("ship", chart("GForce", LEFT, 78, 280, 94, N(FLIGHT + "g_meter.current"), -4, 10, "G-FORCE") + warnings, -1)
+            + panel("ship", number("Boost", 915, 312, 140, 50, N(FLIGHT + "boost.output"), "BOOST", "%", scale=100) + fuel
+                    + assists("Assist", 400, [label for label, _ in ASSISTS]), 1)
+            + panel("ship landing combat", number("Speed", 120, 292, 200, 78, N(FLIGHT + "speed"), "SPEED  M/S"), -1))
+
+
+def landing_view():
     gear = f"('' + {P('vehicle.state.flight.state.gear')})"
     down = f"{N('vehicle.state.flight.state.is_landed')} > 0"
-    return [*heading("LandHead", left, 150, 270, "HEIGHT ABOVE GROUND"),
-            text("LandHeight", left, 178, 270, 84, "--", 70, TEXT, 0, "Bold", js("Text",
-                 f"var a = {height}; return a <= 0 ? '--' : a > 10000 ? (a / 1000).toFixed(1) + ' km' : a.toFixed(0) + ' m';")),
-            *heading("LandClimbHead", left, 286, 270, "CLIMB OR DESCENT"),
-            text("LandClimb", left, 314, 270, 58, "--", 46, TEXT, 0, "Bold", js("Text",
-                 f"var v = {climb}; return (v > 0.5 ? '▲ ' : v < -0.5 ? '▼ ' : '') + Math.abs(v).toFixed(0) + ' m/s';")),
-            *heading("LandGearHead", left, 400, 270, "LANDING GEAR"),
-            text("LandGear", left, 428, 270, 46, "--", 34, TEXT, 0, "Bold", {
-                **js("Text", f"var g = {gear}; return {down} ? 'LANDED' : g.indexOf('_DEPLOYED') > 0 ? 'DOWN' : g.indexOf('_DEPLOYING') > 0 || "
-                             f"g.indexOf('_RETRACTING') > 0 ? 'MOVING' : g.indexOf('_RETRACTED') > 0 ? 'UP' : '--';"),
-                **js("TextColor", f"var g = {gear}; return !({down}) && g.indexOf('_RETRACTED') > 0 ? '{WARNING}' : '{TEXT}';")})]
+    return (panel("landing",
+                  fact("Height", LEFT, 118, "HEIGHT ABOVE GROUND", f"var a = {N(FLIGHT + 'radar_altitude')}; return a <= 0 ? '--' : "
+                       "a > 10000 ? (a / 1000).toFixed(1) + ' km' : a.toFixed(0) + ' m';", 70)
+                  + fact("Climb", LEFT, 470, "CLIMB OR DESCENT", f"var v = {N(FLIGHT + 'vertical_speed_indicator')}; return "
+                         "(v > 0.5 ? '▲ ' : v < -0.5 ? '▼ ' : '') + Math.abs(v).toFixed(0) + ' m/s';"), -1)
+            + panel("landing",
+                    fact("Gear", RIGHT, 118, "LANDING GEAR", f"var g = {gear}; return {down} ? 'LANDED' : g.indexOf('_DEPLOYED') > 0 ? 'DOWN' : "
+                         "g.indexOf('_DEPLOYING') > 0 || g.indexOf('_RETRACTING') > 0 ? 'MOVING' : g.indexOf('_RETRACTED') > 0 ? 'UP' : '--';",
+                         color=f"var g = {gear}; return !({down}) && g.indexOf('_RETRACTED') > 0 ? '{WARNING}' : '{TEXT}';")
+                    + fact("LandBoost", RIGHT, 290, "BOOST RESERVE", f"Math.round({N(FLIGHT + 'boost.reserves')} * 100) + '%'")
+                    + assists("Hover", 470, ("COUPLED", "GRAVITY", "PROXIMITY", "STABILITY")), 1))
 
 
-def quantum_panel():
-    """Where the jump goes, beside the countdown the rings already show."""
-    left = 960
-    return [*heading("JumpDestHead", left, 150, 270, "DESTINATION"),
-            text("JumpDest", left, 178, 270, 76, "--", 28, TEXT, 0, "Bold",
-                 js("Text", f"{P(QUANTUM + 'destination.display_name')} || '--'"), wrap=True),
-            *heading("JumpDistHead", left, 270, 270, "DISTANCE LEFT"),
-            text("JumpDist", left, 298, 270, 58, "--", 46, TEXT, 0, "Bold", js("Text",
-                 f"var m = {N(QUANTUM + 'remaining_distance_m')}; return m <= 0 ? '--' : m > 1e9 ? (m / 1e9).toFixed(2) + ' Gm' : "
-                 "m > 1e6 ? (m / 1e6).toFixed(1) + ' Mm' : (m / 1000).toFixed(0) + ' km';")),
-            *heading("JumpCalHead", left, 384, 130, "CALIBRATION"),
-            text("JumpCal", left, 412, 130, 46, "--", 34, TEXT, 0, "Bold",
-                 js("Text", f"Math.round({N(QUANTUM + 'calibration_ratio')} * 100) + '%'")),
-            *heading("JumpFuelHead", left + 140, 384, 130, "QT FUEL"),
-            text("JumpFuel", left + 140, 412, 130, 46, "--", 34, TEXT, 0, "Bold",
-                 js("Text", f"Math.round({N(FLIGHT + 'quantum_fuel')} * 100) + '%'"))]
+def quantum_view():
+    return (panel("quantum",
+                  fact("Dest", LEFT, 118, "DESTINATION", f"{P(QUANTUM + 'destination.display_name')} || '--'", 32, 88, wrap=True)
+                  + fact("Dist", LEFT, 290, "DISTANCE LEFT", f"var m = {N(QUANTUM + 'remaining_distance_m')}; return m <= 0 ? '--' : m > 1e9 ? "
+                         "(m / 1e9).toFixed(2) + ' Gm' : m > 1e6 ? (m / 1e6).toFixed(1) + ' Mm' : (m / 1000).toFixed(0) + ' km';")
+                  + fact("Eta", LEFT, 470, "ARRIVAL", f"var s = Math.ceil({N(QUANTUM + 'eta_seconds')}); return s <= 0 ? '--' : "
+                         "Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);"), -1)
+            + panel("quantum", column("JumpQT", 1050, 118, N(FLIGHT + "quantum_fuel"), "QT", 16) + column("JumpH2", 1140, 118, N(FLIGHT + "hydrogen_fuel"), "H2", 16)
+                    + fact("Cal", RIGHT, 470, "CALIBRATION", f"Math.round({N(QUANTUM + 'calibration_ratio')} * 100) + '%'"), 1)
+            + panel("quantum", phases()))
+
+
+def combat_view():
+    mode = (f"('' + {P('vehicle.state.master_mode.mode')}).replace('VEHICLE_MASTER_MODE_', '')"
+            ".replace('UNSPECIFIED', '').replace('null', '')")
+    task, count = "actor.state.tracked_contract.details.", N("vehicle.state.shields.faces.count")
+    sides = []
+    for label, i, least in (("FRONT", 0, 2), ("BACK", 1, 2), ("LEFT", 2, 4), ("RIGHT", 3, 4)):
+        v = N(f"vehicle.state.shields.faces.{i}")
+        sides.append((label, f"{count} >= {least} ? Math.round({v} * 100) + '%' : '--'",
+                      f"{count} >= {least} && {v} < .25 ? '{WARNING}' : '{TEXT}'"))
+    return (panel("combat",
+                  fact("Preset", LEFT, 78, "WEAPON GROUP", f"{P('weapons.preset_name')} || '--'", 30)
+                  + number("Weapons", LEFT, 164, 120, 56, N("weapons.weapons.count"), "WEAPONS", align=0)
+                  + number("Counter", LEFT + 126, 164, 160, 56, N("weapons.countermeasures.count"), "COUNTERMEASURES", align=0)
+                  + fact("Mode", LEFT, 440, "MASTER MODE", f"{mode} || '--'", 30)
+                  + [tile("CHit", LEFT, 540, 121, "HIT", annunciator("hit"), 19, 52), tile("CMissile", LEFT + 129, 540, 121, "MISSILE", annunciator("misl"), 20, 52)], -1)
+            + panel("combat",
+                    heading("SidesHead", RIGHT, 118, SIDE, "SHIELD SIDES") + rows("Side", RIGHT, 150, sides)
+                    + fact("Task", RIGHT, 320, "CONTRACT", f"{P(task + 'title')} || '--'", 22, 62, wrap=True)
+                    + fact("Goal", RIGHT, 430, "OBJECTIVE", f"{P(task + 'current_objective.text')} || '--'", 18, 74, wrap=True)
+                    + fact("Done", RIGHT, 550, "PROGRESS", f"var t = {N(task + 'objectives_total')}; return t > 0 ? "
+                           f"{N(task + 'objectives_completed')} + ' / ' + t : '--';", 30), 1))
+
+
+def systems_view():
+    groups = (("POWER PLANTS", "powerplants"), ("ENGINES", "engines"), ("WEAPONS", "weapons"), ("SHIELD GENERATORS", "shield_generators"),
+              ("SHIELD EMITTERS", "shield_emitters"), ("COOLERS", "coolers"), ("LIFE SUPPORT", "life_support"), ("SENSORS", "sensors"),
+              ("GRAVITY", "gravity_generators"))
+    # With no signal a row says "--": the last value, or none at all, is not a system switched off.
+    power = [(label, f"!{LIVE} ? '--' : {N('vehicle.state.power.' + path)} > 0 ? 'ON' : 'OFF'",
+              f"{LIVE} && {N('vehicle.state.power.' + path)} > 0 ? '{ACCENT}' : '{MUTED}'") for label, path in groups]
+    lights = (("pwr", "POWER"), ("wpn", "WEAPONS"), ("thr", "THRUSTERS"), ("shld", "SHIELDS"), ("cool", "COOLING"),
+              ("qdrv", "QUANTUM"), ("radr", "RADAR"), ("prox", "PROXIMITY"), ("hit", "HIT"), ("misl", "MISSILE"))
+    return (panel("systems", heading("PowerHead", LEFT, 118, SIDE, "POWER") + rows("Power", LEFT, 152, power, 46, 19), -1)
+            + panel("systems", heading("WarnHead", RIGHT, 118, SIDE, "WARNING PANEL")
+                    + [tile("Panel_" + code, RIGHT + i % 2 * 129, 152 + i // 2 * 78, 121, label, annunciator(code), 16, 66) for i, (code, label) in enumerate(lights)]
+                    + [text("WarnLegend", RIGHT, 546, SIDE, 24, "!  minor issue     !!  major issue", 15, MUTED)], 1))
 
 
 FOUR_SIDES = f"{N('vehicle.state.shields.faces.count')} >= 4"
 
 
-def shield_ring(r=178, thick=16):
+def shield_ring(r=178, thick=26):
     """One arc per shield side, as the ship reports them: 4 (front, back, left, right), 2 (front, back)
     or 1 bubble. With no sides sent, every arc shows the overall level."""
     out = []
@@ -741,7 +834,7 @@ def shield_ring(r=178, thick=16):
     return out
 
 
-def shield_zones(r=178, thick=16):
+def shield_zones(r=178, thick=26):
     """The faint track of the shield ring and the lines that cut it into blocks. On a ship with four sides both stop
     at each side: the gaps, two blocks wide, are really empty, so the quantum tunnel shows through."""
     sides = [(a + 7.5, a + 82.5) for a in (-45, 45, 135, 225)]
@@ -753,7 +846,8 @@ def shield_zones(r=178, thick=16):
 
 # ---------------------------------------------------------------- screens
 
-def main_screen():
+def ship_screen():
+    """The ship, its hull and its shield, always there; around them, the columns of the view."""
     idle, busy = f"{PHASE} == ''", f"{PHASE} != ''"
     speed, boost, head = N(FLIGHT + "speed"), N(FLIGHT + "boost.output"), N(FLIGHT + "heading")
     out = []
@@ -774,7 +868,7 @@ def main_screen():
                    f'<path d="M1,12 L9,1 L17,12" fill="none" stroke="{HI}" stroke-width="2"/>', CX - 9, 84, 18, 13))
     # Rings, then the dark gaps that cut them into blocks
     out += shield_ring()
-    out.append(arc("HullRing", CX, CY, 152, 7, 0, 360, HULL, TEXT, HULL_COLOR, 48))
+    out.append(arc("HullRing", CX, CY, 142, 14, 0, 360, HULL, TEXT, HULL_COLOR, 48))
     out.append(arc("SpeedArc", CX, CY, 262, 22, 230.4, 309.6, f"{speed} / {SPEED_MAX}", steps=26))
     # Boost fills upwards on the right. The gauge only runs clockwise, so its start angle moves instead.
     out.append(arc("BoostArc", CX, CY, 262, 22, 129.6, 129.6, "return 100;",
@@ -784,8 +878,8 @@ def main_screen():
                    f"return {PHASE} == 'ALIGNING' ? '{WARNING}' : '{BRIGHT}';", 30, extra=show(busy)))
     out.append(svg("SpoolTrack", "spool_track.svg", unlit(118, 12, 225, 495), bindings=show(busy)))
     out.append(svg("RingTracks", "ring_tracks.svg", "\n".join([
-        unlit(152, 7, 0, 359.9), unlit(262, 22, 230.4, 309.6), unlit(262, 22, 50.4, 129.6)])))
-    gaps = "\n".join([spokes(CX, CY, 152, 7, 0, 360, 48),
+        unlit(142, 14, 0, 359.9), unlit(262, 22, 230.4, 309.6), unlit(262, 22, 50.4, 129.6)])))
+    gaps = "\n".join([spokes(CX, CY, 142, 14, 0, 360, 48),
                       spokes(CX, CY, 262, 22, 230.4, 309.6, 26), spokes(CX, CY, 262, 22, 50.4, 129.6, 26)])
     out.append(svg("RingGaps", "ring_gaps.svg", gaps))
     out += shield_zones()
@@ -814,27 +908,18 @@ def main_screen():
             layer("FlameBoost", "flame_boost_", 200, js("Opacity", f"{idle} ? Math.min(100, {boost} * 100) : 0"))]
     travelling = f"{PHASE} == 'TRAVELING'"
     out += [
-        text("HullValue", CX - 80, CY + 82, 160, 40, "--", 35, TEXT, 1, "Bold",
+        text("HullValue", CX - 80, CY + 70, 160, 40, "--", 32, TEXT, 1, "Bold",
              {**js("Text", f"{HAS_SHIP} ? Math.round({HULL} * 100) + '%' : '--'"), **js("TextColor", HULL_COLOR), **show(idle)}),
-        text("HullLabel", CX - 80, CY + 116, 160, 20, "HULL", 15, MUTED, 1, bindings=show(idle)),
+        text("HullLabel", CX - 80, CY + 102, 160, 20, "HULL", 14, MUTED, 1, bindings=show(idle)),
         text("JumpValue", CX - 100, CY - 42, 200, 74, "", 64, BRIGHT, 1, "Bold",
              {**js("Text", f"{travelling} ? Math.ceil({N(QUANTUM + 'eta_seconds')}) + 's' : Math.round({SPOOL} * 100) + '%'"),
               **show(busy)}),
         text("JumpLabel", CX - 100, CY + 30, 200, 22, "", 16, TEXT, 1,
              bindings={**js("Text", f"{travelling} ? 'TO ARRIVAL' : 'SPOOL'"), **show(busy)}),
-        text("ShieldValue", CX - 120, CY + 194, 240, 26, "--", 19, ACCENT, 1, "Bold",
-             {**js("Text", f"'SHIELD ' + ({HAS_SHIP} ? Math.round({SHIELD} * 100) + '%' : '--')"), **js("TextColor", SHIELD_COLOR)})]
-    # Sides
-    out += number("Speed", 120, 292, 200, 78, speed, "SPEED  M/S")
-    cruise = number("Boost", 915, 312, 140, 50, boost, "BOOST", "%", scale=100)
-    out += chart("GForce", 50, 78, 280, 94, N(FLIGHT + "g_meter.current"), -4, 10, "G-FORCE")
-    for i, (path, label) in enumerate((("hydrogen_fuel", "H2"), ("quantum_fuel", "QT"), ("boost.reserves", "BST"))):
-        cruise += column("Fuel" + label, 1090 + i * 52, 190, N(FLIGHT + path), label)
-    out += panel(CRUISING, cruise) + panel(LANDING, landing_panel()) + panel(JUMPING, quantum_panel())
-    # The ship's own warning panel
-    for i, code in enumerate(("pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox")):
-        out.append(tile("Warn_" + code, 50 + i % 4 * 82, 520 + i // 4 * 42, 76, code.upper(), annunciator(code), 16))
-    return out + phases()
+        # In a jump the countdown takes the place of the hull's number, so the hull joins the shield under the rings.
+        text("ShieldValue", CX - 170, CY + 200, 340, 26, "--", 19, ACCENT, 1, "Bold",
+             {**js("Text", f"({busy} && {HAS_SHIP} ? 'HULL ' + Math.round({HULL} * 100) + '%    ' : '') + 'SHIELD ' + ({HAS_SHIP} ? Math.round({SHIELD} * 100) + '%' : '--')"), **js("TextColor", SHIELD_COLOR)})]
+    return out + flight_view() + landing_view() + quantum_view() + combat_view() + systems_view()
 
 
 def only(condition, items):
@@ -861,7 +946,7 @@ def racing(calm):
 
 
 def suit_screen():
-    """The MAIN tab by default: the ship takes its place while the player is aboard one."""
+    """The HUD by default: the ship takes its place while the player is aboard one."""
     def gauge(name):
         now, top = N(f"actor.vitals.{name}.current"), N(f"actor.vitals.{name}.max")
         return f"({LIVE} && {top} > 0 ? {now} / {top} : 0)", f"({LIVE} && {top} > 0)"
@@ -993,153 +1078,14 @@ def boarding():
                  f"var c = {N('StanceChange')} * 1.5 / .4; return c > 0 && c < 1 ? 100 * (1 - c) * (1 - c) : 0;"), Opacity=0.0)]
 
 
-def systems_screen():
-    out = heading("PowerHead", 60, 70, 520, "POWER")
-    groups = (("POWER PLANTS", "powerplants"), ("ENGINES", "engines"), ("WEAPONS", "weapons"),
-              ("SHIELD GENERATORS", "shield_generators"), ("SHIELD EMITTERS", "shield_emitters"),
-              ("COOLERS", "coolers"), ("LIFE SUPPORT", "life_support"), ("SENSORS", "sensors"),
-              ("GRAVITY", "gravity_generators"))
-
-    def blocks(opacity):
-        return "".join(f'<polygon points="{4 + b * 19},0 {18 + b * 19},0 {14 + b * 19},20 {b * 19},20" '
-                       f'fill="{T}" fill-opacity="{opacity}"/>' for b in range(10))
-    for i, (label, path) in enumerate(groups):
-        # With no signal a row says "--": the last value, or none at all, is not a system switched off.
-        y, on = 116 + i * 56, f"{LIVE} && {N('vehicle.state.power.' + path)} > 0"
-        out += [text(f"Pow{i}", 60, y, 250, 34, label, 21),
-                svg(f"PowOff{i}", "switch_off.svg", blocks(.14), 310, y + 7, 190, 20),
-                svg(f"PowOn{i}", "switch_on.svg", blocks(1), 310, y + 7, 190, 20, show(on)),
-                text(f"PowState{i}", 515, y, 65, 34, "--", 21, MUTED, 2, "Bold",
-                     {**js("Text", f"!{LIVE} ? '--' : ({on}) ? 'ON' : 'OFF'"), **js("TextColor", f"({on}) ? '{ACCENT}' : '{MUTED}'")})]
-    out += heading("WarnHead", 680, 70, 540, "WARNING PANEL")
-    panel = (("pwr", "POWER"), ("wpn", "WEAPONS"), ("thr", "THRUSTERS"), ("shld", "SHIELDS"), ("cool", "COOLING"),
-             ("qdrv", "QUANTUM"), ("radr", "RADAR"), ("prox", "PROXIMITY"), ("hit", "HIT"), ("misl", "MISSILE"))
-    for i, (code, label) in enumerate(panel):
-        out.append(tile("Panel_" + code, 680 + i % 2 * 276, 116 + i // 2 * 96, 264, label, annunciator(code), 26, 84))
-    out.append(text("WarnLegend", 680, 604, 540, 24, "!  minor issue     !!  major issue", 17, MUTED))
-    return out
-
-
-def quantum_screen():
-    calibration = N(QUANTUM + "calibration_ratio")
-    out = [arc("QSpool", CX, CY, 178, 20, 225, 495, SPOOL, ACCENT,
-               f"return {PHASE} == 'ALIGNING' ? '{WARNING}' : '{ACCENT}';", 40),
-           arc("QCalibration", CX, CY, 146, 10, 225, 495, calibration, BRIGHT, None, 40),
-           svg("QTracks", "quantum_tracks.svg", unlit(178, 20, 225, 495) + unlit(146, 10, 225, 495)),
-           svg("QGaps", "quantum_gaps.svg", spokes(CX, CY, 178, 20, 225, 495, 40) + spokes(CX, CY, 146, 10, 225, 495, 40)),
-           text("QState", CX - 120, CY - 66, 240, 40, "--", 32, BRIGHT, 1, "Bold",
-                js("Text", f"{LIVE} ? ({STATE}.replace('QUANTUM_TRAVEL_STATE_', '') || '--') : '--'")),
-           text("QSpoolValue", CX - 120, CY - 20, 240, 70, "--", 60, TEXT, 1, "Bold",
-                js("Text", f"Math.round({SPOOL} * 100) + '%'")),
-           text("QSpoolLabel", CX - 120, CY + 46, 240, 22, "SPOOL", 16, MUTED, 1),
-           text("QCalValue", CX - 120, CY + 112, 240, 26, "--", 19, BRIGHT, 1, "Bold",
-                js("Text", f"'CALIBRATION ' + Math.round({calibration} * 100) + '%'"))]
-    out += heading("QDestHead", 60, 190, 320, "DESTINATION")
-    out.append(text("QDest", 60, 222, 340, 50, "--", 32, TEXT, 0, "Bold",
-                    js("Text", f"{LIVE} && {P(QUANTUM + 'destination.display_name')} || '--'")))
-    out += heading("QDistHead", 60, 310, 320, "DISTANCE LEFT")
-    out.append(text("QDist", 60, 342, 340, 56, "--", 46, TEXT, 0, "Bold",
-                    js("Text", f"var m = {N(QUANTUM + 'remaining_distance_m')}; return m <= 0 ? '--' : m > 1e9 ? "
-                       "(m / 1e9).toFixed(2) + ' Gm' : m > 1e6 ? (m / 1e6).toFixed(1) + ' Mm' : "
-                       "(m / 1000).toFixed(0) + ' km';")))
-    out += heading("QEtaHead", 60, 430, 320, "ARRIVAL")
-    out.append(text("QEta", 60, 462, 340, 56, "--", 46, TEXT, 0, "Bold",
-                    js("Text", f"var s = Math.ceil({N(QUANTUM + 'eta_seconds')}); return s <= 0 ? '--' : "
-                       "Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);")))
-    out += column("QFuel", 1010, 190, N(FLIGHT + "quantum_fuel"), "QT")
-    out += column("QH2", 1100, 190, N(FLIGHT + "hydrogen_fuel"), "H2")
-    return out + phases()
-
-
-def flight_screen():
-    g = N(FLIGHT + "g_meter.current")
-    out = [arc("GDial", CX, CY, 178, 20, 225, 495, f"{g} / 10", ACCENT,
-               f"return {g} > 7 ? '{CRITICAL}' : {g} > 5 ? '{WARNING}' : '{ACCENT}';", 40),
-           svg("GTrack", "g_track.svg", unlit(178, 20, 225, 495)),
-           svg("GGaps", "g_gaps.svg", spokes(CX, CY, 178, 20, 225, 495, 40))]
-    out += number("GNow", CX - 110, CY - 70, 220, 84, g, "G-FORCE", digits=1)
-    out.append(text("GPeak", CX - 110, CY + 86, 220, 28, "--", 20, MUTED, 1, "Bold",
-                    js("Text", f"'PEAK ' + {N(FLIGHT + 'g_meter.max')}.toFixed(1) + ' G'")))
-    out += chart("SpeedTrace", 60, 78, 330, 120, N(FLIGHT + "speed"), 0, SPEED_MAX, "SPEED  M/S", 0)
-    out += heading("AltHead", 60, 270, 330, "HEIGHT ABOVE GROUND")
-    out.append(text("Alt", 60, 302, 330, 56, "--", 46, TEXT, 0, "Bold",
-                    js("Text", f"var a = {N(FLIGHT + 'radar_altitude')}; return a <= 0 ? '--' : a > 10000 ? "
-                       "(a / 1000).toFixed(1) + ' km' : a.toFixed(0) + ' m';")))
-    out += heading("VsHead", 60, 384, 330, "CLIMB OR DESCENT")
-    out.append(text("Vs", 60, 416, 330, 56, "--", 46, TEXT, 0, "Bold",
-                    js("Text", f"var v = {N(FLIGHT + 'vertical_speed_indicator')}; return (v > 0.5 ? '▲ ' : "
-                       "v < -0.5 ? '▼ ' : '') + Math.abs(v).toFixed(0) + ' m/s';")))
-    for i, (path, label) in enumerate((("hydrogen_fuel", "H2"), ("boost.output", "BOOST"), ("boost.reserves", "BST"))):
-        out += column("F" + label, 960 + i * 90, 110, N(FLIGHT + path), label)
-    flags = (("COUPLED", "ifcs_coupled"), ("G-SAFE", "ifcs_g_safe"), ("GRAVITY", "ifcs_gravity_compensation"),
-             ("CRUISE", "ifcs_cruise_mode"), ("LIMITER", "ifcs_speed_limiter"), ("PROXIMITY", "ifcs_proximity_assist"),
-             ("STABILITY", "ifcs_stability"), ("ESP", "ifcs_esp"))
-    for i, (label, path) in enumerate(flags):
-        out.append(tile("Flag" + label, 60 + i * 146, 560, 138, label,
-                        on_off(f"vehicle.state.flight.settings.{path}.active"), 18, 40))
-    gear = f"('' + {P('vehicle.state.flight.state.gear')}).replace('VEHICLE_COMPONENT_DEPLOYMENT_STATE_', '')"
-    landed = f"{N('vehicle.state.flight.state.is_landed')} > 0"
-    out.append(text("Gear", 60, 608, 560, 30, "--", 20, MUTED, 0, "Bold",
-                    js("Text", f"!{LIVE} ? '--' : 'GEAR ' + ({gear}.replace('UNSPECIFIED', '').replace('null', '') || '--')"
-                       f" + '     ' + ({landed} ? 'LANDED' : 'IN FLIGHT')")))
-    return out
-
-
-def combat_screen():
-    out = shield_ring(178, 26) + [
-        arc("CHull", CX, CY, 142, 14, 0, 360, HULL, TEXT, HULL_COLOR, 48),
-        svg("CTracks", "combat_tracks.svg", unlit(142, 14, 0, 359.9)),
-        svg("CGaps", "combat_gaps.svg", spokes(CX, CY, 142, 14, 0, 360, 48)),
-        *shield_zones(178, 26),
-        text("CHullValue", CX - 110, CY - 56, 220, 84, "--", 72, TEXT, 1, "Bold",
-             {**js("Text", f"{HAS_SHIP} ? Math.round({HULL} * 100) + '%' : '--'"), **js("TextColor", HULL_COLOR)}),
-        text("CHullLabel", CX - 110, CY + 26, 220, 22, "HULL", 16, MUTED, 1),
-        text("CShieldValue", CX - 110, CY + 58, 220, 28, "--", 21, ACCENT, 1, "Bold",
-             {**js("Text", f"'SHIELD ' + ({HAS_SHIP} ? Math.round({SHIELD} * 100) + '%' : '--')"), **js("TextColor", SHIELD_COLOR)})]
-    for label, x, y, align in (("FRONT", CX - 50, CY - 222, 1), ("BACK", CX - 50, CY + 198, 1),
-                               ("LEFT", CX - 302, CY - 12, 2), ("RIGHT", CX + 202, CY - 12, 0)):
-        out.append(text("Side" + label, x, y, 100, 24, label, 16, MUTED, align))
-    out += heading("PresetHead", 60, 110, 300, "WEAPON GROUP")
-    out.append(text("Preset", 60, 142, 290, 46, "--", 30, TEXT, 0, "Bold",
-                    js("Text", f"{LIVE} && {P('weapons.preset_name')} || '--'")))
-    out += number("Weapons", 60, 220, 140, 64, N("weapons.weapons.count"), "WEAPONS", align=0)
-    out += number("Counter", 200, 220, 160, 64, N("weapons.countermeasures.count"), "COUNTERMEASURES", align=0)
-    mode = (f"('' + {P('vehicle.state.master_mode.mode')}).replace('VEHICLE_MASTER_MODE_', '')"
-            ".replace('UNSPECIFIED', '').replace('null', '')")
-    out += heading("ModeHead", 60, 350, 300, "MASTER MODE")
-    out.append(text("Mode", 60, 382, 290, 46, "--", 30, TEXT, 0, "Bold", js("Text", f"{LIVE} && {mode} || '--'")))
-    out += [tile("CHit", 60, 470, 144, "HIT", annunciator("hit"), 22, 60),
-            tile("CMissile", 216, 470, 144, "MISSILE", annunciator("misl"), 22, 60)]
-    task = "actor.state.tracked_contract.details."
-    out += heading("TaskHead", 920, 110, 300, "CONTRACT")
-    out.append(text("Task", 920, 142, 310, 90, "--", 24, TEXT, 0, "Bold",
-                    js("Text", f"{LIVE} && {P(task + 'title')} || '--'"), wrap=True))
-    out += heading("GoalHead", 920, 260, 300, "OBJECTIVE")
-    out.append(text("Goal", 920, 292, 310, 120, "--", 21, TEXT, 0,
-                    bindings=js("Text", f"{LIVE} && {P(task + 'current_objective.text')} || '--'"), wrap=True))
-    out += heading("DoneHead", 920, 440, 300, "PROGRESS")
-    out.append(text("Done", 920, 472, 310, 50, "--", 34, TEXT, 0, "Bold",
-                    js("Text", f"var t = {N(task + 'objectives_total')}; return t > 0 ? "
-                       f"{N(task + 'objectives_completed')} + ' / ' + t : '--';")))
-    return out
-
-
-TABS = [("MAIN", main_screen), ("SYSTEMS", systems_screen), ("QUANTUM", quantum_screen),
-        ("FLIGHT", flight_screen), ("COMBAT", combat_screen)]
-
-
-def screen(index, title, build):
-    TAG["tag"] = title + ":"
-    back = tunnel() if title in ("MAIN", "QUANTUM") else []
-    body = [*back, *build()]
-    if title == "MAIN":
-        body = only(ABOARD, body) + only(f"!{ABOARD}", suit_screen()) + boarding()
-    body += corners()
-    return {"InGameScreen": True, "IdleScreen": True, "PitScreen": False, "ScreenId": screen_id(title),
-            "ForegroundLayerScreenId": gid("screen:fg:" + title), "BackgroundLayerScreenId": gid("screen:bg:" + title),
-            "IsForegroundLayer": False, "IsBackgroundLayer": False, "BackgroundColor": BG, "IsSelected": index == 0,
-            "Items": [*map(apply_theme, [*body, *navigation(index), *low_air(), *alerts(title != "SYSTEMS"), *jump_flash(), *explosion(), *tab_buttons()])],
-            "Id": screen_id(title), "Name": title, "Sid": 0}
+def screen():
+    TAG["tag"] = "MAIN:"
+    body = only(ABOARD, tunnel() + ship_screen()) + only(f"!{ABOARD}", suit_screen()) + boarding() + corners()
+    return {"InGameScreen": True, "IdleScreen": True, "PitScreen": False, "ScreenId": screen_id("MAIN"),
+            "ForegroundLayerScreenId": gid("screen:fg:MAIN"), "BackgroundLayerScreenId": gid("screen:bg:MAIN"),
+            "IsForegroundLayer": False, "IsBackgroundLayer": False, "BackgroundColor": BG, "IsSelected": True,
+            "Items": [*map(apply_theme, [*body, *navigation(), *low_air(), *alerts(), *jump_flash(), *explosion(), *key_buttons()])],
+            "Id": screen_id("MAIN"), "Name": "MAIN", "Sid": 0}
 
 
 def metadata(count, **more):
@@ -1160,7 +1106,7 @@ def main():
     videos = sorted((FOLDER / "Videos").glob("tunnel_*.*"))
     if len(videos) != 4:
         raise SystemExit("The tunnel videos are missing: run  python tools/render_tunnel.py  first.")
-    screens = [screen(i, title, build) for i, (title, build) in enumerate(TABS)]
+    screens = [screen()]
     data = {"Version": 2, "Id": str(uuid.uuid5(NS, "dashboard")), "BaseHeight": 720, "BaseWidth": 1280,
             "BackgroundColor": BG, "Screens": screens, "SnapToGrid": True, "HideLabels": True, "ShowForeground": True,
             "ForegroundOpacity": 50.0, "ShowBackground": True, "BackgroundOpacity": 50.0,
@@ -1184,7 +1130,7 @@ def main():
             add(z, f"{DASH_NAME}/{DASH_NAME}.djson.{end}", preview)
         for v in videos:
             add(z, f"{DASH_NAME}/Videos/{v.name}", v.read_bytes())
-    print(f"dashboard: {len(screens)} tabs, {sum(len(s['Items']) for s in screens)} items, {len(SVGS)} drawings")
+    print(f"dashboard: {sum(len(s['Items']) for s in screens)} items, {len(SVGS)} drawings")
 
 
 def add(z, name, data):

@@ -53,11 +53,11 @@ namespace StarCitizenTelemetry
             set { themeSettings.Theme = value; this.SaveCommonSettings("Theme", themeSettings); }
         }
 
-        /// Whether the Main tab changes its view by itself. Setting it saves it.
+        /// Whether the HUD follows the flight by itself. Setting it saves it.
         internal bool AutoViews
         {
             get { return hudSettings.AutoViews; }
-            set { hudSettings.AutoViews = value; this.SaveCommonSettings("Hud", hudSettings); }
+            set { hudSettings.AutoViews = value; if (feed != null) feed.AutoViews = value; this.SaveCommonSettings("Hud", hudSettings); }
         }
 
         /// Feed of the current Init/End cycle (null between End and Init). Read by the left-menu page.
@@ -125,9 +125,18 @@ namespace StarCitizenTelemetry
             this.AttachDelegate("GStrain", () => f.GStrain);
             this.AttachDelegate("Stance", () => f.Stance);
             this.AttachDelegate("StanceChange", () => f.StanceChange);
-            // Main only: every view of a flight is the ship.
-            this.AttachDelegate("View", () => hudSettings.AutoViews || f.View.Length == 0 ? f.View : "ship");
-            this.AttachDelegate("ViewChange", () => hudSettings.AutoViews ? f.ViewChange : 0.0);
+            f.AutoViews = hudSettings.AutoViews;
+            this.AttachDelegate("View", () => f.View);
+            this.AttachDelegate("ViewFrom", () => f.ViewFrom);
+            this.AttachDelegate("ViewChange", () => f.ViewChange);
+            this.AttachDelegate("ViewChoice", () => f.ViewChoice);
+            // The keys of the HUD. A button of the stick or the wheel can be mapped to them too, in SimHub's Controls and events.
+            foreach (string[] key in HudKeys)
+            {
+                string view = key[1];
+                this.AddAction(key[0], (manager, input) => f.ChooseView(view));
+            }
+            this.AddAction("HudNext", (manager, input) => f.ChooseView(NextView(f.ViewChoice)));
             this.AttachDelegate("Heartbeat", () => f.Heartbeat);
             this.AttachDelegate("Theme", () => Themes.Pick(themeSettings.Theme, f.Text("vehicle.state.class_name")));
 
@@ -142,6 +151,19 @@ namespace StarCitizenTelemetry
                 this.AttachDelegate(path, () => f.Text(path));
             }
 
+        }
+
+        // Action, view. tools/build_dashboard.py presses them by these names.
+        static readonly string[][] HudKeys =
+        {
+            new[] { "HudAuto", "" }, new[] { "HudFlight", "ship" }, new[] { "HudQuantum", "quantum" },
+            new[] { "HudCombat", "combat" }, new[] { "HudSystems", "systems" }
+        };
+
+        static string NextView(string choice)
+        {
+            int at = System.Array.FindIndex(HudKeys, k => k[1] == (choice == "auto" ? "" : choice));
+            return HudKeys[(at + 1) % HudKeys.Length][1];
         }
 
         public void DataUpdate(PluginManager pluginManager, ref GameData data)

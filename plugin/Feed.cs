@@ -104,10 +104,18 @@ namespace StarCitizenTelemetry
         public string Stance { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.Stance : ""; } }
         /// 0 to 1 over 1.5 seconds when the stance changes. 0 the rest of the time.
         public double StanceChange { get { lock (gate) return effects.StanceChange(Now); } }
-        /// What the moment asks the HUD to show: ship, landing, quantum, or empty out of a ship. Empty without data.
+        /// What the HUD shows beside the ship: ship, landing, quantum, combat, systems, or empty out of a ship. Empty without data.
         public string View { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.View : ""; } }
         /// 0 to 1 over a second when the view changes. 0 the rest of the time.
         public double ViewChange { get { lock (gate) return effects.ViewChange(Now); } }
+        /// The view that is leaving while ViewChange runs.
+        public string ViewFrom { get { lock (gate) return effects.ViewFrom; } }
+        /// The view the player holds, or auto.
+        public string ViewChoice { get { lock (gate) return effects.Choice.Length > 0 ? effects.Choice : "auto"; } }
+        /// The player presses a key of the HUD: "" is auto.
+        public void ChooseView(string view) { lock (gate) effects.Choose(view, Now); }
+        /// False: the HUD stays on plain flight until the player presses a key.
+        public bool AutoViews { set { lock (gate) effects.AutoViews = value; } }
         /// 0 to 1 through each heartbeat, at the player's heart rate. 0 without data.
         public double Heartbeat { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.Heartbeat(Now) : 0.0; } }
         /// The last impact reached the hull, not only the shield.
