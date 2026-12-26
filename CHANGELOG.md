@@ -27,7 +27,7 @@ import that profile again from the new zip.
 - **Four corner marks frame every view, and give the alarm.** Thin and teal when all is well; longer, amber and filled for a
   warning; red with a double line when it is critical. They replace the spaceman's visor.
 - **The shield and hull rings are thicker**, as on the old Combat tab.
-- The G-force curve stays inside its box, and pulls up to 10 G and pushes down to -4 G now fit in it.
+- The G-force curve has a dashed line at 0 G, stays inside its box, and pulls up to 10 G and pushes down to -4 G now fit in it.
 - The gaps between the shield sides are really empty, so the quantum tunnel shows through them.
 - Without a signal the heartbeat and the rings of the spaceman are empty, instead of keeping the last values.
 - The spaceman is drawn with fewer outlines, on a plain background. His helmet and chest light still beat with your heart.

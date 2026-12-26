@@ -1162,6 +1162,44 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Visible"
+      },
+      "FillColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      }
+     },
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6"
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "1e7854ca-41a1-5149-9934-be13f198ca9f",
+     "Name": "ShieldZoneGaps",
+     "Sid": 0,
+     "SVGFile": "shield_zone_gaps_26.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.View') || ($prop('SCTelemetry.View') == null && (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))))) return 0; return ((Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -1178,6 +1216,44 @@
      "Name": "ShieldWhole",
      "Sid": 0,
      "SVGFile": "shield_whole_26.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.View') || ($prop('SCTelemetry.View') == null && (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))))) return 0; return (!((Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4)) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
+      "FillColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      }
+     },
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6"
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "e9bf21b5-6a14-5fc0-ad6b-f10bd7e7821f",
+     "Name": "ShieldWholeGaps",
+     "Sid": 0,
+     "SVGFile": "shield_whole_gaps_26.svg",
      "SVGPath": "",
      "Bindings": {
       "Visible": {
@@ -1507,7 +1583,7 @@
      "Height": 180.0,
      "Width": 160.0,
      "Left": 560.0,
-     "Top": 239.0,
+     "Top": 225.0,
      "Visible": true,
      "Id": "6f4db974-a9d4-5140-912c-f0954c1093ed",
      "Name": "Ship",
@@ -1563,7 +1639,7 @@
      "Height": 180.0,
      "Width": 160.0,
      "Left": 560.0,
-     "Top": 239.0,
+     "Top": 225.0,
      "Visible": true,
      "Id": "5c4c365a-6cb1-5e69-bd88-82e9d444370e",
      "Name": "ShipLine",
@@ -1619,7 +1695,7 @@
      "Height": 200.0,
      "Width": 160.0,
      "Left": 560.0,
-     "Top": 239.0,
+     "Top": 225.0,
      "Visible": true,
      "Id": "cf67f245-aa0d-5e3a-bc8e-c688813846a5",
      "Name": "FlameIdle",
@@ -1666,7 +1742,7 @@
      "Height": 200.0,
      "Width": 160.0,
      "Left": 560.0,
-     "Top": 239.0,
+     "Top": 225.0,
      "Visible": true,
      "Id": "7c7ebead-d96e-519a-ad18-c4a1e9ad9a08",
      "Name": "FlameBoost",
@@ -2008,6 +2084,59 @@
      "UseFillColor": true,
      "FillMode": 0,
      "FillColor": "#FF2EC4B6"
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 22.0,
+     "Width": 20.0,
+     "Left": 336.0,
+     "Top": 162.42857142857144,
+     "Visible": true,
+     "Id": "7f65bc94-16f1-5f6b-b79b-7d6c71dd59aa",
+     "Name": "GForceZero",
+     "Sid": 0,
+     "IsTextItem": true,
+     "Font": "Roboto",
+     "FontWeight": "Normal",
+     "FontStyle": "Normal",
+     "FontSize": 15.0,
+     "Text": "0",
+     "TextColor": "#FF8B96A5",
+     "HorizontalAlignment": 0,
+     "VerticalAlignment": 1,
+     "TextWrapping": 1,
+     "UseMonospacedText": false,
+     "Bindings": {
+      "Left": {
+       "Formula": {
+        "Expression": "var p = (Number($prop('SCTelemetry.ViewChange')) || 0), on = '|ship|'.indexOf('|' + ($prop('SCTelemetry.View') || 'ship') + '|') >= 0, was = p > 0 && '|ship|'.indexOf('|' + $prop('SCTelemetry.ViewFrom') + '|') >= 0, c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - 0.233) / .4)) : 1) : was ? Math.max(0, 1 - p / .2) : 0; c = 1 - Math.pow(1 - c, 3); return 336 + -36 * (1 - c);",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Left"
+      },
+      "Opacity": {
+       "Formula": {
+        "Expression": "var p = (Number($prop('SCTelemetry.ViewChange')) || 0), on = '|ship|'.indexOf('|' + ($prop('SCTelemetry.View') || 'ship') + '|') >= 0, was = p > 0 && '|ship|'.indexOf('|' + $prop('SCTelemetry.ViewFrom') + '|') >= 0, c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - 0.233) / .4)) : 1) : was ? Math.max(0, 1 - p / .2) : 0; c = 1 - Math.pow(1 - c, 3); return 100 * c;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Opacity"
+      },
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.View') || ($prop('SCTelemetry.View') == null && (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))))) return 0; var p = (Number($prop('SCTelemetry.ViewChange')) || 0), on = '|ship|'.indexOf('|' + ($prop('SCTelemetry.View') || 'ship') + '|') >= 0, was = p > 0 && '|ship|'.indexOf('|' + $prop('SCTelemetry.ViewFrom') + '|') >= 0, c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - 0.233) / .4)) : 1) : was ? Math.max(0, 1 - p / .2) : 0; c = 1 - Math.pow(1 - c, 3); if (c <= 0) return 0; return 1;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      }
+     }
     },
     {
      "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.TextItem, SimHub.Plugins",
@@ -25204,6 +25333,44 @@
        },
        "Mode": 2,
        "TargetPropertyName": "Visible"
+      },
+      "FillColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      }
+     },
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6"
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "8c391dd7-f596-521b-8784-86e4d3def8cb",
+     "Name": "ShieldZoneGaps",
+     "Sid": 0,
+     "SVGFile": "shield_zone_gaps_26.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.View') || ($prop('SCTelemetry.View') == null && (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))))) return 0; return ((Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
       }
      }
     },
@@ -25220,6 +25387,44 @@
      "Name": "ShieldWhole",
      "Sid": 0,
      "SVGFile": "shield_whole_26.svg",
+     "SVGPath": "",
+     "Bindings": {
+      "Visible": {
+       "Formula": {
+        "Expression": "if (!(($prop('SCTelemetry.View') || ($prop('SCTelemetry.View') == null && (((Number($prop('SCTelemetry.Connected')) || 0) > 0) && $prop('SCTelemetry.vehicle.state.name')) && !($prop('SCTelemetry.Stance') == 'foot' || ($prop('SCTelemetry.Stance') == 'eva')))))) return 0; return (!((Number($prop('SCTelemetry.vehicle.state.shields.faces.count')) || 0) >= 4)) ? 1 : 0;",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "Visible"
+      },
+      "FillColor": {
+       "Formula": {
+        "Expression": "return (function(f,t){var k=$prop('SCTelemetry.Explosion') > 0 ? 1 : $prop('SCTelemetry.Connected') && $prop('SCTelemetry.vehicle.state.name') && (Number($prop('SCTelemetry.derived.hull_low')) || 0) > 0 ? Math.pow(Math.max(0.05, 1 - $prop('SCTelemetry.derived.hull_ratio') / 0.4), .7) : 0,o='#FF',i,a;if(!k)return o+f;for(i=0;i<6;i+=2){a=parseInt(f.substr(i,2),16);o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}return o})({origin:'DCE6F2',rsi:'4C9BFF',aegis:'A79BFF',anvil:'9DB8A0',drake:'8BD450',crusader:'5CD6F0',misc:'3FD9A0'}[$prop('SCTelemetry.Theme')] || '2EC4B6', 'E5484D');",
+        "JSExt": 1,
+        "Interpreter": 1
+       },
+       "Mode": 2,
+       "TargetPropertyName": "FillColor"
+      }
+     },
+     "UseFillColor": true,
+     "FillMode": 0,
+     "FillColor": "#FF2EC4B6"
+    },
+    {
+     "$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.SVGItem, SimHub.Plugins",
+     "BackgroundColor": "#00FFFFFF",
+     "BorderStyle": {},
+     "Height": 720.0,
+     "Width": 1280.0,
+     "Left": 0.0,
+     "Top": 0.0,
+     "Visible": true,
+     "Id": "b4b89cae-a1b4-57f9-814b-ef7d7f17cfbf",
+     "Name": "ShieldWholeGaps",
+     "Sid": 0,
+     "SVGFile": "shield_whole_gaps_26.svg",
      "SVGPath": "",
      "Bindings": {
       "Visible": {
@@ -25266,7 +25471,7 @@
      "Height": 180.0,
      "Width": 160.0,
      "Left": 560.0,
-     "Top": 239.0,
+     "Top": 215.0,
      "Visible": true,
      "Id": "b4aac977-791a-5f4a-88e0-e44bf91e0613",
      "Name": "Ship",
@@ -25322,7 +25527,7 @@
      "Height": 180.0,
      "Width": 160.0,
      "Left": 560.0,
-     "Top": 239.0,
+     "Top": 215.0,
      "Visible": true,
      "Id": "3640bc0e-06ce-5af7-8db4-fcf14ab91012",
      "Name": "ShipLine",
@@ -25378,7 +25583,7 @@
      "Height": 200.0,
      "Width": 160.0,
      "Left": 560.0,
-     "Top": 239.0,
+     "Top": 215.0,
      "Visible": true,
      "Id": "6484e14f-3ab0-55bd-92df-d8f81820dec8",
      "Name": "FlameIdle",
@@ -25425,7 +25630,7 @@
      "Height": 200.0,
      "Width": 160.0,
      "Left": 560.0,
-     "Top": 239.0,
+     "Top": 215.0,
      "Visible": true,
      "Id": "da47775e-e6fa-52f1-91fe-b3e710c1fffd",
      "Name": "FlameBoost",

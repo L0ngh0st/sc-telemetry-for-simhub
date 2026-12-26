@@ -233,7 +233,11 @@ def number(name, x, y, w, size, value, label, unit="", digits=0, align=1, scale=
 
 def chart(name, x, y, w, h, value, low, high, label, digits=1, unit=""):
     frame = f'<path d="M1,{h + 28} V14 L14,1 H{w}" fill="none" stroke="{T}" stroke-opacity="0.5" stroke-width="1.5"/>'
+    # Where zero stands in the curve's box: under this dashed line the value is negative.
+    zero = 44 + (h - 22) * high / (high - low)
+    frame += f'<path d="M8,{zero:.1f} H{w}" fill="none" stroke="{T}" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="7 6"/>'
     return [svg(name + "Frame", f"chart_{w}x{h}.svg", frame, x, y, w, h + 34),
+            text(name + "Zero", x + w + 6, y + zero - 11, 20, 22, "0", 15, MUTED),
             text(name + "Label", x + 18, y + 8, 160, 22, label, 16, MUTED),
             text(name + "Value", x + w - 130, y + 6, 126, 38, "--", 34, TEXT, 2, "Bold",
                  js("Text", f"{value}.toFixed({digits}) + '{unit}'")),
@@ -873,10 +877,13 @@ def shield_zones(r=178, thick=26):
     """The faint track of the shield ring and the lines that cut it into blocks. On a ship with four sides both stop
     at each side: the gaps, two blocks wide, are really empty, so the quantum tunnel shows through."""
     sides = [(a + 7.5, a + 82.5) for a in (-45, 45, 135, 225)]
-    zones = "".join(unlit(r, thick, *side) + spokes(CX, CY, r, thick, *side, 10, ends=False) for side in sides)
-    whole = unlit(r, thick, 0, 359.9) + spokes(CX, CY, r, thick, 0, 360, 48)
-    return [svg("ShieldZones", f"shield_zones_{thick}.svg", zones, bindings=show(FOUR_SIDES)),
-            svg("ShieldWhole", f"shield_whole_{thick}.svg", whole, bindings=show(f"!({FOUR_SIDES})"))]
+    whole = f"!({FOUR_SIDES})"
+    # The track and the dark lines are two drawings: one in a single colour follows the ship's maker.
+    return [svg("ShieldZones", f"shield_zones_{thick}.svg", "".join(unlit(r, thick, *side) for side in sides), bindings=show(FOUR_SIDES)),
+            svg("ShieldZoneGaps", f"shield_zone_gaps_{thick}.svg", "".join(spokes(CX, CY, r, thick, *side, 10, ends=False) for side in sides),
+                bindings=show(FOUR_SIDES)),
+            svg("ShieldWhole", f"shield_whole_{thick}.svg", unlit(r, thick, 0, 359.9), bindings=show(whole)),
+            svg("ShieldWholeGaps", f"shield_whole_gaps_{thick}.svg", spokes(CX, CY, r, thick, 0, 360, 48), bindings=show(whole))]
 
 
 # ---------------------------------------------------------------- screens
@@ -958,6 +965,8 @@ def big_centre():
         **{f"Heading{i}": {"FontSize": 26.0} for i in range(6)},
         "HullValue": {"FontSize": 44.0, "Top": CY + 58.0, "Height": 52.0}, "HullLabel": {"FontSize": 19.0, "Top": CY + 104.0},
         "ShieldValue": {"FontSize": 30.0, "Height": 38.0, "Left": CX - 240.0, "Width": 480.0, "Top": CY + 198.0},
+        # A little higher, so the engines of a long ship stay clear of the bigger number.
+        **{n: {"Top": CY - 130.0} for n in ("Ship", "ShipLine", "FlameIdle", "FlameBoost")},
         "JumpValue": {"FontSize": 84.0, "Top": CY - 60.0, "Height": 96.0}, "JumpLabel": {"FontSize": 24.0, "Top": CY + 34.0, "Height": 30.0}},
         ["SpeedMark"])
 
@@ -1040,7 +1049,7 @@ def ship_screen():
             draw(file + ".svg", shape, 160, h)
     def layer(name, start, h, bindings, end="", **more):
         file = f"{start}origin{end}.svg"
-        return item("SVGItem", name, CX - 80, CY - 106, 160, h, {**js("SVGFile", ship_file(start, end)), **bindings},
+        return item("SVGItem", name, CX - 80, CY - 120, 160, h, {**js("SVGFile", ship_file(start, end)), **bindings},
                     SVGFile=file, SVGPath="", **more)
     out += [layer("Ship", "ship_", 180, {**show(idle), **js("Left", SHAKE)}),
             layer("ShipLine", "ship_", 180, {**show(idle), **js("FillColor", HULL_COLOR), **js("Left", SHAKE)}, "_line",
