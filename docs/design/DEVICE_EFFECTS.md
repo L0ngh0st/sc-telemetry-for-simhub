@@ -8,11 +8,19 @@ tried on a device.** Rows marked *not checked* are guesses from names.
 
 ## The answer in short
 
-1. **Ship a shelf of effects, not a panel.** Two files to import, one for lights in a row and one for 8x8 matrices. Each holds the same named effects,
-   in groups. The player loads the whole file, or copies single effects into the profile of their own device.
+**Every effect is on the shelf, and the player chooses. The device ranks them.** Racing has already taught players what each device is for: we keep that meaning.
+
+| Device | In racing | Here |
+|---|---|---|
+| **LED matrix** | Flag | **Warning**: act now |
+| **Light strip** | Engine speed | **Level**: how close to the limit, how much is left |
+| **Button light** | Pit limiter, DRS, ignition | **State**: on, off, ready |
+| **Screen, Stream Deck** | Lap, fuel, tyres | **Detail**: which one, how much |
+
+1. **Ship a shelf of effects, not a panel.** Two files to import, one for lights in a row and one for 8x8 matrices. Both hold the same named effects.
+   The player loads the whole file, or copies single effects into the profile of their own device.
 2. **Try to speak SimHub's own racing language too.** SimHub lets a game say "yellow flag", "DRS open" or "pit limiter on". We send it speed only. If we fill
    a few more, the profiles that players already have may react to Star Citizen **with nothing to import**.
-3. **The race flag becomes the alert level.** Red: act now. Yellow: look soon. That is the aviation rule for warning lights as well.
 
 ## What the racing devices already do
 
@@ -27,7 +35,7 @@ tried on a device.** Rows marked *not checked* are guesses from names.
 | Blue flag | 62 | Somebody faster arrives | None that is honest |
 | ABS active | 47 | A system is helping you now | None found in our recordings |
 | DRS available, DRS open | 42 | Extra speed is ready, is in use | Boost ready, boost in use |
-| Green flag | 34 | Go | Quantum drive ready |
+| Green flag | 34 | Go | Quantum drive ready, though that is information, not an order |
 | Low fuel | 24 | Plan your stop | Low fuel, hydrogen or quantum |
 | Black flag | 20 | You are out | Ship destroyed |
 
@@ -49,7 +57,7 @@ is ready, from which side*. A pilot has the same four.
 - **Lights in a row, matrices and ambient lights use the same file type**, `.ledsprofile`. The effects inside are not the same: a matrix effect has a width and a
   height. So the shelf is two files.
 - Both editors have **Copy effect** and **Paste**: one effect can go from our file into the player's own profile. Copying between two *devices* is not checked.
-- **An effect that is one colour fits any number of lights.** Only a bar needs to know how many. So most of the shelf is single colours, and only four effects are bars.
+- **An effect that is one colour fits any number of lights.** Only a bar needs to know how many. So most of the shelf is single colours; G-force, shield, boost, fuel and quantum charge are bars.
 - SimHub's matrix sizes are 8x8, 5x7, 5x4 and 4x4. Flag boxes are 8x8 as a rule: start there. Pictures do not shrink to 4x4; plain colours do.
 - Each effect is a group with our condition on it, and a name the player reads. Same names, same order as on the ambient lights and the shakers.
 
@@ -80,47 +88,49 @@ and one switch in the plugin to turn the whole of B off. Whether SimHub passes e
 
 ## The shelf
 
-Rank is the order to build in. *Seen* says how far the game's own data is proven: **flight** in our recordings, **author** seen on the HUD in the live game, **demo** only sample data so far.
+One list of effects. The number is the place of the effect on that device: 1 comes first, and a dash means it says little there. The order is advice, not a limit.
+*Seen* says how far the game's own data is proven: **flight** in our recordings, **author** seen on the HUD in the live game, **demo** only sample data so far.
 
-| Rank | Effect | Question it answers | Lights in a row | Matrix | Seen |
+| Effect | What the player does | Matrix | Strip | Button light | Seen |
 |---|---|---|---|---|---|
-| 1 | Alert level | Am I safe? | All red, or all amber | The picture of the cause | demo |
-| 2 | Missile warning | Am I safe? | Red, soft wave | Red frame, missile inside | demo |
-| 3 | Hit, and its side | From where? | Red on that end | Red edge | demo |
-| 4 | Quantum charge, travel, cooldown | What is ready? | Bar, then flow, then fade | Chevrons, then rays | author, on the HUD |
-| 5 | G-force | How close to the limit? | Bar from 2 to 8 G, teal to red | Bar | flight, up to 6 G |
-| 6 | Boost | What is ready? | Bar of the reserve, bright while engaged | Bar | flight |
-| 7 | Landing gear | Am I set up? | Amber while it moves, teal when down | Gear | author, landing on the HUD |
-| 8 | Shield | How much is left? | Bar | Shield, crossed out at zero | demo |
-| 9 | Hull low | Am I safe? | Red, steady | Red frame, broken ship inside | demo |
-| 10 | Low air | Am I safe? | Amber, then red | O2, with the red frame once red | demo |
-| 11 | Ship lamps, ten of them | Which system? | One light each | The lamp panel (sketch B) | flight: only NOMINAL and OFF |
-| 12 | Fuel, hydrogen and quantum | Plan ahead | Bar, amber under a limit | Bar | flight, never low |
-| 13 | Mode, NAV or SCM | What am I in? | A colour at one light | N or S | flight: SCM only |
-| 14 | Ship destroyed | It is over | One red flash, then dark | The same | demo |
+| Missile warning | Evade | **1** | 4 | - | demo |
+| Low air, amber then red | Get to air | **2** | 5 | - | demo |
+| Hit, and its side | Turn, or get away from that side | **3** | 6 | - | demo |
+| Hull low | Leave the fight | **4** | 7 | - | demo |
+| G-force | Ease off | 8 | **1** | - | flight, up to 6 G |
+| Shield | Watch it | 5 | **2** | - | flight, always full |
+| Boost | Use it, or save it | - | **3** | **2** | flight |
+| Quantum charge, travel, cooldown | Wait, then go | 6 | 8 | **3** | author, on the HUD |
+| Fuel, hydrogen and quantum | Plan ahead | - | 9 | - | flight, never low |
+| Landing gear | Check it | 7 | - | **1** | author, on the HUD |
+| Mode, NAV or SCM | Check it | - | - | **4** | flight, SCM only |
+| Ship lamps, ten of them | Look at that system | 9 | 10 | **5** | flight, only NOMINAL and OFF |
 
-Buttons of a wheel or a box can take ranks 6, 7 and 13 as one light under the button that does it: boost, gear, mode.
+**How the ranking was made.** For the matrix, two questions: does it cost something to ignore it for a few seconds, and could it come while the player is not looking? Missile, air, hit and hull
+answer yes to both. Quantum answers no: it is information, the player started it, and the HUD shows it. For the strip: is it an amount that moves? For a button: is it something the player switches?
 
-## The warning panel, on an 8x8 matrix
+**With our HUD**, the strip and the buttons mostly repeat it: they are for players without the HUD, or who want more. The matrix is worth having anyway. In a fight the eyes are on the enemy:
+the matrix says that something is wrong, the HUD says what and how much.
 
-![Eight warning pictures and one lamp panel](device-effects-sketches.svg)
+## LED matrix: a flag is a warning
 
-Two ways to use the same 64 lights. Both can ship, as two groups with their own switch.
+![Sketches of the matrix signals](device-effects-sketches.svg)
 
-- **A, one picture at a time.** The most urgent wins: missile, hull low, low air, hit, shield down, then quantum and gear. Read at a glance, in the corner of the eye. It hides the second problem.
-- **B, all ten lamps.** The game sends ten lamps, each with a level: normal, off, minor, major. Each keeps its place, so the place becomes the word. It shows everything, and has to be learned.
+SimHub's own flags are strong because they fill the matrix, use one colour and one simple shape, and move. A drawing of a missile does none of that: it has to be read. So:
 
-**We suggest A as the one switched on**, because that is what a flag box is: one message, far from the eyes.
-
-**A picture of a missile is not a warning yet.** So the frame carries the alarm and the picture only says why: a red frame round the edge means act now, whatever is inside.
-Amber and teal pictures have no frame. The frame is also what is left to see from the corner of the eye.
-
-Rules we already have, and that hold here:
-- **Red, amber, teal**, and a shape with it. Aviation law says the same: red for a warning, amber or yellow for a caution, never red for anything else, and the more urgent first
+- **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Rings close in, a tank drains, a side lights up.
+- **Red is act now, amber is look soon, teal informs.** Aviation law has the same first two, asks that amber and red stay rare elsewhere, and puts the more urgent first
   ([14 CFR 25.1322](https://www.law.cornell.edu/cfr/text/14/25.1322)).
-- **Soft waves, never a hard blink.** Racing lights mostly switch every quarter of a second, some twenty times a second; we do not copy that.
+- **The most urgent wins:** missile, low air at red, hit, hull low, low air at amber, then whatever else the player switched on. A hit lasts about a second, then gives the place back.
 - **Dark when all is well.** A light that is always on is not a warning.
-- **OFF is not a fault.** In our recording the cooler lamp reads OFF for the whole flight while the coolers are powered. Only MINOR and MAJOR may light the panel.
+- **Slow waves, never a hard blink.** Racing lights mostly switch every quarter of a second, some twenty times a second; we do not copy that.
+- **It works out of the ship too.** Low air matters most on foot and on a spacewalk.
+
+**The side of a hit** comes from the shield face that lost the most. A ship with four faces gives front, back, left or right; with two, front or back. With one, or with the shield already down, there is no side, so
+all four edges light. Above and below cannot be told apart. On a strip, left and right use the two ends; front and back light the whole row.
+
+**The ten ship lamps** can fill a matrix, each at its own place, but then it has to be read and learned: last here, better on buttons. OFF is not a fault: in our recording the cooler lamp reads OFF for the whole
+flight while the coolers are powered. Only MINOR and MAJOR may light it.
 
 ## Other SimHub categories
 
@@ -134,16 +144,16 @@ Rules we already have, and that hold here:
 
 ## What to do, in order
 
-1. **Test way B with three fields**: `FlagRed`, `FlagYellow`, `DrsEnabled`. With the demo running, see whether a stock flag profile reacts in SimHub's own preview, with no device plugged in.
+1. **Test SimHub's own fields with three of them**: `FlagRed`, `FlagYellow`, `DrsEnabled`. With the demo running, see whether a stock flag profile reacts in SimHub's own preview, with no device plugged in.
    Changing the definition changes its signatures (`tools/simdef_signatures.ps1`), and may add the game a second time in SimHub's list: look for that.
-2. **Build the shelf with ranks 1 to 4**, for a row of lights and for 8x8, and look at both in the preview.
-3. **Ask players with a flag box or a light strip** to try it before adding ranks 5 to 14.
-4. Record a missile, a hit and a quantum jump ([#1](../../../../issues/1)): ranks 1, 2 and 3 rest on data we have only simulated.
+2. **Build the matrix file with its first four**, and look at them in the preview.
+3. **Build the strip file with its first three.**
+4. **Ask players with a flag box or a light strip** to try them, before adding the rest. Colours and brightness can only be judged on real lights.
+5. Record a missile, a hit and a short spacewalk ([#1](../../../../issues/1)): the first four of the matrix rest on data we have only simulated, and the limits for low air and hull low are guesses.
 
 ## To decide
 
-- Matrix: one picture, ten lamps, or both?
-- Way B: on by default, or a switch the player turns on?
+- SimHub's own fields: on by default, or a switch the player turns on?
 - G-force as the engine speed bar: clever, or misleading?
 
 ## How this was read
