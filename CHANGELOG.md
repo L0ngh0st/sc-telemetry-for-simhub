@@ -16,6 +16,8 @@ you had switched on off again: note them first.
 
 - **A profile for vibration motors on the pedals,** `ShakeIt-SC-Telemetry-pedal-motors.siprofile`, for SimHub's ShakeIt Motors. Three slow
   signals, which suit a motor best: the quantum charge and its cooldown on the throttle, the G-force on the brake.
+- **A speaker preview of the bass shakers,** `ShakeIt-SC-Telemetry-speakers.siprofile`: the same effects at a pitch ordinary speakers can
+  play. Try them without shakers, or find out whether silent shakers are a wiring fault.
 - **Quantum travel on the shakers.** A hum grows with the charge, silence means ready, a kick marks the launch and a push the arrival.
 - **Landing gear on the shakers.** A kick as it starts to move, a low rumble, and a kick when it locks.
 - **Five properties for your own profiles:** `SCTelemetry.JumpCharge`, `JumpArrival`, `JumpCooldown`, `GearKick` and `GearMoving`.

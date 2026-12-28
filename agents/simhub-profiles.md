@@ -6,6 +6,7 @@ Checked in SimHub 9.13.13.
 |---|---|---|---|
 | Ambient lights | `profiles/ambient-lights/src/*.js` | `build_light_profile.py` | `.ledsprofile` |
 | ShakeIt Bass Shakers | `EFFECTS` in the script | `build_profiles.py` | `.siprofile` |
+| ShakeIt speaker preview | nothing: made from `EFFECTS`, `SPEAKER_PITCH` times higher | `build_profiles.py` | `.siprofile` |
 | ShakeIt Motors (pedals) | `MOTORS` in the script | `build_profiles.py` | `.siprofile`, the same shape |
 | Dash Studio | the script | `build_dashboard.py` | `.simhubdash` (a zip) |
 

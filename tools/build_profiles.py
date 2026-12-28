@@ -1,4 +1,5 @@
-"""Build the two ShakeIt profiles for SC Telemetry (unofficial): bass shakers, and vibration motors on pedals.
+"""Build the three ShakeIt profiles for SC Telemetry (unofficial): bass shakers, a speaker preview of them, and vibration motors
+on pedals.
 
 Writes ShakeIt-SC-Telemetry-default.siprofile (bass shakers) and ShakeIt-SC-Telemetry-pedal-motors.siprofile (motors) in
 profiles/shakeit: each one ShakeIt profile in the shape of SimHub's own "Export profile" file, for Profiles manager > Import
@@ -18,6 +19,7 @@ import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 IMPORT_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-default.siprofile"
+SPEAKERS_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-speakers.siprofile"
 MOTORS_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-pedal-motors.siprofile"
 NS = uuid.UUID("6f1c2a52-7d3e-4b8a-9c41-0a5e2d7b9e10")
 LOW_GAIN = 20.0  # low preset; the spec says every effect starts at low gain
@@ -73,6 +75,9 @@ PITCH = {"Quantum charging": "25 + 30 * [SCTelemetry.JumpCharge]", "Quantum laun
          "Landing gear": "if([SCTelemetry.GearKick] > 0, 40, 25)",
          "Hull hit": f"if({KNOCK}, 45, 25)", "Shield hit": 50}
 
+# The speaker preview plays the same effects this many times higher: 25 to 55 Hz becomes 125 to 275, which small speakers can play.
+SPEAKER_PITCH = 5
+
 # Motors: (group, name, formula, the pedal it is made for). The player picks the motor in SimHub: wiring differs.
 # A motor is slow, so it gets only what rises and falls: the drive on the throttle, the G-force on the brake. Short knocks are
 # left to the shakers.
@@ -84,6 +89,7 @@ MOTORS = [
 MOTOR_GROUPS = ["Movements", "Quantum travel"]
 
 PROFILE_NAME = "SC Telemetry - default (all effects off)"
+SPEAKERS_NAME = "SC Telemetry - speaker preview (all effects off)"
 MOTORS_NAME = "SC Telemetry - pedal motors (all effects off)"
 
 
@@ -106,8 +112,8 @@ def group_container(group, children):
     }
 
 
-def tone(name):
-    """A bass shaker's output: a tone, at the effect's own pitch."""
+def tone(name, times=1):
+    """A tone, at the effect's own pitch, or so many times higher."""
     pitch = PITCH.get(name, 44)
     return {
         "UseHighFrequency": False,
@@ -116,7 +122,7 @@ def tone(name):
         "UseWhiteNoise": False,
         "FrequencyBasedOnPreFilter": False,
         "UsePrehemptiveMode": False,
-        "Frequency": pitch if isinstance(pitch, int) else 44,
+        "Frequency": (pitch if isinstance(pitch, int) else 44) * times,
         "OutputType": "ToneOutput",
     }
 
@@ -125,6 +131,13 @@ def container(group, name, expr):
     """An effect of the bass shaker profile."""
     pitch = PITCH.get(name, "")
     return effect(f"container:{group}:{name}", f"{name}, centre", expr, LOW_GAIN, tone(name), pitch if isinstance(pitch, str) else "")
+
+
+def speaker(group, name, expr):
+    """The same effect for ordinary speakers: same strength over time, higher pitch."""
+    pitch = PITCH.get(name, "")
+    return effect(f"speaker:{group}:{name}", f"{name}, speakers", expr, LOW_GAIN, tone(name, SPEAKER_PITCH),
+                  f"({pitch}) * {SPEAKER_PITCH}" if pitch and isinstance(pitch, str) else "")
 
 
 def motor(group, name, expr, pedal):
@@ -183,13 +196,16 @@ def build(name, output_mode, groups):
 
 def main():
     shakers = [group_container(group, [container(*entry) for entry in EFFECTS if entry[0] == group]) for group in GROUPS]
-    # The motors' groups have ids of their own, apart from the shakers' groups of the same name.
+    # The other two profiles' groups have ids of their own, apart from the shakers' groups of the same name.
+    speakers = [{**group_container(group, [speaker(*entry) for entry in EFFECTS if entry[0] == group]),
+                 "ContainerId": str(uuid.uuid5(NS, f"speaker-group:{group}"))} for group in GROUPS]
     motors = [{**group_container(group, [motor(*entry) for entry in MOTORS if entry[0] == group]),
                "ContainerId": str(uuid.uuid5(NS, f"motor-group:{group}"))} for group in MOTOR_GROUPS]
     # SimHub's "Import profile" takes a .siprofile, which is one profile object at the root
     # (the shape of SimHub's own "Export profile" file, checked 2026-12-19).
     IMPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
     for out, profile, count in ((IMPORT_OUT, build(PROFILE_NAME, 1, shakers), len(EFFECTS)),
+                                (SPEAKERS_OUT, build(SPEAKERS_NAME, 1, speakers), len(EFFECTS)),
                                 (MOTORS_OUT, build(MOTORS_NAME, 0, motors), len(MOTORS))):
         out.write_text(json.dumps(profile, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         print(f"wrote {out} with {count} effects, all IsEnabled=false, for Profiles manager > Import profile")

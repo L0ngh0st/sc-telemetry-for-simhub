@@ -163,6 +163,9 @@ namespace StarCitizenTelemetry
                 T("Gunfire, Stick shaker and Manoeuvre resistance play in the demo only, for now: in our test flights, the game did " +
                 "not send the data they need."));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
+            AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - speaker preview (all effects off)"),
+                T("No shakers? The same effects at a higher pitch, for ordinary speakers or headphones. Turn your volume down first."));
+            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
             AddFeatureRow(profileRows, T("ShakeIt Motors: SC Telemetry - pedal motors (all effects off)"),
                 T("For vibration motors on your pedals: three slow signals that rise and fall. The throttle hums as the quantum drive charges, " +
                 "silence means ready, and it fades out as the drive cools down. The brake grows with the G-force. " +

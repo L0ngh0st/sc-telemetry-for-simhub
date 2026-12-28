@@ -241,6 +241,17 @@ not send the data they need.
 When the data stops, the shakers go quiet within half a second; a death or an explosion fades out first, 4 s at most.
 SimHub itself still says *Running* for about ten seconds.
 
+**No shakers? Listen on your speakers** — context: SimHub main window, **ShakeIt Bass Shakers**.
+
+A second profile plays the same effects at a higher pitch, for ordinary speakers or headphones. It is a preview of the rhythm and the strength: a real shaker is much deeper.
+
+1. Turn your volume down.
+2. In the tab **Sound Output**, choose your speakers or your headphones.
+3. Import `ShakeIt-SC-Telemetry-speakers.siprofile` the same way, select **SC Telemetry - speaker preview (all effects off)** and click **Load**.
+4. Switch on one effect, then run the demo on the SC Telemetry page.
+
+It also helps to find a fault: an effect you hear on the speakers but do not feel on the shakers points to the amplifier or the wiring. This profile is not made for shakers: load **SC Telemetry - default (all effects off)** before you go back to them.
+
 **Motors on your pedals** — context: SimHub main window, **ShakeIt Motors**, tab **Effects Profile**.
 
 For small vibration motors on the throttle and the brake, driven by an Arduino board or by pedals SimHub supports. The profile holds three effects. Each tells you one thing:

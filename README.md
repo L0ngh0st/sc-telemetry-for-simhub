@@ -33,6 +33,7 @@ You need none of this hardware to start: the HUD runs in a window on your own sc
 | A second screen, a tablet or a phone | The HUD: hull, shields, quantum, warnings, the ship you fly | [HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash) |
 | Philips Hue, Govee or other lights SimHub supports | Ambient lights: red on a hit, amber on a missile, teal through a jump | [Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile) |
 | Bass shakers on your seat or desk, with an amplifier | 18 effects: movement, combat, ship alerts and quantum travel. [Choose Star Citizen as SimHub's game](docs/TUTORIAL.md#5-bass-shakers-shakeit) to feel them | [Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile) |
+| No shakers, but speakers or headphones | A preview: the same 18 effects at a pitch you can hear | [Speaker preview](profiles/shakeit/ShakeIt-SC-Telemetry-speakers.siprofile) |
 | Vibration motors on your pedals, on an Arduino board or built in | Three slow effects: G-force, quantum charging, quantum cooldown | [Pedal motors](profiles/shakeit/ShakeIt-SC-Telemetry-pedal-motors.siprofile) |
 | A motion platform | Not supported yet | |
 
@@ -81,6 +82,7 @@ Open a profile's file below, then click **Download raw file** (the arrow at the 
 | **[HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash)** | Dash Studio › Dashboards › **Import dashboard** | [Tutorial 3](docs/TUTORIAL.md#3-hud-dash-studio) |
 | **[Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile)** | Ambient lights › Color effects › **Import profile** | [Tutorial 4](docs/TUTORIAL.md#4-ambient-lights) |
 | **[Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile)** | ShakeIt Bass Shakers › Profiles manager › **Import profile** | [Tutorial 5](docs/TUTORIAL.md#5-bass-shakers-shakeit) |
+| **[Speaker preview](profiles/shakeit/ShakeIt-SC-Telemetry-speakers.siprofile)** | ShakeIt Bass Shakers › Profiles manager › **Import profile** | [Tutorial 5](docs/TUTORIAL.md#5-bass-shakers-shakeit) |
 | **[Pedal motors](profiles/shakeit/ShakeIt-SC-Telemetry-pedal-motors.siprofile)** | ShakeIt Motors › Profiles manager › **Import profile** | [Tutorial 5](docs/TUTORIAL.md#5-bass-shakers-shakeit) |
 
 The same files are in the zip, under `profiles`. Every shaker and motor effect starts **off**.

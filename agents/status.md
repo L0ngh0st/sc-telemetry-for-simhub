@@ -43,6 +43,7 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | Contract, objective and progress on the HUD | The bridge now repeats the details the game sends once | 2026-12-28: tests with frames shaped like the game's. Not checked: a tracked contract in the live game |
 | Height above ground with no ground below | Shows `--`. A real flight sent 3.4e38 in all its 451 frames, the HUD took it for a height | 2026-12-28: the formula run with that value and with normal heights. Not checked in SimHub or in the live game |
 | The 0.6.0 effects: quantum, landing gear, hits and G-load on shakers; G-load, quantum charging and cooldown on pedal motors | The profiles' own formulas run over the demo's frames: charge, half a second of silence, launch, arrival; kick, rumble, kick; shield knock, hull knock and rumble; cooldown fading in 4 s | 2026-12-28, tests and a trace outside SimHub. Not checked: the import in SimHub, sending each effect to its motor, any real motor or shaker, a real jump or a real landing gear. Recorded flights hold neither. The strengths are guesses |
+| Speaker preview of the shakers | Its formulas and pitches (125 to 275 Hz) played into a sound file outside SimHub | 2026-12-28. Not checked: the import, and that SimHub plays pitches this high. Its own effects stay under 100 Hz |
 | The daily look at the game's SDK | Finds sc-5.0.5 equal to our copy, and reports invented changes | 2026-12-28, run by hand. Not checked: the daily run and its issue on GitHub |
 
 ## Known issues
