@@ -21,6 +21,7 @@ Ids are fixed (uuid5, or the template), so a rebuild updates the same profile in
 - Read a value with `$prop('SCTelemetry...')`.
 - No memory between calls that we have verified. Time effects use `Date.now()`.
 - Warnings are waves with a 15% floor, not hard blinks. This was the author's choice after seeing both.
+  A warning that carries a sign or a word must stay readable at its dimmest, like an unlit lamp on a real warning panel.
 - One effect per warning, so each gets its own switch. Quantum is **one** effect for all its phases.
 - SimHub titles every row "Scripted content". The **first line of the script is the only name the user sees** when the
   row is open, so it must be a comment that names the effect. Keep the order: hit, missile, quantum, explosion, G-force, low air.

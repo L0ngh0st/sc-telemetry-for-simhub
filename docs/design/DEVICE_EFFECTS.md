@@ -130,6 +130,8 @@ SimHub's own flags are strong because they fill the matrix, use one colour and o
   ([14 CFR 25.1322](https://www.law.cornell.edu/cfr/text/14/25.1322)).
 - **The most urgent wins:** missile, air at critical, hit on the hull, hull low, hit on the shield, air at low, then whatever else the player switched on. A hit lasts about a second, then gives the place back.
 - **Dark when all is well.** A light that is always on is not a warning.
+- **A blinking warning stays readable when its light is off**, as on the warning panel of an aircraft, where the word can be read on an unlit lamp. So a sign goes from bright to dim, never to nothing.
+  An animated sign can be read at every step too.
 - **Slow waves, never a hard blink.** Racing lights mostly switch every quarter of a second, some twenty times a second; we do not copy that.
 - **It works out of the ship too.** Low air matters most on foot and on a spacewalk.
 
@@ -181,7 +183,7 @@ The same steps as G-force, but a tank empties, so the picture empties too. Plent
 | More than half | Dark | Dark |
 | Half to a quarter | A white U-shaped tank, its level in amber, going down | What is left, in amber |
 | Under a quarter | The same tank in red | What is left, in red |
-| Under an eighth | The tank is almost empty, and **O2** blinks in red in the free space above. The letters just fit between the walls, so the tank stays whole and only they blink | What is left blinks, in red |
+| Under an eighth | The tank is almost empty, and **O2** blinks in red in the free space above. The letters just fit between the walls, so the tank stays whole. Between two blinks they stay dim, never gone | What is left blinks, in red |
 
 The first two limits are those of our ambient lights and HUD, and they fall where G turns amber and red: half way, and three quarters of the way to the limit. The eighth is new: the first level that leaves room for the letters.
 All are guesses. The blink is one soft wave a second, like our other warnings.
