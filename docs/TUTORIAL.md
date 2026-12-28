@@ -257,6 +257,13 @@ For small vibration motors on the throttle and the brake, driven by an Arduino b
 
 The bass shakers have the same four effects, in the groups Movements and Quantum travel. They are not yet checked in the live game.
 
+**You have both?** Each profile works alone, so the two share these four effects. Feel each one in a single place: switch off its double. A split to start from:
+
+- On the bass shakers, the body of the ship: **Quantum launch** and **Landing gear**.
+- On the pedals, what your feet control: **Quantum charging** on the throttle, **Quantum arrival** on the brake.
+
+Keep to about three effects on one shaker or motor: more of them blur together.
+
 ## 6. Connect the game (live data)
 
 **Start the bridge** — context: SimHub, with `SC-Telemetry-Bridge.exe` copied next to it (in the SimHub folder).

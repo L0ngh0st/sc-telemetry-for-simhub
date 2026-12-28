@@ -26,6 +26,9 @@ HUD, the lights, the shakers and the pedals. So the timing lives in the plugin, 
 The player decides the rest: which profiles to import, which effects to switch on, how strong, and on which output. Everything ships off
 and low, one switch per effect, and no profile needs another one to make sense.
 
+Some players have shakers, some have motors, some have both. So the two profiles carry the same main effects, and each works alone.
+Who has both switches off the doubles; the tutorial suggests a split, it does not impose one.
+
 ## Rules
 
 1. **Feedback, not noise.** One effect tells one thing the player can name. Nothing to tell: silent.
