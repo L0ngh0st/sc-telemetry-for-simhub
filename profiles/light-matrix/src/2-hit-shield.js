@@ -1,0 +1,23 @@
+// SC Telemetry - hit on the shield (one effect, its own switch)
+// Output contract: 64 colours, row by row, for a matrix of 8 by 8 lights. All transparent when there is nothing to say.
+// The shield lights up around your ship, on the side that was hit, and pushes outwards: it holds.
+
+// CHANGE THESE to suit your lights, from 0 to 1: the white parts, and the parts that are only dimmed.
+var white = 0.65, dim = 0.35;
+
+// Without data, or once the ship explodes, there is nothing left to warn about.
+if (!($prop('SCTelemetry.Connected') > 0) || $prop('SCTelemetry.Explosion') > 0) return nothing();
+
+// Runs once from 0 to 1 in 1.2 seconds at each impact. 0 the rest of the time.
+var h = $prop('SCTelemetry.Hit');
+// No impact, or one for the other hit effect.
+if (!(h > 0) || $prop('SCTelemetry.HitHull') > 0) return nothing();
+// front, back, left or right. Empty when the ship does not tell.
+var side = '' + $prop('SCTelemetry.HitSide');
+
+// Drawn for the front. B is blue, a small letter is dimmed. The ship is added in the middle.
+var start = ['........', '..BBBB..', '.B....B.', '........', '........', '........', '........', '........'];
+var end = ['..BBBB..', '.BbbbbB.', 'Bb....bB', '........', '........', '........', '........', '........'];
+
+// The arc moves out, holds, then the whole matrix fades out.
+return show(towards(side, start), towards(side, end), ramp(h, 0.12, 0.3), 1 - ramp(h, 0.75, 1));

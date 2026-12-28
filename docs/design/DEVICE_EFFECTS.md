@@ -3,8 +3,8 @@
 A study, 2026-12-28. The question: SimHub players own flag boxes, light strips, wheels and button boxes made for racing. Which effects can we
 hand them, ready to bind, **whatever the device**? We design no panel and no hardware.
 
-Read from SimHub 9.13.15 as installed: its device files, its effect types and its list of game fields. **One effect is built, the G-force gauge
-(`profiles/light-strip`), and none was tried on a device.** Rows marked *not checked* are guesses from names.
+Read from SimHub 9.13.15 as installed: its device files, its effect types and its list of game fields. **Built so far: the G-force gauge
+(`profiles/light-strip`) and the matrix warnings (`profiles/light-matrix`). None was tried on a device.** Rows marked *not checked* are guesses from names.
 
 ## The answer in short
 
@@ -133,7 +133,7 @@ SimHub's own flags are strong because they fill the matrix, use one colour and o
 - **Amber is danger coming, red is damage or no time left, teal informs.** An amber missile can still be avoided; the red spike says that it hit. The HUD and the ambient lights already show it in amber. Aviation law is stricter: it would make
   a missile red, since the pilot must act at once. We chose one language across our devices. The law also asks that amber and red stay rare elsewhere, and puts the more urgent first
   ([14 CFR 25.1322](https://www.law.cornell.edu/cfr/text/14/25.1322)).
-- **The most urgent wins:** missile, air at critical, hit on the hull, hull low, hit on the shield, air at low, then whatever else the player switched on. A hit lasts about a second, then gives the place back.
+- **The most urgent wins:** missile, low air, hit on the hull, hull low, hit on the shield, shield down. Low air never meets the ship's own warnings: it is for a player out of the ship. So each keeps one place, whatever its level. A hit lasts about a second, then gives the place back.
 - **Dark when all is well.** A light that is always on is not a warning.
 - **A blinking warning stays readable when its light is off**, as on the warning panel of an aircraft, where the word can be read on an unlit lamp. So a sign goes from bright to dim, never to nothing.
   An animated sign can be read at every step too.
@@ -220,7 +220,7 @@ Shield, boost and fuel are gauges as well, for a player with more lights: each n
 
 1. **Test SimHub's own fields with three of them**: `FlagRed`, `FlagYellow`, `DrsEnabled`. With the demo running, see whether a stock flag profile reacts in SimHub's own preview, with no device plugged in.
    Changing the definition changes its signatures (`tools/simdef_signatures.ps1`), and may add the game a second time in SimHub's list: look for that.
-2. **Build the matrix file with its first four**, and look at them in the preview.
+2. **The matrix file is built.** Next, import it in SimHub and look at it there.
 3. **Finish the strip file**: G-force is built. Then the quantum jump, after adding the travel value to the plugin.
 4. **Ask players with a flag box or a light strip** to try them, before adding the rest. Colours and brightness can only be judged on real lights.
 5. Record a missile, a hit and a short spacewalk ([#1](../../../../issues/1)): the first four of the matrix rest on data we have only simulated, and the limits for low air and hull low are guesses.
