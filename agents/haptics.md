@@ -15,6 +15,8 @@ which device says it best.
 | Bass shakers, seat or desk | The body of the ship | Launch, landing gear, impacts, heavy G |
 | Motor shakers, small vibration motors on the rig or the controls | Slow signals that rise and fall | Quantum charging and cooldown, G-force |
 
+Light strips, flag boxes and button boxes made for sim racing are not covered yet: see the study, [device effects](../docs/design/DEVICE_EFFECTS.md).
+
 A wheel or a stick with real force feedback pushes in a direction. Shakers and motors cannot: they have strength and rhythm, and
 shakers have pitch. Take the idea from the wheel, not the force.
 
