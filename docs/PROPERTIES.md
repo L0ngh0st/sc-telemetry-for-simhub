@@ -229,6 +229,10 @@ Computed by the plugin itself, for effects that last longer than one frame.
 | `SCTelemetry.HitSide` | text | `front`, `back`, `left`, `right`, or empty when the ship does not tell |
 | `SCTelemetry.GStrain` | number | An estimate from the G-force: 0 to 1 as too much G darkens the pilot's sight, 0 to -1 as negative G reddens it; 0 in normal flight |
 | `SCTelemetry.Jump` | number | 0 to 1 over one second when a quantum jump starts; 0 otherwise |
+| `SCTelemetry.JumpCharge` | number | 0 to 1 while the quantum drive aligns (the mean of spool and calibration); 0 once both are full, and otherwise |
+| `SCTelemetry.JumpArrival` | number | 0 to 1 over 1.2 seconds when a quantum travel ends; 0 otherwise |
+| `SCTelemetry.GearKick` | number | 0 to 1 over a quarter of a second when the landing gear starts to move, and again when it locks; 0 otherwise |
+| `SCTelemetry.GearMoving` | number | 1 while the landing gear moves, for three seconds at most; 0 otherwise |
 | `SCTelemetry.Stance` | text | Where the player is: `seated`, `foot`, `eva` (a spacewalk), or empty when the game does not say |
 | `SCTelemetry.StanceChange` | number | 0 to 1 over 1.5 seconds when the player goes from one to another; 0 otherwise |
 | `SCTelemetry.View` | text | what the HUD shows beside the ship: `ship`, `landing`, `quantum`, `combat`, `systems`, or empty out of a ship |

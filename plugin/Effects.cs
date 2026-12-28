@@ -9,6 +9,11 @@ namespace StarCitizenTelemetry
     sealed class Effects
     {
         const double JumpSeconds = 1.0;       // length of the flash when a quantum jump starts
+        const double ArrivalSeconds = 1.2;    // length of the braking effect when the travel ends
+        const double ChargeReady = 0.995;     // spool and calibration this full: ready to jump, so the charge falls silent
+        const double SeenGap = 0.5;           // after this long without a frame, a change was not seen as it happened: no effect
+        const double GearKickSeconds = 0.25;  // the short kick as the gear starts to move, and as it locks
+        const double GearMoveSeconds = 3.0;   // the rumble between the two stops after this, however slow the gear, to leave room for the other effects
         const double ExplosionSeconds = 4.0;  // length of the explosion effect
         const double HitSeconds = 1.2;        // length of the impact effect
         const double HitGap = 0.5;            // steady fire restarts the effect twice a second at most, never a strobe
@@ -40,6 +45,11 @@ namespace StarCitizenTelemetry
         double beat, beatsPerSecond, beatAt = -1.0;
         double strain, strainAt = -1.0;
         double jumpAt = -1.0;
+        double arrivedAt = -1.0, quantumSeenAt = -1.0;
+        double jumpCharge;
+        double gearKickAt = -1.0, gearMovedAt = -1.0, gearSeenAt = -1.0;
+        string lastGear = "";
+        bool gearMoves;
         string lastQuantum = "";
         double explodedAt = -1.0;
         bool wasDead;
@@ -55,6 +65,7 @@ namespace StarCitizenTelemetry
             WatchExplosion(frame, now);
             WatchHit(frame, now);
             WatchJump(frame, now);
+            WatchGear(frame, now);
             WatchStrain(frame, now);
             WatchStance(frame, now);
             WatchView(frame, now);
@@ -65,6 +76,14 @@ namespace StarCitizenTelemetry
         public double Explosion(double now) { return Progress(explodedAt, ExplosionSeconds, now); }
         /// 0 to 1 over one second when a quantum jump starts. 0 the rest of the time.
         public double Jump(double now) { return Progress(jumpAt, JumpSeconds, now); }
+        /// 0 to 1 while the drive aligns: spool and calibration together. Back to 0 once both are full: silence means ready.
+        public double JumpCharge { get { return jumpCharge; } }
+        /// 0 to 1 over 1.2 seconds when a quantum travel ends. 0 the rest of the time.
+        public double JumpArrival(double now) { return Progress(arrivedAt, ArrivalSeconds, now); }
+        /// 0 to 1 over a quarter of a second as the landing gear starts to move, and again as it locks. 0 the rest of the time.
+        public double GearKick(double now) { return Progress(gearKickAt, GearKickSeconds, now); }
+        /// The landing gear is moving, for three seconds at most.
+        public bool GearMoving(double now) { return gearMovedAt >= 0 && now - gearMovedAt < GearMoveSeconds; }
         /// 0 to 1 over 1.2 seconds for each impact. 0 when there is none.
         public double Hit(double now) { return Progress(hitAt, HitSeconds, now); }
         /// The last impact reached the hull, not only the shield.
@@ -214,13 +233,37 @@ namespace StarCitizenTelemetry
         }
 
         /// Starts the jump flash when the drive goes from spooling to travelling. A feed that begins in the
-        /// middle of a jump gives no flash.
+        /// middle of a jump gives no flash. Travelling to cooling down or ready is the arrival; travelling to off, or to no
+        /// ship at all, is not: the drive or the ship was lost.
         void WatchJump(Dictionary<string, object> flat, double now)
         {
             string state = Frame.Text(flat, "vehicle.state.quantum_travel.state");
             bool travelling = state.EndsWith("TRAVELING", StringComparison.Ordinal);
             if (travelling && lastQuantum.Length > 0 && !lastQuantum.EndsWith("TRAVELING", StringComparison.Ordinal)) jumpAt = now;
+            bool ended = state.EndsWith("_COOLDOWN", StringComparison.Ordinal) || state.EndsWith("_IDLE", StringComparison.Ordinal);
+            if (ended && lastQuantum.EndsWith("TRAVELING", StringComparison.Ordinal) && now - quantumSeenAt <= SeenGap) arrivedAt = now;
+            quantumSeenAt = now;
+            double spool = Frame.Number(flat, "vehicle.state.quantum_travel.spool_ratio");
+            double calibration = Frame.Number(flat, "vehicle.state.quantum_travel.calibration_ratio");
+            bool charging = state.EndsWith("_ALIGNING", StringComparison.Ordinal) && Math.Min(spool, calibration) < ChargeReady;
+            jumpCharge = charging ? Math.Max(0.0, Math.Min(1.0, (spool + calibration) / 2.0)) : 0.0;
             lastQuantum = state;
+        }
+
+        /// Follows the landing gear: a kick when it starts to move, a kick when it locks, up or down. A gear found moving when
+        /// the feed begins, or when the player takes the seat, gives no first kick.
+        void WatchGear(Dictionary<string, object> flat, double now)
+        {
+            string gear = Frame.Text(flat, "vehicle.state.flight.state.gear");
+            bool moving = gear.EndsWith("_DEPLOYING", StringComparison.Ordinal) || gear.EndsWith("_RETRACTING", StringComparison.Ordinal);
+            bool locked = gear.EndsWith("_DEPLOYED", StringComparison.Ordinal) || gear.EndsWith("_RETRACTED", StringComparison.Ordinal);
+            bool followed = lastGear.Length > 0 && gearSeenAt >= 0 && now - gearSeenAt <= SeenGap;
+            if (moving && gear != lastGear && followed) { gearKickAt = now; gearMovedAt = now; }
+            if (locked && followed && gearMoves) gearKickAt = now;
+            if (!moving) gearMovedAt = -1.0;
+            gearMoves = moving;
+            lastGear = gear;
+            gearSeenAt = now;
         }
 
         /// Starts the impact effect when shield or hull drops, or when the ship's hit light comes on.

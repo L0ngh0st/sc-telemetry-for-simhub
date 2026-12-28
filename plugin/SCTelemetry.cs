@@ -144,6 +144,10 @@ namespace StarCitizenTelemetry
 
             this.AttachDelegate("Explosion", () => f.Explosion);
             this.AttachDelegate("Jump", () => f.Jump);
+            this.AttachDelegate("JumpCharge", () => f.JumpCharge);
+            this.AttachDelegate("JumpArrival", () => f.JumpArrival);
+            this.AttachDelegate("GearKick", () => f.GearKick);
+            this.AttachDelegate("GearMoving", () => f.GearMoving ? 1 : 0);
             this.AttachDelegate("Hit", () => f.Hit);
             this.AttachDelegate("HitHull", () => f.HitHull ? 1 : 0);
             this.AttachDelegate("HitSide", () => f.HitSide);

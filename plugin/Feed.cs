@@ -96,6 +96,14 @@ namespace StarCitizenTelemetry
         public double Explosion { get { lock (gate) return effects.Explosion(Now); } }
         /// 0 to 1 over one second when a quantum jump starts. 0 the rest of the time.
         public double Jump { get { lock (gate) return effects.Jump(Now); } }
+        /// 0 to 1 while the quantum drive aligns, 0 once it is ready. 0 without data.
+        public double JumpCharge { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.JumpCharge : 0.0; } }
+        /// 0 to 1 over 1.2 seconds when a quantum travel ends. 0 the rest of the time.
+        public double JumpArrival { get { lock (gate) return effects.JumpArrival(Now); } }
+        /// 0 to 1 over a quarter of a second as the landing gear starts to move, and again as it locks.
+        public double GearKick { get { lock (gate) return effects.GearKick(Now); } }
+        /// The landing gear is moving, for three seconds at most. False without data.
+        public bool GearMoving { get { lock (gate) return Now - lastFrame < ConnectedWindow && effects.GearMoving(Now); } }
         /// 0 to 1 over 1.2 seconds for each impact. 0 when there is none.
         public double Hit { get { lock (gate) return effects.Hit(Now); } }
         /// 0 to 1 as too much G darkens the pilot's sight, 0 to -1 as negative G reddens it. 0 without data.

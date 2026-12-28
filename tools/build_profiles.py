@@ -1,7 +1,10 @@
-"""Build the default ShakeIt profile for SC Telemetry (unofficial).
+"""Build the two ShakeIt profiles for SC Telemetry (unofficial): bass shakers, and vibration motors on pedals.
 
-Writes profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile: one ShakeIt profile in the shape of
-SimHub's own "Export profile" file, for Profiles manager > Import profile.
+Writes ShakeIt-SC-Telemetry-default.siprofile (bass shakers) and ShakeIt-SC-Telemetry-pedal-motors.siprofile (motors) in
+profiles/shakeit: each one ShakeIt profile in the shape of SimHub's own "Export profile" file, for Profiles manager > Import
+profile. Both kinds share that shape: OutputMode and each effect's Output tell them apart.
+
+Feedback, not noise: an effect is here because it tells the player one thing they can name. See agents/simhub-profiles.md.
 
 Every effect ships OFF (IsEnabled=false) at a low gain (rule 3 of AGENTS.md). Effects are centre effects (AggregationMode Mono). The group is written
 into the Description, because ShakeIt has no group object in the saved file.
@@ -15,15 +18,22 @@ import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 IMPORT_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-default.siprofile"
+MOTORS_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-pedal-motors.siprofile"
 NS = uuid.UUID("6f1c2a52-7d3e-4b8a-9c41-0a5e2d7b9e10")
 LOW_GAIN = 20.0  # low preset; the spec says every effect starts at low gain
+MOTOR_GAIN = 40.0  # still low, but a motor given too little does not turn at all. A guess until felt
 
 # (group, name, NCalc expression over SCTelemetry.* properties, spec row)
 # The flight instruments keep their last value when the feed stops, so the movement effects
 # that read them are multiplied by SCTelemetry.Connected (1 while frames arrive, else 0).
+# The ship's G-force. Silent in normal flight, 1 G and the small moves around it. It starts at 2 G and is full at 5, where sight starts
+# to go; in a push it starts at -0.5 and is full at -2, the same limits as plugin/Effects.cs (DarkFrom, RedFrom).
+G = "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current]"
+G_FELT = f"if({G} > 5 || {G} < -2, 100, if({G} > 2, ({G} - 2) / 3 * 100, if({G} < -0.5, (-0.5 - {G}) / 1.5 * 100, 0)))"
+
 EFFECTS = [
     ("Movements", "Speed rumble", "[SCTelemetry.vehicle.state.flight.instruments.speed] / 300 * 100 * [SCTelemetry.Connected]"),
-    ("Movements", "G-load", "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current] / 2.5 * 100 * [SCTelemetry.Connected]"),
+    ("Movements", "G-load", G_FELT + " * [SCTelemetry.Connected]"),
     ("Movements", "Boost push", "[SCTelemetry.vehicle.state.flight.instruments.boost.output] * 100 * [SCTelemetry.Connected]"),
     ("Movements", "Manoeuvre resistance", "[SCTelemetry.force_feedback.angular.x.resistance] * 100"),
     ("Fights feedback", "Gunfire", "[SCTelemetry.force_feedback.gunfire] * 100"),
@@ -38,11 +48,34 @@ EFFECTS = [
     ("Ship alerts", "Missile warning", "[SCTelemetry.derived.missile_warning_active] * 100"),
     ("Ship alerts", "Downed", "[SCTelemetry.derived.downed] * 100"),
     ("Ship alerts", "Dead", "if([SCTelemetry.Explosion] > 0, (1 - [SCTelemetry.Explosion]) * 100, 0)"),
+    # Unlocked, moving, locked: a kick, a low rumble, a kick.
+    ("Movements", "Landing gear", "if([SCTelemetry.GearKick] > 0, 100, [SCTelemetry.GearMoving] * 25)"),
+    # How close to ready, gone, slowing down. The silence between charging and launch says "ready".
+    ("Quantum travel", "Quantum charging", "[SCTelemetry.JumpCharge] * 100"),
+    ("Quantum travel", "Quantum launch", "if([SCTelemetry.Jump] > 0, (1 - [SCTelemetry.Jump]) * 100, 0)"),
+    # A reversed kick: it rises, then stops dead.
+    ("Quantum travel", "Quantum arrival", "[SCTelemetry.JumpArrival] * 100"),
 ]
 
-GROUPS = ["Movements", "Fights feedback", "Ship alerts"]
+GROUPS = ["Movements", "Fights feedback", "Ship alerts", "Quantum travel"]
+
+# The pitch of an effect in hertz: a number, or a formula when it moves. The others keep SimHub's 44.
+PITCH = {"Quantum charging": "25 + 30 * [SCTelemetry.JumpCharge]", "Quantum launch": 30,
+         "Landing gear": "if([SCTelemetry.GearKick] > 0, 40, 25)"}
+
+# Motors: (group, name, formula, the pedal it is made for). The player picks the motor in SimHub: wiring differs.
+# The throttle speaks of the engine, the brake of slowing down.
+MOTORS = [
+    ("Quantum travel", "Quantum charging", "[SCTelemetry.JumpCharge] * 100", "throttle"),
+    # Full for the whole second: a motor needs time to spin up, a short tap would be lost.
+    ("Quantum travel", "Quantum launch", "if([SCTelemetry.Jump] > 0, 100, 0)", "both pedals"),
+    ("Quantum travel", "Quantum arrival", "if([SCTelemetry.JumpArrival] > 0, (1 - [SCTelemetry.JumpArrival]) * 100, 0)", "brake"),
+    ("Movements", "Landing gear", "if([SCTelemetry.GearKick] > 0, 100, [SCTelemetry.GearMoving] * 40)", "both pedals"),
+]
+MOTOR_GROUPS = ["Quantum travel", "Movements"]
 
 PROFILE_NAME = "SC Telemetry - default (all effects off)"
+MOTORS_NAME = "SC Telemetry - pedal motors (all effects off)"
 
 
 def formula(expr):
@@ -64,23 +97,49 @@ def group_container(group, children):
     }
 
 
+def tone(name):
+    """A bass shaker's output: a tone, at the effect's own pitch."""
+    pitch = PITCH.get(name, 44)
+    return {
+        "UseHighFrequency": False,
+        "HighFrequency": 50,
+        "WhiteNoise": 10,
+        "UseWhiteNoise": False,
+        "FrequencyBasedOnPreFilter": False,
+        "UsePrehemptiveMode": False,
+        "Frequency": pitch if isinstance(pitch, int) else 44,
+        "OutputType": "ToneOutput",
+    }
+
+
 def container(group, name, expr):
+    """An effect of the bass shaker profile."""
+    pitch = PITCH.get(name, "")
+    return effect(f"container:{group}:{name}", f"{name}, centre", expr, LOW_GAIN, tone(name), pitch if isinstance(pitch, str) else "")
+
+
+def motor(group, name, expr, pedal):
+    """An effect of the motor profile. A motor has strength only, no pitch."""
+    return effect(f"motor:{group}:{name}", f"{name}, {pedal}", expr, MOTOR_GAIN, {"OutputType": "VibrationOutput"})
+
+
+def effect(key, title, expr, gain, output, pitch=""):
     return {
         "ContainerType": "CustomEffectContainer",
         "IsEnabled": False,
-        "Gain": LOW_GAIN,
-        "Description": f"{name}, centre",
+        "Gain": gain,
+        "Description": title,
         "FrontLeftFormula": formula(expr),
         "FrontRightFormula": formula(""),
         "RearLeftFormula": formula(""),
         "RearRightFormula": formula(""),
-        "ForceFrequencies": False,
-        "FrontLeftFrequencyFormula": formula(""),
+        "ForceFrequencies": pitch != "",
+        "FrontLeftFrequencyFormula": formula(pitch),
         "FrontRightFrequencyFormula": formula(""),
         "RearLeftFrequencyFormula": formula(""),
         "RearRightFrequencyFormula": formula(""),
         "AlwaysExecute": False,
-        "ContainerId": str(uuid.uuid5(NS, f"container:{group}:{name}")),
+        "ContainerId": str(uuid.uuid5(NS, key)),
         "AggregationMode": "Mono",
         "Filter": {
             "GammaValue": 1.0,
@@ -89,51 +148,42 @@ def container(group, name, expr):
             "Threshold": 0,
             "FilterType": "GammaFilter",
         },
-        "Output": {
-            "UseHighFrequency": False,
-            "HighFrequency": 50,
-            "WhiteNoise": 10,
-            "UseWhiteNoise": False,
-            "FrequencyBasedOnPreFilter": False,
-            "UsePrehemptiveMode": False,
-            "Frequency": 44,
-            "OutputType": "ToneOutput",
-        },
+        "Output": output,
     }
 
 
-def build():
-    profile = {
+def build(name, output_mode, groups):
+    """One profile. output_mode: 1 for bass shakers, 0 for motors."""
+    return {
         "CarChoices": [],
         "IncludeOutputSettingsInProfile": False,
         "UnmuteEffectsAfterSimhubRestart": True,
         "AutoCalibrationRatio2": 100,
-        "OutputMode": 1,
+        "OutputMode": output_mode,
         "GlobalGain": 50.0,
         "UseProfileGain": False,
         "LastLoaded": "0001-01-01T00:00:00",
-        "Name": PROFILE_NAME,
-        "ProfileId": str(uuid.uuid5(NS, "profile:" + PROFILE_NAME)),
+        "Name": name,
+        "ProfileId": str(uuid.uuid5(NS, "profile:" + name)),
         # Star Citizen, as SimHub names our game definition (GamePacket.GameId): the profile shows its logo.
         "GameCode": "External_5c7e1e5a-9d3b-4f2a-8c61-3a7d2b5e9f10",
         "CarChoice": None,
-        "EffectsContainers": [
-            group_container(group, [container(g, n, e) for g, n, e in EFFECTS if g == group])
-            for group in GROUPS
-        ],
+        "EffectsContainers": groups,
     }
-    return {"Profiles": [profile]}
 
 
 def main():
-    data = build()
+    shakers = [group_container(group, [container(*entry) for entry in EFFECTS if entry[0] == group]) for group in GROUPS]
+    # The motors' groups have ids of their own, apart from the shakers' groups of the same name.
+    motors = [{**group_container(group, [motor(*entry) for entry in MOTORS if entry[0] == group]),
+               "ContainerId": str(uuid.uuid5(NS, f"motor-group:{group}"))} for group in MOTOR_GROUPS]
     # SimHub's "Import profile" takes a .siprofile, which is one profile object at the root
     # (the shape of SimHub's own "Export profile" file, checked 2026-12-19).
     IMPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
-    IMPORT_OUT.write_text(json.dumps(data["Profiles"][0], indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
-                          newline="\n")
-    print(f"wrote {IMPORT_OUT} with {len(EFFECTS)} effects, all IsEnabled=false, gain {LOW_GAIN},"
-          " for Profiles manager > Import profile")
+    for out, profile, count in ((IMPORT_OUT, build(PROFILE_NAME, 1, shakers), len(EFFECTS)),
+                                (MOTORS_OUT, build(MOTORS_NAME, 0, motors), len(MOTORS))):
+        out.write_text(json.dumps(profile, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        print(f"wrote {out} with {count} effects, all IsEnabled=false, for Profiles manager > Import profile")
 
 
 if __name__ == "__main__":
