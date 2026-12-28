@@ -1,4 +1,4 @@
-"""Build the SC Telemetry HUD for SimHub Dash Studio (1280x720, five screens = five tabs).
+"""Build the SC Telemetry HUD for SimHub Dash Studio (1280x720, two pages: FULL and LARGE).
 
 Writes, under profiles/dashboard:
   SC-Telemetry-dashboard.simhubdash   the package Dash Studio imports
@@ -90,28 +90,14 @@ OUTSIDE = f"({P('Stance')} == 'foot' || {EVA})"
 # The plugin's View says so, in step with StanceChange; an older plugin has no View.
 ABOARD = f"({P('View')} || ({P('View')} == null && {HAS_SHIP} && !{OUTSIDE}))"
 
-# 0 while the hull is fine, 1 at 0% and during the explosion: how red the whole HUD is. Never under a visible tint
-# while hull_low is on, so a limit set above the default (SC_HULL_LOW) turns the HUD red with the banner.
-DAMAGE = (f"{P('Explosion')} > 0 ? 1 : {P('Connected')} && {P('vehicle.state.name')} && {N('derived.hull_low')} > 0 ? "
-          f"Math.pow(Math.max(0.05, 1 - {P('derived.hull_ratio')} / {HULL_LOW:g}), .7) : 0")
-
 
 def themed(color):
     """A Javascript expression for one of the teal colours: the same colour in the current theme, which turns
     red as the hull falls from 40% to 0%. Amber, red and grey never change, so a warning looks the same in
-    every theme."""
-    alpha, rgb = color[1:3], color[3:]
-    def tone(accent):
-        if rgb == ACCENT[3:]:
-            return accent
-        # BRIGHT is the accent mixed with 70% white.
-        return "".join(f"{round(int(accent[i:i + 2], 16) * .3 + 255 * .7):02X}" for i in (0, 2, 4))
-    colors = ",".join(f"{name}:'{tone(ship['accent'][1:])}'" for name, ship in SHIPS.items())
-    # Halfway, the colour passes through a pale tone: a plain mix would be a grey that looks switched off.
-    return (f"(function(f,t){{var k={DAMAGE},o='#{alpha}',i,a;if(!k)return o+f;"
-            f"for(i=0;i<6;i+=2){{a=parseInt(f.substr(i,2),16);"
-            f"o+=('0'+Math.min(255,Math.round(a+(parseInt(t.substr(i,2),16)-a)*k+220*k*(1-k))).toString(16)).slice(-2)}}"
-            f"return o}})({{{colors}}}[$prop('SCTelemetry.Theme')] || '{rgb}', '{tone(CRITICAL[3:])}')")
+    every theme. The plugin works the colour out once (Themes.Colour), and hundreds of items read it. An older
+    plugin has no Accent: the HUD stays teal."""
+    name = "Accent" if color[3:] == ACCENT[3:] else "AccentBright"
+    return f"('#{color[1:3]}' + ({P(name)} || '{color[3:]}'))"
 
 
 def is_teal(color):
@@ -480,6 +466,18 @@ def centred(script, size, opacity):
 CLOCK = "var t = Date.now() / 1000 % 60, wave = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI);"  # one soft wave a second
 
 
+def at_rest(event, items):
+    """The plugin's event (Hit, Explosion) plays for a few seconds, then nobody sees these items: until the next one their
+    formulas stop at the first step, and give the item's own place and its opacity, 0."""
+    for entry in items:
+        assert entry["Opacity"] == 0, entry["Name"]
+        for key in ("Left", "Top", "Width", "Height", "Opacity"):
+            if key in entry.get("Bindings", {}):
+                formula = entry["Bindings"][key]["Formula"]
+                formula["Expression"] = f"if (!({P(event)} > 0)) return {entry[key]:g}; {formula['Expression']}"
+    return items
+
+
 def impact():
     """One hit, 1.2 seconds: the struck side lights up and the light spreads outwards. On the shield it has the
     theme's colour. On the hull it is red, with a shock ring. Fragments fly off and the ship shakes (see SHAKE)."""
@@ -516,7 +514,7 @@ def impact():
             **js("FillColor", f"return {hull} ? '#FF{'FFB066' if i % 3 else 'FFE9B0'}' : '{BRIGHT}';"),
             **js("Opacity", go + f" return h > 0 ? 100 * Math.pow(1 - h, {1 + i % 3 * .5}) : 0;")},
             Opacity=0.0, UseFillColor=True, FillMode=0, FillColor=BRIGHT))
-    return out
+    return at_rest("Hit", out)
 
 
 SHAKE = (f"var h = {N('Hit')}; return {CX - 80} + (h > 0 ? ({N('HitHull')} > 0 ? 12 : 4) "
@@ -657,13 +655,13 @@ def explosion():
             **js("Top", go + f"return {CY - 20} + {math.sin(a) * far * .62:.0f} * d;"),
             **js("Opacity", go + "return t > 0 ? Math.max(0, 100 * (1 - t / 2.8)) : 0;")}, Opacity=0.0))
     words = "return t < 1 ? 0 : t < 3.4 ? Math.min(100, (t - 1) * 200) : Math.max(0, 100 * (4 - t) / 0.6);"
-    return out + [
+    return at_rest("Explosion", out + [
         rect("BoomFlash", 0, 0, 1280, 720, "#FFFFF3DC", js(
             "Opacity", t + "return t > 0 && t < 0.6 ? 100 * Math.pow(1 - t / 0.6, 2) : 0;"), Opacity=0.0),
         text("BoomText", 240, CY - 50, 800, 70, "CONTACT LOST", 58, CRITICAL, 1, "Bold", js("Opacity", t + words),
              Opacity=0.0),
         text("BoomSub", 240, CY + 22, 800, 30, "NO SIGNAL FROM THE PILOT", 20, MUTED, 1,
-             bindings=js("Opacity", t + words), Opacity=0.0)]
+             bindings=js("Opacity", t + words), Opacity=0.0)])
 
 
 # The tabs: small keys tucked into the bottom right corner mark, 10 px inside its critical line, with the same cut.
@@ -745,22 +743,24 @@ LEFT, RIGHT, SIDE = 50, 980, 250
 def panel(views, items, slide=0):
     """Items of one or more views. When the view changes, those of the old one leave towards the edge (slide: -1 left, 1 right)
     and those of the new one come in from there, from top to bottom. The two overlap a little, and each starts and ends
-    softly. An item both views share does not move."""
+    softly. An item both views share does not move. Between two changes the formulas stop early: on or off is all there is."""
     listed = "|" + "|".join(views.split()) + "|"
     for entry in items:
         later = max(0, entry["Top"] - 44) / 600 * .2
-        c = (f"var p = {N('ViewChange')}, on = '{listed}'.indexOf('|' + {VIEW} + '|') >= 0, "
-             f"was = p > 0 && '{listed}'.indexOf('|' + {P('ViewFrom')} + '|') >= 0, "
-             f"c = on ? (p > 0 && !was ? Math.max(0, Math.min(1, (p - {.2 + later:.3f}) / .55)) : 1) : was ? Math.max(0, 1 - p / .4) : 0; "
+        on = f"'{listed}'.indexOf('|' + {VIEW} + '|') >= 0"
+        still = f"var p = {N('ViewChange')}; if (!(p > 0)) return "
+        c = (f"var on = {on}, "
+             f"was = '{listed}'.indexOf('|' + {P('ViewFrom')} + '|') >= 0, "
+             f"c = on ? (!was ? Math.max(0, Math.min(1, (p - {.2 + later:.3f}) / .55)) : 1) : was ? Math.max(0, 1 - p / .4) : 0; "
              "c = c * c * (3 - 2 * c); ")
         bindings = entry.setdefault("Bindings", {})
         assert "Left" not in bindings and "Opacity" not in bindings, entry["Name"]
         if slide:
-            bindings.update(js("Left", f"{c}return {entry['Left']:g} + {24 * slide} * (1 - c);"))
-        bindings.update(js("Opacity", f"{c}return 100 * c;"))
+            bindings.update(js("Left", f"{still}{entry['Left']:g}; {c}return {entry['Left']:g} + {24 * slide} * (1 - c);"))
+        bindings.update(js("Opacity", f"{still}{on} ? 100 : 0; {c}return 100 * c;"))
         # Hidden, not only faded: what nobody sees costs nothing to draw.
         own = bindings["Visible"]["Formula"]["Expression"] if "Visible" in bindings else "return 1;"
-        bindings.update(js("Visible", f"{c}if (c <= 0) return 0; {own}"))
+        bindings.update(js("Visible", f"var p = {N('ViewChange')}; if (!(p > 0)) {{ if (!({on})) return 0; }} else {{ {c}if (c <= 0) return 0; }} {own}"))
     return items
 
 
@@ -1307,10 +1307,10 @@ def metadata(count, **more):
 
 
 def main():
-    # The plugin picks the theme by these ids and class name prefixes: both files must agree.
-    known = dict(re.findall(r'new\[\] \{ "(\w+)", "[^"]+", "(\w+)_" \}', (ROOT / "plugin/Themes.cs").read_text("utf-8")))
-    if known != {name: ship["prefix"] for name, ship in SHIPS.items()}:
-        raise SystemExit("ships.json and plugin/Themes.cs do not list the same manufacturers.")
+    # The plugin picks the theme by these ids and class name prefixes, and gives its colour: both files must agree.
+    known = {name: (prefix, accent) for name, prefix, accent in re.findall(r'new\[\] \{ "(\w+)", "[^"]+", "(\w+_)", "(\w{6})" \}', (ROOT / "plugin/Themes.cs").read_text("utf-8"))}
+    if known != {name: (ship["prefix"] + "_", ship["accent"][1:]) for name, ship in SHIPS.items()}:
+        raise SystemExit("ships.json and plugin/Themes.cs do not list the same manufacturers, or not in the same colours.")
     words = [w for m in SHIP_MODELS.values() for w in m["match"]]
     if len(words) != len(set(words)) or set(SHIPS) & set(SHIP_MODELS):
         raise SystemExit("models.json: a word or an id is used twice.")

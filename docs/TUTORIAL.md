@@ -343,7 +343,7 @@ Not supported yet. The plugin drives no motion output, and no motion platform pr
 
 ## Property reference
 
-The plugin publishes 216 properties: 196 from the game and the bridge (157 numbers, 39 text), and 20 of its own.
+The plugin publishes 223 properties: 196 from the game and the bridge (157 numbers, 39 text), and 27 of its own.
 Twelve of the numbers are values the bridge computes.
 The **Build your own** tab lists them under **All the properties**, with the values each can take and what SimHub reads now.
 The full list is in [PROPERTIES.md](PROPERTIES.md), one row per property, with:
@@ -361,9 +361,9 @@ red, 0 in normal flight. `SCTelemetry.Stance` says where you are: `seated`, `foo
 not say; `SCTelemetry.StanceChange` goes from 0 to 1 in 1.5 seconds when it changes. `SCTelemetry.Heartbeat` goes from 0 to 1 through each beat of your heart. `SCTelemetry.Theme` names the maker of your
 ship (`origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc`) or `default`, unless you lock one on the Start here tab.
 
-Two more follow a quantum travel: `SCTelemetry.JumpCharge` goes from 0 to 1 while the drive aligns, and back to 0 once it is ready. `SCTelemetry.JumpArrival` runs once from 0 to 1 in 1.2 seconds when the travel ends. After the travel, `SCTelemetry.JumpCooldown` falls from 1 to 0 in 4 seconds, sooner if the drive is ready sooner.
+Two more follow a quantum travel: `SCTelemetry.JumpCharge` goes from 0 to 1 while the drive aligns, and back to 0 once it is ready. `SCTelemetry.JumpArrival` runs once from 0 to 1 in 1.2 seconds when the travel ends. After the travel, `SCTelemetry.JumpCooldown` falls from 1 to 0 over the drive's cooldown. The game does not tell how long that lasts, so the plugin goes by the cooldown before; for the first one it takes 6 seconds.
 
-The landing gear has two: `SCTelemetry.GearKick` runs from 0 to 1 in a quarter of a second when the gear starts to move, and again when it locks. `SCTelemetry.GearMoving` is 1 in between, for 3 seconds at most.
+The landing gear has two: `SCTelemetry.GearKick` runs from 0 to 1 in a quarter of a second when the gear starts to move, and again when it locks. `SCTelemetry.GearMoving` is 1 in between, for 2.5 seconds at most.
 
 Groups, for orientation:
 

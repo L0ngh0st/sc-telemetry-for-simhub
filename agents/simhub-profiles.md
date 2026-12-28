@@ -54,7 +54,7 @@ Learned by testing:
 - "Roboto Condensed" falls back to a serif in the web view. "Roboto" works in both.
 - The web view does not draw a gauge's own background. The unlit track is part of the drawing under the dark gaps.
 - A gauge only runs clockwise. For the boost arc the start angle moves instead of the value.
-- `Jump` (0 to 1 in one second) is the white flash when travel starts. The teal of the HUD turns red as the hull goes from 40% to 0%: `DAMAGE` and `themed` in the builder.
+- `Jump` (0 to 1 in one second) is the white flash when travel starts. The teal of the HUD turns red as the hull goes from 40% to 0%: `Damage` in `plugin/Feed.cs`, `Colour` in `plugin/Themes.cs`.
 - `Hit` (0 to 1 in 1.2 seconds, for each impact), `HitHull` and `HitSide` drive the impact on the dashboard. Steady fire
   restarts it twice a second at most. Warnings that stay on use one soft wave a second, never a hard blink.
 - The plugin sends 0 for a number the game left out. To know if there is a ship, test `vehicle.state.name`.
@@ -77,8 +77,11 @@ Learned by testing:
 - The limits of the body (amber under 50%, red under 25%, water and food amber under 25% and red under 10%, heartbeat amber from 100 to 130 a minute) are ours: the game sends no warning for it.
 - The low air alarm has the oxygen limits in three places: `6-low-air.js`, `low_air` in the builder, and `LowAir` in `plugin/Demo.cs`.
 - Out of the ship the player is on mouse and keyboard: screen and lights only, no shaker or motion effect (the author's choice).
-- Themes: the plugin publishes `SCTelemetry.Theme` (an id, or `default`). The builder turns every teal into a formula that
-  follows it, so write plain teal and let `apply_theme` do the rest. Amber, red and the quantum tunnel never change.
+- Themes: the plugin publishes `SCTelemetry.Theme` (an id, or `default`). `SCTelemetry.Accent` and `AccentBright` are its colour
+  now, damage included, worked out once in the plugin because hundreds of items use them. The builder turns every teal into a
+  formula that reads them, so write plain teal and let `apply_theme` do the rest. Amber, red and the quantum tunnel never change.
+- An effect that plays for a moment (a hit, an explosion, a view change) starts its formulas with a test that stops them while
+  nothing plays: `at_rest` and `panel` in the builder. After such a change, compare every formula with the old ones over the demo.
 - SimHub recolours a drawing with `UseFillColor` and `FillColor` and keeps its transparency. That needs a one-colour
   drawing, so each ship is two: the body (theme) and the outline (hull state).
 - Ships are in `profiles/dashboard/src/ships.json`, and the same makers in `plugin/Themes.cs`. The builder checks they match. Each recalls the maker's best known ship (`recalls`), drawn by hand and simplified: never trace a game ship, extract one or use a logo.
@@ -98,7 +101,9 @@ What deserves an effect, and on which device: [haptics](haptics.md).
 
 - **Feedback, not noise.** An effect earns its place when it tells the player one thing they can name: how close to ready, gone,
   slowing down, locked. The rest stays silent: G-load says nothing at 1 G, starts at 2 and is full at 8. Silence is a signal too: a full quantum charge goes quiet to say "ready".
-- **Short, so effects do not cover each other.** The landing gear kicks, rumbles for 3 seconds at most, and kicks as it locks, however
+- **The quantum cooldown fades over the whole of the real one** (the author's choice). The game tells when it starts and ends, not how long it
+  lasts: the plugin times each one for the next, and keeps a trace of the hum if it lasts longer. Not checked with live data.
+- **Short, so effects do not cover each other.** The landing gear kicks, rumbles for 2.5 seconds at most, and kicks as it locks, however
   slow the gear is. The last kick follows the game's state, not a clock.
 - Timing lives in `plugin/Effects.cs`, where tests reach it. The formula in the profile stays one line.
 - Formulas are NCalc: `[SCTelemetry.path] * 100`. The result is a percentage.

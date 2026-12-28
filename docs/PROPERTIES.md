@@ -231,14 +231,16 @@ Computed by the plugin itself, for effects that last longer than one frame.
 | `SCTelemetry.Jump` | number | 0 to 1 over one second when a quantum jump starts; 0 otherwise |
 | `SCTelemetry.JumpCharge` | number | 0 to 1 while the quantum drive aligns (the mean of spool and calibration); 0 once both are full, and otherwise |
 | `SCTelemetry.JumpArrival` | number | 0 to 1 over 1.2 seconds when a quantum travel ends; 0 otherwise |
-| `SCTelemetry.JumpCooldown` | number | 1 falling to 0 over four seconds as the quantum drive cools down after a travel; 0 otherwise |
+| `SCTelemetry.JumpCooldown` | number | 1 falling to 0 over the whole cooldown of the quantum drive after a travel; 0 otherwise |
 | `SCTelemetry.GearKick` | number | 0 to 1 over a quarter of a second when the landing gear starts to move, and again when it locks; 0 otherwise |
-| `SCTelemetry.GearMoving` | number | 1 while the landing gear moves, for three seconds at most; 0 otherwise |
+| `SCTelemetry.GearMoving` | number | 1 while the landing gear moves, for 2.5 seconds at most; 0 otherwise |
 | `SCTelemetry.Stance` | text | Where the player is: `seated`, `foot`, `eva` (a spacewalk), or empty when the game does not say |
 | `SCTelemetry.StanceChange` | number | 0 to 1 over 1.5 seconds when the player goes from one to another; 0 otherwise |
 | `SCTelemetry.View` | text | what the HUD shows beside the ship: `ship`, `landing`, `quantum`, `combat`, `systems`, or empty out of a ship |
-| `SCTelemetry.ViewChange` | number | 0 to 1 over a second when the view changes; 0 otherwise |
+| `SCTelemetry.ViewChange` | number | 0 to 1 over 1.2 seconds when the view changes; 0 otherwise |
 | `SCTelemetry.ViewFrom` | text | the view that is leaving while `ViewChange` runs |
 | `SCTelemetry.ViewChoice` | text | the view held with a key of the HUD: `ship`, `quantum`, `combat`, `systems`, or `auto` |
 | `SCTelemetry.Heartbeat` | number | 0 to 1 through each heartbeat, repeating at the player's heart rate; the beat is at 0. Stays 0 without a heart rate |
 | `SCTelemetry.Theme` | text | The dashboard theme: `origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc` or `default` |
+| `SCTelemetry.Accent` | text | The HUD's main colour now, as `RRGGBB`: the theme's, turning red as the hull fails |
+| `SCTelemetry.AccentBright` | text | The light tone of `Accent`, as `RRGGBB` |

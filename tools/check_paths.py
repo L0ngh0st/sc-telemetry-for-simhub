@@ -3,7 +3,8 @@
 Flattens the bridge's JSON exactly as the plugin does (Frame in Frame.cs) and reports any path
 with no matching property, and any generated property the sample frames never fill. Also checks that every
 key in the demo's hand-written JSON (DemoFrame in Demo.cs) is a segment of a real property path, that
-derive() makes exactly the values in gen_fields.DERIVED, and that the plugin's MaxItems (Frame.cs) equals gen_fields.MAX_ITEMS.
+derive() makes exactly the values in gen_fields.DERIVED, that the plugin's own properties are the same in the plugin, on its page
+and in gen_fields.OWN (docs/PROPERTIES.md), that the tutorial counts them right, and that the plugin's MaxItems (Frame.cs) equals gen_fields.MAX_ITEMS.
 Uses the scripted frames from bridge/test_bridge.py, so no game is needed.
 
 Run:  python tools/check_paths.py
@@ -20,11 +21,12 @@ sys.path.insert(0, os.path.join(ROOT, "bridge", "gen"))
 
 import sc_official_bridge as bridge  # noqa: E402
 from test_bridge import scripted_frames  # noqa: E402
-from gen_fields import DERIVED, MAX_ITEMS  # noqa: E402
+from gen_fields import DERIVED, MAX_ITEMS, OWN  # noqa: E402
 
 FRAME_CS = os.path.join(HERE, "..", "plugin", "Frame.cs")
 FIELDS_CS = os.path.join(HERE, "..", "plugin", "Fields.g.cs")
 DEMO_CS = os.path.join(HERE, "..", "plugin", "Demo.cs")
+TUTORIAL = os.path.join(HERE, "..", "docs", "TUTORIAL.md")
 
 
 def demo_keys():
@@ -89,6 +91,21 @@ def main():
               % (sorted(attached - shown) or "none", sorted(shown - attached) or "none"))
         return 1
     print("the page lists the plugin's %d own properties: OK" % len(shown))
+    # docs/PROPERTIES.md takes them from gen_fields.OWN: same names, same types.
+    page = {name: "text" if kind == "Text" else "number"
+            for kind, name in re.findall(r'(Number|Text)\("(\w+)", T\(', plugin("PropertyPage.cs"))}
+    documented = {name: kind for name, kind, _ in OWN}
+    if page != documented:
+        print("PropertyPage.Own and gen_fields.OWN differ: %s" % sorted({n for n, _ in page.items() ^ documented.items()}))
+        return 1
+    print("docs/PROPERTIES.md lists the same: OK")
+    counts = tuple(map(int, re.findall(r"publishes (\d+) properties: (\d+) from the game and the bridge "
+                                       r"\((\d+) numbers, (\d+) text\), and (\d+) of its own", open(TUTORIAL, encoding="utf-8").read())[0]))
+    right = (len(generated) + len(OWN), len(generated), len(numbers), len(strings), len(OWN))
+    if counts != right:
+        print("docs/TUTORIAL.md counts the properties as %s, they are %s" % (counts, right))
+        return 1
+    print("docs/TUTORIAL.md counts %d properties: OK" % right[0])
     # The plugin keeps as many list items as the generator lists properties for.
     found = re.search(r"MaxItems = (\d+)", open(FRAME_CS, encoding="utf-8").read())
     if not found or int(found.group(1)) != MAX_ITEMS:

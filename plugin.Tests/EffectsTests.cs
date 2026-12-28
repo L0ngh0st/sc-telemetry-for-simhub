@@ -369,21 +369,44 @@ namespace StarCitizenTelemetry.Tests
             Assert.Equal(0.0, e.JumpArrival(1.0 + wait + 1.3));   // once, then over
         }
 
+        /// A travel that ends at 'at', then a cooldown of so many seconds, 20 frames a second.
+        static void Cool(Effects e, double at, double seconds, string after = "IDLE")
+        {
+            e.Update(Drive("TRAVELING"), at - 0.05);
+            for (int i = 0; i < seconds * 20; i++) e.Update(Drive("COOLDOWN"), at + i * 0.05);
+            e.Update(Drive(after), at + seconds);
+        }
+
         [Fact]
-        public void The_cooldown_fades_in_four_seconds_or_ends_with_the_drive_ready()
+        public void The_cooldown_fades_until_the_drive_is_ready()
         {
             var e = new Effects();
-            e.Update(Drive("TRAVELING"), 1.0);
-            Assert.Equal(0.0, e.JumpCooldown(1.0));
-            e.Update(Drive("COOLDOWN"), 1.05);
-            Assert.InRange(e.JumpCooldown(1.05), 0.99, 1.0);
-            e.Update(Drive("COOLDOWN"), 3.05);
-            Assert.InRange(e.JumpCooldown(3.05), 0.49, 0.51);
-            Assert.Equal(0.0, e.JumpCooldown(5.1));
-            e.Update(Drive("IDLE"), 3.1);
-            Assert.Equal(0.0, e.JumpCooldown(3.1));
+            e.Update(Drive("TRAVELING"), 0.95);
+            Assert.Equal(0.0, e.JumpCooldown(0.95));
+            e.Update(Drive("COOLDOWN"), 1.0);
+            Assert.InRange(e.JumpCooldown(1.0), 0.99, 1.0);
+            Assert.InRange(e.JumpCooldown(4.0), 0.49, 0.51);   // the first one: 6 seconds
+            Assert.Equal(0.1, e.JumpCooldown(9.0));            // longer than expected: a trace of it stays
+
+            Cool(e, 10, 20);
+            Assert.Equal(0.0, e.JumpCooldown(30));             // the drive is ready
+            Cool(e, 50, 1, "COOLDOWN");
+            Assert.InRange(e.JumpCooldown(60), 0.49, 0.51);    // that one lasted 20 seconds
+        }
+
+        [Fact]
+        public void A_cooldown_not_seen_to_its_end_teaches_nothing()
+        {
+            var e = new Effects();
+            Cool(e, 10, 1, "OFF");                             // the drive was switched off
+            e.Update(Drive("TRAVELING"), 20);
+            e.Update(Drive("COOLDOWN"), 20.05);
+            e.Update(Drive("COOLDOWN"), 40);                   // the feed was away
+            e.Update(Drive("IDLE"), 40.05);
+            Cool(e, 50, 1, "COOLDOWN");
+            Assert.InRange(e.JumpCooldown(53), 0.49, 0.51);    // still 6 seconds
             var f = new Effects();
-            f.Update(Drive("COOLDOWN"), 1.0);   // the feed begins in the middle
+            f.Update(Drive("COOLDOWN"), 1.0);                  // the feed begins in the middle
             Assert.Equal(0.0, f.JumpCooldown(1.1));
         }
 
@@ -407,15 +430,15 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
-        public void A_slow_gear_stops_rumbling_after_three_seconds_and_still_kicks_when_it_locks()
+        public void A_slow_gear_stops_rumbling_after_two_and_a_half_seconds_and_still_kicks_when_it_locks()
         {
             var e = new Effects();
             e.Update(Gear("RETRACTED"), 1.0);
             for (double t = 1.05; t < 9.0; t += 0.05)
             {
                 e.Update(Gear("DEPLOYING"), t);
-                if (t < 4.0) Assert.True(e.GearMoving(t));
-                if (t > 4.1) Assert.False(e.GearMoving(t));
+                if (t < 3.5) Assert.True(e.GearMoving(t));
+                if (t > 3.6) Assert.False(e.GearMoving(t));
             }
             e.Update(Gear("DEPLOYED"), 9.0);
             Assert.True(e.GearKick(9.1) > 0);
