@@ -23,12 +23,15 @@ body:
         **New in 0.6.0:** with a contract tracked, does its text stay on the Combat view? In space, does the Landing view say `--` for the height?
         On bass shakers: is there a silence just before a quantum launch, and can you tell a shield hit from a hull hit? With motors on your
         pedals: do the three effects reach the right pedal, and how strong did you set them?
+        **New in 0.7.0:** does the HUD look and move as before, and more smoothly on a tablet or a phone? After a quantum jump, does the
+        hum on the pedals last until the drive is ready? Does the rumble of the landing gear feel too short?
   - type: dropdown
     id: version
     attributes:
       label: Plugin version
       description: Shown at the top of the plugin's page in SimHub. For another version, say which in "Anything else".
       options:
+        - "0.7.0"
         - "0.6.0"
         - "0.5.0"
         - "0.4.0"
