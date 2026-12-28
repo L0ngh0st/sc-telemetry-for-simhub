@@ -1,6 +1,6 @@
 # Status
 
-What is proven, and how. Update the row when you test something. As of 2026-12-27, the coming version 0.5.0.
+What is proven, and how. Update the row when you test something. As of 2026-12-28, the coming version 0.5.1.
 
 | Item | State | Evidence |
 |---|---|---|
@@ -40,9 +40,14 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | Receiver and frame reader | Works in SimHub with the demo: 20 packets a second, none unreadable. Broken packets are refused and counted | SimHub and a test outside it, 2026-12-20 |
 | Tutorial tab and logo | All 14 sections open. Introduction and Ambient lights seen in SimHub | The Copy links and the menu icon are not checked |
 | Start here page | Seen in SimHub with the HUD row and the theme list | Saving a chosen theme is not checked |
+| Contract, objective and progress on the HUD | The bridge now repeats the details the game sends once | 2026-12-28: tests with frames shaped like the game's. Not checked: a tracked contract in the live game |
+| Height above ground with no ground below | Shows `--`. A real flight sent 3.4e38 in all its 451 frames, the HUD took it for a height | 2026-12-28: the formula run with that value and with normal heights. Not checked in SimHub or in the live game |
+| The daily look at the game's SDK | Finds sc-5.0.5 equal to our copy, and reports invented changes | 2026-12-28, run by hand. Not checked: the daily run and its issue on GitHub |
 
 ## Known issues
 
+- **Gunfire, Stick shaker and Manoeuvre resistance play in the demo only.** `force_feedback` never came in two recorded flights,
+  1610 frames, one of them with guns firing. It is in the schema; the page and the tutorial say so ([#53](../../../issues/53)).
 - **The hull-low limit (0.40) is a guess**, set by `SC_HULL_LOW` in the bridge.
 - **`downed` lasts one frame**, in the demo as from the bridge: the Downed shaker is a short jolt. Hull hit, Shield hit and
   Dead ride the plugin's timed `Hit` and `Explosion` instead; Dead also plays when the hull reaches zero. Not felt yet.

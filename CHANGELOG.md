@@ -5,6 +5,28 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
+## 0.5.1 (not released yet)
+
+Two fixes on the HUD, for the live game. The demo did not show either fault.
+
+**To update from 0.5.0:** exit SimHub from the tray, then replace `SCTelemetryUnofficial.dll` **and** `SC-Telemetry-Bridge.exe`.
+Then **import the dashboard again** from the new zip. The lights and the bass shakers have not changed: keep yours.
+From an older version, follow the steps of 0.5.0 below, with the files of this zip.
+
+**Worth trying again, in the game:** track a contract and press **COMBAT** on the HUD. Then open the landing gear in open space.
+
+### Fixed
+
+- **The contract stays on the HUD.** Its name, objective and progress disappeared almost at once in the live game, which sends them
+  only when they change. The bridge now keeps them. The `SCTelemetry.actor.state.tracked_contract.details.*` properties stay filled too.
+- **No more absurd height in open space.** With no ground below, the Landing view showed a number with dozens of digits. It says `--`.
+
+### Changed
+
+- **Start here and the tutorial say which shaker effects are silent in the game for now:** Gunfire, Stick shaker and Manoeuvre
+  resistance. In our test flights the game did not send the data they need. They still play in the demo. Thanks to JaensnX for the
+  report and the recording ([#53](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/53)).
+
 ## 0.5.0 (2026-12-27, pre-release)
 
 **One HUD that follows your flight**, on a big or a small screen, and the plugin in five languages.

@@ -125,6 +125,7 @@
  "Turn your amplifier down, then use the green switch to turn on one effect.": "Abbassa il volume dell'amplificatore, poi usa l'interruttore verde per attivare un effetto.",
  "Run the demo on the SC Telemetry page, then adjust the slider. Go on to the next effect.": "Avvia la demo nella pagina SC Telemetry, poi regola il cursore. Passa all'effetto successivo.",
  "The fourteen effects, shown here switched on": "I quattordici effetti, qui attivati",
+ "**Gunfire**, **Stick shaker** and **Manoeuvre resistance** play in the demo only, for now: in our test flights, the game did not send the data they need.": "**Gunfire**, **Stick shaker** e **Manoeuvre resistance** per ora funzionano solo nella demo: nei nostri voli di prova il gioco non ha inviato i dati necessari.",
  "When the data stops, the shakers go quiet within half a second; a death or an explosion fades out first, 4 s at most. SimHub itself still says *Running* for about ten seconds.": "Quando i dati si fermano, gli shaker tacciono entro mezzo secondo; una morte o un'esplosione prima svanisce, in 4 s al massimo. SimHub continua a dire *In esecuzione* per una decina di secondi.",
  "6. Connect the game (live data)": "6. Collegare il gioco (dati in tempo reale)",
  "**Start the bridge** — context: SimHub, with `SC-Telemetry-Bridge.exe` copied next to it (in the SimHub folder).": "**Avviare il bridge** — contesto: SimHub, con `SC-Telemetry-Bridge.exe` copiato accanto (nella cartella di SimHub).",

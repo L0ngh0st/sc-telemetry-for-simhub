@@ -235,6 +235,9 @@ SimHub remembers one profile per game: choose the game first, then load the prof
 
 ![The fourteen effects, shown here switched on](images/shakeit-effects.jpg)
 
+**Gunfire**, **Stick shaker** and **Manoeuvre resistance** play in the demo only, for now: in our test flights, the game did
+not send the data they need.
+
 When the data stops, the shakers go quiet within half a second; a death or an explosion fades out first, 4 s at most.
 SimHub itself still says *Running* for about ten seconds.
 

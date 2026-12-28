@@ -136,7 +136,7 @@ namespace StarCitizenTelemetry
             if (gear.EndsWith("_DEPLOYED", StringComparison.Ordinal) || gear.EndsWith("_DEPLOYING", StringComparison.Ordinal)
                 || Frame.Flag(flat, "vehicle.state.flight.state.is_landed")) return "landing";
             double height;
-            // The game sends 0 when there is no ground below.
+            // With no ground below, the game sends the largest number it has (3.4e38), or 0.
             bool close = Frame.TryNumber(flat, "vehicle.state.flight.instruments.radar_altitude", out height) && height > 0
                 && height < (moment == "landing" ? LandingHeightOut : LandingHeight)
                 && Frame.Number(flat, "vehicle.state.flight.instruments.speed") < LandingSpeed;

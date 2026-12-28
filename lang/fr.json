@@ -68,6 +68,7 @@
  "How to import it: Tutorial, 4. Ambient lights": "Comment l'importer : Tutoriel, 4. Lumières d'ambiance",
  "ShakeIt Bass Shakers: SC Telemetry - default (all effects off)": "ShakeIt Bass Shakers : SC Telemetry - default (tous les effets désactivés)",
  "Fourteen effects in three groups: Movements, Fights feedback, Ship alerts. Every effect starts off and at low gain. Switch on one at a time. The levels are not yet checked against live flight data. They play only while {0} is the game chosen in SimHub.": "Quatorze effets en trois groupes : Movements, Fights feedback, Ship alerts. Chaque effet est désactivé au départ et réglé à faible intensité. Activez-les un par un. Les niveaux n'ont pas encore été vérifiés avec des données de vol réelles. Ils ne fonctionnent que si {0} est le jeu choisi dans SimHub.",
+ "Gunfire, Stick shaker and Manoeuvre resistance play in the demo only, for now: in our test flights, the game did not send the data they need.": "Gunfire, Stick shaker et Manoeuvre resistance ne fonctionnent que dans la démo pour l'instant : lors de nos vols d'essai, le jeu n'a pas envoyé les données nécessaires.",
  "How to import it: Tutorial, 5. Bass shakers": "Comment l'importer : Tutoriel, 5. Bass shakers",
  "Dashboard: SC Telemetry": "Dashboard : SC Telemetry",
  "How to import it: Tutorial, 3. HUD": "Comment l'importer : Tutoriel, 3. HUD",

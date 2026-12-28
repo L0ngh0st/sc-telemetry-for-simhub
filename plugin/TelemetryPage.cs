@@ -159,7 +159,9 @@ namespace StarCitizenTelemetry
             AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - default (all effects off)"),
                 T("Fourteen effects in three groups: Movements, Fights feedback, Ship alerts. Every effect starts off and at low gain. " +
                 "Switch on one at a time. The levels are not yet checked against live flight data. " +
-                "They play only while {0} is the game chosen in SimHub.", GamePacket.GameTitle));
+                "They play only while {0} is the game chosen in SimHub.", GamePacket.GameTitle) + " " +
+                T("Gunfire, Stick shaker and Manoeuvre resistance play in the demo only, for now: in our test flights, the game did " +
+                "not send the data they need."));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
             AddFeatureRow(profileRows, T("Dashboard: SC Telemetry"),
                 T("One HUD that follows your flight: flight, landing, quantum, combat. It draws the ship you fly (88 models) in its maker's colour, " +
