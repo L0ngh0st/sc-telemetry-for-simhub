@@ -2,6 +2,31 @@
 
 What is proven, and how. Update the row when you test something. As of 2026-12-28, the coming version 0.7.0.
 
+## Tested features
+
+What players read on the Build your own tab. It comes from `plugin/Tested.cs`: change both, `tools/check_agents.py` compares them.
+Real data means that a recorded flight holds the values and they read right. A person's word is not a recording.
+
+| Feature | Demo | Real data from the bridge | Confirmed by a person |
+|---|---|---|---|
+| HUD: normal flight, with speed, G-force and boost | Yes | Yes | In the game |
+| HUD: the drawing and colour of your ship | Yes | On 2 ships | Not yet |
+| HUD: landing | Yes | Not yet | In the game |
+| HUD: quantum jump | Yes | Not yet | In the game |
+| HUD: combat, with hits and missile warnings | Yes | Not yet | Not yet |
+| HUD: on foot | Yes | Not yet | In the game |
+| HUD: spacewalk (EVA) | Yes | Not yet | In the game |
+| HUD: low air warning | Yes | Not yet | Not yet |
+| HUD: blackout and redout warnings | Yes | Not yet | Not yet |
+| HUD: the contract you track | Yes | Not yet | Not yet |
+| HUD on a tablet or a phone | Not yet | Not yet | Not yet |
+| Ambient lights: all six effects | Yes | Not yet | With the demo |
+| Bass shakers: fifteen of the eighteen effects | Yes | Not yet | With the demo, on speakers |
+| Bass shakers: Gunfire, Stick shaker, Manoeuvre resistance | Yes | Not sent by the game yet | With the demo, on speakers |
+| Pedal motors: all three effects | Yes | Not yet | Not yet |
+
+## The evidence
+
 | Item | State | Evidence |
 |---|---|---|
 | Plugin loads, demo drives properties | Works | SimHub 9.13.13 |
@@ -9,8 +34,8 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | Ambient lights: explosion | Works on real lights | Author's confirmation with the demo, 2026-12-20 |
 | Ambient lights: G-force | Seen on real Hue lamps with the demo, and in SimHub's preview | Not checked with live game data. Its limits (5 to 8 G, -2 to -4 G) are guesses, and whether the game's G-force goes below zero is not known: both need a recorded flight |
 | Low air alarm, lights and HUD | Works in SimHub with the demo's frames: amber, then red, then off back in the seat. The light is confirmed on the author's real lamps | SimHub 9.13.14, 2026-12-24. HUD seen in the web view only. Its limits are guesses, and whether the game sends the oxygen and `breathable_atmosphere` out of the ship needs a recorded spacewalk |
-| `Stance`, `StanceChange` and `Heartbeat` | Work in SimHub with the demo's frames, and checked by tests | SimHub 9.13.14, 2026-12-24. Whether the game really fills `actor.state.locomotion`, and how fast it changes, needs a recorded walk and spacewalk |
-| HUD, spaceman out of the ship | Seen in SimHub's web view with the demo's frames: on foot, spacewalk, low oxygen, the sweep, back in the ship, an even heartbeat. No formula error in the log | 2026-12-24. Low health, another theme and an older plugin were drawn outside SimHub only. Not checked: SimHub's own window, a phone, live game data. The amber heartbeat is seen in SimHub's web view too. On a screen that draws only about 12 frames a second, the heartbeat line loses some peaks; at 60 it is even. The limits for low oxygen, low health and a high heart rate are guesses |
+| `Stance`, `StanceChange` and `Heartbeat` | Work in SimHub with the demo's frames, and checked by tests | SimHub 9.13.14, 2026-12-24. The author sees the change on foot and on a spacewalk in the live game (2026-12-28). How fast it comes needs a recording |
+| HUD, spaceman out of the ship | Seen in SimHub's web view with the demo's frames: on foot, spacewalk, low oxygen, the sweep, back in the ship, an even heartbeat. No formula error in the log | 2026-12-24. Low health, another theme and an older plugin were drawn outside SimHub only. The author saw it on foot and on a spacewalk in the live game (2026-12-28). Not checked: SimHub's own window, a phone, low oxygen in the game. The amber heartbeat is seen in SimHub's web view too. On a screen that draws only about 12 frames a second, the heartbeat line loses some peaks; at 60 it is even. The limits for low oxygen, low health and a high heart rate are guesses |
 | `Explosion` value | Works in SimHub: one death frame plays the whole HUD explosion once | Web view, 2026-12-20 |
 | Dashboard, HUD | Shipped with five tabs, replaced by one screen (row below). Tabs, clicks, quantum jump, missile, hit, red shift and explosion seen in SimHub's own window, with the real demo and sample flights | Not checked: importing the package through SimHub's button, a phone, the jump flash in motion |
 | HUD hit and missile warnings | Work in SimHub with the installed plugin and the demo | 2026-12-20 |
@@ -25,9 +50,9 @@ What is proven, and how. Update the row when you test something. As of 2026-12-2
 | Passphrase in Credential Manager | Saved, read, replaced, removed | Real Credential Manager, 2026-12-21 |
 | SimHub starts and stops the bridge | Starts in the tray with SimHub; the Live status card shows it; its button opens the window; SimHub's Exit stops it cleanly | Inside SimHub 9.13.13; Exit checked by the owner, 2026-12-21 |
 | Record | Saves frames in time order, without the player's name or server | One real flight, 2026-12-26: 60 s, 1159 frames, no gap over 0.06 s, none of the left-out fields |
-| **Live data from the game** | Partly: the author sees right values on the HUD in flight, and the change between ship and spaceman works | 2026-12-26, author's word and one recorded flight. Not yet: spacewalk, low oxygen, hits, missiles, quantum |
+| **Live data from the game** | Partly: the author sees the HUD work in flight, for a landing, a quantum jump, on foot and on a spacewalk | 2026-12-26 and 2026-12-28, the author's word, for the HUD only. Not yet: low oxygen, hits, missiles; shakers, motors and lights with live data |
 | Negative G | Unknown | 2026-12-26: 1159 recorded frames show 0.12 to 6.0, never below zero. If the game sends only the strength, the lower half of the G curve and the redout light never react. Needs a recorded hard push with G-safe off |
-| One HUD with changing columns, in two sizes | Rules and keys checked by tests; every view of both sizes drawn outside SimHub. The author runs it in SimHub with the demo and says it works | 2026-12-26. The limits (150 m, 150 m/s, 15 s of combat) are guesses. Not yet: the actions on a real stick button, a phone, a live landing, fight or jump |
+| One HUD with changing columns, in two sizes | Rules and keys checked by tests; every view of both sizes drawn outside SimHub. The author runs it in SimHub with the demo and says it works | 2026-12-26. The limits (150 m, 150 m/s, 15 s of combat) are guesses. The author saw a landing and a quantum jump in the live game (2026-12-28). Not yet: the actions on a real stick button, a phone, a live fight |
 | Blackout and redout on the HUD, slower demo (119 s, one explosion) | Checked by tests, and drawn outside SimHub | 2026-12-26. Installed; the author has not reported on it yet. The G limits are guesses |
 | The page and tutorial in German, Spanish, French, Italian | Every text of the tutorial is translated, checked by drawing all 14 sections; every text of the page too | 2026-12-26. The French page seen in SimHub by the author. The language list changing the page, Auto, and the tutorial tab are not checked in SimHub. **No native reader has checked German, Spanish or Italian** |
 | The bridge window in German, Spanish, French, Italian | Every state and the closing question drawn in the four languages: no cut text | 2026-12-26: SimHub started the installed bridge in French. Not checked: native readers |

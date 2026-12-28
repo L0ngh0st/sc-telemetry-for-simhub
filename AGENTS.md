@@ -58,7 +58,7 @@ The repo is public: no personal details or preferences in these pages.
 | Making a release | Version, news, checks, package, status, changelog. The owner decides to publish | [release](agents/release-and-licences.md#make-a-release) |
 | Licences | Our code and CIG's files kept apart. No GPL code copied in. Free only | [release](agents/release-and-licences.md#two-licences-kept-apart) |
 | Screenshots | In English, retaken when the screen changes, no light names or bridge id | [release](agents/release-and-licences.md#screenshots) |
-| Claims | Say what was tested, with what, and what was not | [status](agents/status.md) |
+| Claims | Say what was tested, with what, and what was not. Players read it too: `plugin/Tested.cs` | [status](agents/status.md) |
 | Changelog | A line under the next version for anything a player notices | [CHANGELOG.md](CHANGELOG.md) |
 
 ## Commands

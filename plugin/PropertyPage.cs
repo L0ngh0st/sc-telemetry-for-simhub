@@ -266,7 +266,7 @@ namespace StarCitizenTelemetry
             return table;
         }
 
-        static void AddRow(Grid table, params TextBlock[] cells)
+        internal static void AddRow(Grid table, params TextBlock[] cells)
         {
             int row = table.RowDefinitions.Count;
             table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -287,7 +287,7 @@ namespace StarCitizenTelemetry
             return new TextBlock { Text = text, FontSize = 13, Foreground = colour, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 14, 4), VerticalAlignment = VerticalAlignment.Top };
         }
 
-        static TextBlock Line(string text, Brush colour)
+        internal static TextBlock Line(string text, Brush colour)
         {
             return new TextBlock { Text = text, FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = colour, Margin = new Thickness(0, 4, 0, 4) };
         }

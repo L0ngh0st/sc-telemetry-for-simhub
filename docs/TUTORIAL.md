@@ -119,7 +119,7 @@ confirmed in the live game.
 **The spaceman and the ship.** The HUD shows a spaceman, and your ship when you sit in one. The outer ring is your oxygen, the
 inner ring your health, with water and food below them and your heartbeat on the right. On a spacewalk the title reads **EVA** and
 the spaceman glides among stars: only a picture, since the game sends no direction. Try it with stage **11. Out of the ship**. When the oxygen runs low where you
-cannot breathe, a banner says **LOW AIR**. The change between ship and spaceman is confirmed in the live game; the spacewalk and the banner are not yet.
+cannot breathe, a banner says **LOW AIR**. The spaceman is confirmed in the live game, on foot and on a spacewalk; the banner is not yet.
 
 ![On foot, on a spacewalk, low air, air very low](images/hud-on-foot.jpg)
 

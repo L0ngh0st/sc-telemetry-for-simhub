@@ -47,7 +47,11 @@ namespace StarCitizenTelemetry
         {
             return new[]
             {
-                (For, new[] { T("Two properties for your own dashboards: Accent and AccentBright, the HUD's colour now. They follow your ship's maker and turn red as the hull fails.") }),
+                (For, new[]
+                {
+                    T("In Build your own, Tested features: what is proven with the demo, with real data and by a person, and what still needs a tester."),
+                    T("Two properties for your own dashboards: Accent and AccentBright, the HUD's colour now. They follow your ship's maker and turn red as the hull fails."),
+                }),
                 ("0.6.0", new[]
                 {
                     T("Quantum travel on the bass shakers: a hum that grows with the charge, silence when ready, a kick at launch and a push at arrival."),

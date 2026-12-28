@@ -652,31 +652,29 @@ namespace StarCitizenTelemetry
         {
             StackPanel families = FamiliesPage();
             properties = new PropertyPage(pm) { Visibility = Visibility.Collapsed };
-            Border first = Pill(T("The main families")), second = Pill(T("All the properties"));
-            Action<bool> show = all =>
+            Border[] pills = { Pill(T("The main families")), Pill(T("All the properties")), Pill(T("Tested features")) };
+            UIElement[] pages = { families, properties, new TestedPage { Visibility = Visibility.Collapsed } };
+            var bar = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+            foreach (Border pill in pills)
             {
-                families.Visibility = all ? Visibility.Collapsed : Visibility.Visible;
-                properties.Visibility = all ? Visibility.Visible : Visibility.Collapsed;
-                foreach (Border pill in new[] { first, second })
+                bar.Children.Add(pill);
+                pill.MouseLeftButtonUp += (s, e) =>
                 {
-                    pill.Background = (pill == second) == all ? PageStyle.Accent : PageStyle.Idle;
-                    ((TextBlock)pill.Child).Foreground = PageStyle.TextOn(pill.Background);
-                }
-                Refresh();
-            };
-            first.MouseLeftButtonUp += (s, e) => show(false);
-            second.MouseLeftButtonUp += (s, e) => show(true);
-            var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
-            bar.Children.Add(first);
-            bar.Children.Add(second);
+                    for (int i = 0; i < pills.Length; i++)
+                    {
+                        pages[i].Visibility = pills[i] == s ? Visibility.Visible : Visibility.Collapsed;
+                        pills[i].Background = pills[i] == s ? PageStyle.Accent : PageStyle.Idle;
+                        ((TextBlock)pills[i].Child).Foreground = PageStyle.TextOn(pills[i].Background);
+                    }
+                    Refresh();
+                };
+            }
             var page = new StackPanel { Margin = new Thickness(16) };
             page.Children.Add(Heading(T("Build your own")));
             page.Children.Add(bar);
-            page.Children.Add(families);
-            page.Children.Add(properties);
-            families.Visibility = Visibility.Visible;
-            first.Background = PageStyle.Accent;
-            ((TextBlock)first.Child).Foreground = PageStyle.TextOn(first.Background);
+            foreach (UIElement part in pages) page.Children.Add(part);
+            pills[0].Background = PageStyle.Accent;
+            ((TextBlock)pills[0].Child).Foreground = PageStyle.TextOn(pills[0].Background);
             return page;
         }
 
@@ -912,7 +910,7 @@ namespace StarCitizenTelemetry
             };
         }
 
-        static TextBlock Link(string text, string url)
+        internal static TextBlock Link(string text, string url)
         {
             var tb = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 6) };
             // Light teal, as in the tutorial: WPF's own link blue reads at 2.8 to 1 on the dark page.
