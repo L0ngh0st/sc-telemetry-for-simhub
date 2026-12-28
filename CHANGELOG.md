@@ -7,6 +7,11 @@ import that profile again from the new zip.
 
 ## Next version (unreleased)
 
+### Added
+
+- **A first effect for light strips: the G-force gauge,** `profiles/light-strip/SC-Telemetry-light-strip.ledsprofile`. It is the G curve of the HUD on a row of
+  lights: zero in the middle, G+ one way, G- the other. Teal, then amber, then red. Set your number of lights in the effect. **Nobody has tried it on a real strip yet.**
+
 ### Changed
 
 - **The profile for vibration motors is now called "motor shakers",** `ShakeIt-SC-Telemetry-motor-shakers.siprofile`. It was "pedal motors", with effects named after the

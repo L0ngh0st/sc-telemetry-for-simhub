@@ -3,8 +3,8 @@
 A study, 2026-12-28. The question: SimHub players own flag boxes, light strips, wheels and button boxes made for racing. Which effects can we
 hand them, ready to bind, **whatever the device**? We design no panel and no hardware.
 
-Read from SimHub 9.13.15 as installed: its device files, its effect types and its list of game fields. **No effect below is built, and none was
-tried on a device.** Rows marked *not checked* are guesses from names.
+Read from SimHub 9.13.15 as installed: its device files, its effect types and its list of game fields. **One effect is built, the G-force gauge
+(`profiles/light-strip`), and none was tried on a device.** Rows marked *not checked* are guesses from names.
 
 ## The answer in short
 
@@ -148,7 +148,7 @@ Engine speed is the most common bar in SimHub's device files, so players already
 - Each half is full at its own limit, because a pilot stands less of G-: 8 G up, 4 G down. Teal for the first half of the way, then amber, then red.
   Amber starts above 4 G up and 2 G down, about where the plugin starts to change the pilot's sight.
 - On a strip lying flat it works the same: right is up, left is down.
-- An even number of lights splits in two; with an odd number, the middle one stays off.
+- An even number of lights splits in two; with an odd number, the middle one stays off. Six lights or fewer are too short for a red one.
 
 These limits are guesses. Our recorded flight went up to 6 G and never below zero: **whether the game sends G- at all is not known**. If it does not, the lower half stays dark.
 
@@ -182,7 +182,7 @@ Shield, boost and fuel are gauges as well, for a player with more lights: each n
 1. **Test SimHub's own fields with three of them**: `FlagRed`, `FlagYellow`, `DrsEnabled`. With the demo running, see whether a stock flag profile reacts in SimHub's own preview, with no device plugged in.
    Changing the definition changes its signatures (`tools/simdef_signatures.ps1`), and may add the game a second time in SimHub's list: look for that.
 2. **Build the matrix file with its first four**, and look at them in the preview.
-3. **Build the strip file with its first two**: G-force, whose data is proven, then the quantum jump, after adding the travel value to the plugin.
+3. **Finish the strip file**: G-force is built. Then the quantum jump, after adding the travel value to the plugin.
 4. **Ask players with a flag box or a light strip** to try them, before adding the rest. Colours and brightness can only be judged on real lights.
 5. Record a missile, a hit and a short spacewalk ([#1](../../../../issues/1)): the first four of the matrix rest on data we have only simulated, and the limits for low air and hull low are guesses.
 

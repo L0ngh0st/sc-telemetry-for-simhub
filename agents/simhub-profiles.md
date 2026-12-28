@@ -5,6 +5,7 @@ Checked in SimHub 9.13.13.
 | Tool | Source you edit | Build script | File users import |
 |---|---|---|---|
 | Ambient lights | `profiles/ambient-lights/src/*.js` | `build_light_profile.py` | `.ledsprofile` |
+| Light strips | `profiles/light-strip/src/*.js` | `build_light_profile.py` | `.ledsprofile`, the same shape |
 | ShakeIt Bass Shakers | `EFFECTS` in the script | `build_profiles.py` | `.siprofile` |
 | ShakeIt speaker preview | nothing: made from `EFFECTS`, `SPEAKER_PITCH` times higher | `build_profiles.py` | `.siprofile` |
 | ShakeIt Motors (motor shakers) | `MOTORS` in the script | `build_profiles.py` | `.siprofile`, the same shape |
@@ -24,6 +25,15 @@ Ids are fixed (uuid5, or the template), so a rebuild updates the same profile in
 - SimHub titles every row "Scripted content". The **first line of the script is the only name the user sees** when the
   row is open, so it must be a comment that names the effect. Keep the order: hit, missile, quantum, explosion, G-force, low air.
 - In screenshots, show the rows open, so the names are visible.
+
+## Light strip scripts
+
+The rules above hold here too. What is different:
+
+- **A script cannot know how many lights the player has.** So the number is the first line to change, `var lights`, and must equal **LED count** beside the script.
+- Return one colour for each light, in the order of the strip. A matrix effect works the same way, row by row: rows times columns.
+- Dim the light at the tip by what is left of the value. The bar then glides, and does not flicker between two lights.
+- A strip is a gauge. The G-force one is the HUD's curve, from the middle: the first drawing lit from both ends, and nobody could read it.
 
 ## Ambient lights page
 
