@@ -97,17 +97,17 @@ One list of effects. The number is the place of the effect on that device: 1 com
 | Low air, amber then red | Get to air | **2** | 6 | - | demo |
 | Hit, and its side | Turn, or get away from that side | **3** | 7 | - | demo |
 | Hull low | Leave the fight | **4** | 8 | - | demo |
-| G-force | Ease off | 7 | **1** | - | flight, up to 6 G |
+| G-force | Ease off | 6 | **1** | - | flight, up to 6 G |
 | Shield | Watch it | 5 | **3** | - | flight, always full |
 | Boost | Use it, or save it | - | 4 | **2** | flight |
 | Quantum charge, travel, cooldown | Wait, then go | - | **2** | **3** | author, on the HUD |
 | Fuel, hydrogen and quantum | Plan ahead | - | 9 | - | flight, never low |
-| Landing gear | Check it | 6 | - | **1** | author, on the HUD |
+| Landing gear | Check it | - | - | **1** | author, on the HUD |
 | Mode, NAV or SCM | Check it | - | - | **4** | flight, SCM only |
-| Ship lamps, ten of them | Look at that system | 8 | 10 | **5** | flight, only NOMINAL and OFF |
+| Ship lamps, ten of them | Look at that system | 7 | 10 | **5** | flight, only NOMINAL and OFF |
 
 **How the ranking was made.** For the matrix, two questions: does it cost something to ignore it for a few seconds, and could it come while the player is not looking? Missile, air, hit and hull
-answer yes to both. Quantum answers no: it is passive information, the player started it, and the HUD shows it. So it is not on the matrix at all. For the strip: is it an amount that moves, with a start and an end? For a button: is it something the player switches?
+answer yes to both. Quantum and the landing gear answer no: they are passive information, the player started them, and the HUD shows them. So they are not on the matrix at all. For the strip: is it an amount that moves, with a start and an end? For a button: is it something the player switches?
 
 **With our HUD**, the strip and the buttons mostly repeat it: they are for players without the HUD, or who want more. The matrix is worth having anyway. In a fight the eyes are on the enemy:
 the matrix says that something is wrong, the HUD says what and how much.
