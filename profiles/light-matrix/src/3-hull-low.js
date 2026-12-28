@@ -15,8 +15,11 @@ if (!($prop('SCTelemetry.derived.hull_low') > 0)) return nothing();
 
 // R is red, W is white.
 var whole = ['RRRRRRRR', 'RRWRRWRR', 'RRWRRWRR', 'RRWWWWRR', 'RRWWWWRR', 'RRWRRWRR', 'RRWRRWRR', 'RRRRRRRR'];
+var cracked = ['RRR.RRRR', 'RRWR.WRR', 'RRW.RWRR', 'RRWW.WRR', 'RRW.WWRR', 'RRWR.WRR', 'RRW.RWRR', 'RRRR.RRR'];
 var torn = ['RRR..RRR', 'RWR...WR', 'RW...RWR', 'RWW...WR', 'RW...WWR', 'RWR...WR', 'RW...RWR', 'RRR..RRR'];
 
-// Just over a second: whole for a little more than half of it, torn, then whole again.
+// Just over a second: whole, then a crack that opens without a stop until it is torn, then it closes softly.
 var t = clock(1.2);
-return show(whole, torn, ramp(t, 0.55, 0.65) - ramp(t, 0.9, 1), 1);
+if (t < 0.47) return show(whole, cracked, ramp(t, 0.3, 0.47), 1);
+if (t < 0.8) return show(cracked, torn, ramp(t, 0.47, 0.64), 1);
+return show(torn, whole, ramp(t, 0.8, 1), 1);

@@ -15,8 +15,11 @@ if (!($prop('SCTelemetry.derived.has_shields') > 0) || $prop('SCTelemetry.derive
 
 // B is blue, A is amber.
 var whole = ['BBBBBBBB', 'BBBBAABB', 'BBBAABBB', 'BBAAAABB', 'BBBAABBB', '.BAABBB.', '..BBBB..', '...BB...'];
+var cracked = ['BBBB.BBB', 'BBB.AABB', 'BBBA.BBB', 'BBA.AABB', 'BBBA.BBB', '.BA.BBB.', '..B.BB..', '...B....'];
 var torn = ['BBB..BBB', 'BB...AAB', 'BBA..ABB', 'BAA..AAB', 'BBA...BB', 'BAA..BBB', '.B...BB.', '..B..B..'];
 
-// Just over a second: whole for a little more than half of it, torn, then whole again.
+// Just over a second: whole, then a crack that opens without a stop until it is torn, then it closes softly.
 var t = clock(1.2);
-return show(whole, torn, ramp(t, 0.55, 0.65) - ramp(t, 0.9, 1), 1);
+if (t < 0.47) return show(whole, cracked, ramp(t, 0.3, 0.47), 1);
+if (t < 0.8) return show(cracked, torn, ramp(t, 0.47, 0.64), 1);
+return show(torn, whole, ramp(t, 0.8, 1), 1);
