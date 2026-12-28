@@ -76,7 +76,7 @@ SimHub's game definition offers about 190 fields. These fit without lying:
 | `VehicleName`, `VehicleId` | The ship's name and class | Exact. May give players one profile per ship |
 | `FlightIsOnGround` | `is_landed` | Exact. SimHub has a touchdown effect for shakers |
 | `PitLimiterOn` | Landing gear down | A stretch, but the same idea: slow and careful |
-| `EngineRpm`, `EngineMaxRpm` | G-force up to 8 G | A stretch: the bar fits, the word is wrong everywhere it is written |
+| `EngineRpm`, `EngineMaxRpm` | G-force up to 8 G | The same idea, so stock engine speed bars would show G. But the word is wrong everywhere it is written |
 
 **Leave out:**
 - **The ship's own speed limiter as the pit limiter.** The name fits, but it was on in all 1159 frames of our recorded flight: the animation would never stop.
@@ -97,10 +97,10 @@ One list of effects. The number is the place of the effect on that device: 1 com
 | Low air, amber then red | Get to air | **2** | 6 | - | demo |
 | Hit, and its side | Turn, or get away from that side | **3** | 7 | - | demo |
 | Hull low | Leave the fight | **4** | 8 | - | demo |
-| G-force | Ease off | 8 | **2** | - | flight, up to 6 G |
+| G-force | Ease off | 8 | **1** | - | flight, up to 6 G |
 | Shield | Watch it | 5 | **3** | - | flight, always full |
 | Boost | Use it, or save it | - | 4 | **2** | flight |
-| Quantum charge, travel, cooldown | Wait, then go | 6 | **1** | **3** | author, on the HUD |
+| Quantum charge, travel, cooldown | Wait, then go | 6 | **2** | **3** | author, on the HUD |
 | Fuel, hydrogen and quantum | Plan ahead | - | 9 | - | flight, never low |
 | Landing gear | Check it | 7 | - | **1** | author, on the HUD |
 | Mode, NAV or SCM | Check it | - | - | **4** | flight, SCM only |
@@ -136,9 +136,17 @@ flight while the coolers are powered. Only MINOR and MAJOR may light it.
 
 ![Sketches of the light bar](device-effects-bar.svg)
 
-The matrix shouts, the strip shows how far along. Two uses fit it best, and they share one bar.
+The matrix shouts, the strip shows how close and how far along. Two uses fit it best, and they share one bar.
 
-**The whole quantum jump on one bar**, without a word to read:
+**G-force is the engine speed of a ship.** In a car the bar tracks what the driver pushes up to a limit, and warns just before it. A pilot does the same with G: pull harder, get closer to the blackout.
+Engine speed is the most common bar in SimHub's device files, so players already know how to read this one.
+
+- It builds from both ends, from 2 G, and the ends meet at 8 G. Below 2 G it is dark, so standing on a planet lights nothing.
+- Teal, then amber from about 4 G, before the 5 G where the plugin starts to darken the pilot's sight. Red from about 6.5 G; at the limit, a slow wave.
+- The lights keep their colour, as shift lights do. These limits are guesses. Our recorded flight went up to 6 G.
+- From both ends, and not from the left, so it can never be taken for the jump. It also looks like what happens to the pilot's sight.
+
+**The whole quantum jump on the same bar**, without a word to read:
 
 | Moment | The bar | Value |
 |---|---|---|
@@ -146,10 +154,7 @@ The matrix shouts, the strip shows how far along. Two uses fit it best, and they
 | Travel | Empties until arrival, white | **New value needed.** The game sends `eta_seconds`, the seconds left, and a bar needs a share of the trip: time travelled / (time travelled + `eta_seconds`) |
 | Cooldown | Fills again, dim teal. Full means ready | 1 - `JumpCooldown`. Exists; the length of the first cooldown is a guess |
 
-Fill, empty, fill: the direction tells the phase, the colour confirms it. Once ready, the bar goes dark.
-
-**The G-force alarm takes the bar over.** It closes in from both ends, so it can never be taken for the jump, and it looks like what happens to the pilot's sight. Dark in normal flight. Amber from 4 G, a little
-before the 5 G where the plugin starts to darken the sight; red from 7 G; the ends meet at 8 G. These limits are guesses. Shift lights on racing wheels work the same way: nothing, then a warning *before* the limit.
+Fill, empty, fill: the direction tells the phase, the colour confirms it. **G-force comes first:** above 2 G it takes the bar, and the jump has it the rest of the time.
 
 Shield, boost and fuel are gauges as well, for a player with more lights: each needs its own part of the strip, or its own strip.
 
@@ -168,7 +173,7 @@ Shield, boost and fuel are gauges as well, for a player with more lights: each n
 1. **Test SimHub's own fields with three of them**: `FlagRed`, `FlagYellow`, `DrsEnabled`. With the demo running, see whether a stock flag profile reacts in SimHub's own preview, with no device plugged in.
    Changing the definition changes its signatures (`tools/simdef_signatures.ps1`), and may add the game a second time in SimHub's list: look for that.
 2. **Build the matrix file with its first four**, and look at them in the preview.
-3. **Build the strip file with its first two**: the quantum jump, after adding the travel value to the plugin, and the G-force alarm.
+3. **Build the strip file with its first two**: G-force, whose data is proven, then the quantum jump, after adding the travel value to the plugin.
 4. **Ask players with a flag box or a light strip** to try them, before adding the rest. Colours and brightness can only be judged on real lights.
 5. Record a missile, a hit and a short spacewalk ([#1](../../../../issues/1)): the first four of the matrix rest on data we have only simulated, and the limits for low air and hull low are guesses.
 
