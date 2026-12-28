@@ -94,7 +94,7 @@ One list of effects. The number is the place of the effect on that device: 1 com
 | Effect | What the player does | Matrix | Strip | Button light | Seen |
 |---|---|---|---|---|---|
 | Missile warning | Evade | **1** | 6 | - | demo |
-| Air: normal, low, critical | Get to air | **2** | **3** | - | demo |
+| Low air | Get to air | **2** | **3** | - | demo |
 | Hit, and its side | Turn, or get away from that side | **3** | 7 | - | demo |
 | Hull low | Leave the fight | **4** | 8 | - | demo |
 | G-force | Ease off | 6 | **1** | - | flight, up to 6 G |
@@ -119,7 +119,7 @@ the matrix says that something is wrong, the HUD says what and how much.
 SimHub's own flags are strong because they fill the matrix, use one colour and one simple shape, and move. A drawing of a missile does none of that: it has to be read. So:
 
 - **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Rings close in, a side lights up, the red field breaks in two for
-  the hull. For the air, a level rises as the air goes. Two red signals must never share the same movement.
+  the hull. For the air, a tank drains. Two red signals must never share the same movement.
 - **Red is act now, amber is look soon, teal informs.** Aviation law has the same first two, asks that amber and red stay rare elsewhere, and puts the more urgent first
   ([14 CFR 25.1322](https://www.law.cornell.edu/cfr/text/14/25.1322)).
 - **The most urgent wins:** missile, air at critical, hit, hull low, air at low, then whatever else the player switched on. A hit lasts about a second, then gives the place back.
@@ -166,18 +166,27 @@ An earlier drawing lit the bar from both ends, like some shift lights. The autho
 Fill, empty, fill: the direction tells the phase, the colour confirms it. The jump fills from one end and G from the middle, so they
 cannot be taken for each other. During a jump the jump has the bar, until G reaches amber: then G takes it.
 
-**Out of the ship, the bar shows the air, with the same logic as G:** normal, low, critical. What is lit is how much of the limit is used up, so *more light always means closer to danger*.
+## Low air: a tank that drains
 
-| Stage | G+ | G- | Air used |
-|---|---|---|---|
-| Normal, teal | up to 4 G | down to -2 G | up to half |
-| Low margin, amber | 4 to 6 G | -2 to -3 G | half to three quarters |
-| Critical, red | 6 to 8 G | -3 to -4 G | the last quarter |
+The same steps as G-force, but a tank empties, so the picture empties too. Plenty of air shows nothing.
 
-The air limits are those of our ambient lights and HUD: the three fit each other without a change. There is no G gauge to show out of the ship, so the two never meet. Air is dark in the seat, in air one can breathe, and
-when the game sends no oxygen. It fills from one end: there is no minus.
+| Air left | Matrix | Strip |
+|---|---|---|
+| More than half | Dark | Dark |
+| Half to a quarter | A white U-shaped tank, its level in amber, going down | What is left, in amber |
+| Under a quarter | The same tank in red | What is left, in red |
+| Under an eighth | The tank is almost empty, and **O2** blinks in red in the free space above. The letters need the full width: they cover the tank's walls while lit | What is left blinks, in red |
 
-**The matrix shows the same three stages, but shouts them:** dark while normal, then the whole lit part in amber, then in red. The bar keeps each light's own colour, because there it is a gauge.
+The first two limits are those of our ambient lights and HUD, and they fall where G turns amber and red: half way, and three quarters of the way to the limit. The eighth is new: the first level that leaves room for the letters.
+All are guesses. The blink is one soft wave a second, like our other warnings.
+
+Two drafts were wrong. One lit the whole matrix as the air went: more light for less air, so it said the opposite of what happened. The other kept emptying the tank again and again, which hid how much was left.
+
+The tank is white so that only the air carries the alarm colour. White is no alarm level, so it can hold the picture.
+
+On the strip there is no G to show out of the ship, so the two never meet. Dark in the seat, in air one can breathe, and when the game sends no oxygen.
+
+## Other gauges
 
 Shield, boost and fuel are gauges as well, for a player with more lights: each needs its own part of the strip, or its own strip.
 
