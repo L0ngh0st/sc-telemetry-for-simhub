@@ -7,6 +7,12 @@ import that profile again from the new zip.
 
 ## Next version (unreleased)
 
+### Added
+
+- **Replay a recorded flight, on the Demo tab:** choose a flight saved with **Record**, yours or one that somebody shared, and the HUD, the lights
+  and the shakers react to it as they did in the game, without the game. It plays once, and stops when live data arrives.
+  ([#21](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/21))
+
 ### Changed
 
 - **The profile for vibration motors is now called "motor shakers",** `ShakeIt-SC-Telemetry-motor-shakers.siprofile`. It was "pedal motors", with effects named after the

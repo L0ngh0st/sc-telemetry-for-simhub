@@ -2,10 +2,11 @@
 // Five tabs: Start here, Tutorial (TutorialPage.cs), Demo, Live status, Build your own. Refreshes 4 times a second while open.
 //
 // Demo: a built-in sample feed sent to our own UDP port, so the SCTelemetry.* properties move without the
-// game. It drives no motion output and sends nothing to the game.
+// game. It drives no motion output and sends nothing to the game. Below it, a recorded flight can be played the same way (Replay.cs).
 using SimHub.Plugins;
 using System;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows;
@@ -38,10 +39,14 @@ namespace StarCitizenTelemetry
         TextBlock tileConn, tilePps, tileHull, tileShield;
         TextBlock bridgeStatus, bridgeMessage;
         ComboBox demoPick;
+        TextBlock replayStatus;
+        Button replayButton;
         /// The least width of a stage card. Below it a line gets too short to read well.
         const double NarrowestCard = 400;
         /// The running demo, or null. The plugin holds it, so it outlives this page.
         DemoSender Demo { get { return plugin.Demo; } }
+        /// The recorded flight being played, or null. Held by the plugin too.
+        ReplaySender Replay { get { return plugin.Replay; } }
         /// Opens the Tutorial tab at a section, by its anchor. Set once the tabs exist.
         Action<string> openTutorial;
 
@@ -357,10 +362,10 @@ namespace StarCitizenTelemetry
             page.Children.Add(demoPick);
             demoStatus = Body(T("Demo: stopped"));
             page.Children.Add(demoStatus);
-            // Sample-values banner: shown only while the demo runs, so nobody mistakes it for game data.
+            page.Children.Add(ReplayCard());
+            // Shown only while the demo or a recorded flight plays, so nobody mistakes it for live game data.
             banner = new TextBlock
             {
-                Text = T("SAMPLE VALUES, NOT GAME DATA"),
                 Visibility = Visibility.Collapsed,
                 Background = PageStyle.Amber,
                 Foreground = Brushes.Black,
@@ -394,6 +399,74 @@ namespace StarCitizenTelemetry
                 demoButton.Content = T("Stop demo");
             }
             return page;
+        }
+
+        /// Replay a recorded flight: what it is, the file to choose, and where it is while it plays.
+        Border ReplayCard()
+        {
+            var stack = new StackPanel();
+            stack.Children.Add(new TextBlock { Text = T("Replay a recorded flight"), FontWeight = FontWeights.Bold, FontSize = 14, Foreground = Brushes.White });
+            var text = Body(T("Plays a flight you saved with Record, in the bridge window, or one that somebody shared with you. The HUD, the lights and " +
+                "the shakers react as they did in the game. It plays once, and stops when live game data arrives."));
+            text.Foreground = PageStyle.Soft;
+            text.Margin = new Thickness(0, 6, 0, 8);
+            stack.Children.Add(text);
+            var buttons = new WrapPanel();
+            Button choose = SmallButton(T("Choose a flight..."), PageStyle.Accent);
+            choose.Click += (s, e) => ChooseFlight();
+            buttons.Children.Add(choose);
+            // Stop while it plays, Play again after.
+            replayButton = SmallButton("", PageStyle.Idle);
+            replayButton.Click += (s, e) =>
+            {
+                if (Replay != null) StopReplay(); else StartReplay(plugin.Flight);
+            };
+            buttons.Children.Add(replayButton);
+            stack.Children.Add(buttons);
+            replayStatus = Body("");
+            replayStatus.Margin = new Thickness(0, 8, 0, 0);
+            stack.Children.Add(replayStatus);
+            ShowReplayButton();
+            var card = Card(stack);
+            card.Margin = new Thickness(0, 6, 0, 10);
+            return card;
+        }
+
+        /// Asks for the file, in the folder where the bridge saves recordings, and plays it.
+        void ChooseFlight()
+        {
+            string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            string recordings = Path.Combine(documents, "SC Telemetry recordings");
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = T("Replay a recorded flight"),
+                Filter = T("Recorded flights") + "|*.jsonl.gz;*.jsonl",
+                InitialDirectory = Directory.Exists(recordings) ? recordings : documents
+            };
+            if (dialog.ShowDialog(Window.GetWindow(this)) == true) StartReplay(dialog.FileName);
+        }
+
+        void StartReplay(string path)
+        {
+            if (Demo != null) StopDemo();
+            plugin.StartReplay(path);
+            replayStatus.Text = T("Reading the flight...");
+            ShowReplayButton();
+        }
+
+        /// Stops the replay. 'why' is the line shown under the buttons.
+        void StopReplay(string why = null)
+        {
+            plugin.StopReplay();
+            replayStatus.Text = why ?? T("Replay stopped.");
+            ShowReplayButton();
+            UpdateStageCards(-1);
+        }
+
+        void ShowReplayButton()
+        {
+            replayButton.Visibility = plugin.Flight == null ? Visibility.Collapsed : Visibility.Visible;
+            replayButton.Content = Replay != null ? T("Stop replay") : T("Play again");
         }
 
         /// Before you watch: the one step each output needs before the demo can move it. Without them a newcomer
@@ -883,6 +956,7 @@ namespace StarCitizenTelemetry
 
         void StartDemo()
         {
+            if (Replay != null) StopReplay();
             plugin.StartDemo(demoPick.SelectedIndex - 1);
             demoButton.Content = T("Stop demo");
             demoStatus.Text = T("Demo: starting, checking that sample data arrives...");
@@ -949,6 +1023,7 @@ namespace StarCitizenTelemetry
                 outputs[1]?.Show(drives && (last.LightsOn || exploding || strained));
                 outputs[2]?.Show(drives && (DemoStages.Stage(i).ShakersOn(last.U) || exploding));
             }
+            banner.Text = T("SAMPLE VALUES, NOT GAME DATA");
             banner.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
             DemoFrame sent = Demo != null ? Demo.Last : null;
             if (running && sent != null)
@@ -1003,6 +1078,7 @@ namespace StarCitizenTelemetry
             try
             {
                 ShowDemo(feed);
+                ShowReplay(feed);
                 bridgeStatus.Text = plugin.Bridge == null ? T("The plugin is stopped") : plugin.Bridge.Status();
                 ShowTiles(feed);
                 ShowDetails(feed);
@@ -1052,14 +1128,55 @@ namespace StarCitizenTelemetry
             }
         }
 
+        /// The recorded flight reaches SimHub: it plays, and frames arrive now.
+        bool ReplayArrives(Feed feed)
+        {
+            return Replay != null && feed != null && feed.Connected && Replay.Playing;
+        }
+
+        void ShowReplay(Feed feed)
+        {
+            if (Replay == null || feed == null) return;
+            // It stopped by itself: at its end, for live game data, or for a file it cannot play.
+            if (Replay.StoppedBecause != null)
+            {
+                StopReplay(Replay.StoppedBecause);
+                return;
+            }
+            ShowReplayButton();
+            if (!Replay.Playing) return;
+            // Nothing at all came through the port since SimHub started.
+            if (feed.PacketsTotal == 0 && Replay.SecondsPlaying > 3)
+            {
+                replayStatus.Text = T("Replay failed: no data arrived on 127.0.0.1:{0}. Another program may use that port.", SCTelemetry.FeedPort);
+                return;
+            }
+            replayStatus.Text = T("Playing {0}: {1} of {2}", Replay.Name, Minutes(Replay.Position), Minutes(Replay.Length));
+            if (!GameDefinition.IsSelected(pm?.GameName))
+                replayStatus.Text += "\n" + T("Bass shakers stay silent: choose {0} on SimHub's Home page, Change active game.", GamePacket.GameTitle);
+            banner.Text = T("RECORDED FLIGHT, NOT LIVE GAME DATA");
+            banner.Visibility = Visibility.Visible;
+            meters[0].Value = feed.Number("vehicle.state.flight.instruments.speed");
+            meters[1].Value = feed.Number("vehicle.state.flight.instruments.g_meter.current");
+            meters[2].Value = feed.Number("derived.shield_level");
+            meters[3].Value = feed.Number("derived.hull_ratio");
+        }
+
+        /// Seconds as minutes and seconds: 75 gives 1:15.
+        static string Minutes(double seconds)
+        {
+            return ((int)seconds / 60) + ":" + ((int)seconds % 60).ToString("00", CultureInfo.InvariantCulture);
+        }
+
         void ShowTiles(Feed feed)
         {
             bool connected = feed != null && feed.Connected;
             string rate = feed == null ? "0" : Show(feed.PacketsPerSec, "0");
             // The demo only counts as running once its data arrives, as on the Demo tab.
             bool demoArrives = DemoArrives(feed);
+            bool replayArrives = ReplayArrives(feed);
             // While the demo runs, the values here are its samples, not the game's: say so.
-            tileConn.Text = feed == null ? T("Off") : demoArrives ? T("Demo") : connected ? T("Connected") : T("Waiting");
+            tileConn.Text = feed == null ? T("Off") : demoArrives ? T("Demo") : replayArrives ? T("Replay") : connected ? T("Connected") : T("Waiting");
             tilePps.Text = rate;
             // Before the first frame, or out of the ship, every ship value reads 0: a dash, not a ship at 0 %.
             bool levels = feed != null && feed.HasFrame && feed.Text("vehicle.state.name").Length > 0;
@@ -1068,6 +1185,7 @@ namespace StarCitizenTelemetry
             headerStatus.Text = demoArrives ? T("Demo running, stage {0} of {1}", Demo.Stage + 1, DemoStages.StageCount)
                 : DemoFailed(feed) ? T("Demo failed: no sample data")
                 : Demo != null ? T("Demo starting")
+                : replayArrives ? T("Replay running, {0} of {1}", Minutes(Replay.Position), Minutes(Replay.Length))
                 : connected ? T("Connected  {0} packets/s", rate) : T("No data");
         }
 

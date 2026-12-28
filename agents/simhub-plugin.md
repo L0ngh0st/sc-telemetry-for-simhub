@@ -8,7 +8,7 @@
 | `Receiver.cs` | UDP receiver (`Receiver`) |
 | `GameFeed.cs` | Adds Star Citizen to SimHub's games (`GameDefinition`), and tells SimHub it runs while frames arrive (`GameFeed`) |
 | `GamePacket.cs` | One packet in SimHub's external-game format. No SimHub: tested in `plugin.Tests` |
-| `LoopbackSender.cs` | Sends a packet to a port on this computer on a timer, skipping a late tick. Used by `GameFeed` and `DemoSender`. No SimHub: tested in `plugin.Tests` |
+| `LoopbackSender.cs` | Sends a packet to a port on this computer on a timer, skipping a late tick. Used by `GameFeed`, `DemoSender` and `ReplaySender`. No SimHub: tested in `plugin.Tests` |
 | `BridgeLauncher.cs` | Finds, starts and stops `SC-Telemetry-Bridge.exe` with SimHub; takes over the one a crashed SimHub left (`BridgeMark`); leaves alone a bridge started by hand |
 | `ChildProcess.cs` | Starts a program, or takes hold of one by number and start time. It gets none of SimHub's handles, so the bridge never holds SimHub's UDP ports. Not `Process.Start`: the file's header says why. No SimHub: tested in `plugin.Tests` |
 | `StarCitizen.simdef` | SimHub's definition of the game. Any change can change its signatures: run `powershell -File tools/simdef_signatures.ps1`, then update `GamePacket.cs` |
@@ -24,6 +24,7 @@
 | `Logo.cs` | The logo, same shapes as `docs/images/logo.svg` |
 | `TelemetryPage.cs` | The page in SimHub: one builder per tab, in the order players see them (`StartTab`, `DemoTab`, `LiveTab`, `BuildYourOwnTab`), then the refresh |
 | `Demo.cs` | The demo: the scenario (`DemoStages`, one record per stage), one frame and its JSON (`DemoFrame`), the 20 Hz clock and stage (`DemoSender`). No SimHub: tested in `plugin.Tests` |
+| `Replay.cs` | A recorded flight: the file, one frame at a time (`Recording`), and its clock (`ReplaySender`). No SimHub: tested in `plugin.Tests` |
 | `Fields.g.cs` | Generated property list |
 
 ## Build

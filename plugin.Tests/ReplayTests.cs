@@ -1,0 +1,199 @@
+// Recorded flights: what the reader takes from a file, and what the replay sends and when it stops.
+// The files are made here, one of them as bridge/recording.py writes it.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading;
+using Xunit;
+
+namespace StarCitizenTelemetry.Tests
+{
+    public sealed class ReplayTests : IDisposable
+    {
+        readonly string path = Path.Combine(Path.GetTempPath(), "sc-replay-" + Guid.NewGuid().ToString("N") + ".jsonl.gz");
+
+        public void Dispose() { File.Delete(path); }
+
+        static string Line(string t, int n) { return "{\"t\":" + t + ",\"frame\":{\"header\":{\"sequence\":\"" + n + "\"}}}\n"; }
+
+        static byte[] Packed(string text)
+        {
+            var bytes = new MemoryStream();
+            using (var gzip = new GZipStream(bytes, CompressionMode.Compress))
+            {
+                byte[] plain = Encoding.UTF8.GetBytes(text);
+                gzip.Write(plain, 0, plain.Length);
+            }
+            return bytes.ToArray();
+        }
+
+        void Write(string text) { File.WriteAllBytes(path, Packed(text)); }
+
+        /// Every frame of the file: when it is due, and its sequence number.
+        List<KeyValuePair<double, string>> ReadAll()
+        {
+            var frames = new List<KeyValuePair<double, string>>();
+            using (var recording = new Recording(path))
+            {
+                double due;
+                string frame;
+                while (recording.Next(out due, out frame))
+                    frames.Add(new KeyValuePair<double, string>(Math.Round(due, 3),
+                        Frame.Text(Frame.Read(Encoding.UTF8.GetBytes(frame)), "header.sequence")));
+            }
+            return frames;
+        }
+
+        [Fact]
+        public void Frames_come_out_whole_and_at_their_own_time()
+        {
+            Write(Line("0.045", 1) + Line("0.095", 2) + Line("1", 3));
+            var frames = ReadAll();
+            Assert.Equal(new[] { "1", "2", "3" }, frames.Select(f => f.Value));
+            Assert.Equal(new[] { 0.0, 0.05, 0.955 }, frames.Select(f => f.Key));
+        }
+
+        [Fact]
+        public void A_frame_is_what_the_bridge_sent_to_the_letter()
+        {
+            const string frame = "{\"a\":3.4028234663852886e+38,\"b\":[1,2],\"c\":{\"d\":\"}{ \\\"x\\\"\"}}";
+            Write("{\"t\":0.0,\"frame\":" + frame + "}\r\n");
+            using (var recording = new Recording(path))
+            {
+                Assert.True(recording.Next(out double due, out string read));
+                Assert.Equal(frame, read);
+            }
+        }
+
+        [Fact]
+        public void An_unpacked_file_plays_too()
+        {
+            File.WriteAllText(path, Line("0", 1) + Line("0.05", 2));
+            Assert.Equal(2, ReadAll().Count);
+        }
+
+        [Fact]
+        public void A_long_pause_is_shortened_and_time_never_goes_back()
+        {
+            Write(Line("10", 1) + Line("610", 2) + Line("5", 3) + Line("5.05", 4));
+            Assert.Equal(new[] { 0.0, Recording.LongestPause, Recording.LongestPause, Recording.LongestPause + 0.05 }, ReadAll().Select(f => f.Key));
+        }
+
+        [Fact]
+        public void What_is_not_a_frame_is_left_out()
+        {
+            Write("\nhello\n[1]\n{\"t\":\"x\",\"frame\":{}}\n{\"t\":NaN,\"frame\":{}}\n{\"t\":1}\n{\"t\":1,\"frame\":3}\n{\"t\":1,\"frame\":{\n"
+                + new string('x', 200000) + "\n" + Line("1", 7) + "{\"t\":2,\"fra");
+            Assert.Equal(new[] { "7" }, ReadAll().Select(f => f.Value));
+        }
+
+        [Fact]
+        public void A_file_cut_short_plays_up_to_the_cut()
+        {
+            var random = new Random(1);
+            byte[] whole = Packed(string.Concat(Enumerable.Range(1, 2000).Select(n => Line((n * .05).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), random.Next()))));
+            File.WriteAllBytes(path, whole.Take(whole.Length / 2).ToArray());
+            Assert.InRange(ReadAll().Count, 100, 1999);
+        }
+
+        static UdpClient Listener()
+        {
+            var listener = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+            listener.Client.ReceiveTimeout = 2500;
+            return listener;
+        }
+
+        static int PortOf(UdpClient listener) { return ((IPEndPoint)listener.Client.LocalEndPoint).Port; }
+
+        static string Receive(UdpClient listener)
+        {
+            var from = new IPEndPoint(IPAddress.Any, 0);
+            try { return Frame.Text(Frame.Read(listener.Receive(ref from)), "header.sequence"); }
+            catch (SocketException) { return null; }
+        }
+
+        static void WaitForStop(ReplaySender replay)
+        {
+            for (int i = 0; i < 500 && replay.StoppedBecause == null; i++) Thread.Sleep(10);
+        }
+
+        [Fact]
+        public void Every_frame_is_sent_once_in_order_then_it_says_it_finished()
+        {
+            Write(string.Concat(Enumerable.Range(1, 20).Select(n => Line("0." + (n * 3).ToString("00"), n))));
+            using (UdpClient listener = Listener())
+            using (var replay = new ReplaySender(PortOf(listener), path, () => 0))
+            {
+                for (int n = 1; n <= 20; n++) Assert.Equal(n.ToString(), Receive(listener));
+                WaitForStop(replay);
+                Assert.StartsWith("Replay finished", replay.StoppedBecause);
+                Assert.Equal(0.57, replay.Length, 2);
+                Assert.Equal(replay.Length, replay.Position);
+            }
+        }
+
+        [Fact]
+        public void It_sends_nothing_when_live_data_is_already_there()
+        {
+            Write(Line("0", 1));
+            using (UdpClient listener = Listener())
+            using (var replay = new ReplaySender(PortOf(listener), path, () => 20))
+            {
+                Assert.Null(Receive(listener));
+                Assert.StartsWith("Replay stopped: live game data", replay.StoppedBecause);
+            }
+        }
+
+        [Fact]
+        public void It_stops_when_live_data_joins_in()
+        {
+            Write(string.Concat(Enumerable.Range(0, 99).Select(n => Line("0." + n.ToString("00"), n))));
+            int others = 0;
+            using (UdpClient listener = Listener())
+            using (var replay = new ReplaySender(PortOf(listener), path, () => Volatile.Read(ref others)))
+            {
+                Assert.Equal("0", Receive(listener));
+                Volatile.Write(ref others, 200);
+                WaitForStop(replay);
+                Assert.StartsWith("Replay stopped: live game data", replay.StoppedBecause);
+            }
+        }
+
+        [Fact]
+        public void A_file_it_cannot_play_is_named_never_thrown()
+        {
+            File.WriteAllText(path, "not a flight");
+            using (var replay = new ReplaySender(1, path, () => 0))
+            {
+                WaitForStop(replay);
+                Assert.StartsWith("This file holds no recorded flight", replay.StoppedBecause);
+            }
+            using (var replay = new ReplaySender(1, path + ".gone", () => 0))
+            {
+                WaitForStop(replay);
+                Assert.StartsWith("Could not open the flight", replay.StoppedBecause);
+            }
+        }
+
+        [Fact]
+        public void Stopping_does_not_wait_for_a_huge_file_to_be_read()
+        {
+            // 400 MB of nothing, 400 KB on disk: what a file made to do harm looks like.
+            using (var gzip = new GZipStream(File.Create(path), CompressionMode.Compress))
+            {
+                var block = new byte[1 << 20];
+                for (int i = 0; i < 400; i++) gzip.Write(block, 0, block.Length);
+            }
+            var replay = new ReplaySender(1, path, () => 0);
+            Thread.Sleep(100);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            replay.Dispose();
+            Assert.True(watch.ElapsedMilliseconds < 1000, watch.ElapsedMilliseconds + " ms");
+        }
+    }
+}

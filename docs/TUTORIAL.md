@@ -83,6 +83,14 @@ SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them un
 The demo keeps running when you go to another SimHub page, so you can tune a light or a shaker effect while it plays.
 It stops by itself after 10 minutes, or when live game data arrives.
 
+**Replay a recorded flight** — context: SC Telemetry page, Demo section.
+
+1. Click **Choose a flight...** and pick a `flight-<date>-<time>.jsonl.gz` file: one you saved with **Record** ([section 6](#6-connect-the-game-live-data)), or one that somebody shared with you.
+2. Watch the HUD, the lights and the shakers: they react as they did in the game. The line under the buttons says where the flight is.
+3. The flight plays once. Click **Play again** to repeat it, or **Stop replay** to end it.
+
+A replay shows no contract and no quantum destination, because a recording leaves them out. A pause longer than three seconds is shortened. Like the demo, a replay stops when live game data arrives.
+
 ## 3. HUD (Dash Studio)
 
 A ship HUD for a second screen, a tablet or a phone.

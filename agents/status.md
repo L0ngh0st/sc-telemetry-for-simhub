@@ -72,6 +72,7 @@ Real data means that a recorded flight holds the values and they read right. A p
 | 0.6.0 in SimHub | Loads with no error in the log; the What's new card reads right in English; the shaker profile imports over the older one, 18 effects in four groups | 2026-12-28, SimHub 9.13.15. Not checked: the card in the other languages, the motor shaker profile |
 | A quicker landing gear, and the quantum cooldown lasting to its end (0.7.0) | Unit tests: 2.5 s of rumble at most; the length of the cooldown before, 6 s for the first, a trace until the drive is ready. In SimHub with the demo, the author finds the cooldown good | 2026-12-28, SimHub 9.13.15; the device was not noted. Not checked: a real landing or a real jump, and how long a real cooldown lasts |
 | The HUD's early stops, and its colour from the plugin (0.7.0) | Old and new formulas run side by side over the whole demo, in the 8 themes: same values on every item shown. In SimHub: no error in the log, and the author says the HUD looks the same | 2026-12-28, SimHub 9.13.15. Not checked: a tablet or phone, live game data, or how much lighter SimHub itself gets |
+| Replay of a recorded flight, on the Demo tab | A real flight of 60 s played through the plugin's own sender: 1159 frames of 1159 arrive, the same to the byte, never more than 20 ms off their time. Cut, broken and huge files are refused or played up to the cut | 2026-12-28, tests and a run outside SimHub, with the page drawn. Not checked: in SimHub, the window that chooses the file, or lights and shakers on a replay |
 | The daily look at the game's SDK | Finds sc-5.0.5 equal to our copy, and reports invented changes | 2026-12-28, run by hand. Not checked: the daily run and its issue on GitHub |
 
 ## Known issues
@@ -86,5 +87,5 @@ Real data means that a recorded flight holds the values and they read right. A p
 
 1. Record one real flight with **Record** ([#1](../../../issues/1)).
 2. Set the hull-low limit from that recording ([#3](../../../issues/3)), and mark what works live ([#2](../../../issues/2)).
-3. Replay a recording in the demo ([#21](../../../issues/21), 0.4).
+3. Play a real flight back in SimHub, with the HUD, the lights and the shakers ([#21](../../../issues/21)).
 4. Motion platforms: field candidates are in `docs/design/MOTION_SOURCES.md`.
