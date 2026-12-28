@@ -119,13 +119,15 @@ the matrix says that something is wrong, the HUD says what and how much.
 SimHub's own flags are strong because they fill the matrix, use one colour and one simple shape, and move. A drawing of a missile does none of that: it has to be read. So:
 
 - **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Rings close in, a side lights up, the hull is torn in two. For the air, a tank drains. Two red signals must never share the same movement.
-- **A second colour must say something more, and two is the most.** White is the thing, the alarm colour is what happens to it: a white point (you) and red rings, a white tank and its air, a white shield and its amber
-  crack. A hit has no white: amber when the shield takes it, red when it reaches the hull (`HitHull`), because the player then does something else. Hull low is a white H on a full red field, with two moments only:
-  whole, then torn in two, with ragged edges. A longer tear, with a crack and sliding halves, was too complex to read at a glance.
+- **A second colour must say something more, and two is the most.** White is the thing, the alarm colour is what happens to it: a white point (you) and red rings, a white tank and its air.
   White is often the brightest on real lights, so keep it dimmer than the alarm.
+- **Blue is the shield**, as in most games: a blue shield with an amber crack, and a hit in blue when the shield takes it, in red when it reaches the hull (`HitHull`). So the colour says what was struck: blue is holding, red is damage.
+  It is a deep blue (`#2F6BFF`), so that nobody takes it for our teal.
+- **Hull low is a white H on a full red field**, with two moments only:
+  whole, then torn in two, with ragged edges. A longer tear, with a crack and sliding halves, was too complex to read at a glance.
 - **Red is act now, amber is look soon, teal informs.** Aviation law has the same first two, asks that amber and red stay rare elsewhere, and puts the more urgent first
   ([14 CFR 25.1322](https://www.law.cornell.edu/cfr/text/14/25.1322)).
-- **The most urgent wins:** missile, air at critical, hit, hull low, air at low, then whatever else the player switched on. A hit lasts about a second, then gives the place back.
+- **The most urgent wins:** missile, air at critical, hit on the hull, hull low, hit on the shield, air at low, then whatever else the player switched on. A hit lasts about a second, then gives the place back.
 - **Dark when all is well.** A light that is always on is not a warning.
 - **Slow waves, never a hard blink.** Racing lights mostly switch every quarter of a second, some twenty times a second; we do not copy that.
 - **It works out of the ship too.** Low air matters most on foot and on a spacewalk.
