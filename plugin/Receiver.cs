@@ -25,6 +25,9 @@ namespace StarCitizenTelemetry
         public Func<string> Shown { get { return shown; } }
         volatile Func<string> shown = () => T("Starting");
 
+        /// The port cannot be used now: most likely another program has it.
+        public volatile bool Blocked;
+
         void Report(string text, params object[] values)
         {
             State = string.Format(System.Globalization.CultureInfo.InvariantCulture, text, values);
@@ -47,6 +50,7 @@ namespace StarCitizenTelemetry
                     using (var client = new UdpClient(address))
                     using (cancel.Token.Register(client.Close))
                     {
+                        Blocked = false;
                         Report("Listening on UDP port {0}", address.Port);
                         SimHub.Logging.Current.Info("SC Telemetry: listening on " + address);
                         while (true)
@@ -57,6 +61,7 @@ namespace StarCitizenTelemetry
                 {
                     // Closing the client is also how Dispose ends the wait for a packet.
                     if (cancel.IsCancellationRequested) break;
+                    Blocked = true;
                     Report("UDP port {0} is not available, trying again: {1}", address.Port, problem.Message);
                 }
                 await Task.WhenAny(Task.Delay(RetryDelay, cancel.Token)).ConfigureAwait(false);

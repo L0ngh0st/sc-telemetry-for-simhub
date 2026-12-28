@@ -20,6 +20,8 @@
     <Compile Include="../plugin/GamePacket.cs" Link="Plugin/GamePacket.cs" />
     <Compile Include="../plugin/LoopbackSender.cs" Link="Plugin/LoopbackSender.cs" />
     <Compile Include="../plugin/Replay.cs" Link="Plugin/Replay.cs" />
+    <Compile Include="../plugin/BridgeReport.cs" Link="Plugin/BridgeReport.cs" />
+    <Compile Include="../plugin/Diagnosis.cs" Link="Plugin/Diagnosis.cs" />
     <Compile Include="../plugin/Themes.cs" Link="Plugin/Themes.cs" />
     <Compile Include="../plugin/Words.cs" Link="Plugin/Words.cs" />
     <Compile Include="../plugin/ChildProcess.cs" Link="Plugin/ChildProcess.cs" />

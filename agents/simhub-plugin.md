@@ -6,6 +6,8 @@
 | `Feed.cs` | Latest values (`Feed`): what counts as connected, and what each value reads when the frames stop. No SimHub: tested in `plugin.Tests` |
 | `Effects.cs` | Effect timing: explosion, impact, jump. No lock, no clock, no SimHub: tested in `plugin.Tests` |
 | `Receiver.cs` | UDP receiver (`Receiver`) |
+| `BridgeReport.cs` | What the bridge says about itself (`BridgeReport`), and the last one kept for three seconds (`BridgeNews`). No SimHub: tested in `plugin.Tests` |
+| `Diagnosis.cs` | The one title and advice of Live status: the first cause that fails, from our port back to the game. A new problem is one more line here and one more test. No SimHub: tested in `plugin.Tests` |
 | `GameFeed.cs` | Adds Star Citizen to SimHub's games (`GameDefinition`), and tells SimHub it runs while frames arrive (`GameFeed`) |
 | `GamePacket.cs` | One packet in SimHub's external-game format. No SimHub: tested in `plugin.Tests` |
 | `LoopbackSender.cs` | Sends a packet to a port on this computer on a timer, skipping a late tick. Used by `GameFeed`, `DemoSender` and `ReplaySender`. No SimHub: tested in `plugin.Tests` |

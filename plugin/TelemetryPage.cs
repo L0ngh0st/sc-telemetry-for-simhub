@@ -36,6 +36,9 @@ namespace StarCitizenTelemetry
         ProgressBar[] meters;
         TextBlock banner;
         TextBlock headerStatus;
+        /// The first card of Live status: what is wrong, and what to do.
+        TextBlock stateMark, stateTitle, stateAdvice;
+        Border stateCard;
         TextBlock tileConn, tilePps, tileHull, tileShield;
         TextBlock bridgeStatus, bridgeMessage;
         ComboBox demoPick;
@@ -624,11 +627,12 @@ namespace StarCitizenTelemetry
             return card;
         }
 
-        /// Live status: the bridge, four tiles, then the connection, hull and shields, and quantum drive panels.
+        /// Live status: what is wrong and what to do, the bridge, four tiles, then the connection, hull and shields, and quantum drive panels.
         StackPanel LiveTab()
         {
             var page = new StackPanel { Margin = new Thickness(16) };
             page.Children.Add(Heading(T("Live status")));
+            page.Children.Add(StateCard());
             page.Children.Add(BridgeCard());
             var tiles = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
             tileConn = Tile(tiles, T("Connection"));
@@ -641,6 +645,38 @@ namespace StarCitizenTelemetry
             page.Children.Add(LiveSection(1, T("Hull and shields"), true));
             page.Children.Add(LiveSection(2, T("Quantum drive"), true));
             return page;
+        }
+
+        /// One sentence on what stands between the player and the game's data, and one on what to do (Diagnosis.cs).
+        Border StateCard()
+        {
+            stateMark = new TextBlock { FontSize = 18, FontWeight = FontWeights.Bold, Width = 28, VerticalAlignment = VerticalAlignment.Top };
+            stateTitle = new TextBlock { FontSize = 16, FontWeight = FontWeights.Bold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap };
+            stateAdvice = Body("");
+            stateAdvice.Foreground = PageStyle.Soft;
+            stateAdvice.Margin = new Thickness(0, 4, 0, 0);
+            var words = new StackPanel();
+            words.Children.Add(stateTitle);
+            words.Children.Add(stateAdvice);
+            var row = new DockPanel();
+            DockPanel.SetDock(stateMark, Dock.Left);
+            row.Children.Add(stateMark);
+            row.Children.Add(words);
+            stateCard = Card(row);
+            stateCard.BorderThickness = new Thickness(4, 0, 0, 0);
+            return stateCard;
+        }
+
+        Diagnosis ShowState(Feed feed)
+        {
+            Diagnosis now = plugin.Diagnose(DemoArrives(feed) ? "demo" : ReplayArrives(feed) ? "replay" : "");
+            // A sign as well as a colour: teal works, grey waits, amber needs the player.
+            Brush colour = now.Level == Level.Works ? PageStyle.Accent : now.Level == Level.Act ? PageStyle.Amber : PageStyle.Muted;
+            stateMark.Text = now.Level == Level.Works ? "\u2713" : now.Level == Level.Act ? "!" : "\u2026";
+            stateMark.Foreground = stateCard.BorderBrush = colour;
+            stateTitle.Text = now.Title;
+            stateAdvice.Text = now.Advice;
+            return now;
         }
 
         /// The bridge: whether it runs, starting it with SimHub, opening its window, choosing where it is.
@@ -806,18 +842,22 @@ namespace StarCitizenTelemetry
                 FontSize = 13,
                 Foreground = PageStyle.Muted,
                 VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                Margin = new Thickness(12, 0, 0, 0),
                 Text = T("No data")
             };
             var titleRow = new DockPanel { Margin = new Thickness(12, 10, 12, 0) };
             ComboBox language = LanguagePicker();
             DockPanel.SetDock(language, Dock.Right);
             titleRow.Children.Add(language);
-            DockPanel.SetDock(headerStatus, Dock.Right);
-            titleRow.Children.Add(headerStatus);
             var mark = new Image { Source = Logo.Mark(), Height = 44, Margin = new Thickness(0, 0, 12, 0) };
             DockPanel.SetDock(mark, Dock.Left);
             titleRow.Children.Add(mark);
+            DockPanel.SetDock(title, Dock.Left);
             titleRow.Children.Add(title);
+            // Last, so it takes the room that is left: a long message is cut, never the word "unofficial".
+            titleRow.Children.Add(headerStatus);
             DockPanel.SetDock(titleRow, Dock.Top);
             return titleRow;
         }
@@ -1080,7 +1120,7 @@ namespace StarCitizenTelemetry
                 ShowDemo(feed);
                 ShowReplay(feed);
                 bridgeStatus.Text = plugin.Bridge == null ? T("The plugin is stopped") : plugin.Bridge.Status();
-                ShowTiles(feed);
+                ShowTiles(feed, ShowState(feed));
                 ShowDetails(feed);
                 properties.Refresh();
             }
@@ -1168,7 +1208,7 @@ namespace StarCitizenTelemetry
             return ((int)seconds / 60) + ":" + ((int)seconds % 60).ToString("00", CultureInfo.InvariantCulture);
         }
 
-        void ShowTiles(Feed feed)
+        void ShowTiles(Feed feed, Diagnosis now)
         {
             bool connected = feed != null && feed.Connected;
             string rate = feed == null ? "0" : Show(feed.PacketsPerSec, "0");
@@ -1186,7 +1226,7 @@ namespace StarCitizenTelemetry
                 : DemoFailed(feed) ? T("Demo failed: no sample data")
                 : Demo != null ? T("Demo starting")
                 : replayArrives ? T("Replay running, {0} of {1}", Minutes(Replay.Position), Minutes(Replay.Length))
-                : connected ? T("Connected  {0} packets/s", rate) : T("No data");
+                : connected ? T("Connected  {0} packets/s", rate) : now.Title;
         }
 
         /// Fills the panels: connection, health and quantum drive on Live status; SimHub's own reading on Build your own.

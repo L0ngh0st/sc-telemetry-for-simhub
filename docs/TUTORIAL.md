@@ -304,8 +304,8 @@ Keep to about three effects on one shaker or motor: more of them blur together.
 
    Amber Game: is the game running, with Game Telemetry on? Amber SimHub: is SimHub running, with the plugin?
 
-6. Open the **Live status** tab: **Bridge** says whether it runs, and **Connection** should read `Connected`,
-   at about 20 packets a second, once you are in a session.
+6. Open the **Live status** tab. Its first card says **Everything works** once you are in a session. If something is missing,
+   it names the problem and what to do.
 
 The **Bridge** card on the **Live status** tab:
 
@@ -401,7 +401,7 @@ Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.ve
 | Live status says **Bridge: Not found** | Copy `SC-Telemetry-Bridge.exe` into the SimHub folder, or use **Choose where it is…** |
 | The HUD says NO SIGNAL | Start the demo and stay on its page, or start the bridge |
 | The HUD shows the wrong ship | Its name is not in the list yet: open an issue with the value of `SCTelemetry.vehicle.state.class_name` |
-| Connected stays `no` | Bridge running; game session started; Game Telemetry is Yes |
+| Connected stays `no` | The first card of the **Live status** tab names the problem and what to do |
 | Bridge says the passphrase was refused | Copied wrongly, or regenerated in the game. Paste the current one in the bridge window |
 | Lights stay off in the demo | Click **Force enable** on the Ambient lights page |
 | Shakers stay silent | **Live status › Connection › Bass shakers** says **Ready**. If not, choose the game on SimHub's Home page (section 5). Then check the effect is on, and that **Sound Output** has an active output |
