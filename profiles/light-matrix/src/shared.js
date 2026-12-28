@@ -30,9 +30,13 @@ function show(first, second, k, seen) {
   }
   return result;
 }
+// The speed chosen at the top, kept between a quarter and twice: faster would be a flashing light, which can harm some people.
+function pace() {
+  return Math.max(0.25, Math.min(2, Number(speed) || 1));
+}
 // Where we are in a movement that starts again every so many seconds, from 0 to 1.
 function clock(seconds) {
-  return Date.now() / 1000 % seconds / seconds;
+  return Date.now() / 1000 * pace() % seconds / seconds;
 }
 // Goes from 0 to 1, softly, between two moments. Nothing here ever jumps from on to off.
 function ramp(now, start, end) {

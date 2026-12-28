@@ -2,6 +2,8 @@
 // Output contract: 64 colours, row by row, for a matrix of 8 by 8 lights. All transparent when there is nothing to say.
 // Out of the ship, in air you cannot breathe: O2 drains in its white tank. The game sends no such warning: the limits are ours.
 
+// CHANGE THIS to suit you: 1 is the normal speed, 0.5 is half as fast, 2 is twice as fast and the most.
+var speed = 1;
 // CHANGE THESE to suit your lights, from 0 to 1: the white parts, and the parts that are only dimmed.
 var white = 0.65, dim = 0.35;
 
@@ -35,5 +37,5 @@ function tank(rows) {
 var level = Math.max(1, left * 8), rows = Math.floor(level);
 // More than an eighth left: the next row up fades as the air goes, so the level glides.
 if (left >= 0.125) return show(tank(rows), tank(rows + 1), level - rows, 1);
-// Almost empty: the whole O2 swells and fades, once a second. At its lowest it can still be read.
-return show(tank(1), tank(7), 0.5 - 0.5 * Math.cos(2 * Math.PI * clock(1)), 1);
+// Almost empty: the whole O2 swells and fades, a little more than once a second. At its lowest it can still be read.
+return show(tank(1), tank(7), 0.5 - 0.5 * Math.cos(2 * Math.PI * clock(0.8)), 1);

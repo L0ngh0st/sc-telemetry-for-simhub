@@ -194,7 +194,8 @@ The same steps as G-force, but a tank empties, so the picture empties too. Plent
 | Under an eighth | The tank stays, and the whole **O2** blinks in red. Between two blinks only its last line is bright; the rest is dim, never gone | What is left blinks, in red |
 
 The first two limits are those of our ambient lights and HUD, and they fall where G turns amber and red: half way, and three quarters of the way to the limit. The eighth is new: the first level that leaves room for the letters.
-All are guesses. The blink is one soft wave a second, like our other warnings.
+All are guesses. The blink is a soft wave of 0.8 seconds, a little faster than our other warnings: at one second, the matrix felt slow to the author.
+Taste differs, so each matrix effect has its own `speed`.
 
 Two drafts were wrong. One lit the whole matrix as the air went: more light for less air, so it said the opposite of what happened. The other kept emptying the tank again and again, which hid how much was left.
 

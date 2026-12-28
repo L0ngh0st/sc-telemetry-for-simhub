@@ -2,6 +2,8 @@
 // Output contract: 64 colours, row by row, for a matrix of 8 by 8 lights. All transparent when there is nothing to say.
 // The shield lights up around your ship, on the side that was hit, and pushes outwards: it holds.
 
+// CHANGE THIS to suit you: 1 is the normal speed, 0.5 is half as fast, 2 is twice as fast and the most.
+var speed = 1;
 // CHANGE THESE to suit your lights, from 0 to 1: the white parts, and the parts that are only dimmed.
 var white = 0.65, dim = 0.35;
 
@@ -20,4 +22,4 @@ var start = ['........', '..BBBB..', '.B....B.', '........', '........', '......
 var end = ['..BBBB..', '.BbbbbB.', 'Bb....bB', '........', '........', '........', '........', '........'];
 
 // The arc moves out, holds, then the whole matrix fades out.
-return show(towards(side, start), towards(side, end), ramp(h, 0.12, 0.3), 1 - ramp(h, 0.75, 1));
+return show(towards(side, start), towards(side, end), ramp(h * pace(), 0.08, 0.2), 1 - ramp(h, 0.75, 1));

@@ -46,6 +46,7 @@ The rules for lights hold here too. What is different, read from SimHub 9.13.15 
 - So an active warning paints its unlit lights **opaque black**, to hide what is under it, and an idle one is transparent.
 - Return 64 colours, row by row. Draw as eight rows of letters: they can be read and changed in SimHub's editor. A small letter is the same colour, dimmed.
 - `shared.js` and `shared-hit.js` are added at the end of each script by the build, so each effect still works alone.
+- `speed` is the first number a player can change, kept between 0.25 and 2 by the script. At 2 no light flashes more than three times a second, the usual safety limit for flashing lights. Keep that limit.
 - The pictures and their rules are in the study, [device effects](../docs/design/DEVICE_EFFECTS.md#led-matrix-a-flag-is-a-warning).
 - SimHub's effect classes load outside SimHub, to check that it knows every field. They do not run the scripts there: use Node for that.
 
