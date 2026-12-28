@@ -18,6 +18,19 @@ which device says it best.
 **Every effect stays available, and the device ranks them.** Keep the meaning racing gave a device: a light matrix is a flag, so it warns; a light strip is a gauge; a button light
 shows a state. The first drafts put information on the matrix, and the author corrected it. The G-force gauge and the matrix warnings are built, the rest is not: see the study, [device effects](../docs/design/DEVICE_EFFECTS.md).
 
+## The why shapes the how
+
+For any new device, in this order. Each answer decides the next one; a drawing or a script made first is redone.
+
+1. **Why does this device exist?** What racing taught players to expect from it, and when they look at it or feel it.
+2. **What must the player do?** Act now, watch a limit, know a state, or read a detail. Information that asks for nothing, and that the HUD already shows, does not go on a warning device.
+3. **Which effects belong here?** The right effect in the right place: strong on one device, last or absent on another.
+4. **Do we already say it somewhere?** Look at the HUD and the other profiles first, and take their shape, colour and moment. The matrix missile was drawn twice before it took the arrowheads the HUD already had.
+5. **Then the shape:** a sign says what it is, a movement says what happens to it, a colour says how bad or what was struck. Amber is danger coming, red is damage or no time left, blue is the shield, white is the ship or its equipment.
+6. **Then the time:** enough steps to follow the way, soft changes, readable at its dimmest. Judge it moving, never from a still picture.
+
+If one of them cannot be answered, the effect is not ready to be built. The matrix shows the whole path, with its wrong turns: [device effects](../docs/design/DEVICE_EFFECTS.md#led-matrix-a-flag-is-a-warning).
+
 A wheel or a stick with real force feedback pushes in a direction. Shakers and motors cannot: they have strength and rhythm, and
 shakers have pitch. Take the idea from the wheel, not the force.
 
