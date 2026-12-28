@@ -181,7 +181,7 @@ The same steps as G-force, but a tank empties, so the picture empties too. Plent
 | More than half | Dark | Dark |
 | Half to a quarter | A white U-shaped tank, its level in amber, going down | What is left, in amber |
 | Under a quarter | The same tank in red | What is left, in red |
-| Under an eighth | The tank is almost empty, and **O2** blinks in red in the free space above. The letters need the full width: they cover the tank's walls while lit | What is left blinks, in red |
+| Under an eighth | The tank is almost empty, and **O2** blinks in red in the free space above. The letters just fit between the walls, so the tank stays whole and only they blink | What is left blinks, in red |
 
 The first two limits are those of our ambient lights and HUD, and they fall where G turns amber and red: half way, and three quarters of the way to the limit. The eighth is new: the first level that leaves room for the letters.
 All are guesses. The blink is one soft wave a second, like our other warnings.
