@@ -5,6 +5,14 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
+## Next version (unreleased)
+
+### Changed
+
+- **The profile for vibration motors is now called "motor shakers",** `ShakeIt-SC-Telemetry-motor-shakers.siprofile`. It was "pedal motors", with effects named after the
+  brake and the throttle: right for sim racing, not for a flight rig. The three effects feel the same, and now say only what they tell
+  you. The tutorial suggests where to fix the motors. **If you use the old profile, keep it:** there is nothing to import again.
+
 ## 0.7.0 (2026-12-28, pre-release)
 
 **A lighter HUD**, and two effects that feel better.

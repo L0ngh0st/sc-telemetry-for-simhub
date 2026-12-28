@@ -1,7 +1,7 @@
-"""Build the three ShakeIt profiles for SC Telemetry (unofficial): bass shakers, a speaker preview of them, and vibration motors
-on pedals.
+"""Build the three ShakeIt profiles for SC Telemetry (unofficial): bass shakers, a speaker preview of them, and motor
+shakers (small vibration motors).
 
-Writes ShakeIt-SC-Telemetry-default.siprofile (bass shakers) and ShakeIt-SC-Telemetry-pedal-motors.siprofile (motors) in
+Writes ShakeIt-SC-Telemetry-default.siprofile (bass shakers) and ShakeIt-SC-Telemetry-motor-shakers.siprofile (motors) in
 profiles/shakeit: each one ShakeIt profile in the shape of SimHub's own "Export profile" file, for Profiles manager > Import
 profile. Both kinds share that shape: OutputMode and each effect's Output tell them apart.
 
@@ -20,7 +20,7 @@ import uuid
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 IMPORT_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-default.siprofile"
 SPEAKERS_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-speakers.siprofile"
-MOTORS_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-pedal-motors.siprofile"
+MOTORS_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-motor-shakers.siprofile"
 NS = uuid.UUID("6f1c2a52-7d3e-4b8a-9c41-0a5e2d7b9e10")
 LOW_GAIN = 20.0  # low preset; the spec says every effect starts at low gain
 MOTOR_GAIN = 40.0  # still low, but a motor given too little does not turn at all. A guess until felt
@@ -78,19 +78,18 @@ PITCH = {"Quantum charging": "25 + 30 * [SCTelemetry.JumpCharge]", "Quantum laun
 # The speaker preview plays the same effects this many times higher: 25 to 55 Hz becomes 125 to 275, which small speakers can play.
 SPEAKER_PITCH = 5
 
-# Motors: (group, name, formula, the pedal it is made for). The player picks the motor in SimHub: wiring differs.
-# A motor is slow, so it gets only what rises and falls: the drive on the throttle, the G-force on the brake. Short knocks are
-# left to the shakers.
+# Motors: (group, name, formula). No place in the names: a flight rig has no fixed spot for a motor, and the player picks the motor in
+# SimHub. A motor is slow, so it gets only what rises and falls: the drive and the G-force. Short knocks are left to the shakers.
 MOTORS = [
-    ("Movements", "G-load", G_FELT + " * [SCTelemetry.Connected]", "brake"),
-    ("Quantum travel", "Quantum charging", "[SCTelemetry.JumpCharge] * 100", "throttle"),
-    ("Quantum travel", "Quantum cooldown", "[SCTelemetry.JumpCooldown] * 60", "throttle"),
+    ("Movements", "G-load", G_FELT + " * [SCTelemetry.Connected]"),
+    ("Quantum travel", "Quantum charging", "[SCTelemetry.JumpCharge] * 100"),
+    ("Quantum travel", "Quantum cooldown", "[SCTelemetry.JumpCooldown] * 60"),
 ]
 MOTOR_GROUPS = ["Movements", "Quantum travel"]
 
 PROFILE_NAME = "SC Telemetry - default (all effects off)"
 SPEAKERS_NAME = "SC Telemetry - speaker preview (all effects off)"
-MOTORS_NAME = "SC Telemetry - pedal motors (all effects off)"
+MOTORS_NAME = "SC Telemetry - motor shakers (all effects off)"
 
 
 def formula(expr):
@@ -140,9 +139,9 @@ def speaker(group, name, expr):
                   f"({pitch}) * {SPEAKER_PITCH}" if pitch and isinstance(pitch, str) else "")
 
 
-def motor(group, name, expr, pedal):
+def motor(group, name, expr):
     """An effect of the motor profile. A motor has strength only, no pitch."""
-    return effect(f"motor:{group}:{name}", f"{name}, {pedal}", expr, MOTOR_GAIN, {"OutputType": "VibrationOutput"})
+    return effect(f"motor:{group}:{name}", f"{name}, motor", expr, MOTOR_GAIN, {"OutputType": "VibrationOutput"})
 
 
 def effect(key, title, expr, gain, output, pitch=""):

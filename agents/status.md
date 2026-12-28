@@ -23,7 +23,7 @@ Real data means that a recorded flight holds the values and they read right. A p
 | Ambient lights: all six effects | Yes | Not yet | With the demo |
 | Bass shakers: fifteen of the eighteen effects | Yes | Not yet | With the demo, on speakers |
 | Bass shakers: Gunfire, Stick shaker, Manoeuvre resistance | Yes | Not sent by the game yet | With the demo, on speakers |
-| Pedal motors: all three effects | Yes | Not yet | Not yet |
+| Motor shakers: all three effects | Yes | Not yet | Not yet |
 
 ## The evidence
 
@@ -67,9 +67,9 @@ Real data means that a recorded flight holds the values and they read right. A p
 | Start here page | Seen in SimHub with the HUD row and the theme list | Saving a chosen theme is not checked |
 | Contract, objective and progress on the HUD | The bridge now repeats the details the game sends once | 2026-12-28: tests with frames shaped like the game's. Not checked: a tracked contract in the live game |
 | Height above ground with no ground below | Shows `--`. A real flight sent 3.4e38 in all its 451 frames, the HUD took it for a height | 2026-12-28: the formula run with that value and with normal heights. Not checked in SimHub or in the live game |
-| The 0.6.0 effects: quantum, landing gear, hits and G-load on shakers; G-load, quantum charging and cooldown on pedal motors | The profiles' own formulas run over the demo's frames: charge, half a second of silence, launch, arrival; kick, rumble, kick; shield knock, hull knock and rumble; cooldown fading in 4 s | 2026-12-28, tests and a trace outside SimHub. Not checked: the import in SimHub, sending each effect to its motor, any real motor or shaker, a real jump or a real landing gear. Recorded flights hold neither. The strengths are guesses |
+| The 0.6.0 effects: quantum, landing gear, hits and G-load on shakers; G-load, quantum charging and cooldown on motor shakers (called pedal motors until 0.7.0) | The profiles' own formulas run over the demo's frames: charge, half a second of silence, launch, arrival; kick, rumble, kick; shield knock, hull knock and rumble; cooldown fading in 4 s | 2026-12-28, tests and a trace outside SimHub. Not checked: the import in SimHub, sending each effect to its motor, any real motor or shaker, a real jump or a real landing gear. Recorded flights hold neither. The strengths are guesses |
 | Speaker preview of the shakers | Imported in SimHub and heard on ordinary speakers with the demo: the author says it sounds right | 2026-12-28. Not checked: small laptop speakers, live game data |
-| 0.6.0 in SimHub | Loads with no error in the log; the What's new card reads right in English; the shaker profile imports over the older one, 18 effects in four groups | 2026-12-28, SimHub 9.13.15. Not checked: the card in the other languages, the pedal motor profile |
+| 0.6.0 in SimHub | Loads with no error in the log; the What's new card reads right in English; the shaker profile imports over the older one, 18 effects in four groups | 2026-12-28, SimHub 9.13.15. Not checked: the card in the other languages, the motor shaker profile |
 | A quicker landing gear, and the quantum cooldown lasting to its end (0.7.0) | Unit tests: 2.5 s of rumble at most; the length of the cooldown before, 6 s for the first, a trace until the drive is ready. In SimHub with the demo, the author finds the cooldown good | 2026-12-28, SimHub 9.13.15; the device was not noted. Not checked: a real landing or a real jump, and how long a real cooldown lasts |
 | The HUD's early stops, and its colour from the plugin (0.7.0) | Old and new formulas run side by side over the whole demo, in the 8 themes: same values on every item shown. In SimHub: no error in the log, and the author says the HUD looks the same | 2026-12-28, SimHub 9.13.15. Not checked: a tablet or phone, live game data, or how much lighter SimHub itself gets |
 | The daily look at the game's SDK | Finds sc-5.0.5 equal to our copy, and reports invented changes | 2026-12-28, run by hand. Not checked: the daily run and its issue on GitHub |

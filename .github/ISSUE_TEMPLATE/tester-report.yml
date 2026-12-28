@@ -21,10 +21,10 @@ body:
         **New in 0.5.0:** does the HUD change by itself at the right moment, for a landing, a quantum jump and a fight? Is LARGE easy to
         read on your phone? Does the G-force on the HUD ever go below zero in a hard push?
         **New in 0.6.0:** with a contract tracked, does its text stay on the Combat view? In space, does the Landing view say `--` for the height?
-        On bass shakers: is there a silence just before a quantum launch, and can you tell a shield hit from a hull hit? With motors on your
-        pedals: do the three effects reach the right pedal, and how strong did you set them?
+        On bass shakers: is there a silence just before a quantum launch, and can you tell a shield hit from a hull hit? With motor
+        shakers: does each of the three effects reach the motor you chose, where did you fix it, and how strong did you set it?
         **New in 0.7.0:** does the HUD look and move as before, and more smoothly on a tablet or a phone? After a quantum jump, does the
-        hum on the pedals last until the drive is ready? Does the rumble of the landing gear feel too short?
+        hum on the motor shakers last until the drive is ready? Does the rumble of the landing gear feel too short?
   - type: dropdown
     id: version
     attributes:

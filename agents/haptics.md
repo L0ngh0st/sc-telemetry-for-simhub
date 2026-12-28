@@ -13,7 +13,7 @@ which device says it best.
 | HUD | Exact figures, words | How much, how far, what is wrong |
 | Ambient lights | A state, seen without looking | Danger, quantum, G |
 | Bass shakers, seat or desk | The body of the ship | Launch, landing gear, impacts, heavy G |
-| Pedal motors | Slow signals that rise and fall | Throttle: quantum charging and cooldown. Brake: G-force |
+| Motor shakers, small vibration motors on the rig or the controls | Slow signals that rise and fall | Quantum charging and cooldown, G-force |
 
 A wheel or a stick with real force feedback pushes in a direction. Shakers and motors cannot: they have strength and rhythm, and
 shakers have pitch. Take the idea from the wheel, not the force.
@@ -21,7 +21,7 @@ shakers have pitch. Take the idea from the wheel, not the force.
 ## One language, the player's choice
 
 A signal means the same on every device: "ready", "gone", "locked" and "danger" come at the same moment, from the same property, on the
-HUD, the lights, the shakers and the pedals. So the timing lives in the plugin, never in one profile alone.
+HUD, the lights, the bass shakers and the motor shakers. So the timing lives in the plugin, never in one profile alone.
 
 The player decides the rest: which profiles to import, which effects to switch on, how strong, and on which output. Everything ships off
 and low, one switch per effect, and no profile needs another one to make sense.
@@ -31,6 +31,10 @@ device best: that choice is our advice. They overlap on quantum charging and G-l
 Both are ways to make vibration: a shaker from sound, so pitch and strength move apart; a motor from a spinning weight, so they rise
 together, and later. The signal is the same in both profiles, only its shape is adapted.
 Who has both switches off the doubles; the tutorial suggests a split, it does not impose one.
+
+**Speak of the flight rig, and leave the place to the player.** Sim racing puts its motors on the brake and the throttle pedals. A flight player
+has a stick, a throttle and a seat, and no fixed spot for a motor. So a profile or an effect is named after what it says, never after where it
+sits; the tutorial suggests a place. The motor profile was first called "pedal motors", its effects "brake" and "throttle": the author corrected it.
 
 ## Rules
 
@@ -55,7 +59,7 @@ Who has both switches off the doubles; the tutorial suggests a split, it does no
 | Effect | Against the rules | State |
 |---|---|---|
 | Launch, arrival, landing gear | Follow them: short, each with its own shape | Not felt on real hardware yet |
-| Pedal motors | Had the launch, the arrival, the landing gear and the hits: short knocks, a poor fit for a motor (rule 6) | Done: only G-load, quantum charging and cooldown |
+| Motor shakers | Had the launch, the arrival, the landing gear and the hits: short knocks, a poor fit for a motor (rule 6) | Done: only G-load, quantum charging and cooldown |
 | G-load | Was full at 5 G, flat above, though a recorded flight reached 6 (rule 3) | Done: from 2 to 8 G |
 | Hull hit and Shield hit | Had the same shape, so hard to tell apart (rule 5) | Done: one dry knock for the shield; for the hull, a knock dying into a low rumble within a second, scrap leaving the ship |
 

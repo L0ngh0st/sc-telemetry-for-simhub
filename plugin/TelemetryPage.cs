@@ -166,9 +166,9 @@ namespace StarCitizenTelemetry
             AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - speaker preview (all effects off)"),
                 T("No shakers? The same effects at a higher pitch, for ordinary speakers or headphones. Turn your volume down first."));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
-            AddFeatureRow(profileRows, T("ShakeIt Motors: SC Telemetry - pedal motors (all effects off)"),
-                T("For vibration motors on your pedals: three slow signals that rise and fall. The throttle hums as the quantum drive charges, " +
-                "silence means ready, and it fades out as the drive cools down. The brake grows with the G-force. " +
+            AddFeatureRow(profileRows, T("ShakeIt Motors: SC Telemetry - motor shakers (all effects off)"),
+                T("For motor shakers, the small vibration motors you fix to your rig or controls: three slow signals that rise and fall. " +
+                "One hums as the quantum drive charges, and silence means ready. One fades out as the drive cools down. One grows with the G-force. " +
                 "Every effect starts off: switch it on, then choose its motor."));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
             AddFeatureRow(profileRows, T("Dashboard: SC Telemetry"),

@@ -50,7 +50,7 @@ namespace StarCitizenTelemetry
                 new Row(T("Ambient lights: all six effects"), Yes(), NotYet(), WithDemo()),
                 new Row(T("Bass shakers: fifteen of the eighteen effects"), Yes(), NotYet(), OnSpeakers()),
                 new Row(T("Bass shakers: Gunfire, Stick shaker, Manoeuvre resistance"), Yes(), NotSent(), OnSpeakers()),
-                new Row(T("Pedal motors: all three effects"), Yes(), NotYet(), NotYet()),
+                new Row(T("Motor shakers: all three effects"), Yes(), NotYet(), NotYet()),
             };
         }
     }
