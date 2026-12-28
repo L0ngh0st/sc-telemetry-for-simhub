@@ -13,7 +13,7 @@ tried on a device.** Rows marked *not checked* are guesses from names.
 | Device | In racing | Here |
 |---|---|---|
 | **LED matrix** | Flag | **Warning**: act now |
-| **Light strip** | Engine speed | **Level**: how close to the limit, how much is left |
+| **Light strip** | Engine speed | **Gauge**: how far along, how close to the limit |
 | **Button light** | Pit limiter, DRS, ignition | **State**: on, off, ready |
 | **Screen, Stream Deck** | Lap, fuel, tyres | **Detail**: which one, how much |
 
@@ -93,21 +93,21 @@ One list of effects. The number is the place of the effect on that device: 1 com
 
 | Effect | What the player does | Matrix | Strip | Button light | Seen |
 |---|---|---|---|---|---|
-| Missile warning | Evade | **1** | 4 | - | demo |
-| Low air, amber then red | Get to air | **2** | 5 | - | demo |
-| Hit, and its side | Turn, or get away from that side | **3** | 6 | - | demo |
-| Hull low | Leave the fight | **4** | 7 | - | demo |
-| G-force | Ease off | 8 | **1** | - | flight, up to 6 G |
-| Shield | Watch it | 5 | **2** | - | flight, always full |
-| Boost | Use it, or save it | - | **3** | **2** | flight |
-| Quantum charge, travel, cooldown | Wait, then go | 6 | 8 | **3** | author, on the HUD |
+| Missile warning | Evade | **1** | 5 | - | demo |
+| Low air, amber then red | Get to air | **2** | 6 | - | demo |
+| Hit, and its side | Turn, or get away from that side | **3** | 7 | - | demo |
+| Hull low | Leave the fight | **4** | 8 | - | demo |
+| G-force | Ease off | 8 | **2** | - | flight, up to 6 G |
+| Shield | Watch it | 5 | **3** | - | flight, always full |
+| Boost | Use it, or save it | - | 4 | **2** | flight |
+| Quantum charge, travel, cooldown | Wait, then go | 6 | **1** | **3** | author, on the HUD |
 | Fuel, hydrogen and quantum | Plan ahead | - | 9 | - | flight, never low |
 | Landing gear | Check it | 7 | - | **1** | author, on the HUD |
 | Mode, NAV or SCM | Check it | - | - | **4** | flight, SCM only |
 | Ship lamps, ten of them | Look at that system | 9 | 10 | **5** | flight, only NOMINAL and OFF |
 
 **How the ranking was made.** For the matrix, two questions: does it cost something to ignore it for a few seconds, and could it come while the player is not looking? Missile, air, hit and hull
-answer yes to both. Quantum answers no: it is information, the player started it, and the HUD shows it. For the strip: is it an amount that moves? For a button: is it something the player switches?
+answer yes to both. Quantum answers no: it is information, the player started it, and the HUD shows it. For the strip: is it an amount that moves, with a start and an end? For a button: is it something the player switches?
 
 **With our HUD**, the strip and the buttons mostly repeat it: they are for players without the HUD, or who want more. The matrix is worth having anyway. In a fight the eyes are on the enemy:
 the matrix says that something is wrong, the HUD says what and how much.
@@ -132,6 +132,27 @@ all four edges light. Above and below cannot be told apart. On a strip, left and
 **The ten ship lamps** can fill a matrix, each at its own place, but then it has to be read and learned: last here, better on buttons. OFF is not a fault: in our recording the cooler lamp reads OFF for the whole
 flight while the coolers are powered. Only MINOR and MAJOR may light it.
 
+## Light strip: a gauge
+
+![Sketches of the light bar](device-effects-bar.svg)
+
+The matrix shouts, the strip shows how far along. Two uses fit it best, and they share one bar.
+
+**The whole quantum jump on one bar**, without a word to read:
+
+| Moment | The bar | Value |
+|---|---|---|
+| Spooling | Fills, teal | `JumpCharge`, 0 to 1. Exists |
+| Travel | Empties until arrival, white | **New value needed.** The game sends `eta_seconds`, the seconds left, and a bar needs a share of the trip: time travelled / (time travelled + `eta_seconds`) |
+| Cooldown | Fills again, dim teal. Full means ready | 1 - `JumpCooldown`. Exists; the length of the first cooldown is a guess |
+
+Fill, empty, fill: the direction tells the phase, the colour confirms it. Once ready, the bar goes dark.
+
+**The G-force alarm takes the bar over.** It closes in from both ends, so it can never be taken for the jump, and it looks like what happens to the pilot's sight. Dark in normal flight. Amber from 4 G, a little
+before the 5 G where the plugin starts to darken the sight; red from 7 G; the ends meet at 8 G. These limits are guesses. Shift lights on racing wheels work the same way: nothing, then a warning *before* the limit.
+
+Shield, boost and fuel are gauges as well, for a player with more lights: each needs its own part of the strip, or its own strip.
+
 ## Other SimHub categories
 
 | Category | Worth it? | Why |
@@ -147,14 +168,13 @@ flight while the coolers are powered. Only MINOR and MAJOR may light it.
 1. **Test SimHub's own fields with three of them**: `FlagRed`, `FlagYellow`, `DrsEnabled`. With the demo running, see whether a stock flag profile reacts in SimHub's own preview, with no device plugged in.
    Changing the definition changes its signatures (`tools/simdef_signatures.ps1`), and may add the game a second time in SimHub's list: look for that.
 2. **Build the matrix file with its first four**, and look at them in the preview.
-3. **Build the strip file with its first three.**
+3. **Build the strip file with its first two**: the quantum jump, after adding the travel value to the plugin, and the G-force alarm.
 4. **Ask players with a flag box or a light strip** to try them, before adding the rest. Colours and brightness can only be judged on real lights.
 5. Record a missile, a hit and a short spacewalk ([#1](../../../../issues/1)): the first four of the matrix rest on data we have only simulated, and the limits for low air and hull low are guesses.
 
 ## To decide
 
 - SimHub's own fields: on by default, or a switch the player turns on?
-- G-force as the engine speed bar: clever, or misleading?
 
 ## How this was read
 
