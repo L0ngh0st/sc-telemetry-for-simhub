@@ -108,6 +108,35 @@ def derive(cur, prev, hull_low_threshold):
     return cur
 
 
+class TrackedContract:
+    """Puts the tracked contract's details in every frame.
+
+    The game sends them once, then only a revision number until something changes, and asks to keep the last ones.
+    One per connection: a new stream gets the details again.
+    """
+
+    def __init__(self):
+        self.revision = None
+        self.details = None
+        self.tracked = False
+
+    def fill(self, cur):
+        """Remember the details this frame brings, or add the remembered ones to it."""
+        contract = _get(cur, "actor", "state", "tracked_contract")
+        if contract is None:
+            # Kept, not forgotten: tracking the same revision again may not bring them again.
+            self.tracked = False
+            return cur
+        revision = contract.get("revision")
+        if "details" in contract:
+            self.revision, self.details, self.tracked = revision, contract["details"], True
+        elif self.details is not None and (self.tracked or revision == self.revision):
+            # A new revision can come shortly before its details: the older ones stay until then.
+            contract["details"] = self.details
+            self.tracked = True
+        return cur
+
+
 class Control:
     """Lets another thread stop a running bridge: the window uses it to quit or change passphrase."""
 
@@ -180,6 +209,7 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
                 if control.stop.is_set():
                     stream.cancel()
                 first = True
+                contract = TrackedContract()
                 for response in stream:
                     if first:
                         log("bridge: stream open")
@@ -188,7 +218,7 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
                         first = False
                         # Reset only now: opening the stream succeeds even when nothing listens.
                         backoff = 1.0
-                    cur = derive(frame_to_dict(response), prev, hull_low_threshold)
+                    cur = derive(contract.fill(frame_to_dict(response)), prev, hull_low_threshold)
                     try:
                         udp.send(json.dumps(cur).encode("utf-8"))
                     except OSError:

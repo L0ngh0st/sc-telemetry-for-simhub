@@ -6,6 +6,8 @@ Checked in SimHub 9.13.13.
 |---|---|---|---|
 | Ambient lights | `profiles/ambient-lights/src/*.js` | `build_light_profile.py` | `.ledsprofile` |
 | ShakeIt Bass Shakers | `EFFECTS` in the script | `build_profiles.py` | `.siprofile` |
+| ShakeIt speaker preview | nothing: made from `EFFECTS`, `SPEAKER_PITCH` times higher | `build_profiles.py` | `.siprofile` |
+| ShakeIt Motors (pedals) | `MOTORS` in the script | `build_profiles.py` | `.siprofile`, the same shape |
 | Dash Studio | the script | `build_dashboard.py` | `.simhubdash` (a zip) |
 
 Ids are fixed (uuid5, or the template), so a rebuild updates the same profile instead of making a new one.
@@ -92,7 +94,17 @@ Each has at least 4.5:1 contrast on the dark background, and a warning always ha
 
 ## ShakeIt
 
+What deserves an effect, and on which device: [haptics](haptics.md).
+
+- **Feedback, not noise.** An effect earns its place when it tells the player one thing they can name: how close to ready, gone,
+  slowing down, locked. The rest stays silent: G-load says nothing at 1 G, starts at 2 and is full at 8. Silence is a signal too: a full quantum charge goes quiet to say "ready".
+- **Short, so effects do not cover each other.** The landing gear kicks, rumbles for 3 seconds at most, and kicks as it locks, however
+  slow the gear is. The last kick follows the game's state, not a clock.
+- Timing lives in `plugin/Effects.cs`, where tests reach it. The formula in the profile stays one line.
 - Formulas are NCalc: `[SCTelemetry.path] * 100`. The result is a percentage.
+- Motors and shakers share the file format. `OutputMode` is 0 for motors and 1 for shakers; a motor's output is `VibrationOutput`, with
+  strength and no pitch. Which motor an effect drives is in the player's own output settings, not in the profile.
+- On the pedals, the throttle speaks of the drive and the brake of the G-force. Only slow signals go there: a motor needs time to spin up.
 - Effects play only while SimHub's selected game runs: choose Star Citizen on SimHub's Home page (see `agents/architecture.md`).
 - To measure an effect without hardware: tick **Export output value as a property** and give it a name, then read
   `http://localhost:8888/api/getproperty/ShakeITBSV3Plugin.Export.<name>.All`. It works while the demo's page is open.

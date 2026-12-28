@@ -32,6 +32,9 @@ namespace StarCitizenTelemetry
         public double HitShield, HitHull;
         public string Annunciator = Nominal;
         public string QState = "IDLE";
+        /// The landing gear, in the game's words, and the height above the ground: null with none below.
+        public string Gear = "RETRACTED";
+        public double? Height;
         public double Calib, Eta, Remain;
         /// The part of a stage that has several, for its card: "Align", "On foot"... Empty in the others.
         public string Phase = "";
@@ -75,7 +78,9 @@ namespace StarCitizenTelemetry
                 + ",\"heading\":" + N(W * 6 % 360) + ",\"hydrogen_fuel\":0.82,\"quantum_fuel\":0.64"
                 + ",\"g_meter\":{\"current\":" + N(GForce) + ",\"max\":" + N(PeakG) + "}"
                 + ",\"boost\":{\"engaged\":" + B(BoostOn) + ",\"output\":" + N(BoostOut)
-                + ",\"reserves\":" + N(1 - 0.5 * BoostOut) + "}}}"
+                + ",\"reserves\":" + N(1 - 0.5 * BoostOut) + "}"
+                + (Height.HasValue ? ",\"radar_altitude\":" + N(Height.Value) : "") + "}"
+                + ",\"state\":{\"gear\":\"VEHICLE_COMPONENT_DEPLOYMENT_STATE_" + Gear + "\"}}"
                 + ",\"quantum_travel\":{\"state\":\"QUANTUM_TRAVEL_STATE_" + QState + "\""
                 + ",\"spool_ratio\":" + N(Spool) + ",\"calibration_ratio\":" + N(Calib)
                 + (Navigation ? ",\"destination\":{\"display_name\":\"Demo station\"}" : "")
@@ -189,16 +194,18 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 Name = "Take-off",
-                Hud = "the speed climbs from rest.",
-                ShakerEffects = new[] { "Speed rumble", "G-load" },
-                ShakerNote = "both grow",
-                Expected = "speed 0 to 200, G-load 1.0 to 1.3, stick resistance 0.2",
+                Hud = "the landing view: the gear goes up, the height and the speed climb.",
+                ShakerEffects = new[] { "Landing gear", "Speed rumble" },
+                ShakerNote = "the gear kicks, rumbles and kicks again, the speed rumble grows",
+                Expected = "speed 0 to 200, height 1 to 500 m, gear moving from 1 to 3.5 s, G-load 1.0 to 1.3, stick resistance 0.2",
                 Fill = (f, before) =>
                 {
                     f.QState = "OFF";   // the quantum drive is off on take-off, idle in every other stage
                     f.Speed = 200 * f.U / StageSeconds;
                     f.GForce = 1.0 + 0.3 * f.U / StageSeconds;
                     f.ResX = 0.2;
+                    f.Gear = f.U < 1.0 ? "DEPLOYED" : f.U < 3.5 ? "RETRACTING" : "RETRACTED";
+                    f.Height = 1 + 20 * f.U * f.U;
                 }
             },
             new DemoStage
@@ -225,8 +232,8 @@ namespace StarCitizenTelemetry
                 Hud = "the edges darken and a banner says BLACKOUT RISK, then they turn red and it says REDOUT RISK.",
                 Lights = "they darken in the hard pull, then a deep red comes up in the hard push.",
                 ShakerEffects = new[] { "G-load" },
-                ShakerNote = "at full in the pull",
-                ShakersOn = u => u < 8.0,
+                ShakerNote = "silent in level flight, at full in the pull and in the push",
+                ShakersOn = u => (u > 0.4 && u < 7.3) || (u > 9.6 && u < 14.3),
                 Expected = "G-load 1.0 up to 8.5 in 3 s, held 3 s, back to 1.0. From 9 s down to -4.5, held to 14 s, and back to 1.0",
                 Seconds = 17.0,
                 Fill = (f, before) =>
@@ -249,8 +256,8 @@ namespace StarCitizenTelemetry
                 Name = "Quantum jump",
                 Hud = "the ring fills (Align, 6 s), one white flash, then the centre counts down (Travel, 8 s).",
                 Lights = "teal fades in, a slow teal wave while travelling, then teal fades out (Cool down, 6 s).",
-                ShakerEffects = new[] { "Boost push", "Stick shaker" },
-                ShakerNote = "strongest while travelling",
+                ShakerEffects = new[] { "Quantum charging", "Quantum launch", "Quantum arrival", "Boost push", "Stick shaker" },
+                ShakerNote = "the charge grows, half a second of silence, a kick at the launch, a push at the arrival",
                 Expected = "Align 0 to 6 s: spool 0 to 1, boost 0.5. Travel 6 to 14 s: boost 1.0, eta counting down from 8. Cool down 14 to 20 s: spool 1 to 0.",
                 Seconds = AlignSeconds + TravelSeconds + CoolSeconds,
                 Fill = (f, before) =>
@@ -261,7 +268,8 @@ namespace StarCitizenTelemetry
                     if (f.U < AlignSeconds)
                     {
                         f.QState = "ALIGNING"; f.Phase = "Align";
-                        f.Spool = f.U / AlignSeconds; f.Calib = f.Spool; f.BoostOut = 0.5;
+                        // Full half a second before the jump: the charge falls silent, then the launch.
+                        f.Spool = Math.Min(1.0, f.U / (AlignSeconds - 0.5)); f.Calib = f.Spool; f.BoostOut = 0.5;
                     }
                     else if (f.U < AlignSeconds + TravelSeconds)
                     {
@@ -300,7 +308,7 @@ namespace StarCitizenTelemetry
                 Hud = "the front lights up, then the left.",
                 Lights = "solid red while the hit warning lasts, 7 s.",
                 ShakerEffects = new[] { "Hull hit", "Shield hit", "Hit warning" },
-                ShakerNote = "one hull hit, then one shield hit",
+                ShakerNote = "the hull: a knock dying into a low rumble; the shield, 3.5 s later: one dry knock",
                 ShakersOn = u => u < 7.0,
                 Expected = "two one-frame hits: front and hull at 0 s (shield 0.5, hull 0.8), left shield at 3.5 s (shield 0.4). Hit warning on for 7 s",
                 Seconds = 8.0,

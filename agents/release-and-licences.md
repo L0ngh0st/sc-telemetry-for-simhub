@@ -2,6 +2,8 @@
 
 ## Make a release
 
+Which number: [versions-and-schema.md](versions-and-schema.md).
+
 1. Set the version in `plugin/SCTelemetry.cs` (`Version`) and `plugin/SCTelemetry.csproj`. They must match. Also put
    it in the banner of `README.md` and in the version list of `.github/ISSUE_TEMPLATE/tester-report.yml`:
    `package.ps1` stops if either lacks it.

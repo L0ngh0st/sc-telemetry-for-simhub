@@ -1,7 +1,11 @@
-"""Build the default ShakeIt profile for SC Telemetry (unofficial).
+"""Build the three ShakeIt profiles for SC Telemetry (unofficial): bass shakers, a speaker preview of them, and vibration motors
+on pedals.
 
-Writes profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile: one ShakeIt profile in the shape of
-SimHub's own "Export profile" file, for Profiles manager > Import profile.
+Writes ShakeIt-SC-Telemetry-default.siprofile (bass shakers) and ShakeIt-SC-Telemetry-pedal-motors.siprofile (motors) in
+profiles/shakeit: each one ShakeIt profile in the shape of SimHub's own "Export profile" file, for Profiles manager > Import
+profile. Both kinds share that shape: OutputMode and each effect's Output tell them apart.
+
+Feedback, not noise: an effect is here because it tells the player one thing they can name. See agents/simhub-profiles.md.
 
 Every effect ships OFF (IsEnabled=false) at a low gain (rule 3 of AGENTS.md). Effects are centre effects (AggregationMode Mono). The group is written
 into the Description, because ShakeIt has no group object in the saved file.
@@ -15,34 +19,78 @@ import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 IMPORT_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-default.siprofile"
+SPEAKERS_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-speakers.siprofile"
+MOTORS_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-pedal-motors.siprofile"
 NS = uuid.UUID("6f1c2a52-7d3e-4b8a-9c41-0a5e2d7b9e10")
 LOW_GAIN = 20.0  # low preset; the spec says every effect starts at low gain
+MOTOR_GAIN = 40.0  # still low, but a motor given too little does not turn at all. A guess until felt
 
 # (group, name, NCalc expression over SCTelemetry.* properties, spec row)
 # The flight instruments keep their last value when the feed stops, so the movement effects
 # that read them are multiplied by SCTelemetry.Connected (1 while frames arrive, else 0).
+# The ship's G-force. Silent in normal flight, 1 G and the small moves around it. It starts at 2 G and is full at 8, where sight
+# is gone; in a push it starts at -0.5 and is full at -4: the limits of plugin/Effects.cs (DarkFull, RedFull). Full any sooner, it goes
+# flat and hides the rest: half the ships can push harder than 8 G, see agents/haptics.md.
+G = "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current]"
+G_FELT = f"if({G} > 8 || {G} < -4, 100, if({G} > 2, ({G} - 2) / 6 * 100, if({G} < -0.5, (-0.5 - {G}) / 3.5 * 100, 0)))"
+
+# An impact, from the plugin's Hit (0 to 1 in 1.2 s). The shield holds: one dry knock, a quarter of a second. The hull is torn: the
+# same knock, dying into a low rumble that is gone within one second, as scrap leaves the ship.
+KNOCK = "[SCTelemetry.Hit] < 0.2"
+SHIELD_HIT = f"if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] == 0 && {KNOCK}, 100, 0)"
+# The rumble goes from half strength to nothing at 1 s (0.83 of Hit).
+HULL_HIT = (f"if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] > 0, if({KNOCK}, 100, "
+            f"if([SCTelemetry.Hit] < 0.83, (0.83 - [SCTelemetry.Hit]) / 0.63 * 50, 0)), 0)")
+
 EFFECTS = [
     ("Movements", "Speed rumble", "[SCTelemetry.vehicle.state.flight.instruments.speed] / 300 * 100 * [SCTelemetry.Connected]"),
-    ("Movements", "G-load", "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current] / 2.5 * 100 * [SCTelemetry.Connected]"),
+    ("Movements", "G-load", G_FELT + " * [SCTelemetry.Connected]"),
     ("Movements", "Boost push", "[SCTelemetry.vehicle.state.flight.instruments.boost.output] * 100 * [SCTelemetry.Connected]"),
     ("Movements", "Manoeuvre resistance", "[SCTelemetry.force_feedback.angular.x.resistance] * 100"),
     ("Fights feedback", "Gunfire", "[SCTelemetry.force_feedback.gunfire] * 100"),
     ("Fights feedback", "Stick shaker", "[SCTelemetry.force_feedback.stick_shaker] * 100"),
     # Impacts and death last one frame (50 ms) in the bridge: too short to feel. The plugin's own Hit (1.2 s)
-    # and Explosion (4 s) run 0 to 1 from each start, so these effects fade from full to nothing over that time.
-    ("Fights feedback", "Hull hit", "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] > 0, (1 - [SCTelemetry.Hit]) * 100, 0)"),
-    ("Fights feedback", "Shield hit", "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] == 0, (1 - [SCTelemetry.Hit]) * 100, 0)"),
+    # and Explosion (4 s) run 0 to 1 from each start, so these effects take their shape from them.
+    ("Fights feedback", "Hull hit", HULL_HIT),
+    ("Fights feedback", "Shield hit", SHIELD_HIT),
     ("Ship alerts", "Hull low pulse", "[SCTelemetry.derived.hull_low] * 100"),
     ("Ship alerts", "Shield drop", "[SCTelemetry.derived.has_shields] * (1 - [SCTelemetry.derived.shield_level]) * 100"),
     ("Ship alerts", "Hit warning", "[SCTelemetry.derived.hit_annunciator_active] * 100"),
     ("Ship alerts", "Missile warning", "[SCTelemetry.derived.missile_warning_active] * 100"),
     ("Ship alerts", "Downed", "[SCTelemetry.derived.downed] * 100"),
     ("Ship alerts", "Dead", "if([SCTelemetry.Explosion] > 0, (1 - [SCTelemetry.Explosion]) * 100, 0)"),
+    # Unlocked, moving, locked: a kick, a low rumble, a kick.
+    ("Movements", "Landing gear", "if([SCTelemetry.GearKick] > 0, 100, [SCTelemetry.GearMoving] * 25)"),
+    # How close to ready, gone, slowing down. The silence between charging and launch says "ready".
+    ("Quantum travel", "Quantum charging", "[SCTelemetry.JumpCharge] * 100"),
+    ("Quantum travel", "Quantum launch", "if([SCTelemetry.Jump] > 0, (1 - [SCTelemetry.Jump]) * 100, 0)"),
+    # A reversed kick: it rises, then stops dead.
+    ("Quantum travel", "Quantum arrival", "[SCTelemetry.JumpArrival] * 100"),
 ]
 
-GROUPS = ["Movements", "Fights feedback", "Ship alerts"]
+GROUPS = ["Movements", "Fights feedback", "Ship alerts", "Quantum travel"]
+
+# The pitch of an effect in hertz: a number, or a formula when it moves. The others keep SimHub's 44.
+PITCH = {"Quantum charging": "25 + 30 * [SCTelemetry.JumpCharge]", "Quantum launch": 30,
+         "Landing gear": "if([SCTelemetry.GearKick] > 0, 40, 25)",
+         "Hull hit": f"if({KNOCK}, 45, 25)", "Shield hit": 50}
+
+# The speaker preview plays the same effects this many times higher: 25 to 55 Hz becomes 125 to 275, which small speakers can play.
+SPEAKER_PITCH = 5
+
+# Motors: (group, name, formula, the pedal it is made for). The player picks the motor in SimHub: wiring differs.
+# A motor is slow, so it gets only what rises and falls: the drive on the throttle, the G-force on the brake. Short knocks are
+# left to the shakers.
+MOTORS = [
+    ("Movements", "G-load", G_FELT + " * [SCTelemetry.Connected]", "brake"),
+    ("Quantum travel", "Quantum charging", "[SCTelemetry.JumpCharge] * 100", "throttle"),
+    ("Quantum travel", "Quantum cooldown", "[SCTelemetry.JumpCooldown] * 60", "throttle"),
+]
+MOTOR_GROUPS = ["Movements", "Quantum travel"]
 
 PROFILE_NAME = "SC Telemetry - default (all effects off)"
+SPEAKERS_NAME = "SC Telemetry - speaker preview (all effects off)"
+MOTORS_NAME = "SC Telemetry - pedal motors (all effects off)"
 
 
 def formula(expr):
@@ -64,23 +112,56 @@ def group_container(group, children):
     }
 
 
+def tone(name, times=1):
+    """A tone, at the effect's own pitch, or so many times higher."""
+    pitch = PITCH.get(name, 44)
+    return {
+        "UseHighFrequency": False,
+        "HighFrequency": 50,
+        "WhiteNoise": 10,
+        "UseWhiteNoise": False,
+        "FrequencyBasedOnPreFilter": False,
+        "UsePrehemptiveMode": False,
+        "Frequency": (pitch if isinstance(pitch, int) else 44) * times,
+        "OutputType": "ToneOutput",
+    }
+
+
 def container(group, name, expr):
+    """An effect of the bass shaker profile."""
+    pitch = PITCH.get(name, "")
+    return effect(f"container:{group}:{name}", f"{name}, centre", expr, LOW_GAIN, tone(name), pitch if isinstance(pitch, str) else "")
+
+
+def speaker(group, name, expr):
+    """The same effect for ordinary speakers: same strength over time, higher pitch."""
+    pitch = PITCH.get(name, "")
+    return effect(f"speaker:{group}:{name}", f"{name}, speakers", expr, LOW_GAIN, tone(name, SPEAKER_PITCH),
+                  f"({pitch}) * {SPEAKER_PITCH}" if pitch and isinstance(pitch, str) else "")
+
+
+def motor(group, name, expr, pedal):
+    """An effect of the motor profile. A motor has strength only, no pitch."""
+    return effect(f"motor:{group}:{name}", f"{name}, {pedal}", expr, MOTOR_GAIN, {"OutputType": "VibrationOutput"})
+
+
+def effect(key, title, expr, gain, output, pitch=""):
     return {
         "ContainerType": "CustomEffectContainer",
         "IsEnabled": False,
-        "Gain": LOW_GAIN,
-        "Description": f"{name}, centre",
+        "Gain": gain,
+        "Description": title,
         "FrontLeftFormula": formula(expr),
         "FrontRightFormula": formula(""),
         "RearLeftFormula": formula(""),
         "RearRightFormula": formula(""),
-        "ForceFrequencies": False,
-        "FrontLeftFrequencyFormula": formula(""),
+        "ForceFrequencies": pitch != "",
+        "FrontLeftFrequencyFormula": formula(pitch),
         "FrontRightFrequencyFormula": formula(""),
         "RearLeftFrequencyFormula": formula(""),
         "RearRightFrequencyFormula": formula(""),
         "AlwaysExecute": False,
-        "ContainerId": str(uuid.uuid5(NS, f"container:{group}:{name}")),
+        "ContainerId": str(uuid.uuid5(NS, key)),
         "AggregationMode": "Mono",
         "Filter": {
             "GammaValue": 1.0,
@@ -89,51 +170,45 @@ def container(group, name, expr):
             "Threshold": 0,
             "FilterType": "GammaFilter",
         },
-        "Output": {
-            "UseHighFrequency": False,
-            "HighFrequency": 50,
-            "WhiteNoise": 10,
-            "UseWhiteNoise": False,
-            "FrequencyBasedOnPreFilter": False,
-            "UsePrehemptiveMode": False,
-            "Frequency": 44,
-            "OutputType": "ToneOutput",
-        },
+        "Output": output,
     }
 
 
-def build():
-    profile = {
+def build(name, output_mode, groups):
+    """One profile. output_mode: 1 for bass shakers, 0 for motors."""
+    return {
         "CarChoices": [],
         "IncludeOutputSettingsInProfile": False,
         "UnmuteEffectsAfterSimhubRestart": True,
         "AutoCalibrationRatio2": 100,
-        "OutputMode": 1,
+        "OutputMode": output_mode,
         "GlobalGain": 50.0,
         "UseProfileGain": False,
         "LastLoaded": "0001-01-01T00:00:00",
-        "Name": PROFILE_NAME,
-        "ProfileId": str(uuid.uuid5(NS, "profile:" + PROFILE_NAME)),
+        "Name": name,
+        "ProfileId": str(uuid.uuid5(NS, "profile:" + name)),
         # Star Citizen, as SimHub names our game definition (GamePacket.GameId): the profile shows its logo.
         "GameCode": "External_5c7e1e5a-9d3b-4f2a-8c61-3a7d2b5e9f10",
         "CarChoice": None,
-        "EffectsContainers": [
-            group_container(group, [container(g, n, e) for g, n, e in EFFECTS if g == group])
-            for group in GROUPS
-        ],
+        "EffectsContainers": groups,
     }
-    return {"Profiles": [profile]}
 
 
 def main():
-    data = build()
+    shakers = [group_container(group, [container(*entry) for entry in EFFECTS if entry[0] == group]) for group in GROUPS]
+    # The other two profiles' groups have ids of their own, apart from the shakers' groups of the same name.
+    speakers = [{**group_container(group, [speaker(*entry) for entry in EFFECTS if entry[0] == group]),
+                 "ContainerId": str(uuid.uuid5(NS, f"speaker-group:{group}"))} for group in GROUPS]
+    motors = [{**group_container(group, [motor(*entry) for entry in MOTORS if entry[0] == group]),
+               "ContainerId": str(uuid.uuid5(NS, f"motor-group:{group}"))} for group in MOTOR_GROUPS]
     # SimHub's "Import profile" takes a .siprofile, which is one profile object at the root
     # (the shape of SimHub's own "Export profile" file, checked 2026-12-19).
     IMPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
-    IMPORT_OUT.write_text(json.dumps(data["Profiles"][0], indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
-                          newline="\n")
-    print(f"wrote {IMPORT_OUT} with {len(EFFECTS)} effects, all IsEnabled=false, gain {LOW_GAIN},"
-          " for Profiles manager > Import profile")
+    for out, profile, count in ((IMPORT_OUT, build(PROFILE_NAME, 1, shakers), len(EFFECTS)),
+                                (SPEAKERS_OUT, build(SPEAKERS_NAME, 1, speakers), len(EFFECTS)),
+                                (MOTORS_OUT, build(MOTORS_NAME, 0, motors), len(MOTORS))):
+        out.write_text(json.dumps(profile, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        print(f"wrote {out} with {count} effects, all IsEnabled=false, for Profiles manager > Import profile")
 
 
 if __name__ == "__main__":

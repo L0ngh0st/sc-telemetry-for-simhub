@@ -294,6 +294,58 @@ class OddValueTests(unittest.TestCase):
         self.assertFalse(frames[1]["derived"]["hit_hull"])
 
 
+class TrackedContractTests(unittest.TestCase):
+    """The game sends a contract's details once, then only its revision."""
+
+    def test_the_contract_stays_between_two_revisions(self):
+        def frame(revision=None, title=None):
+            f = api_pb2.TelemetryStreamResponse()
+            f.actor.state.uec_balance = 1
+            if revision is not None:
+                f.actor.state.tracked_contract.revision = revision
+            if title is not None:
+                f.actor.state.tracked_contract.details.title = title
+            return bridge.frame_to_dict(f)
+
+        def title(contract, cur):
+            return bridge._get(contract.fill(cur), "actor", "state", "tracked_contract", "details", "title")
+
+        contract = bridge.TrackedContract()
+        # Nothing to show before the first details.
+        self.assertIsNone(title(contract, frame(1)))
+        # The game sends them once, then only the revision.
+        self.assertEqual(title(contract, frame(1, "Deliver")), "Deliver")
+        self.assertEqual(title(contract, frame(1)), "Deliver")
+        # A new revision whose details come one frame later.
+        self.assertEqual(title(contract, frame(2)), "Deliver")
+        self.assertEqual(title(contract, frame(2, "Deliver, step 2")), "Deliver, step 2")
+        # No longer tracked: gone at once. Tracked again, the same revision comes back.
+        self.assertIsNone(title(contract, frame()))
+        self.assertEqual(title(contract, frame(2)), "Deliver, step 2")
+        # Another contract must not show the last one's text.
+        self.assertIsNone(title(contract, frame()))
+        self.assertIsNone(title(contract, frame(3)))
+        # Loading, no player: no error.
+        self.assertIsNone(title(contract, bridge.frame_to_dict(api_pb2.TelemetryStreamResponse())))
+
+    def test_every_frame_the_bridge_sends_holds_the_contract(self):
+        first, later = api_pb2.TelemetryStreamResponse(), api_pb2.TelemetryStreamResponse()
+        first.actor.state.tracked_contract.revision = later.actor.state.tracked_contract.revision = 7
+        first.actor.state.tracked_contract.details.title = "Deliver"
+        server = grpc.server(futures.ThreadPoolExecutor(max_workers=2))
+        api_pb2_grpc.add_GameTelemetryServiceServicer_to_server(ScriptedGame([first, later, later]), server)
+        port = server.add_insecure_port("127.0.0.1:0")
+        server.start()
+        rx, udp_port = free_udp_socket()
+        try:
+            bridge.run(PASS, port, udp_port, 0.40, log=lambda s: None, max_frames=3)
+            frames = [json.loads(rx.recvfrom(65535)[0]) for _ in range(3)]
+        finally:
+            rx.close()
+            server.stop(0)
+        self.assertEqual([f["actor"]["state"]["tracked_contract"]["details"]["title"] for f in frames], ["Deliver"] * 3)
+
+
 class UnusablePassphraseTests(unittest.TestCase):
     def test_non_ascii_or_control_character_is_refused_quietly(self):
         for value in ("p\u00e9", "line\nbreak"):

@@ -815,10 +815,11 @@ def flight_view():
 
 
 def landing_view():
+    # With no ground below, the game sends the largest number it has (3.4e38), not 0: a height to show is far under 1e30.
     gear = f"('' + {P('vehicle.state.flight.state.gear')})"
     down = f"{N('vehicle.state.flight.state.is_landed')} > 0"
     return (panel("landing",
-                  fact("Height", LEFT, 44, "HEIGHT ABOVE GROUND", f"var a = {N(FLIGHT + 'radar_altitude')}; return a <= 0 ? '--' : "
+                  fact("Height", LEFT, 44, "HEIGHT ABOVE GROUND", f"var a = {N(FLIGHT + 'radar_altitude')}; return a <= 0 || a > 1e30 ? '--' : "
                        "a > 10000 ? (a / 1000).toFixed(1) + ' km' : a.toFixed(0) + ' m';", 70)
                   + fact("Climb", LEFT, 546, "CLIMB OR DESCENT", f"var v = {N(FLIGHT + 'vertical_speed_indicator')}; return "
                          "(v > 0.5 ? '▲ ' : v < -0.5 ? '▼ ' : '') + Math.abs(v).toFixed(0) + ' m/s';"), -1)

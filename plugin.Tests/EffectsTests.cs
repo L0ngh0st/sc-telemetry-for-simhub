@@ -1,5 +1,6 @@
 // The effects that outlast a frame, fed with frames as the bridge sends them and a time chosen by the test.
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Xunit;
 
@@ -328,6 +329,137 @@ namespace StarCitizenTelemetry.Tests
             var e = new Effects();
             e.Update(F("{\"vehicle\":{\"state\":{\"quantum_travel\":{\"state\":\"QUANTUM_TRAVEL_STATE_TRAVELING\"}}}}"), 1.0);
             Assert.Equal(0.0, e.Jump(1.5));
+        }
+
+        static Dictionary<string, object> Drive(string state, double spool = 0, double calibration = 0)
+        {
+            return F("{\"vehicle\":{\"state\":{\"quantum_travel\":{\"state\":\"QUANTUM_TRAVEL_STATE_" + state + "\",\"spool_ratio\":"
+                + spool.ToString(System.Globalization.CultureInfo.InvariantCulture) + ",\"calibration_ratio\":"
+                + calibration.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}}}}");
+        }
+
+        [Fact]
+        public void The_charge_grows_then_falls_silent_when_the_drive_is_ready()
+        {
+            var e = new Effects();
+            e.Update(Drive("IDLE", 1, 0), 1.0);
+            Assert.Equal(0.0, e.JumpCharge);   // ready, but going nowhere
+            e.Update(Drive("ALIGNING", 0.5, 0.1), 1.1);
+            Assert.InRange(e.JumpCharge, 0.29, 0.31);
+            e.Update(Drive("ALIGNING", 1, 0.8), 1.2);
+            Assert.InRange(e.JumpCharge, 0.89, 0.91);
+            e.Update(Drive("ALIGNING", 1, 1), 1.3);
+            Assert.Equal(0.0, e.JumpCharge);
+            e.Update(Drive("TRAVELING", 0.5, 0.5), 1.4);
+            Assert.Equal(0.0, e.JumpCharge);
+        }
+
+        [Theory]
+        [InlineData("COOLDOWN", 0.05, true)]
+        [InlineData("IDLE", 0.05, true)]
+        [InlineData("OFF", 0.05, false)]        // the drive was lost
+        [InlineData("COOLDOWN", 5.0, false)]    // no frames for five seconds: nobody saw it end
+        public void The_end_of_a_travel_is_an_arrival(string after, double wait, bool arrives)
+        {
+            var e = new Effects();
+            e.Update(Drive("TRAVELING"), 1.0);
+            Assert.Equal(0.0, e.JumpArrival(1.0));
+            e.Update(Drive(after), 1.0 + wait);
+            Assert.Equal(arrives, e.JumpArrival(1.0 + wait + 0.6) > 0);
+            Assert.Equal(0.0, e.JumpArrival(1.0 + wait + 1.3));   // once, then over
+        }
+
+        [Fact]
+        public void The_cooldown_fades_in_four_seconds_or_ends_with_the_drive_ready()
+        {
+            var e = new Effects();
+            e.Update(Drive("TRAVELING"), 1.0);
+            Assert.Equal(0.0, e.JumpCooldown(1.0));
+            e.Update(Drive("COOLDOWN"), 1.05);
+            Assert.InRange(e.JumpCooldown(1.05), 0.99, 1.0);
+            e.Update(Drive("COOLDOWN"), 3.05);
+            Assert.InRange(e.JumpCooldown(3.05), 0.49, 0.51);
+            Assert.Equal(0.0, e.JumpCooldown(5.1));
+            e.Update(Drive("IDLE"), 3.1);
+            Assert.Equal(0.0, e.JumpCooldown(3.1));
+            var f = new Effects();
+            f.Update(Drive("COOLDOWN"), 1.0);   // the feed begins in the middle
+            Assert.Equal(0.0, f.JumpCooldown(1.1));
+        }
+
+        static Dictionary<string, object> Gear(string state) { return Flight(state, 0, 0); }
+
+        [Fact]
+        public void The_gear_kicks_rumbles_and_kicks_when_it_locks()
+        {
+            var e = new Effects();
+            e.Update(Gear("DEPLOYED"), 1.0);
+            Assert.Equal(0.0, e.GearKick(1.0));
+            e.Update(Gear("RETRACTING"), 1.05);
+            Assert.True(e.GearKick(1.1) > 0 && e.GearMoving(1.1));
+            Assert.Equal(0.0, e.GearKick(1.4));   // one kick, the rumble goes on
+            for (double t = 1.1; t < 2.0; t += 0.05) e.Update(Gear("RETRACTING"), t);
+            Assert.True(e.GearMoving(2.0));
+            Assert.Equal(0.0, e.GearKick(2.0));
+            e.Update(Gear("RETRACTED"), 2.05);
+            Assert.True(e.GearKick(2.1) > 0);
+            Assert.False(e.GearMoving(2.1));
+        }
+
+        [Fact]
+        public void A_slow_gear_stops_rumbling_after_three_seconds_and_still_kicks_when_it_locks()
+        {
+            var e = new Effects();
+            e.Update(Gear("RETRACTED"), 1.0);
+            for (double t = 1.05; t < 9.0; t += 0.05)
+            {
+                e.Update(Gear("DEPLOYING"), t);
+                if (t < 4.0) Assert.True(e.GearMoving(t));
+                if (t > 4.1) Assert.False(e.GearMoving(t));
+            }
+            e.Update(Gear("DEPLOYED"), 9.0);
+            Assert.True(e.GearKick(9.1) > 0);
+        }
+
+        [Fact]
+        public void A_gear_nobody_saw_move_gives_nothing()
+        {
+            var e = new Effects();
+            e.Update(Gear("DEPLOYING"), 1.0);         // the feed begins in the middle
+            Assert.True(e.GearKick(1.0) == 0.0 && !e.GearMoving(1.0));
+            var f = new Effects();
+            f.Update(Gear("RETRACTED"), 1.0);
+            f.Update(Gear("DEPLOYED"), 1.05);         // another ship, already on its gear
+            Assert.Equal(0.0, f.GearKick(1.1));
+            var g = new Effects();
+            g.Update(Gear("RETRACTED"), 1.0);
+            g.Update(Gear("DEPLOYING"), 1.05);
+            g.Update(Gear("DEPLOYED"), 20.0);         // the feed was away as it locked
+            Assert.Equal(0.0, g.GearKick(20.1));
+        }
+
+        [Fact]
+        public void The_demo_jump_gives_charge_silence_launch_and_arrival_once_each()
+        {
+            var e = new Effects();
+            int stage = Enumerable.Range(0, DemoStages.StageCount).First(i => DemoStages.Stage(i).Name == "Quantum jump");
+            double charged = -1, launched = -1, arrived = -1, before = -1;
+            int launches = 0, arrivals = 0;
+            bool wasJump = false, wasArrival = false;
+            for (double u = 0; u < DemoStages.Length(stage); u += 0.05)
+            {
+                e.Update(F(DemoStages.At(stage, u, u, before).ToJson(1)), u);
+                before = u;
+                bool jump = e.Jump(u) > 0, arrival = e.JumpArrival(u) > 0;
+                if (e.JumpCharge > 0) charged = u;
+                if (jump && !wasJump) { launched = u; launches++; }
+                if (arrival && !wasArrival) { arrived = u; arrivals++; }
+                wasJump = jump; wasArrival = arrival;
+            }
+            Assert.Equal(1, launches);
+            Assert.Equal(1, arrivals);
+            Assert.InRange(launched - charged, 0.45, 0.65);   // the silence that says ready
+            Assert.InRange(arrived - launched, 7.9, 8.1);
         }
     }
 

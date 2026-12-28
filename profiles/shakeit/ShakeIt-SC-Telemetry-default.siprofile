@@ -75,7 +75,7 @@
           "Gain": 20.0,
           "Description": "G-load, centre",
           "FrontLeftFormula": {
-            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current] / 2.5 * 100 * [SCTelemetry.Connected]"
+            "Expression": "if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 8 || [SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -4, 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 2, ([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] - 2) / 6 * 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -0.5, (-0.5 - [SCTelemetry.vehicle.state.flight.instruments.g_meter.current]) / 3.5 * 100, 0))) * [SCTelemetry.Connected]"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -221,6 +221,57 @@
             "Frequency": 44,
             "OutputType": "ToneOutput"
           }
+        },
+        {
+          "ContainerType": "CustomEffectContainer",
+          "IsEnabled": false,
+          "Gain": 20.0,
+          "Description": "Landing gear, centre",
+          "FrontLeftFormula": {
+            "Expression": "if([SCTelemetry.GearKick] > 0, 100, [SCTelemetry.GearMoving] * 25)"
+          },
+          "FrontRightFormula": {
+            "Expression": ""
+          },
+          "RearLeftFormula": {
+            "Expression": ""
+          },
+          "RearRightFormula": {
+            "Expression": ""
+          },
+          "ForceFrequencies": true,
+          "FrontLeftFrequencyFormula": {
+            "Expression": "if([SCTelemetry.GearKick] > 0, 40, 25)"
+          },
+          "FrontRightFrequencyFormula": {
+            "Expression": ""
+          },
+          "RearLeftFrequencyFormula": {
+            "Expression": ""
+          },
+          "RearRightFrequencyFormula": {
+            "Expression": ""
+          },
+          "AlwaysExecute": false,
+          "ContainerId": "eb98bcd7-9816-59c5-bdba-bd1b0cd50262",
+          "AggregationMode": "Mono",
+          "Filter": {
+            "GammaValue": 1.0,
+            "InputGain": 100.0,
+            "MinimumForce": 0,
+            "Threshold": 0,
+            "FilterType": "GammaFilter"
+          },
+          "Output": {
+            "UseHighFrequency": false,
+            "HighFrequency": 50,
+            "WhiteNoise": 10,
+            "UseWhiteNoise": false,
+            "FrequencyBasedOnPreFilter": false,
+            "UsePrehemptiveMode": false,
+            "Frequency": 44,
+            "OutputType": "ToneOutput"
+          }
         }
       ],
       "ContainerId": "932354c7-0255-572c-b3a7-ae83a3d7ec79",
@@ -341,7 +392,7 @@
           "Gain": 20.0,
           "Description": "Hull hit, centre",
           "FrontLeftFormula": {
-            "Expression": "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] > 0, (1 - [SCTelemetry.Hit]) * 100, 0)"
+            "Expression": "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] > 0, if([SCTelemetry.Hit] < 0.2, 100, if([SCTelemetry.Hit] < 0.83, (0.83 - [SCTelemetry.Hit]) / 0.63 * 50, 0)), 0)"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -352,9 +403,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "if([SCTelemetry.Hit] < 0.2, 45, 25)"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -392,7 +443,7 @@
           "Gain": 20.0,
           "Description": "Shield hit, centre",
           "FrontLeftFormula": {
-            "Expression": "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] == 0, (1 - [SCTelemetry.Hit]) * 100, 0)"
+            "Expression": "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] == 0 && [SCTelemetry.Hit] < 0.2, 100, 0)"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -433,7 +484,7 @@
             "UseWhiteNoise": false,
             "FrequencyBasedOnPreFilter": false,
             "UsePrehemptiveMode": false,
-            "Frequency": 44,
+            "Frequency": 50,
             "OutputType": "ToneOutput"
           }
         }
@@ -756,6 +807,170 @@
         }
       ],
       "ContainerId": "3cd0d540-9776-5d30-b15c-ed91001ef9f3",
+      "Filter": null,
+      "Output": null
+    },
+    {
+      "ContainerType": "GroupContainer",
+      "IsEnabled": true,
+      "Gain": 100.0,
+      "Description": "Quantum travel",
+      "EffectsContainers": [
+        {
+          "ContainerType": "CustomEffectContainer",
+          "IsEnabled": false,
+          "Gain": 20.0,
+          "Description": "Quantum charging, centre",
+          "FrontLeftFormula": {
+            "Expression": "[SCTelemetry.JumpCharge] * 100"
+          },
+          "FrontRightFormula": {
+            "Expression": ""
+          },
+          "RearLeftFormula": {
+            "Expression": ""
+          },
+          "RearRightFormula": {
+            "Expression": ""
+          },
+          "ForceFrequencies": true,
+          "FrontLeftFrequencyFormula": {
+            "Expression": "25 + 30 * [SCTelemetry.JumpCharge]"
+          },
+          "FrontRightFrequencyFormula": {
+            "Expression": ""
+          },
+          "RearLeftFrequencyFormula": {
+            "Expression": ""
+          },
+          "RearRightFrequencyFormula": {
+            "Expression": ""
+          },
+          "AlwaysExecute": false,
+          "ContainerId": "3eef1835-3ebe-598d-a20f-d45dcc55330c",
+          "AggregationMode": "Mono",
+          "Filter": {
+            "GammaValue": 1.0,
+            "InputGain": 100.0,
+            "MinimumForce": 0,
+            "Threshold": 0,
+            "FilterType": "GammaFilter"
+          },
+          "Output": {
+            "UseHighFrequency": false,
+            "HighFrequency": 50,
+            "WhiteNoise": 10,
+            "UseWhiteNoise": false,
+            "FrequencyBasedOnPreFilter": false,
+            "UsePrehemptiveMode": false,
+            "Frequency": 44,
+            "OutputType": "ToneOutput"
+          }
+        },
+        {
+          "ContainerType": "CustomEffectContainer",
+          "IsEnabled": false,
+          "Gain": 20.0,
+          "Description": "Quantum launch, centre",
+          "FrontLeftFormula": {
+            "Expression": "if([SCTelemetry.Jump] > 0, (1 - [SCTelemetry.Jump]) * 100, 0)"
+          },
+          "FrontRightFormula": {
+            "Expression": ""
+          },
+          "RearLeftFormula": {
+            "Expression": ""
+          },
+          "RearRightFormula": {
+            "Expression": ""
+          },
+          "ForceFrequencies": false,
+          "FrontLeftFrequencyFormula": {
+            "Expression": ""
+          },
+          "FrontRightFrequencyFormula": {
+            "Expression": ""
+          },
+          "RearLeftFrequencyFormula": {
+            "Expression": ""
+          },
+          "RearRightFrequencyFormula": {
+            "Expression": ""
+          },
+          "AlwaysExecute": false,
+          "ContainerId": "51037dcf-781e-5ac4-a546-ac9d74b25358",
+          "AggregationMode": "Mono",
+          "Filter": {
+            "GammaValue": 1.0,
+            "InputGain": 100.0,
+            "MinimumForce": 0,
+            "Threshold": 0,
+            "FilterType": "GammaFilter"
+          },
+          "Output": {
+            "UseHighFrequency": false,
+            "HighFrequency": 50,
+            "WhiteNoise": 10,
+            "UseWhiteNoise": false,
+            "FrequencyBasedOnPreFilter": false,
+            "UsePrehemptiveMode": false,
+            "Frequency": 30,
+            "OutputType": "ToneOutput"
+          }
+        },
+        {
+          "ContainerType": "CustomEffectContainer",
+          "IsEnabled": false,
+          "Gain": 20.0,
+          "Description": "Quantum arrival, centre",
+          "FrontLeftFormula": {
+            "Expression": "[SCTelemetry.JumpArrival] * 100"
+          },
+          "FrontRightFormula": {
+            "Expression": ""
+          },
+          "RearLeftFormula": {
+            "Expression": ""
+          },
+          "RearRightFormula": {
+            "Expression": ""
+          },
+          "ForceFrequencies": false,
+          "FrontLeftFrequencyFormula": {
+            "Expression": ""
+          },
+          "FrontRightFrequencyFormula": {
+            "Expression": ""
+          },
+          "RearLeftFrequencyFormula": {
+            "Expression": ""
+          },
+          "RearRightFrequencyFormula": {
+            "Expression": ""
+          },
+          "AlwaysExecute": false,
+          "ContainerId": "62b1facc-0471-54de-befe-eef196446bb3",
+          "AggregationMode": "Mono",
+          "Filter": {
+            "GammaValue": 1.0,
+            "InputGain": 100.0,
+            "MinimumForce": 0,
+            "Threshold": 0,
+            "FilterType": "GammaFilter"
+          },
+          "Output": {
+            "UseHighFrequency": false,
+            "HighFrequency": 50,
+            "WhiteNoise": 10,
+            "UseWhiteNoise": false,
+            "FrequencyBasedOnPreFilter": false,
+            "UsePrehemptiveMode": false,
+            "Frequency": 44,
+            "OutputType": "ToneOutput"
+          }
+        }
+      ],
+      "ContainerId": "f59967eb-e477-5e1f-a7d5-3dd990dc9199",
       "Filter": null,
       "Output": null
     }

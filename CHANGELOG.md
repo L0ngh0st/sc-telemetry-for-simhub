@@ -5,6 +5,45 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
+## 0.6.0 (2026-12-28, pre-release)
+
+**Effects that tell you something**, on bass shakers and, new, on vibration motors on your pedals. And two fixes on the HUD.
+
+**To update from 0.5.0:** exit SimHub from the tray, then replace `SCTelemetryUnofficial.dll` **and** `SC-Telemetry-Bridge.exe`.
+Then **import the dashboard and the bass shakers again** from the new zip. The shaker effects are all off after an import: note yours
+first, then switch them on again. The lights have not changed since 0.5.0: keep yours. From an older version, import the lights too.
+
+**Worth trying again:** the demo with the shakers on, or with the speaker preview if you have none. Then, in the game: track a contract
+and press **COMBAT** on the HUD, open the landing gear, take a hit, and make a quantum jump. The new effects have only been tried
+with the demo, on speakers. **The pedal motor profile has not been tried on a real motor:** a report on it helps most.
+
+### Added
+
+- **A profile for vibration motors on the pedals,** `ShakeIt-SC-Telemetry-pedal-motors.siprofile`, for SimHub's ShakeIt Motors. Three slow
+  signals, which suit a motor best: the quantum charge and its cooldown on the throttle, the G-force on the brake.
+- **A speaker preview of the bass shakers,** `ShakeIt-SC-Telemetry-speakers.siprofile`: the same effects at a pitch ordinary speakers can
+  play. Try them without shakers, or find out whether silent shakers are a wiring fault.
+- **Quantum travel on the shakers.** A hum grows with the charge, silence means ready, a kick marks the launch and a push the arrival.
+- **Landing gear on the shakers.** A kick as it starts to move, a low rumble, and a kick when it locks.
+- **Five properties for your own profiles:** `SCTelemetry.JumpCharge`, `JumpArrival`, `JumpCooldown`, `GearKick` and `GearMoving`.
+
+### Changed
+
+- **You can tell a shield hit from a hull hit.** The shield gives one dry knock. The hull gives a knock that dies into a low rumble, gone
+  within a second.
+- **The G-load shaker is silent in normal flight.** It hummed all the time at 1 G. It now starts at 2 G and is full at 8 G. A push is felt
+  too, from -0.5 to -4 G, if the game sends G-force below zero: we have not seen it do so yet.
+- **The demo's Take-off stage has a landing gear and a height,** so the HUD opens it on its landing view.
+- **Start here and the tutorial say which shaker effects are silent in the game for now:** Gunfire, Stick shaker and Manoeuvre
+  resistance. In our test flights the game did not send the data they need. They still play in the demo. Thanks to JaensnX for the
+  report and the recording ([#53](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/53)).
+
+### Fixed
+
+- **The contract stays on the HUD.** Its name, objective and progress disappeared almost at once in the live game, which sends them
+  only when they change. The bridge now keeps them. The `SCTelemetry.actor.state.tracked_contract.details.*` properties stay filled too.
+- **No more absurd height in open space.** With no ground below, the Landing view showed a number with dozens of digits. It says `--`.
+
 ## 0.5.0 (2026-12-27, pre-release)
 
 **One HUD that follows your flight**, on a big or a small screen, and the plugin in five languages.

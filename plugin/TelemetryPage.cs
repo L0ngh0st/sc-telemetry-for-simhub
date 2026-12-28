@@ -157,9 +157,19 @@ namespace StarCitizenTelemetry
                 "since the game does not send blackout or redout. Low air: a slow amber wave, then red, when your oxygen runs low out of the ship. Your lights keep their ambient colour the rest of the time."));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 4. Ambient lights"), "4-ambient-lights"));
             AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - default (all effects off)"),
-                T("Fourteen effects in three groups: Movements, Fights feedback, Ship alerts. Every effect starts off and at low gain. " +
+                T("Eighteen effects in four groups: Movements, Fights feedback, Ship alerts, Quantum travel. Every effect starts off and at low gain. " +
                 "Switch on one at a time. The levels are not yet checked against live flight data. " +
-                "They play only while {0} is the game chosen in SimHub.", GamePacket.GameTitle));
+                "They play only while {0} is the game chosen in SimHub.", GamePacket.GameTitle) + " " +
+                T("Gunfire, Stick shaker and Manoeuvre resistance play in the demo only, for now: in our test flights, the game did " +
+                "not send the data they need."));
+            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
+            AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - speaker preview (all effects off)"),
+                T("No shakers? The same effects at a higher pitch, for ordinary speakers or headphones. Turn your volume down first."));
+            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
+            AddFeatureRow(profileRows, T("ShakeIt Motors: SC Telemetry - pedal motors (all effects off)"),
+                T("For vibration motors on your pedals: three slow signals that rise and fall. The throttle hums as the quantum drive charges, " +
+                "silence means ready, and it fades out as the drive cools down. The brake grows with the G-force. " +
+                "Every effect starts off: switch it on, then choose its motor."));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
             AddFeatureRow(profileRows, T("Dashboard: SC Telemetry"),
                 T("One HUD that follows your flight: flight, landing, quantum, combat. It draws the ship you fly (88 models) in its maker's colour, " +
@@ -685,7 +695,9 @@ namespace StarCitizenTelemetry
             AddFeatureRow(featureRows, T("Timed effects"),
                 T("SCTelemetry.Explosion, Hit, Jump run once from 0 to 1 (4 s, 1.2 s, 1 s), so an effect lasts longer than the one frame " +
                 "that started it. HitHull says the hit reached the hull; HitSide says front, back, left or right. " +
-                "GStrain estimates blackout (up to 1) and redout (down to -1) from the G-force, and moves slowly."));
+                "GStrain estimates blackout (up to 1) and redout (down to -1) from the G-force, and moves slowly.") + " " +
+                T("JumpCharge goes from 0 to 1 while the quantum drive aligns, then to 0 when it is ready; JumpArrival runs once when the travel ends (1.2 s); JumpCooldown falls from 1 to 0 as the drive cools down (4 s). " +
+                "GearKick runs once when the landing gear starts to move and once when it locks (0.25 s); GearMoving is 1 in between, for 3 s at most."));
             AddFeatureRow(featureRows, T("On foot or in the ship"),
                 T("SCTelemetry.Stance: seated, foot, eva (a spacewalk), or empty. StanceChange runs once from 0 to 1 (1.5 s) when it changes. " +
                 "SCTelemetry.View: ship, landing, quantum, combat, systems, or empty out of a ship. ViewChange runs once from 0 to 1 (1 s) when it changes, ViewFrom says what it was. " +

@@ -24,7 +24,7 @@ namespace StarCitizenTelemetry
     [PluginName("SC Telemetry (unofficial)")]
     public class SCTelemetry : IPlugin, IDataPlugin, IWPFSettingsV2
     {
-        public const string Version = "0.5.0";
+        public const string Version = "0.6.0";
         public const int FeedPort = 61710;
 
         public PluginManager PluginManager { get; set; }
@@ -144,6 +144,11 @@ namespace StarCitizenTelemetry
 
             this.AttachDelegate("Explosion", () => f.Explosion);
             this.AttachDelegate("Jump", () => f.Jump);
+            this.AttachDelegate("JumpCharge", () => f.JumpCharge);
+            this.AttachDelegate("JumpArrival", () => f.JumpArrival);
+            this.AttachDelegate("JumpCooldown", () => f.JumpCooldown);
+            this.AttachDelegate("GearKick", () => f.GearKick);
+            this.AttachDelegate("GearMoving", () => f.GearMoving ? 1 : 0);
             this.AttachDelegate("Hit", () => f.Hit);
             this.AttachDelegate("HitHull", () => f.HitHull ? 1 : 0);
             this.AttachDelegate("HitSide", () => f.HitSide);

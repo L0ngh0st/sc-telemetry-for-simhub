@@ -20,12 +20,16 @@ body:
         heartbeat right? Do the lights warn when your air runs low, and darken or turn red in hard pulls and pushes?
         **New in 0.5.0:** does the HUD change by itself at the right moment, for a landing, a quantum jump and a fight? Is LARGE easy to
         read on your phone? Does the G-force on the HUD ever go below zero in a hard push?
+        **New in 0.6.0:** with a contract tracked, does its text stay on the Combat view? In space, does the Landing view say `--` for the height?
+        On bass shakers: is there a silence just before a quantum launch, and can you tell a shield hit from a hull hit? With motors on your
+        pedals: do the three effects reach the right pedal, and how strong did you set them?
   - type: dropdown
     id: version
     attributes:
       label: Plugin version
       description: Shown at the top of the plugin's page in SimHub. For another version, say which in "Anything else".
       options:
+        - "0.6.0"
         - "0.5.0"
         - "0.4.0"
         - "0.3.1"

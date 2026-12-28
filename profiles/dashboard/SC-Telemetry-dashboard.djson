@@ -8904,7 +8904,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "var a = (Number($prop('SCTelemetry.vehicle.state.flight.instruments.radar_altitude')) || 0); return a <= 0 ? '--' : a > 10000 ? (a / 1000).toFixed(1) + ' km' : a.toFixed(0) + ' m';",
+        "Expression": "var a = (Number($prop('SCTelemetry.vehicle.state.flight.instruments.radar_altitude')) || 0); return a <= 0 || a > 1e30 ? '--' : a > 10000 ? (a / 1000).toFixed(1) + ' km' : a.toFixed(0) + ' m';",
         "JSExt": 1,
         "Interpreter": 1
        },
@@ -28549,7 +28549,7 @@
      "Bindings": {
       "Text": {
        "Formula": {
-        "Expression": "var a = (Number($prop('SCTelemetry.vehicle.state.flight.instruments.radar_altitude')) || 0); return a <= 0 ? '--' : a > 10000 ? (a / 1000).toFixed(1) + ' km' : a.toFixed(0) + ' m';",
+        "Expression": "var a = (Number($prop('SCTelemetry.vehicle.state.flight.instruments.radar_altitude')) || 0); return a <= 0 || a > 1e30 ? '--' : a > 10000 ? (a / 1000).toFixed(1) + ' km' : a.toFixed(0) + ' m';",
         "JSExt": 1,
         "Interpreter": 1
        },

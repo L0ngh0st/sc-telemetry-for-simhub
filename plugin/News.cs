@@ -1,4 +1,4 @@
-// "What's new" on the Start here tab: what each major release (0.4.0, 0.5.0) added, newest first. No fix releases (0.3.1). The latest one
+// "What's new" on the Start here tab: what each major release (0.5.0, 0.6.0) added, newest first. No fix releases (0.3.1). The latest one
 // also says what changed and what is fixed, so players know what to test. Its predecessors keep their additions only: the
 // rest is in their notes on GitHub, one click away.
 // Add an entry for every major release: tools/check_words.py fails while 'For' is not the one the plugin belongs to.
@@ -14,7 +14,7 @@ namespace StarCitizenTelemetry
 
     static class News
     {
-        public const string For = "0.5.0";
+        public const string For = "0.6.0";
 
         public static string PatchNotes(string version) { return "https://github.com/L0ngh0st/sc-telemetry-for-simhub/releases/tag/v" + version; }
 
@@ -29,12 +29,9 @@ namespace StarCitizenTelemetry
         {
             return new[]
             {
-                T("The HUD opens on the spaceman. The ship takes his place when you sit in one, with a quick fade."),
-                T("Marks in the four corners of the HUD give the alarm, in place of the visor: amber for a warning, red when it is critical."),
-                T("The hull and shield rings are thicker, with wide gaps between the four sides of the shield."),
-                T("The G-force curve runs from -8 to +8 G, with a dashed line at 0 G."),
-                T("The demo lasts 119 seconds, in 11 stages: flying first, then the fight, with a single explosion."),
-                T("Our logo in SimHub, for Star Citizen and for its light and shaker profiles."),
+                T("You can tell the hits apart on the shakers: the shield gives one dry knock, the hull a knock that dies into a low rumble."),
+                T("The G-load shaker is silent in normal flight. It starts at 2 G and is full at 8 G."),
+                T("In the demo, Take-off now has a landing gear and a height, so the HUD opens on its landing view."),
             };
         }
 
@@ -42,8 +39,8 @@ namespace StarCitizenTelemetry
         {
             return new[]
             {
-                T("Without a signal, the HUD shows -- instead of zero, and the spaceman's rings and heartbeat are empty."),
-                T("Recordings go to your real Documents folder, also when you moved it."),
+                T("In the live game, the contract you track stays on the HUD."),
+                T("In open space, the landing view shows -- for the height, instead of a huge number."),
             };
         }
 
@@ -52,6 +49,13 @@ namespace StarCitizenTelemetry
             return new[]
             {
                 (For, new[]
+                {
+                    T("Quantum travel on the bass shakers: a hum that grows with the charge, silence when ready, a kick at launch and a push at arrival."),
+                    T("Landing gear on the bass shakers: a kick as it starts to move, a low rumble, and a kick when it locks."),
+                    T("A profile for vibration motors on your pedals: quantum charge, quantum cooldown and G-force. Not yet tried on real motors."),
+                    T("A speaker preview: hear the bass shaker effects on ordinary speakers or headphones."),
+                }),
+                ("0.5.0", new[]
                 {
                     T("One HUD that follows you: flight, landing, quantum jump, combat, and on foot. It replaces the five tabs."),
                     T("LARGE, for a phone or a small screen: fewer values, shown bigger."),

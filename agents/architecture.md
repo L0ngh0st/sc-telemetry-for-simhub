@@ -17,6 +17,7 @@ SimHub plugin (GameFeed)  --UDP, SimHub's external-game format, 127.0.0.1:61711-
   Known limit: the passphrase goes to whatever listens on 127.0.0.1:2942. The game's plain local gRPC gives no server
   identity, so a program that takes the port before the game receives it. Checking the listener's executable was
   judged too fragile (a game update could rename it).
+  The game sends the tracked contract's details once per change: `TrackedContract` puts them back in every frame.
 - **Bridge window** (`bridge/bridge_app.py`, Tk): four status lines, the passphrase box, a log on demand, the
   close choice (stop or tray, `pystray`), one copy at a time (a named mutex). Settings hold only the close choice and the language.
   Its texts go through `T()` in `bridge/bridge_words.py`, with one file per language in `lang/bridge/`, built into the `.exe`. The plugin
