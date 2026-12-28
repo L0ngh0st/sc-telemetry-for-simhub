@@ -19,6 +19,10 @@ older plugin stays teal: no ship colours, and no red as the hull fails.
 
 - **The HUD asks less of your computer.** It looks and moves the same. The plugin works its colour out once instead of hundreds of
   times, and the hit, explosion and view change effects stop calculating while nothing plays.
+- **The landing gear is a little quicker on the bass shakers.** The rumble between the two kicks lasts 2.5 seconds at most, it was 3.
+  In the demo the gear takes 2 seconds, it was 2.5. In the game, the last kick still follows your ship.
+- **The quantum cooldown on the pedal motors stops halfway through the real cooldown.** It always lasted 4 seconds. The game does not
+  tell how long a cooldown lasts, so the plugin goes by the one before; the first one after SimHub starts takes 3 seconds.
 
 ### Fixed
 

@@ -10,13 +10,13 @@ namespace StarCitizenTelemetry
     {
         const double JumpSeconds = 1.0;       // length of the flash when a quantum jump starts
         const double ArrivalSeconds = 1.2;    // length of the braking effect when the travel ends
-        const double CooldownSeconds = 4.0;   // the drive winding down after a travel: a fade, over sooner if the drive is ready sooner
+        const double FirstCooldown = 6.0;     // the drive's cooldown, in seconds, until one was seen from start to end: the demo's
         const double ChargeReady = 0.995;     // spool and calibration this full: ready to jump, so the charge falls silent
         const double SeenGap = 0.5;           // after this long without a frame, a change was not seen as it happened: no effect, and the stance
                                               // and the view are taken as found
         const double LongestStep = 0.25;      // the strain and the heart never move further than this at once, in seconds: a gap is not a jump
         const double GearKickSeconds = 0.25;  // the short kick as the gear starts to move, and as it locks
-        const double GearMoveSeconds = 3.0;   // the rumble between the two stops after this, however slow the gear, to leave room for the other effects
+        const double GearMoveSeconds = 2.5;   // the rumble between the two stops after this, however slow the gear, to leave room for the other effects
         const double ExplosionSeconds = 4.0;  // length of the explosion effect
         const double HitSeconds = 1.2;        // length of the impact effect
         const double HitGap = 0.5;            // steady fire restarts the effect twice a second at most, never a strobe
@@ -50,7 +50,7 @@ namespace StarCitizenTelemetry
         double strain;
         double jumpAt = -1.0;
         double arrivedAt = -1.0;
-        double cooldownAt = -1.0;
+        double cooldownAt = -1.0, cooldownLength = FirstCooldown;
         double jumpCharge;
         double gearKickAt = -1.0, gearMovedAt = -1.0;
         string lastGear = "";
@@ -92,11 +92,12 @@ namespace StarCitizenTelemetry
         public double JumpCharge { get { return jumpCharge; } }
         /// 0 to 1 over 1.2 seconds when a quantum travel ends. 0 the rest of the time.
         public double JumpArrival(double now) { return Progress(arrivedAt, ArrivalSeconds, now); }
-        /// 1 falling to 0 over four seconds as the drive cools down after a travel. 0 the rest of the time.
-        public double JumpCooldown(double now) { double p = Progress(cooldownAt, CooldownSeconds, now); return p > 0 ? 1.0 - p : 0.0; }
+        /// 1 falling to 0 over the first half of the drive's cooldown after a travel, sooner if the drive is ready sooner. 0 the rest
+        /// of the time. The game does not tell how long a cooldown lasts, so it is taken to last as long as the one before.
+        public double JumpCooldown(double now) { double p = Progress(cooldownAt, cooldownLength / 2, now); return p > 0 ? 1.0 - p : 0.0; }
         /// 0 to 1 over a quarter of a second as the landing gear starts to move, and again as it locks. 0 the rest of the time.
         public double GearKick(double now) { return Progress(gearKickAt, GearKickSeconds, now); }
-        /// The landing gear is moving, for three seconds at most.
+        /// The landing gear is moving, for two and a half seconds at most.
         public bool GearMoving(double now) { return gearMovedAt >= 0 && now - gearMovedAt < GearMoveSeconds; }
         /// 0 to 1 over 1.2 seconds for each impact. 0 when there is none.
         public double Hit(double now) { return Progress(hitAt, HitSeconds, now); }
@@ -249,8 +250,10 @@ namespace StarCitizenTelemetry
             bool arrived = (cooling || state.EndsWith("_IDLE", StringComparison.Ordinal))
                 && lastQuantum.EndsWith("TRAVELING", StringComparison.Ordinal) && Followed(now);
             if (arrived) arrivedAt = now;
-            if (!cooling) cooldownAt = -1.0;
-            else if (arrived) cooldownAt = now;
+            // From start to end, with the drive ready after it: this is how long the next one should last.
+            if (cooldownAt >= 0 && state.EndsWith("_IDLE", StringComparison.Ordinal) && Followed(now)) cooldownLength = now - cooldownAt;
+            if (!cooling || !Followed(now)) cooldownAt = -1.0;
+            if (cooling && arrived) cooldownAt = now;
             double spool = Frame.Number(flat, "vehicle.state.quantum_travel.spool_ratio");
             double calibration = Frame.Number(flat, "vehicle.state.quantum_travel.calibration_ratio");
             bool charging = state.EndsWith("_ALIGNING", StringComparison.Ordinal) && Math.Min(spool, calibration) < ChargeReady;

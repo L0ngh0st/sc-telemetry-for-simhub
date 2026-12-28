@@ -197,14 +197,14 @@ namespace StarCitizenTelemetry
                 Hud = "the landing view: the gear goes up, the height and the speed climb.",
                 ShakerEffects = new[] { "Landing gear", "Speed rumble" },
                 ShakerNote = "the gear kicks, rumbles and kicks again, the speed rumble grows",
-                Expected = "speed 0 to 200, height 1 to 500 m, gear moving from 1 to 3.5 s, G-load 1.0 to 1.3, stick resistance 0.2",
+                Expected = "speed 0 to 200, height 1 to 500 m, gear moving from 1 to 3 s, G-load 1.0 to 1.3, stick resistance 0.2",
                 Fill = (f, before) =>
                 {
                     f.QState = "OFF";   // the quantum drive is off on take-off, idle in every other stage
                     f.Speed = 200 * f.U / StageSeconds;
                     f.GForce = 1.0 + 0.3 * f.U / StageSeconds;
                     f.ResX = 0.2;
-                    f.Gear = f.U < 1.0 ? "DEPLOYED" : f.U < 3.5 ? "RETRACTING" : "RETRACTED";
+                    f.Gear = f.U < 1.0 ? "DEPLOYED" : f.U < 3.0 ? "RETRACTING" : "RETRACTED";
                     f.Height = 1 + 20 * f.U * f.U;
                 }
             },

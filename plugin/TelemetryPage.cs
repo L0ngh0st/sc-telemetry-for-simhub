@@ -696,8 +696,8 @@ namespace StarCitizenTelemetry
                 T("SCTelemetry.Explosion, Hit, Jump run once from 0 to 1 (4 s, 1.2 s, 1 s), so an effect lasts longer than the one frame " +
                 "that started it. HitHull says the hit reached the hull; HitSide says front, back, left or right. " +
                 "GStrain estimates blackout (up to 1) and redout (down to -1) from the G-force, and moves slowly.") + " " +
-                T("JumpCharge goes from 0 to 1 while the quantum drive aligns, then to 0 when it is ready; JumpArrival runs once when the travel ends (1.2 s); JumpCooldown falls from 1 to 0 as the drive cools down (4 s). " +
-                "GearKick runs once when the landing gear starts to move and once when it locks (0.25 s); GearMoving is 1 in between, for 3 s at most."));
+                T("JumpCharge goes from 0 to 1 while the quantum drive aligns, then to 0 when it is ready; JumpArrival runs once when the travel ends (1.2 s); JumpCooldown falls from 1 to 0 in the first half of the drive's cooldown. " +
+                "GearKick runs once when the landing gear starts to move and once when it locks (0.25 s); GearMoving is 1 in between, for 2.5 s at most."));
             AddFeatureRow(featureRows, T("On foot or in the ship"),
                 T("SCTelemetry.Stance: seated, foot, eva (a spacewalk), or empty. StanceChange runs once from 0 to 1 (1.5 s) when it changes. " +
                 "SCTelemetry.View: ship, landing, quantum, combat, systems, or empty out of a ship. ViewChange runs once from 0 to 1 (1.2 s) when it changes, ViewFrom says what it was. " +

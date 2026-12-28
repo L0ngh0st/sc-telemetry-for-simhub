@@ -101,7 +101,9 @@ What deserves an effect, and on which device: [haptics](haptics.md).
 
 - **Feedback, not noise.** An effect earns its place when it tells the player one thing they can name: how close to ready, gone,
   slowing down, locked. The rest stays silent: G-load says nothing at 1 G, starts at 2 and is full at 8. Silence is a signal too: a full quantum charge goes quiet to say "ready".
-- **Short, so effects do not cover each other.** The landing gear kicks, rumbles for 3 seconds at most, and kicks as it locks, however
+- **The quantum cooldown fades over half the real one** (the author's choice). The game tells when it starts and ends, not how long it
+  lasts: the plugin times each one for the next. Not checked with live data.
+- **Short, so effects do not cover each other.** The landing gear kicks, rumbles for 2.5 seconds at most, and kicks as it locks, however
   slow the gear is. The last kick follows the game's state, not a clock.
 - Timing lives in `plugin/Effects.cs`, where tests reach it. The formula in the profile stays one line.
 - Formulas are NCalc: `[SCTelemetry.path] * 100`. The result is a percentage.
