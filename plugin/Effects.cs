@@ -10,6 +10,7 @@ namespace StarCitizenTelemetry
     {
         const double JumpSeconds = 1.0;       // length of the flash when a quantum jump starts
         const double ArrivalSeconds = 1.2;    // length of the braking effect when the travel ends
+        const double CooldownSeconds = 4.0;   // the drive winding down after a travel: a fade, over sooner if the drive is ready sooner
         const double ChargeReady = 0.995;     // spool and calibration this full: ready to jump, so the charge falls silent
         const double SeenGap = 0.5;           // after this long without a frame, a change was not seen as it happened: no effect
         const double GearKickSeconds = 0.25;  // the short kick as the gear starts to move, and as it locks
@@ -46,6 +47,7 @@ namespace StarCitizenTelemetry
         double strain, strainAt = -1.0;
         double jumpAt = -1.0;
         double arrivedAt = -1.0, quantumSeenAt = -1.0;
+        double cooldownAt = -1.0;
         double jumpCharge;
         double gearKickAt = -1.0, gearMovedAt = -1.0, gearSeenAt = -1.0;
         string lastGear = "";
@@ -80,6 +82,8 @@ namespace StarCitizenTelemetry
         public double JumpCharge { get { return jumpCharge; } }
         /// 0 to 1 over 1.2 seconds when a quantum travel ends. 0 the rest of the time.
         public double JumpArrival(double now) { return Progress(arrivedAt, ArrivalSeconds, now); }
+        /// 1 falling to 0 over four seconds as the drive cools down after a travel. 0 the rest of the time.
+        public double JumpCooldown(double now) { double p = Progress(cooldownAt, CooldownSeconds, now); return p > 0 ? 1.0 - p : 0.0; }
         /// 0 to 1 over a quarter of a second as the landing gear starts to move, and again as it locks. 0 the rest of the time.
         public double GearKick(double now) { return Progress(gearKickAt, GearKickSeconds, now); }
         /// The landing gear is moving, for three seconds at most.
@@ -242,6 +246,9 @@ namespace StarCitizenTelemetry
             if (travelling && lastQuantum.Length > 0 && !lastQuantum.EndsWith("TRAVELING", StringComparison.Ordinal)) jumpAt = now;
             bool ended = state.EndsWith("_COOLDOWN", StringComparison.Ordinal) || state.EndsWith("_IDLE", StringComparison.Ordinal);
             if (ended && lastQuantum.EndsWith("TRAVELING", StringComparison.Ordinal) && now - quantumSeenAt <= SeenGap) arrivedAt = now;
+            bool cooling = state.EndsWith("_COOLDOWN", StringComparison.Ordinal);
+            if (!cooling) cooldownAt = -1.0;
+            else if (ended && arrivedAt == now) cooldownAt = now;
             quantumSeenAt = now;
             double spool = Frame.Number(flat, "vehicle.state.quantum_travel.spool_ratio");
             double calibration = Frame.Number(flat, "vehicle.state.quantum_travel.calibration_ratio");

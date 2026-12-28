@@ -308,7 +308,7 @@ namespace StarCitizenTelemetry
                 Hud = "the front lights up, then the left.",
                 Lights = "solid red while the hit warning lasts, 7 s.",
                 ShakerEffects = new[] { "Hull hit", "Shield hit", "Hit warning" },
-                ShakerNote = "one hull hit, then one shield hit",
+                ShakerNote = "the hull: a knock dying into a low rumble; the shield, 3.5 s later: one dry knock",
                 ShakersOn = u => u < 7.0,
                 Expected = "two one-frame hits: front and hull at 0 s (shield 0.5, hull 0.8), left shield at 3.5 s (shield 0.4). Hit warning on for 7 s",
                 Seconds = 8.0,

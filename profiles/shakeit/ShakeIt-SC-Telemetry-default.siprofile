@@ -75,7 +75,7 @@
           "Gain": 20.0,
           "Description": "G-load, centre",
           "FrontLeftFormula": {
-            "Expression": "if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 5 || [SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -2, 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 2, ([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] - 2) / 3 * 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -0.5, (-0.5 - [SCTelemetry.vehicle.state.flight.instruments.g_meter.current]) / 1.5 * 100, 0))) * [SCTelemetry.Connected]"
+            "Expression": "if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 8 || [SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -4, 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 2, ([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] - 2) / 6 * 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -0.5, (-0.5 - [SCTelemetry.vehicle.state.flight.instruments.g_meter.current]) / 3.5 * 100, 0))) * [SCTelemetry.Connected]"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -392,7 +392,7 @@
           "Gain": 20.0,
           "Description": "Hull hit, centre",
           "FrontLeftFormula": {
-            "Expression": "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] > 0, (1 - [SCTelemetry.Hit]) * 100, 0)"
+            "Expression": "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] > 0, if([SCTelemetry.Hit] < 0.2, 100, if([SCTelemetry.Hit] < 0.83, (0.83 - [SCTelemetry.Hit]) / 0.63 * 50, 0)), 0)"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -403,9 +403,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "if([SCTelemetry.Hit] < 0.2, 45, 25)"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -443,7 +443,7 @@
           "Gain": 20.0,
           "Description": "Shield hit, centre",
           "FrontLeftFormula": {
-            "Expression": "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] == 0, (1 - [SCTelemetry.Hit]) * 100, 0)"
+            "Expression": "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] == 0 && [SCTelemetry.Hit] < 0.2, 100, 0)"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -484,7 +484,7 @@
             "UseWhiteNoise": false,
             "FrequencyBasedOnPreFilter": false,
             "UsePrehemptiveMode": false,
-            "Frequency": 44,
+            "Frequency": 50,
             "OutputType": "ToneOutput"
           }
         }

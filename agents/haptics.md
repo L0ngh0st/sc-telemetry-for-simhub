@@ -13,7 +13,7 @@ which device says it best.
 | HUD | Exact figures, words | How much, how far, what is wrong |
 | Ambient lights | A state, seen without looking | Danger, quantum, G |
 | Bass shakers, seat or desk | The body of the ship | Launch, landing gear, impacts, heavy G |
-| Pedal motors | The control under that foot | Throttle: engine and drive. Brake: slowing down, limits |
+| Pedal motors | Slow signals that rise and fall | Throttle: quantum charging and cooldown. Brake: G-force |
 
 A wheel or a stick with real force feedback pushes in a direction. Shakers and motors cannot: they have strength and rhythm, and
 shakers have pitch. Take the idea from the wheel, not the force.
@@ -26,7 +26,8 @@ HUD, the lights, the shakers and the pedals. So the timing lives in the plugin, 
 The player decides the rest: which profiles to import, which effects to switch on, how strong, and on which output. Everything ships off
 and low, one switch per effect, and no profile needs another one to make sense.
 
-Some players have shakers, some have motors, some have both. So the two profiles carry the same main effects, and each works alone.
+Some players have shakers, some have motors, some have both. So each profile works alone, and holds what suits its
+device best: that choice is our advice. They overlap on quantum charging and G-load.
 Both are ways to make vibration: a shaker from sound, so pitch and strength move apart; a motor from a spinning weight, so they rise
 together, and later. The signal is the same in both profiles, only its shape is adapted.
 Who has both switches off the doubles; the tutorial suggests a split, it does not impose one.
@@ -46,14 +47,25 @@ Who has both switches off the doubles; the tutorial suggests a split, it does no
    both read through a search summary only, the papers would not open, and measured on the skin with small devices, not on pedals).
 6. **A motor is slow, and has one knob.** Its strength and its pitch rise together
    ([Precision Microdrives, AB-004](https://www.precisionmicrodrives.com/?p=319)), and its weight takes time to start
-   and to stop ([the same maker](https://www.precisionmicrodrives.com/ab-013)). Prefer pulses and full kicks to fine levels.
+   and to stop ([the same maker](https://www.precisionmicrodrives.com/ab-013)). Give it what rises and falls slowly, and leave
+   short knocks to the shakers.
 
 ## What this says about our effects
 
 | Effect | Against the rules | State |
 |---|---|---|
 | Launch, arrival, landing gear | Follow them: short, each with its own shape | Not felt on real hardware yet |
-| Landing gear kick on a motor, 0.25 s | May be too short for a motor to spin up (rule 6) | Try it on real pedals |
-| Quantum charging on a motor | Grows by strength alone, of which about three levels are felt (rules 5, 6). Taps coming closer together would say it better | Open |
-| G-load, full at 5 G | Flat from 5 G up, though a recorded flight reached 6 and sight goes at about 8 by our estimate (rule 3) | Open: full at 8 G instead |
-| Hull hit and Shield hit | Same shape, so hard to tell apart (rule 5) | Open: one knock for the shield, two for the hull |
+| Pedal motors | Had the launch, the arrival, the landing gear and the hits: short knocks, a poor fit for a motor (rule 6) | Done: only G-load, quantum charging and cooldown |
+| G-load | Was full at 5 G, flat above, though a recorded flight reached 6 (rule 3) | Done: from 2 to 8 G |
+| Hull hit and Shield hit | Had the same shape, so hard to tell apart (rule 5) | Done: one dry knock for the shield; for the hull, a knock dying into a low rumble within a second, scrap leaving the ship |
+
+## How much G to expect
+
+Looked up 2026-12-28. No official figure says when the pilot blacks out, and a [guide from October
+2026](https://theimpound.com/blogs/guides/star-citizen-flight-suits-and-g-force-what-to-wear-in-the-cockpit) says it changes with what
+the pilot wears. So 8 G stays our estimate.
+
+What the ships can do is known: the [Star Citizen Wiki's data](https://api.star-citizen.wiki/api/v3/vehicles) for game version 5.0.0 gives
+the forward push of the main engines for 241 ships. The strongest is the L-21 Wolf, 23.3 G. The middle ship has 8.6 G, 98 ships have more than 10.
+Backwards, the most is 7.7 G (Gladiator). These are the engines' figures, not readings of the G meter. In our recordings, the C8 Pisces has 8.6 G on paper and
+showed 6.0 at most; the Hull B has 6.2 and showed 3.0.

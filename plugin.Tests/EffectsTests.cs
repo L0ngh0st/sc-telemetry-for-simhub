@@ -369,6 +369,24 @@ namespace StarCitizenTelemetry.Tests
             Assert.Equal(0.0, e.JumpArrival(1.0 + wait + 1.3));   // once, then over
         }
 
+        [Fact]
+        public void The_cooldown_fades_in_four_seconds_or_ends_with_the_drive_ready()
+        {
+            var e = new Effects();
+            e.Update(Drive("TRAVELING"), 1.0);
+            Assert.Equal(0.0, e.JumpCooldown(1.0));
+            e.Update(Drive("COOLDOWN"), 1.05);
+            Assert.InRange(e.JumpCooldown(1.05), 0.99, 1.0);
+            e.Update(Drive("COOLDOWN"), 3.05);
+            Assert.InRange(e.JumpCooldown(3.05), 0.49, 0.51);
+            Assert.Equal(0.0, e.JumpCooldown(5.1));
+            e.Update(Drive("IDLE"), 3.1);
+            Assert.Equal(0.0, e.JumpCooldown(3.1));
+            var f = new Effects();
+            f.Update(Drive("COOLDOWN"), 1.0);   // the feed begins in the middle
+            Assert.Equal(0.0, f.JumpCooldown(1.1));
+        }
+
         static Dictionary<string, object> Gear(string state) { return Flight(state, 0, 0); }
 
         [Fact]

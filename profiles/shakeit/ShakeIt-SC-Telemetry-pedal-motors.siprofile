@@ -16,6 +16,61 @@
       "ContainerType": "GroupContainer",
       "IsEnabled": true,
       "Gain": 100.0,
+      "Description": "Movements",
+      "EffectsContainers": [
+        {
+          "ContainerType": "CustomEffectContainer",
+          "IsEnabled": false,
+          "Gain": 40.0,
+          "Description": "G-load, brake",
+          "FrontLeftFormula": {
+            "Expression": "if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 8 || [SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -4, 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 2, ([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] - 2) / 6 * 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -0.5, (-0.5 - [SCTelemetry.vehicle.state.flight.instruments.g_meter.current]) / 3.5 * 100, 0))) * [SCTelemetry.Connected]"
+          },
+          "FrontRightFormula": {
+            "Expression": ""
+          },
+          "RearLeftFormula": {
+            "Expression": ""
+          },
+          "RearRightFormula": {
+            "Expression": ""
+          },
+          "ForceFrequencies": false,
+          "FrontLeftFrequencyFormula": {
+            "Expression": ""
+          },
+          "FrontRightFrequencyFormula": {
+            "Expression": ""
+          },
+          "RearLeftFrequencyFormula": {
+            "Expression": ""
+          },
+          "RearRightFrequencyFormula": {
+            "Expression": ""
+          },
+          "AlwaysExecute": false,
+          "ContainerId": "df025ed4-fee8-5d24-afa7-2cb0f1c067d1",
+          "AggregationMode": "Mono",
+          "Filter": {
+            "GammaValue": 1.0,
+            "InputGain": 100.0,
+            "MinimumForce": 0,
+            "Threshold": 0,
+            "FilterType": "GammaFilter"
+          },
+          "Output": {
+            "OutputType": "VibrationOutput"
+          }
+        }
+      ],
+      "ContainerId": "f213fd2d-bc01-5b5a-85a0-1a081c669427",
+      "Filter": null,
+      "Output": null
+    },
+    {
+      "ContainerType": "GroupContainer",
+      "IsEnabled": true,
+      "Gain": 100.0,
       "Description": "Quantum travel",
       "EffectsContainers": [
         {
@@ -66,9 +121,9 @@
           "ContainerType": "CustomEffectContainer",
           "IsEnabled": false,
           "Gain": 40.0,
-          "Description": "Quantum launch, both pedals",
+          "Description": "Quantum cooldown, throttle",
           "FrontLeftFormula": {
-            "Expression": "if([SCTelemetry.Jump] > 0, 100, 0)"
+            "Expression": "[SCTelemetry.JumpCooldown] * 60"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -93,51 +148,7 @@
             "Expression": ""
           },
           "AlwaysExecute": false,
-          "ContainerId": "974302d2-78d8-5034-85b7-bd6455e0ff99",
-          "AggregationMode": "Mono",
-          "Filter": {
-            "GammaValue": 1.0,
-            "InputGain": 100.0,
-            "MinimumForce": 0,
-            "Threshold": 0,
-            "FilterType": "GammaFilter"
-          },
-          "Output": {
-            "OutputType": "VibrationOutput"
-          }
-        },
-        {
-          "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
-          "Gain": 40.0,
-          "Description": "Quantum arrival, brake",
-          "FrontLeftFormula": {
-            "Expression": "if([SCTelemetry.JumpArrival] > 0, (1 - [SCTelemetry.JumpArrival]) * 100, 0)"
-          },
-          "FrontRightFormula": {
-            "Expression": ""
-          },
-          "RearLeftFormula": {
-            "Expression": ""
-          },
-          "RearRightFormula": {
-            "Expression": ""
-          },
-          "ForceFrequencies": false,
-          "FrontLeftFrequencyFormula": {
-            "Expression": ""
-          },
-          "FrontRightFrequencyFormula": {
-            "Expression": ""
-          },
-          "RearLeftFrequencyFormula": {
-            "Expression": ""
-          },
-          "RearRightFrequencyFormula": {
-            "Expression": ""
-          },
-          "AlwaysExecute": false,
-          "ContainerId": "0687134b-bb67-5b05-889f-e45a9aa1370f",
+          "ContainerId": "a18ef69a-50db-5760-ba9f-fb5c243e736f",
           "AggregationMode": "Mono",
           "Filter": {
             "GammaValue": 1.0,
@@ -152,61 +163,6 @@
         }
       ],
       "ContainerId": "bb1cd7f4-2740-518c-accf-445647946319",
-      "Filter": null,
-      "Output": null
-    },
-    {
-      "ContainerType": "GroupContainer",
-      "IsEnabled": true,
-      "Gain": 100.0,
-      "Description": "Movements",
-      "EffectsContainers": [
-        {
-          "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
-          "Gain": 40.0,
-          "Description": "Landing gear, both pedals",
-          "FrontLeftFormula": {
-            "Expression": "if([SCTelemetry.GearKick] > 0, 100, [SCTelemetry.GearMoving] * 40)"
-          },
-          "FrontRightFormula": {
-            "Expression": ""
-          },
-          "RearLeftFormula": {
-            "Expression": ""
-          },
-          "RearRightFormula": {
-            "Expression": ""
-          },
-          "ForceFrequencies": false,
-          "FrontLeftFrequencyFormula": {
-            "Expression": ""
-          },
-          "FrontRightFrequencyFormula": {
-            "Expression": ""
-          },
-          "RearLeftFrequencyFormula": {
-            "Expression": ""
-          },
-          "RearRightFrequencyFormula": {
-            "Expression": ""
-          },
-          "AlwaysExecute": false,
-          "ContainerId": "6d3ba01e-59c6-58f9-9796-251beed3c5be",
-          "AggregationMode": "Mono",
-          "Filter": {
-            "GammaValue": 1.0,
-            "InputGain": 100.0,
-            "MinimumForce": 0,
-            "Threshold": 0,
-            "FilterType": "GammaFilter"
-          },
-          "Output": {
-            "OutputType": "VibrationOutput"
-          }
-        }
-      ],
-      "ContainerId": "f213fd2d-bc01-5b5a-85a0-1a081c669427",
       "Filter": null,
       "Output": null
     }

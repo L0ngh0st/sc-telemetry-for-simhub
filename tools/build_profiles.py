@@ -26,10 +26,19 @@ MOTOR_GAIN = 40.0  # still low, but a motor given too little does not turn at al
 # (group, name, NCalc expression over SCTelemetry.* properties, spec row)
 # The flight instruments keep their last value when the feed stops, so the movement effects
 # that read them are multiplied by SCTelemetry.Connected (1 while frames arrive, else 0).
-# The ship's G-force. Silent in normal flight, 1 G and the small moves around it. It starts at 2 G and is full at 5, where sight starts
-# to go; in a push it starts at -0.5 and is full at -2, the same limits as plugin/Effects.cs (DarkFrom, RedFrom).
+# The ship's G-force. Silent in normal flight, 1 G and the small moves around it. It starts at 2 G and is full at 8, where sight
+# is gone; in a push it starts at -0.5 and is full at -4: the limits of plugin/Effects.cs (DarkFull, RedFull). Full any sooner, it goes
+# flat and hides the rest: half the ships can push harder than 8 G, see agents/haptics.md.
 G = "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current]"
-G_FELT = f"if({G} > 5 || {G} < -2, 100, if({G} > 2, ({G} - 2) / 3 * 100, if({G} < -0.5, (-0.5 - {G}) / 1.5 * 100, 0)))"
+G_FELT = f"if({G} > 8 || {G} < -4, 100, if({G} > 2, ({G} - 2) / 6 * 100, if({G} < -0.5, (-0.5 - {G}) / 3.5 * 100, 0)))"
+
+# An impact, from the plugin's Hit (0 to 1 in 1.2 s). The shield holds: one dry knock, a quarter of a second. The hull is torn: the
+# same knock, dying into a low rumble that is gone within one second, as scrap leaves the ship.
+KNOCK = "[SCTelemetry.Hit] < 0.2"
+SHIELD_HIT = f"if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] == 0 && {KNOCK}, 100, 0)"
+# The rumble goes from half strength to nothing at 1 s (0.83 of Hit).
+HULL_HIT = (f"if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] > 0, if({KNOCK}, 100, "
+            f"if([SCTelemetry.Hit] < 0.83, (0.83 - [SCTelemetry.Hit]) / 0.63 * 50, 0)), 0)")
 
 EFFECTS = [
     ("Movements", "Speed rumble", "[SCTelemetry.vehicle.state.flight.instruments.speed] / 300 * 100 * [SCTelemetry.Connected]"),
@@ -39,9 +48,9 @@ EFFECTS = [
     ("Fights feedback", "Gunfire", "[SCTelemetry.force_feedback.gunfire] * 100"),
     ("Fights feedback", "Stick shaker", "[SCTelemetry.force_feedback.stick_shaker] * 100"),
     # Impacts and death last one frame (50 ms) in the bridge: too short to feel. The plugin's own Hit (1.2 s)
-    # and Explosion (4 s) run 0 to 1 from each start, so these effects fade from full to nothing over that time.
-    ("Fights feedback", "Hull hit", "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] > 0, (1 - [SCTelemetry.Hit]) * 100, 0)"),
-    ("Fights feedback", "Shield hit", "if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] == 0, (1 - [SCTelemetry.Hit]) * 100, 0)"),
+    # and Explosion (4 s) run 0 to 1 from each start, so these effects take their shape from them.
+    ("Fights feedback", "Hull hit", HULL_HIT),
+    ("Fights feedback", "Shield hit", SHIELD_HIT),
     ("Ship alerts", "Hull low pulse", "[SCTelemetry.derived.hull_low] * 100"),
     ("Ship alerts", "Shield drop", "[SCTelemetry.derived.has_shields] * (1 - [SCTelemetry.derived.shield_level]) * 100"),
     ("Ship alerts", "Hit warning", "[SCTelemetry.derived.hit_annunciator_active] * 100"),
@@ -61,18 +70,18 @@ GROUPS = ["Movements", "Fights feedback", "Ship alerts", "Quantum travel"]
 
 # The pitch of an effect in hertz: a number, or a formula when it moves. The others keep SimHub's 44.
 PITCH = {"Quantum charging": "25 + 30 * [SCTelemetry.JumpCharge]", "Quantum launch": 30,
-         "Landing gear": "if([SCTelemetry.GearKick] > 0, 40, 25)"}
+         "Landing gear": "if([SCTelemetry.GearKick] > 0, 40, 25)",
+         "Hull hit": f"if({KNOCK}, 45, 25)", "Shield hit": 50}
 
 # Motors: (group, name, formula, the pedal it is made for). The player picks the motor in SimHub: wiring differs.
-# The throttle speaks of the engine, the brake of slowing down.
+# A motor is slow, so it gets only what rises and falls: the drive on the throttle, the G-force on the brake. Short knocks are
+# left to the shakers.
 MOTORS = [
+    ("Movements", "G-load", G_FELT + " * [SCTelemetry.Connected]", "brake"),
     ("Quantum travel", "Quantum charging", "[SCTelemetry.JumpCharge] * 100", "throttle"),
-    # Full for the whole second: a motor needs time to spin up, a short tap would be lost.
-    ("Quantum travel", "Quantum launch", "if([SCTelemetry.Jump] > 0, 100, 0)", "both pedals"),
-    ("Quantum travel", "Quantum arrival", "if([SCTelemetry.JumpArrival] > 0, (1 - [SCTelemetry.JumpArrival]) * 100, 0)", "brake"),
-    ("Movements", "Landing gear", "if([SCTelemetry.GearKick] > 0, 100, [SCTelemetry.GearMoving] * 40)", "both pedals"),
+    ("Quantum travel", "Quantum cooldown", "[SCTelemetry.JumpCooldown] * 60", "throttle"),
 ]
-MOTOR_GROUPS = ["Quantum travel", "Movements"]
+MOTOR_GROUPS = ["Movements", "Quantum travel"]
 
 PROFILE_NAME = "SC Telemetry - default (all effects off)"
 MOTORS_NAME = "SC Telemetry - pedal motors (all effects off)"

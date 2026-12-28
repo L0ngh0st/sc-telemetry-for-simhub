@@ -7,23 +7,25 @@ import that profile again from the new zip.
 
 ## 0.6.0 (not released yet)
 
-Four effects you can feel, for bass shakers and, new, for vibration motors on your pedals. Not yet checked in the live game.
+New effects you can feel, for bass shakers and, new, for vibration motors on your pedals. Not yet checked in the live game.
 
 **Profiles:** import the bass shakers again from the new zip, and the pedal motors if you have some. Importing turns the effects
 you had switched on off again: note them first.
 
 ### New
 
-- **A profile for vibration motors on the pedals,** `ShakeIt-SC-Telemetry-pedal-motors.siprofile`, for SimHub's ShakeIt Motors.
-- **Quantum travel, on the shakers and the pedals.** A hum grows with the charge, silence means ready, a kick marks the launch and a
-  push the arrival. On the pedals, the throttle has the charge, the brake the arrival, both the launch.
-- **Landing gear, on the shakers and the pedals.** A kick as it starts to move, a low rumble, and a kick when it locks.
-- **Four properties for your own profiles:** `SCTelemetry.JumpCharge`, `JumpArrival`, `GearKick` and `GearMoving`.
+- **A profile for vibration motors on the pedals,** `ShakeIt-SC-Telemetry-pedal-motors.siprofile`, for SimHub's ShakeIt Motors. Three slow
+  signals, which suit a motor best: the quantum charge and its cooldown on the throttle, the G-force on the brake.
+- **Quantum travel on the shakers.** A hum grows with the charge, silence means ready, a kick marks the launch and a push the arrival.
+- **Landing gear on the shakers.** A kick as it starts to move, a low rumble, and a kick when it locks.
+- **Five properties for your own profiles:** `SCTelemetry.JumpCharge`, `JumpArrival`, `JumpCooldown`, `GearKick` and `GearMoving`.
 
 ### Changed
 
-- **The G-load shaker is silent in normal flight.** It hummed all the time at 1 G. It now starts at 2 G and is full at 5 G. A push is felt
-  too, from -0.5 to -2 G, if the game sends G-force below zero: we have not seen it do so yet.
+- **You can tell a shield hit from a hull hit.** The shield gives one dry knock. The hull gives a knock that dies into a low rumble, gone
+  within a second.
+- **The G-load shaker is silent in normal flight.** It hummed all the time at 1 G. It now starts at 2 G and is full at 8 G. A push is felt
+  too, from -0.5 to -4 G, if the game sends G-force below zero: we have not seen it do so yet.
 - **The demo's Take-off stage has a landing gear and a height,** so the HUD opens it on its landing view.
 
 ## 0.5.1 (not released yet)

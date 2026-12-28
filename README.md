@@ -33,7 +33,7 @@ You need none of this hardware to start: the HUD runs in a window on your own sc
 | A second screen, a tablet or a phone | The HUD: hull, shields, quantum, warnings, the ship you fly | [HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash) |
 | Philips Hue, Govee or other lights SimHub supports | Ambient lights: red on a hit, amber on a missile, teal through a jump | [Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile) |
 | Bass shakers on your seat or desk, with an amplifier | 18 effects: movement, combat, ship alerts and quantum travel. [Choose Star Citizen as SimHub's game](docs/TUTORIAL.md#5-bass-shakers-shakeit) to feel them | [Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile) |
-| Vibration motors on your pedals, on an Arduino board or built in | Four effects: quantum charging, launch and arrival, and the landing gear | [Pedal motors](profiles/shakeit/ShakeIt-SC-Telemetry-pedal-motors.siprofile) |
+| Vibration motors on your pedals, on an Arduino board or built in | Three slow effects: G-force, quantum charging, quantum cooldown | [Pedal motors](profiles/shakeit/ShakeIt-SC-Telemetry-pedal-motors.siprofile) |
 | A motion platform | Not supported yet | |
 
 ## Your first 5 minutes

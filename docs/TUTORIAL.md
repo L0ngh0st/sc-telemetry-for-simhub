@@ -243,24 +243,20 @@ SimHub itself still says *Running* for about ten seconds.
 
 **Motors on your pedals** — context: SimHub main window, **ShakeIt Motors**, tab **Effects Profile**.
 
-For small vibration motors on the throttle and the brake, driven by an Arduino board or by pedals SimHub supports. The profile holds four effects. Each tells you one thing:
+For small vibration motors on the throttle and the brake, driven by an Arduino board or by pedals SimHub supports. The profile holds three effects. Each tells you one thing:
 
 - **Quantum charging**, on the throttle: a hum that grows with the charge. Silence means the drive is ready.
-- **Quantum launch**, on both pedals: a kick of one second when the jump starts.
-- **Quantum arrival**, on the brake: a push that fades. You are slowing down.
-- **Landing gear**, on both pedals: a kick as it starts to move, a low rumble, and a kick when it locks. The rumble stops after 3 seconds, to leave room for the other effects.
+- **Quantum cooldown**, on the throttle: a hum that fades out after the travel.
+- **G-load**, on the brake: silent in normal flight, from 2 G it grows with the force, up to 8 G.
 
 1. Click **Profiles manager**, then **Import profile**.
 2. Choose `ShakeIt-SC-Telemetry-pedal-motors.siprofile`, select **SC Telemetry - pedal motors (all effects off)** and click **Load**.
 3. Switch on one effect, and choose the motor it drives: only you know how yours are wired.
-4. On the Demo tab, click **Try this stage** on **4. Quantum jump**, then adjust the slider. A motor that hums but does not turn needs more.
+4. On the Demo tab, click **Try this stage** on **3. High G** or **4. Quantum jump**, then adjust the slider. A motor that hums but does not turn needs more.
 
-The bass shakers have the same four effects, in the groups Movements and Quantum travel. They are not yet checked in the live game.
+A motor needs time to start and to stop, so it is best at slow signals. The launch, the arrival, the landing gear and the hits are short knocks: they are in the bass shaker profile. These effects are not yet checked in the live game.
 
-**You have both?** Each profile works alone, so the two share these four effects. Feel each one in a single place: switch off its double. A split to start from:
-
-- On the bass shakers, the body of the ship: **Quantum launch** and **Landing gear**.
-- On the pedals, what your feet control: **Quantum charging** on the throttle, **Quantum arrival** on the brake.
+**You have both?** Each profile works alone, and both have **Quantum charging** and **G-load**. Feel each one in a single place: switch off its double. We would keep these two on the pedals, and the knocks on the bass shakers. The choice is yours.
 
 Keep to about three effects on one shaker or motor: more of them blur together.
 
@@ -354,7 +350,7 @@ red, 0 in normal flight. `SCTelemetry.Stance` says where you are: `seated`, `foo
 not say; `SCTelemetry.StanceChange` goes from 0 to 1 in 1.5 seconds when it changes. `SCTelemetry.Heartbeat` goes from 0 to 1 through each beat of your heart. `SCTelemetry.Theme` names the maker of your
 ship (`origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc`) or `default`, unless you lock one on the Start here tab.
 
-Two more follow a quantum travel: `SCTelemetry.JumpCharge` goes from 0 to 1 while the drive aligns, and back to 0 once it is ready. `SCTelemetry.JumpArrival` runs once from 0 to 1 in 1.2 seconds when the travel ends.
+Two more follow a quantum travel: `SCTelemetry.JumpCharge` goes from 0 to 1 while the drive aligns, and back to 0 once it is ready. `SCTelemetry.JumpArrival` runs once from 0 to 1 in 1.2 seconds when the travel ends. After the travel, `SCTelemetry.JumpCooldown` falls from 1 to 0 in 4 seconds, sooner if the drive is ready sooner.
 
 The landing gear has two: `SCTelemetry.GearKick` runs from 0 to 1 in a quarter of a second when the gear starts to move, and again when it locks. `SCTelemetry.GearMoving` is 1 in between, for 3 seconds at most.
 
