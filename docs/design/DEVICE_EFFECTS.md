@@ -118,10 +118,10 @@ the matrix says that something is wrong, the HUD says what and how much.
 
 SimHub's own flags are strong because they fill the matrix, use one colour and one simple shape, and move. A drawing of a missile does none of that: it has to be read. So:
 
-- **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Rings close in, a side lights up, the red field breaks in two for
-  the hull. For the air, a tank drains. Two red signals must never share the same movement.
+- **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Rings close in, a side lights up, the hull is torn in two. For the air, a tank drains. Two red signals must never share the same movement.
 - **A second colour must say something more, and two is the most.** White is the thing, the alarm colour is what happens to it: a white point (you) and red rings, a white tank and its air, a white shield and its amber
-  crack. A hit has no white: amber when the shield takes it, red when it reaches the hull (`HitHull`), because the player then does something else. Hull low stays all red: the full field is its strength.
+  crack. A hit has no white: amber when the shield takes it, red when it reaches the hull (`HitHull`), because the player then does something else. Hull low is a white H on a full red field: the H stays whole
+  for a moment, cracks down its middle, and the halves slide apart, each keeping its red. The H is held long enough to be read; the tearing is what the corner of the eye gets.
   White is often the brightest on real lights, so keep it dimmer than the alarm.
 - **Red is act now, amber is look soon, teal informs.** Aviation law has the same first two, asks that amber and red stay rare elsewhere, and puts the more urgent first
   ([14 CFR 25.1322](https://www.law.cornell.edu/cfr/text/14/25.1322)).
