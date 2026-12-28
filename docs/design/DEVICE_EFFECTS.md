@@ -67,8 +67,8 @@ SimHub's game definition offers about 190 fields. These fit without lying:
 
 | SimHub field | From the game | Fit |
 |---|---|---|
-| `FlagRed` | Missile warning, or hull low | Good: act now |
-| `FlagYellow` | A lamp of the ship at MINOR or MAJOR, or low air | Good: look soon |
+| `FlagRed` | Hull low, or air at critical | Good: no time left |
+| `FlagYellow` | Missile warning, low air, or a lamp of the ship at MINOR or MAJOR | Good: danger ahead, as on a track |
 | `DrsAvailable`, `DrsEnabled` | Boost in reserve, boost engaged | Good |
 | `Fuel`, `MaxFuel` | Hydrogen fuel, out of 1 | Exact |
 | `HeadlightsActive` | `lights_enabled` | Exact |
@@ -118,15 +118,17 @@ the matrix says that something is wrong, the HUD says what and how much.
 
 SimHub's own flags are strong because they fill the matrix, use one colour and one simple shape, and move. A drawing of a missile does none of that: it has to be read. So:
 
-- **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Rings close in, a side lights up, the hull is torn in two. For the air, a tank drains. Two red signals must never share the same movement.
-- **A second colour must say something more, and two is the most.** White is the thing, the alarm colour is what happens to it: a white point (you) and red rings, a white tank and its air.
+- **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Arrowheads close in, a side lights up, the hull is torn in two. For the air, a tank drains. Two red signals must never share the same movement.
+- **A second colour must say something more, and two is the most.** White is the thing, the alarm colour is what happens to it: a white point (you) and amber arrowheads, a white tank and its air.
   White is often the brightest on real lights, so keep it dimmer than the alarm.
 - **Blue is the shield**, as in most games: a blue shield with an amber lightning, whole then torn in two, and a hit in blue when the shield takes it, in red when it reaches the hull (`HitHull`). So the colour says what was struck: blue is holding, red is damage.
   It is a deep blue (`#2F6BFF`), so that nobody takes it for our teal.
 - **Hull low is a white H on a full red field**, with two moments only:
   whole, then torn in two, with ragged edges. A longer tear, with a crack and sliding halves, was too complex to read at a glance.
 - **A sign to name it, a movement to say what happens.** The H names the hull, the lightning names the shield, O2 names the air. Then the thing tears, or drains. A draft without the lightning lost the name: only the tearing was left.
-- **Red is act now, amber is look soon, teal informs.** Aviation law has the same first two, asks that amber and red stay rare elsewhere, and puts the more urgent first
+- **The missile is the HUD's own warning:** four amber arrowheads come from the corners and close in on the ship, because the game does not say where the missile is. Rings came first: another language, and too close to a hit with no known side.
+- **Amber is danger coming, red is damage or no time left, teal informs.** An amber missile can still be avoided; the red edge says that it hit. The HUD and the ambient lights already show it in amber. Aviation law is stricter: it would make
+  a missile red, since the pilot must act at once. We chose one language across our devices. The law also asks that amber and red stay rare elsewhere, and puts the more urgent first
   ([14 CFR 25.1322](https://www.law.cornell.edu/cfr/text/14/25.1322)).
 - **The most urgent wins:** missile, air at critical, hit on the hull, hull low, hit on the shield, air at low, then whatever else the player switched on. A hit lasts about a second, then gives the place back.
 - **Dark when all is well.** A light that is always on is not a warning.
