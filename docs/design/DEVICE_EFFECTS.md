@@ -118,7 +118,7 @@ the matrix says that something is wrong, the HUD says what and how much.
 
 SimHub's own flags are strong because they fill the matrix, use one colour and one simple shape, and move. A drawing of a missile does none of that: it has to be read. So:
 
-- **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Arrowheads close in, a side lights up, the hull is torn in two. For the air, a tank drains. Two red signals must never share the same movement.
+- **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Arrowheads close in, a side lights up, the hull is torn in two. For the air, O2 drains in its tank. Two red signals must never share the same movement.
 - **A second colour must say something more, and two is the most.** White is the thing, the alarm colour is what happens to it: a white point (you) and amber arrowheads, a white tank and its air.
   White is often the brightest on real lights, so keep it dimmer than the alarm.
 - **Blue is the shield**, as in most games: a blue shield with an amber lightning, whole then torn in two, and a hit in blue when the shield takes it, in red when it reaches the hull (`HitHull`). So the colour says what was struck: blue is holding, red is damage.
@@ -183,14 +183,17 @@ The same steps as G-force, but a tank empties, so the picture empties too. Plent
 | Air left | Matrix | Strip |
 |---|---|---|
 | More than half | Dark | Dark |
-| Half to a quarter | A white U-shaped tank, its level in amber, going down | What is left, in amber |
+| Half to a quarter | A white U-shaped tank, and the letters **O2** inside it in amber. They are the air: they go dim from the top down | What is left, in amber |
 | Under a quarter | The same tank in red | What is left, in red |
-| Under an eighth | The tank is almost empty, and **O2** blinks in red in the free space above. The letters just fit between the walls, so the tank stays whole. Between two blinks they stay dim, never gone | What is left blinks, in red |
+| Under an eighth | The tank stays, and the whole **O2** blinks in red. Between two blinks only its last line is bright; the rest is dim, never gone | What is left blinks, in red |
 
 The first two limits are those of our ambient lights and HUD, and they fall where G turns amber and red: half way, and three quarters of the way to the limit. The eighth is new: the first level that leaves room for the letters.
 All are guesses. The blink is one soft wave a second, like our other warnings.
 
 Two drafts were wrong. One lit the whole matrix as the air went: more light for less air, so it said the opposite of what happened. The other kept emptying the tank again and again, which hid how much was left.
+
+The white U is the tank and O2 is the air in it, and both are there from the first warning. A draft showed O2 only at the end: until then, the tank could have been fuel.
+The level is told by bright against dim, so the dim part must be checked on real lights.
 
 The tank is white so that only the air carries the alarm colour. White is no alarm level, so it can hold the picture.
 
