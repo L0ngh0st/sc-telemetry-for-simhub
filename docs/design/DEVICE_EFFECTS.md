@@ -59,6 +59,9 @@ is ready, from which side*. A pilot has the same four.
 - Both editors have **Copy effect** and **Paste**: one effect can go from our file into the player's own profile. Copying between two *devices* is not checked.
 - **An effect that is one colour fits any number of lights.** Only a bar needs to know how many. So most of the shelf is single colours; G-force, shield, boost, fuel and quantum charge are bars.
 - SimHub's matrix sizes are 8x8, 5x7, 5x4 and 4x4. Flag boxes are 8x8 as a rule: start there. Pictures do not shrink to 4x4; plain colours do.
+- **Bigger than 8x8 is not a matrix for SimHub.** Its matrix effects stop at 8x8, and up to four separate 8x8 contents can go to four boards. Larger panels are another device, the *pixel display*, whose maker declares the rows and columns
+  (the only one shipped is 25x6), with its own file, `.pixelprofile`. Our file does not load there. Its blocks can hold a drawing and a show rule, so the pictures could be redrawn for it: *not checked*. We found no source saying that SimHub drives a common
+  32x32 or 64x64 panel (HUB75) by itself. The drawings would grow cleanly: one light becomes 4x4 on a 32x32 panel, 8x8 on a 64x64.
 - Each effect is a group with our condition on it, and a name the player reads. Same names, same order as on the ambient lights and the shakers.
 
 ### B. What SimHub's own fields could carry
