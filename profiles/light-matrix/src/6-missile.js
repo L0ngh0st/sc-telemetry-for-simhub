@@ -14,9 +14,12 @@ if (!($prop('SCTelemetry.Connected') > 0) || $prop('SCTelemetry.Explosion') > 0)
 if (!($prop('SCTelemetry.derived.missile_warning_active') > 0)) return nothing();
 
 // A is amber, a is amber dimmed: where the arrowheads were. W is white.
-var far = ['.A....A.', 'AA....AA', '........', '...WW...', '...WW...', '........', 'AA....AA', '.A....A.'];
+var far = ['A......A', '........', '........', '...WW...', '...WW...', '........', '........', 'A......A'];
+var closer = ['aA....Aa', 'AA....AA', '........', '...WW...', '...WW...', '........', 'AA....AA', 'aA....Aa'];
 var near = ['.aA..Aa.', 'aaA..Aaa', 'AAA..AAA', '...WW...', '...WW...', 'AAA..AAA', 'aaA..Aaa', '.aA..Aa.'];
 
-// A little more than once a second: far, then near for longer, then far again.
+// A little more than once a second: far, closer, near for longer, then far again. Three steps, so that the eye can follow the way.
 var t = clock(0.8);
-return show(far, near, ramp(t, 0.25, 0.4) - ramp(t, 0.88, 1), 1);
+if (t < 0.28) return show(far, closer, ramp(t, 0.1, 0.2), 1);
+if (t < 0.7) return show(closer, near, ramp(t, 0.35, 0.45), 1);
+return show(near, far, ramp(t, 0.88, 1), 1);

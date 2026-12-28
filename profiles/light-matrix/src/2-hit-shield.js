@@ -18,8 +18,12 @@ if (!(h > 0) || $prop('SCTelemetry.HitHull') > 0) return nothing();
 var side = '' + $prop('SCTelemetry.HitSide');
 
 // Drawn for the front. B is blue, a small letter is dimmed. The ship is added in the middle.
-var start = ['........', '..BBBB..', '.B....B.', '........', '........', '........', '........', '........'];
+var start = ['........', '........', '..BBBB..', '........', '........', '........', '........', '........'];
+var middle = ['........', '..BBBB..', '.BbbbbB.', '........', '........', '........', '........', '........'];
 var end = ['..BBBB..', '.BbbbbB.', 'Bb....bB', '........', '........', '........', '........', '........'];
 
-// The arc moves out, holds, then the whole matrix fades out.
-return show(towards(side, start), towards(side, end), ramp(h * pace(), 0.08, 0.2), 1 - ramp(h, 0.75, 1));
+// The arc leaves the ship and grows outwards, holds, then the whole matrix fades out. Three steps, so that the eye can follow the way.
+// Never slower than half speed: a hit lasts 1.2 seconds, and its last step must be seen.
+var go = h * Math.max(0.5, pace()), seen = 1 - ramp(h, 0.75, 1);
+if (go < 0.2) return show(towards(side, start), towards(side, middle), ramp(go, 0.08, 0.15), seen);
+return show(towards(side, middle), towards(side, end), ramp(go, 0.24, 0.32), seen);

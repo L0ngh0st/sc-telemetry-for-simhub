@@ -131,6 +131,7 @@ SimHub's own flags are strong because they fill the matrix, use one colour and o
 - **A sign to name it, a movement to say what happens.** The H names the hull, the lightning names the shield, O2 names the air. Then the thing tears, or drains. A draft without the lightning lost the name: only the tearing was left.
 - **A white point of 2x2 lights is the ship**, for the missile and for the hits. What happens is drawn around it, at its scale.
 - **A hit has the shape of what stops it, or not.** On the shield, its arc lights up on the struck side and pushes outwards, like the ring of the HUD. On the hull there is no arc any more: a red spike, its tip as wide as the ship, goes in and reaches it.
+  Each takes three steps, and the missile too: with two, one sees a start and an end, not the way between them. What tears needs only two, whole and torn.
   One curve goes out, one point comes in, so they can be told apart without the colours. A first draft only lit the struck edge: it had a colour and a side, but no shape.
 - **The missile is the HUD's own warning:** four amber arrowheads come from the corners and close in on the ship, because the game does not say where the missile is. Rings came first: another language, and too close to a hit with no known side.
 - **Amber is danger coming, red is damage or no time left, teal informs.** An amber missile can still be avoided; the red spike says that it hit. The HUD and the ambient lights already show it in amber. Aviation law is stricter: it would make
