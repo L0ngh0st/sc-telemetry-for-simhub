@@ -141,10 +141,18 @@ The matrix shouts, the strip shows how close and how far along. Two uses fit it 
 **G-force is the engine speed of a ship.** In a car the bar tracks what the driver pushes up to a limit, and warns just before it. A pilot does the same with G: pull harder, get closer to the blackout.
 Engine speed is the most common bar in SimHub's device files, so players already know how to read this one.
 
-- It builds from both ends, from 2 G, and the ends meet at 8 G. Below 2 G it is dark, so standing on a planet lights nothing.
-- Teal, then amber from about 4 G, before the 5 G where the plugin starts to darken the pilot's sight. Red from about 6.5 G; at the limit, a slow wave.
-- The lights keep their colour, as shift lights do. These limits are guesses. Our recorded flight went up to 6 G.
-- From both ends, and not from the left, so it can never be taken for the jump. It also looks like what happens to the pilot's sight.
+**Stand the bar up, and it is the G curve of our HUD**, at one moment: zero in the middle, up for G+, down for G-.
+
+- It lights from the middle towards the top in a pull, towards the bottom in a push.
+- **A little G, either way, is fine:** teal, and only a few lights. Normal flight never alarms.
+- Each half is full at its own limit, because a pilot stands less of G-: 8 G up, 4 G down. Teal for the first half of the way, then amber, then red.
+  Amber starts above 4 G up and 2 G down, about where the plugin starts to change the pilot's sight.
+- On a strip lying flat it works the same: right is up, left is down.
+- An even number of lights splits in two; with an odd number, the middle one stays off.
+
+These limits are guesses. Our recorded flight went up to 6 G and never below zero: **whether the game sends G- at all is not known**. If it does not, the lower half stays dark.
+
+An earlier drawing lit the bar from both ends, like some shift lights. The author could not read it: it said how much, but not which way, and it did not match the HUD.
 
 **The whole quantum jump on the same bar**, without a word to read:
 
@@ -154,7 +162,8 @@ Engine speed is the most common bar in SimHub's device files, so players already
 | Travel | Empties until arrival, white | **New value needed.** The game sends `eta_seconds`, the seconds left, and a bar needs a share of the trip: time travelled / (time travelled + `eta_seconds`) |
 | Cooldown | Fills again, dim teal. Full means ready | 1 - `JumpCooldown`. Exists; the length of the first cooldown is a guess |
 
-Fill, empty, fill: the direction tells the phase, the colour confirms it. **G-force comes first:** above 2 G it takes the bar, and the jump has it the rest of the time.
+Fill, empty, fill: the direction tells the phase, the colour confirms it. The jump fills from one end and G from the middle, so they
+cannot be taken for each other. During a jump the jump has the bar, until G reaches amber: then G takes it.
 
 Shield, boost and fuel are gauges as well, for a player with more lights: each needs its own part of the strip, or its own strip.
 
