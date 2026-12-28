@@ -93,13 +93,13 @@ One list of effects. The number is the place of the effect on that device: 1 com
 
 | Effect | What the player does | Matrix | Strip | Button light | Seen |
 |---|---|---|---|---|---|
-| Missile warning | Evade | **1** | 5 | - | demo |
-| Low air, amber then red | Get to air | **2** | 6 | - | demo |
+| Missile warning | Evade | **1** | 6 | - | demo |
+| Air: normal, low, critical | Get to air | **2** | **3** | - | demo |
 | Hit, and its side | Turn, or get away from that side | **3** | 7 | - | demo |
 | Hull low | Leave the fight | **4** | 8 | - | demo |
 | G-force | Ease off | 6 | **1** | - | flight, up to 6 G |
-| Shield | Watch it | 5 | **3** | - | flight, always full |
-| Boost | Use it, or save it | - | 4 | **2** | flight |
+| Shield | Watch it | 5 | 4 | - | flight, always full |
+| Boost | Use it, or save it | - | 5 | **2** | flight |
 | Quantum charge, travel, cooldown | Wait, then go | - | **2** | **3** | author, on the HUD |
 | Fuel, hydrogen and quantum | Plan ahead | - | 9 | - | flight, never low |
 | Landing gear | Check it | - | - | **1** | author, on the HUD |
@@ -119,10 +119,10 @@ the matrix says that something is wrong, the HUD says what and how much.
 SimHub's own flags are strong because they fill the matrix, use one colour and one simple shape, and move. A drawing of a missile does none of that: it has to be read. So:
 
 - **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Rings close in, a side lights up, the red field breaks in two for
-  the hull. For low air, the tank shows what is left in amber, and empties again and again in red. Two red signals must never share the same movement.
+  the hull. For the air, a level rises as the air goes. Two red signals must never share the same movement.
 - **Red is act now, amber is look soon, teal informs.** Aviation law has the same first two, asks that amber and red stay rare elsewhere, and puts the more urgent first
   ([14 CFR 25.1322](https://www.law.cornell.edu/cfr/text/14/25.1322)).
-- **The most urgent wins:** missile, low air at red, hit, hull low, low air at amber, then whatever else the player switched on. A hit lasts about a second, then gives the place back.
+- **The most urgent wins:** missile, air at critical, hit, hull low, air at low, then whatever else the player switched on. A hit lasts about a second, then gives the place back.
 - **Dark when all is well.** A light that is always on is not a warning.
 - **Slow waves, never a hard blink.** Racing lights mostly switch every quarter of a second, some twenty times a second; we do not copy that.
 - **It works out of the ship too.** Low air matters most on foot and on a spacewalk.
@@ -165,6 +165,19 @@ An earlier drawing lit the bar from both ends, like some shift lights. The autho
 
 Fill, empty, fill: the direction tells the phase, the colour confirms it. The jump fills from one end and G from the middle, so they
 cannot be taken for each other. During a jump the jump has the bar, until G reaches amber: then G takes it.
+
+**Out of the ship, the bar shows the air, with the same logic as G:** normal, low, critical. What is lit is how much of the limit is used up, so *more light always means closer to danger*.
+
+| Stage | G+ | G- | Air used |
+|---|---|---|---|
+| Normal, teal | up to 4 G | down to -2 G | up to half |
+| Low margin, amber | 4 to 6 G | -2 to -3 G | half to three quarters |
+| Critical, red | 6 to 8 G | -3 to -4 G | the last quarter |
+
+The air limits are those of our ambient lights and HUD: the three fit each other without a change. There is no G gauge to show out of the ship, so the two never meet. Air is dark in the seat, in air one can breathe, and
+when the game sends no oxygen. It fills from one end: there is no minus.
+
+**The matrix shows the same three stages, but shouts them:** dark while normal, then the whole lit part in amber, then in red. The bar keeps each light's own colour, because there it is a gauge.
 
 Shield, boost and fuel are gauges as well, for a player with more lights: each needs its own part of the strip, or its own strip.
 
