@@ -47,6 +47,38 @@ PLUGIN = [
     ("weapons.countermeasures.noise", "number"),
 ]
 
+# The plugin's own properties (plugin/SCTelemetry.cs, Init): they are not in the schema, so they are listed by hand. The page lists
+# them too, in the player's language (PropertyPage.Own): check_paths.py compares the names and the types.
+OWN = [
+    ("Connected", "number", "1 while frames arrive, 0 after half a second without one"),
+    ("Status", "text", "What the receiver is doing, in one line"),
+    ("PacketsPerSec", "number", "Frames received during the last second"),
+    ("PacketsTotal", "number", "Frames received since SimHub started"),
+    ("ParseErrors", "number", "Packets that were not a telemetry frame"),
+    ("Version", "text", "The plugin's version"),
+    ("Explosion", "number", "0 to 1 over four seconds, once, when the pilot dies or the hull reaches zero; 0 otherwise"),
+    ("Hit", "number", "0 to 1 over 1.2 seconds for each impact; 0 otherwise"),
+    ("HitHull", "number", "1 when the last impact reached the hull, not only the shield"),
+    ("HitSide", "text", "`front`, `back`, `left`, `right`, or empty when the ship does not tell"),
+    ("GStrain", "number", "An estimate from the G-force: 0 to 1 as too much G darkens the pilot's sight, 0 to -1 as negative G reddens it; 0 in normal flight"),
+    ("Jump", "number", "0 to 1 over one second when a quantum jump starts; 0 otherwise"),
+    ("JumpCharge", "number", "0 to 1 while the quantum drive aligns (the mean of spool and calibration); 0 once both are full, and otherwise"),
+    ("JumpArrival", "number", "0 to 1 over 1.2 seconds when a quantum travel ends; 0 otherwise"),
+    ("JumpCooldown", "number", "1 falling to 0 over four seconds as the quantum drive cools down after a travel; 0 otherwise"),
+    ("GearKick", "number", "0 to 1 over a quarter of a second when the landing gear starts to move, and again when it locks; 0 otherwise"),
+    ("GearMoving", "number", "1 while the landing gear moves, for three seconds at most; 0 otherwise"),
+    ("Stance", "text", "Where the player is: `seated`, `foot`, `eva` (a spacewalk), or empty when the game does not say"),
+    ("StanceChange", "number", "0 to 1 over 1.5 seconds when the player goes from one to another; 0 otherwise"),
+    ("View", "text", "what the HUD shows beside the ship: `ship`, `landing`, `quantum`, `combat`, `systems`, or empty out of a ship"),
+    ("ViewChange", "number", "0 to 1 over 1.2 seconds when the view changes; 0 otherwise"),
+    ("ViewFrom", "text", "the view that is leaving while `ViewChange` runs"),
+    ("ViewChoice", "text", "the view held with a key of the HUD: `ship`, `quantum`, `combat`, `systems`, or `auto`"),
+    ("Heartbeat", "number", "0 to 1 through each heartbeat, repeating at the player's heart rate; the beat is at 0. Stays 0 without a heart rate"),
+    ("Theme", "text", "The dashboard theme: `origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc` or `default`"),
+    ("Accent", "text", "The HUD's main colour now, as `RRGGBB`: the theme's, turning red as the hull fails"),
+    ("AccentBright", "text", "The light tone of `Accent`, as `RRGGBB`"),
+]
+
 # What a number means, from the comments of the schema. A path ending in a dot covers all that starts with it, the first line
 # that matches wins. A bool is yes or no and an enum lists its names, both from the schema itself. plugin/PropertyPage.cs
 # (Meaning) turns the codes into words; "unit m" reads "in m".
@@ -223,7 +255,6 @@ def write_property_doc(fields):
     lines.append("")
     lines.append("Repeated values: `.count` is the number of items; `.0` to `.%d` are the first items (scalar lists)." % (MAX_ITEMS - 1))
     lines.append("")
-    # The plugin's own properties (plugin/SCTelemetry.cs, Init): they are not in the schema, so they are listed by hand.
     lines += [
         "## The plugin's own properties",
         "",
@@ -231,31 +262,7 @@ def write_property_doc(fields):
         "",
         "| Output (SimHub property) | Type | What it gives |",
         "|---|---|---|",
-        "| `SCTelemetry.Connected` | number | 1 while frames arrive, 0 after half a second without one |",
-        "| `SCTelemetry.Status` | text | What the receiver is doing, in one line |",
-        "| `SCTelemetry.PacketsPerSec` | number | Frames received during the last second |",
-        "| `SCTelemetry.PacketsTotal` | number | Frames received since SimHub started |",
-        "| `SCTelemetry.ParseErrors` | number | Packets that were not a telemetry frame |",
-        "| `SCTelemetry.Version` | text | The plugin's version |",
-        "| `SCTelemetry.Explosion` | number | 0 to 1 over four seconds, once, when the pilot dies or the hull reaches zero; 0 otherwise |",
-        "| `SCTelemetry.Hit` | number | 0 to 1 over 1.2 seconds for each impact; 0 otherwise |",
-        "| `SCTelemetry.HitHull` | number | 1 when the last impact reached the hull, not only the shield |",
-        "| `SCTelemetry.HitSide` | text | `front`, `back`, `left`, `right`, or empty when the ship does not tell |",
-        "| `SCTelemetry.GStrain` | number | An estimate from the G-force: 0 to 1 as too much G darkens the pilot's sight, 0 to -1 as negative G reddens it; 0 in normal flight |",
-        "| `SCTelemetry.Jump` | number | 0 to 1 over one second when a quantum jump starts; 0 otherwise |",
-        "| `SCTelemetry.JumpCharge` | number | 0 to 1 while the quantum drive aligns (the mean of spool and calibration); 0 once both are full, and otherwise |",
-        "| `SCTelemetry.JumpArrival` | number | 0 to 1 over 1.2 seconds when a quantum travel ends; 0 otherwise |",
-        "| `SCTelemetry.JumpCooldown` | number | 1 falling to 0 over four seconds as the quantum drive cools down after a travel; 0 otherwise |",
-        "| `SCTelemetry.GearKick` | number | 0 to 1 over a quarter of a second when the landing gear starts to move, and again when it locks; 0 otherwise |",
-        "| `SCTelemetry.GearMoving` | number | 1 while the landing gear moves, for three seconds at most; 0 otherwise |",
-        "| `SCTelemetry.Stance` | text | Where the player is: `seated`, `foot`, `eva` (a spacewalk), or empty when the game does not say |",
-        "| `SCTelemetry.StanceChange` | number | 0 to 1 over 1.5 seconds when the player goes from one to another; 0 otherwise |",
-        "| `SCTelemetry.View` | text | what the HUD shows beside the ship: `ship`, `landing`, `quantum`, `combat`, `systems`, or empty out of a ship |",
-        "| `SCTelemetry.ViewChange` | number | 0 to 1 over a second when the view changes; 0 otherwise |",
-        "| `SCTelemetry.ViewFrom` | text | the view that is leaving while `ViewChange` runs |",
-        "| `SCTelemetry.ViewChoice` | text | the view held with a key of the HUD: `ship`, `quantum`, `combat`, `systems`, or `auto` |",
-        "| `SCTelemetry.Heartbeat` | number | 0 to 1 through each heartbeat, repeating at the player's heart rate; the beat is at 0. Stays 0 without a heart rate |",
-        "| `SCTelemetry.Theme` | text | The dashboard theme: `origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc` or `default` |",
+        *("| `SCTelemetry.%s` | %s | %s |" % row for row in OWN),
         "",
     ]
     doc = os.path.normpath(os.path.join(HERE, "..", "docs", "PROPERTIES.md"))

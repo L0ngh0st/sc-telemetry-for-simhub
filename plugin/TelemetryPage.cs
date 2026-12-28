@@ -700,7 +700,7 @@ namespace StarCitizenTelemetry
                 "GearKick runs once when the landing gear starts to move and once when it locks (0.25 s); GearMoving is 1 in between, for 3 s at most."));
             AddFeatureRow(featureRows, T("On foot or in the ship"),
                 T("SCTelemetry.Stance: seated, foot, eva (a spacewalk), or empty. StanceChange runs once from 0 to 1 (1.5 s) when it changes. " +
-                "SCTelemetry.View: ship, landing, quantum, combat, systems, or empty out of a ship. ViewChange runs once from 0 to 1 (1 s) when it changes, ViewFrom says what it was. " +
+                "SCTelemetry.View: ship, landing, quantum, combat, systems, or empty out of a ship. ViewChange runs once from 0 to 1 (1.2 s) when it changes, ViewFrom says what it was. " +
                 "Heartbeat runs from 0 to 1 through each beat of your heart. " +
                 "The ship's values stop while you are out of it; SCTelemetry.actor.* goes on: health, oxygen, heart rate, gravity."));
             AddFeatureRow(featureRows, T("Dashboard theme"),

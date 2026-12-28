@@ -5,6 +5,26 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
+## Next version (unreleased)
+
+**To update from 0.6.0:** replace the plugin first, then **import the dashboard again** from the new zip. The new dashboard on an
+older plugin stays teal: no ship colours, and no red as the hull fails.
+
+### Added
+
+- **Two properties for your own dashboards:** `SCTelemetry.Accent` and `AccentBright`, the HUD's colour now and its light tone, as
+  `RRGGBB`. They follow your ship's maker and turn red as the hull fails.
+
+### Changed
+
+- **The HUD asks less of your computer.** It looks and moves the same. The plugin works its colour out once instead of hundreds of
+  times, and the hit, explosion and view change effects stop calculating while nothing plays.
+
+### Fixed
+
+- **`ViewChange` is described with its real length,** 1.2 seconds, on the page and in the property list. It said 1 second.
+- The tutorial counts all the plugin's own properties again.
+
 ## 0.6.0 (2026-12-28, pre-release)
 
 **Effects that tell you something**, on bass shakers and, new, on vibration motors on your pedals. And two fixes on the HUD.

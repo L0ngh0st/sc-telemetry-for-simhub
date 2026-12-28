@@ -12,7 +12,9 @@ namespace StarCitizenTelemetry
         const double ArrivalSeconds = 1.2;    // length of the braking effect when the travel ends
         const double CooldownSeconds = 4.0;   // the drive winding down after a travel: a fade, over sooner if the drive is ready sooner
         const double ChargeReady = 0.995;     // spool and calibration this full: ready to jump, so the charge falls silent
-        const double SeenGap = 0.5;           // after this long without a frame, a change was not seen as it happened: no effect
+        const double SeenGap = 0.5;           // after this long without a frame, a change was not seen as it happened: no effect, and the stance
+                                              // and the view are taken as found
+        const double LongestStep = 0.25;      // the strain and the heart never move further than this at once, in seconds: a gap is not a jump
         const double GearKickSeconds = 0.25;  // the short kick as the gear starts to move, and as it locks
         const double GearMoveSeconds = 3.0;   // the rumble between the two stops after this, however slow the gear, to leave room for the other effects
         const double ExplosionSeconds = 4.0;  // length of the explosion effect
@@ -28,7 +30,6 @@ namespace StarCitizenTelemetry
 
         const double StanceSeconds = 1.5;     // length of the change from ship to foot to spacewalk
         const double StanceHold = 0.3;        // a new stance must last this long, so a flicker does not switch the screens
-        const double StanceGap = 0.5;         // after this long without a frame, the stance is taken as found, with no change
 
         const double ViewSeconds = 1.2;       // length of the change from one view of the HUD to another
         const double ViewIn = 0.3, ViewOut = 1.5;   // how long a moment must last to open its view, and to give way to the ship again
@@ -38,18 +39,20 @@ namespace StarCitizenTelemetry
 
         const double FightSeconds = 15.0;     // a fight goes on this long after the last hit or missile
 
+        double lastFrameAt = -1.0;            // when the frame before this one arrived. Under 0: there was none
+
         // What the flight asks for, the key the player pressed ("" is auto), and what the HUD shows of the two.
         string moment = "", nextMoment = "", choice = "", view = "", viewFrom = "";
-        double nextMomentAt, momentSeenAt = -1.0, threatAt = -1.0, viewChangedAt = -1.0;
+        double nextMomentAt, threatAt = -1.0, viewChangedAt = -1.0;
         string stance = "", nextStance = "";
-        double nextStanceAt, stanceSeenAt = -1.0, stanceChangedAt = -1.0;
-        double beat, beatsPerSecond, beatAt = -1.0;
-        double strain, strainAt = -1.0;
+        double nextStanceAt, stanceChangedAt = -1.0;
+        double beat, beatsPerSecond;
+        double strain;
         double jumpAt = -1.0;
-        double arrivedAt = -1.0, quantumSeenAt = -1.0;
+        double arrivedAt = -1.0;
         double cooldownAt = -1.0;
         double jumpCharge;
-        double gearKickAt = -1.0, gearMovedAt = -1.0, gearSeenAt = -1.0;
+        double gearKickAt = -1.0, gearMovedAt = -1.0;
         string lastGear = "";
         bool gearMoves;
         string lastQuantum = "";
@@ -72,7 +75,14 @@ namespace StarCitizenTelemetry
             WatchStance(frame, now);
             WatchView(frame, now);
             WatchHeart(frame, now);
+            lastFrameAt = now;
         }
+
+        /// The frame before this one is recent, so what differs between the two happened now.
+        bool Followed(double now) { return lastFrameAt >= 0 && now - lastFrameAt <= SeenGap; }
+
+        /// Seconds since the last frame, for what moves with time: never less than 0, never more than LongestStep.
+        double Step(double now) { return lastFrameAt < 0 ? 0.0 : Math.Min(LongestStep, Math.Max(0.0, now - lastFrameAt)); }
 
         /// 0 to 1 over four seconds, once per explosion. 0 when there is none.
         public double Explosion(double now) { return Progress(explodedAt, ExplosionSeconds, now); }
@@ -105,7 +115,7 @@ namespace StarCitizenTelemetry
 
         /// What the HUD shows beside the ship: ship, landing, quantum, combat or systems. Empty out of a ship.
         public string View { get { return view; } }
-        /// 0 to 1 over a second when the view changes. 0 the rest of the time.
+        /// 0 to 1 over 1.2 seconds when the view changes. 0 the rest of the time.
         public double ViewChange(double now) { return Progress(viewChangedAt, ViewSeconds, now); }
         /// The view that is leaving while ViewChange runs.
         public string ViewFrom { get { return viewFrom; } }
@@ -135,12 +145,10 @@ namespace StarCitizenTelemetry
         void WatchView(Dictionary<string, object> flat, double now)
         {
             string found = Moment(flat, now);
-            bool fresh = momentSeenAt < 0 || now - momentSeenAt > StanceGap;
-            momentSeenAt = now;
             if (found != nextMoment) { nextMoment = found; nextMomentAt = now; }
             // Out of the ship as fast as the stance, so the HUD changes once, on StanceChange.
             double hold = found == "ship" ? ViewOut : found == "" ? StanceHold : ViewIn;
-            if (found != moment && (fresh || moment.Length == 0 || now - nextMomentAt >= hold)) moment = found;
+            if (found != moment && (!Followed(now) || moment.Length == 0 || now - nextMomentAt >= hold)) moment = found;
             ShowView(now);
         }
 
@@ -173,11 +181,9 @@ namespace StarCitizenTelemetry
             string found = sent.EndsWith("_SEATED", StringComparison.Ordinal) ? "seated"
                 : sent.EndsWith("_ON_FOOT", StringComparison.Ordinal) ? "foot"
                 : sent.EndsWith("_EVA", StringComparison.Ordinal) ? "eva" : "";
-            bool fresh = stanceSeenAt < 0 || now - stanceSeenAt > StanceGap;
-            stanceSeenAt = now;
             if (found != nextStance) { nextStance = found; nextStanceAt = now; }
             if (found == stance) return;
-            if (fresh) { stance = found; return; }
+            if (!Followed(now)) { stance = found; return; }
             if (now - nextStanceAt < StanceHold) return;
             // From or to an unknown stance (a menu, a loading screen), nobody stood up or sat down.
             if (stance.Length > 0 && found.Length > 0) stanceChangedAt = now;
@@ -189,8 +195,7 @@ namespace StarCitizenTelemetry
 
         double Beat(double now)
         {
-            // Never further than one gap past the last frame, as for the strain.
-            double at = beat + Math.Min(0.25, Math.Max(0.0, now - beatAt)) * beatsPerSecond;
+            double at = beat + Step(now) * beatsPerSecond;
             return at - Math.Floor(at);
         }
 
@@ -198,8 +203,7 @@ namespace StarCitizenTelemetry
         void WatchHeart(Dictionary<string, object> flat, double now)
         {
             double rate;
-            beat = beatAt < 0 ? 0.0 : Beat(now);
-            beatAt = now;
+            beat = Beat(now);
             // Over 240 a minute is not a heart: a wrong value must not become a strobe.
             beatsPerSecond = Frame.TryNumber(flat, "actor.vitals.heart_rate", out rate) && rate > 0 ? Math.Min(rate, 240.0) / 60.0 : 0.0;
         }
@@ -211,11 +215,8 @@ namespace StarCitizenTelemetry
             if (!Frame.TryNumber(flat, "vehicle.state.flight.instruments.g_meter.current", out g)) g = 0.0;
             double target = g > DarkFrom ? Math.Min(1.0, (g - DarkFrom) / (DarkFull - DarkFrom))
                 : g < RedFrom ? -Math.Min(1.0, (RedFrom - g) / (RedFrom - RedFull)) : 0.0;
-            // A gap in the feed must not turn into one big step.
-            double elapsed = strainAt < 0 ? 0.0 : Math.Min(0.25, Math.Max(0.0, now - strainAt));
-            strainAt = now;
             bool worse = target * strain >= 0 && Math.Abs(target) > Math.Abs(strain);
-            double step = elapsed / (worse ? StrainSeconds : RecoverSeconds);
+            double step = Step(now) / (worse ? StrainSeconds : RecoverSeconds);
             // From dark to red the sight first comes back to normal.
             if (target * strain < 0) target = 0.0;
             strain = strain < target ? Math.Min(target, strain + step) : Math.Max(target, strain - step);
@@ -244,12 +245,12 @@ namespace StarCitizenTelemetry
             string state = Frame.Text(flat, "vehicle.state.quantum_travel.state");
             bool travelling = state.EndsWith("TRAVELING", StringComparison.Ordinal);
             if (travelling && lastQuantum.Length > 0 && !lastQuantum.EndsWith("TRAVELING", StringComparison.Ordinal)) jumpAt = now;
-            bool ended = state.EndsWith("_COOLDOWN", StringComparison.Ordinal) || state.EndsWith("_IDLE", StringComparison.Ordinal);
-            if (ended && lastQuantum.EndsWith("TRAVELING", StringComparison.Ordinal) && now - quantumSeenAt <= SeenGap) arrivedAt = now;
             bool cooling = state.EndsWith("_COOLDOWN", StringComparison.Ordinal);
+            bool arrived = (cooling || state.EndsWith("_IDLE", StringComparison.Ordinal))
+                && lastQuantum.EndsWith("TRAVELING", StringComparison.Ordinal) && Followed(now);
+            if (arrived) arrivedAt = now;
             if (!cooling) cooldownAt = -1.0;
-            else if (ended && arrivedAt == now) cooldownAt = now;
-            quantumSeenAt = now;
+            else if (arrived) cooldownAt = now;
             double spool = Frame.Number(flat, "vehicle.state.quantum_travel.spool_ratio");
             double calibration = Frame.Number(flat, "vehicle.state.quantum_travel.calibration_ratio");
             bool charging = state.EndsWith("_ALIGNING", StringComparison.Ordinal) && Math.Min(spool, calibration) < ChargeReady;
@@ -264,13 +265,12 @@ namespace StarCitizenTelemetry
             string gear = Frame.Text(flat, "vehicle.state.flight.state.gear");
             bool moving = gear.EndsWith("_DEPLOYING", StringComparison.Ordinal) || gear.EndsWith("_RETRACTING", StringComparison.Ordinal);
             bool locked = gear.EndsWith("_DEPLOYED", StringComparison.Ordinal) || gear.EndsWith("_RETRACTED", StringComparison.Ordinal);
-            bool followed = lastGear.Length > 0 && gearSeenAt >= 0 && now - gearSeenAt <= SeenGap;
+            bool followed = lastGear.Length > 0 && Followed(now);
             if (moving && gear != lastGear && followed) { gearKickAt = now; gearMovedAt = now; }
             if (locked && followed && gearMoves) gearKickAt = now;
             if (!moving) gearMovedAt = -1.0;
             gearMoves = moving;
             lastGear = gear;
-            gearSeenAt = now;
         }
 
         /// Starts the impact effect when shield or hull drops, or when the ship's hit light comes on.

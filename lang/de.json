@@ -273,9 +273,11 @@
  "0 to 1 in 1.5 s when Stance changes; 0 otherwise": "0 bis 1 in 1,5 s, wenn sich Stance ändert; sonst 0",
  "ship, landing, quantum, combat, systems, or empty out of a ship": "ship, landing, quantum, combat, systems, oder leer außerhalb eines Schiffs",
  "the view that is leaving, with the same names": "die Ansicht, die gerade verschwindet, mit denselben Namen",
- "0 to 1 in 1 s when View changes; 0 otherwise": "0 bis 1 in 1 s, wenn sich View ändert; sonst 0",
+ "0 to 1 in 1.2 s when View changes; 0 otherwise": "0 bis 1 in 1,2 s, wenn sich View ändert; sonst 0",
  "auto, or the view held with a key of the HUD: ship, quantum, combat, systems": "auto, oder die mit einer Taste des HUD gehaltene Ansicht: ship, quantum, combat, systems",
  "origin, rsi, aegis, anvil, drake, crusader, misc or default": "origin, rsi, aegis, anvil, drake, crusader, misc oder default",
+ "the HUD's main colour now, as RRGGBB: the theme's, turning red as the hull fails": "die Hauptfarbe des HUD im Moment, als RRGGBB: die des Themas, sie wird rot, wenn die Hülle versagt",
+ "the light tone of Accent, as RRGGBB": "der helle Ton von Accent, als RRGGBB",
  "1 while data arrives, 0 otherwise": "1, solange Daten ankommen, sonst 0",
  "frames received since SimHub started": "Datenpakete seit dem Start von SimHub",
  "packets that could not be read": "Pakete, die nicht gelesen werden konnten",
@@ -324,5 +326,5 @@
  "HUD columns in flight": "Spalten des HUD im Flug",
  "Auto: changes with the moment": "Auto: wechselt je nach Moment",
  "Flight only: until you press a key": "Nur Flug: bis du eine Taste drückst",
- "SCTelemetry.Stance: seated, foot, eva (a spacewalk), or empty. StanceChange runs once from 0 to 1 (1.5 s) when it changes. SCTelemetry.View: ship, landing, quantum, combat, systems, or empty out of a ship. ViewChange runs once from 0 to 1 (1 s) when it changes, ViewFrom says what it was. Heartbeat runs from 0 to 1 through each beat of your heart. The ship's values stop while you are out of it; SCTelemetry.actor.* goes on: health, oxygen, heart rate, gravity.": "SCTelemetry.Stance: seated (im Sitz), foot (zu Fuß), eva (Weltraumspaziergang) oder leer. StanceChange läuft einmal von 0 bis 1 (1,5 s), wenn es sich ändert. SCTelemetry.View: ship, landing, quantum, combat, systems oder leer außerhalb eines Schiffs. ViewChange läuft einmal von 0 bis 1 (1 s), wenn es sich ändert, ViewFrom sagt, was es vorher war. Heartbeat läuft bei jedem Herzschlag von 0 bis 1. Die Werte des Schiffs stehen still, solange du draußen bist; SCTelemetry.actor.* läuft weiter: Gesundheit, Sauerstoff, Herzfrequenz, Schwerkraft."
+ "SCTelemetry.Stance: seated, foot, eva (a spacewalk), or empty. StanceChange runs once from 0 to 1 (1.5 s) when it changes. SCTelemetry.View: ship, landing, quantum, combat, systems, or empty out of a ship. ViewChange runs once from 0 to 1 (1.2 s) when it changes, ViewFrom says what it was. Heartbeat runs from 0 to 1 through each beat of your heart. The ship's values stop while you are out of it; SCTelemetry.actor.* goes on: health, oxygen, heart rate, gravity.": "SCTelemetry.Stance: seated (im Sitz), foot (zu Fuß), eva (Weltraumspaziergang) oder leer. StanceChange läuft einmal von 0 bis 1 (1,5 s), wenn es sich ändert. SCTelemetry.View: ship, landing, quantum, combat, systems oder leer außerhalb eines Schiffs. ViewChange läuft einmal von 0 bis 1 (1,2 s), wenn es sich ändert, ViewFrom sagt, was es vorher war. Heartbeat läuft bei jedem Herzschlag von 0 bis 1. Die Werte des Schiffs stehen still, solange du draußen bist; SCTelemetry.actor.* läuft weiter: Gesundheit, Sauerstoff, Herzfrequenz, Schwerkraft."
 }

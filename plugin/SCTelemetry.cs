@@ -45,7 +45,6 @@ namespace StarCitizenTelemetry
         internal BridgeLauncher Bridge { get { return bridge; } }
         internal BridgeSettings BridgeChoice { get { return bridgeSettings; } }
 
-        /// Saves the bridge settings after the page changed them.
         /// Whether the player put the news away. Saved. A fix release (0.5.1) does not bring it back.
         internal bool NewsHidden
         {
@@ -53,6 +52,7 @@ namespace StarCitizenTelemetry
             set { newsSettings.Hidden = value ? News.For : ""; this.SaveCommonSettings("News", newsSettings); }
         }
 
+        /// Saves the bridge settings after the page changed them.
         internal void SaveBridgeChoice() { this.SaveCommonSettings("Bridge", bridgeSettings); }
 
         /// The dashboard theme chosen on the left-menu page. Setting it saves it.
@@ -168,7 +168,11 @@ namespace StarCitizenTelemetry
             }
             this.AddAction("HudNext", (manager, input) => f.ChooseView(NextView(f.ViewChoice)));
             this.AttachDelegate("Heartbeat", () => f.Heartbeat);
-            this.AttachDelegate("Theme", () => Themes.Pick(themeSettings.Theme, f.Text("vehicle.state.class_name")));
+            System.Func<string> theme = () => Themes.Pick(themeSettings.Theme, f.Text("vehicle.state.class_name"));
+            this.AttachDelegate("Theme", () => theme());
+            // Worked out here once: hundreds of items of the HUD read them.
+            this.AttachDelegate("Accent", () => Themes.Colour(theme(), false, f.Damage));
+            this.AttachDelegate("AccentBright", () => Themes.Colour(theme(), true, f.Damage));
 
             foreach (string p in Fields.Numbers)
             {

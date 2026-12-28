@@ -65,10 +65,13 @@ namespace StarCitizenTelemetry
             while (arrivals.Count > 0 && now - arrivals.Peek() > 1.0) arrivals.Dequeue();
         }
 
+        /// The same as Connected, for a caller that already holds the lock.
+        bool Live { get { return Now - lastFrame < ConnectedWindow; } }
+
         /// Readable frames are arriving now. Unreadable packets do not count.
         public bool Connected
         {
-            get { lock (gate) return Now - lastFrame < ConnectedWindow; }
+            get { lock (gate) return Live; }
         }
 
         /// Packets that came in during the last second.
@@ -97,26 +100,26 @@ namespace StarCitizenTelemetry
         /// 0 to 1 over one second when a quantum jump starts. 0 the rest of the time.
         public double Jump { get { lock (gate) return effects.Jump(Now); } }
         /// 0 to 1 while the quantum drive aligns, 0 once it is ready. 0 without data.
-        public double JumpCharge { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.JumpCharge : 0.0; } }
+        public double JumpCharge { get { lock (gate) return Live ? effects.JumpCharge : 0.0; } }
         /// 0 to 1 over 1.2 seconds when a quantum travel ends. 0 the rest of the time.
         public double JumpArrival { get { lock (gate) return effects.JumpArrival(Now); } }
         /// 1 falling to 0 over four seconds as the quantum drive cools down after a travel. 0 without data.
-        public double JumpCooldown { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.JumpCooldown(Now) : 0.0; } }
+        public double JumpCooldown { get { lock (gate) return Live ? effects.JumpCooldown(Now) : 0.0; } }
         /// 0 to 1 over a quarter of a second as the landing gear starts to move, and again as it locks.
         public double GearKick { get { lock (gate) return effects.GearKick(Now); } }
         /// The landing gear is moving, for three seconds at most. False without data.
-        public bool GearMoving { get { lock (gate) return Now - lastFrame < ConnectedWindow && effects.GearMoving(Now); } }
+        public bool GearMoving { get { lock (gate) return Live && effects.GearMoving(Now); } }
         /// 0 to 1 over 1.2 seconds for each impact. 0 when there is none.
         public double Hit { get { lock (gate) return effects.Hit(Now); } }
         /// 0 to 1 as too much G darkens the pilot's sight, 0 to -1 as negative G reddens it. 0 without data.
-        public double GStrain { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.GStrain : 0.0; } }
+        public double GStrain { get { lock (gate) return Live ? effects.GStrain : 0.0; } }
         /// seated, foot, eva (a spacewalk), or empty when the game does not say. Empty without data.
-        public string Stance { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.Stance : ""; } }
+        public string Stance { get { lock (gate) return Live ? effects.Stance : ""; } }
         /// 0 to 1 over 1.5 seconds when the stance changes. 0 the rest of the time.
         public double StanceChange { get { lock (gate) return effects.StanceChange(Now); } }
         /// What the HUD shows beside the ship: ship, landing, quantum, combat, systems, or empty out of a ship. Empty without data.
-        public string View { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.View : ""; } }
-        /// 0 to 1 over a second when the view changes. 0 the rest of the time.
+        public string View { get { lock (gate) return Live ? effects.View : ""; } }
+        /// 0 to 1 over 1.2 seconds when the view changes. 0 the rest of the time.
         public double ViewChange { get { lock (gate) return effects.ViewChange(Now); } }
         /// The view that is leaving while ViewChange runs.
         public string ViewFrom { get { lock (gate) return effects.ViewFrom; } }
@@ -127,7 +130,7 @@ namespace StarCitizenTelemetry
         /// False: the HUD stays on plain flight until the player presses a key.
         public bool AutoViews { set { lock (gate) effects.AutoViews = value; } }
         /// 0 to 1 through each heartbeat, at the player's heart rate. 0 without data.
-        public double Heartbeat { get { lock (gate) return Now - lastFrame < ConnectedWindow ? effects.Heartbeat(Now) : 0.0; } }
+        public double Heartbeat { get { lock (gate) return Live ? effects.Heartbeat(Now) : 0.0; } }
         /// The last impact reached the hull, not only the shield.
         public bool HitHull { get { lock (gate) return effects.HitHull; } }
         /// front, back, left, right, or empty when the ship does not tell.
@@ -161,6 +164,18 @@ namespace StarCitizenTelemetry
         internal static bool Covers(string line, string path)
         {
             return line.EndsWith(".", StringComparison.Ordinal) ? path.StartsWith(line, StringComparison.Ordinal) : path == line;
+        }
+
+        /// How red the HUD is: 0 while the hull is fine, 1 at 0% and during the explosion. Never under a visible tint while
+        /// hull_low is on, so a limit set above the default (SC_HULL_LOW) turns the HUD red with the banner.
+        public double Damage
+        {
+            get
+            {
+                if (Explosion > 0) return 1.0;
+                if (!Connected || Text("vehicle.state.name").Length == 0 || Number("derived.hull_low") <= 0) return 0.0;
+                return Math.Pow(Math.Max(0.05, 1 - Number("derived.hull_ratio") / DemoStages.HullLow), .7);
+            }
         }
 
         Dictionary<string, object> Latest { get { lock (gate) return snapshot; } }
