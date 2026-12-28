@@ -121,7 +121,7 @@ SimHub's own flags are strong because they fill the matrix, use one colour and o
 - **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Rings close in, a side lights up, the hull is torn in two. For the air, a tank drains. Two red signals must never share the same movement.
 - **A second colour must say something more, and two is the most.** White is the thing, the alarm colour is what happens to it: a white point (you) and red rings, a white tank and its air.
   White is often the brightest on real lights, so keep it dimmer than the alarm.
-- **Blue is the shield**, as in most games: a blue shield with an amber crack, and a hit in blue when the shield takes it, in red when it reaches the hull (`HitHull`). So the colour says what was struck: blue is holding, red is damage.
+- **Blue is the shield**, as in most games: a blue shield, whole then torn in two like the hull, and a hit in blue when the shield takes it, in red when it reaches the hull (`HitHull`). So the colour says what was struck: blue is holding, red is damage.
   It is a deep blue (`#2F6BFF`), so that nobody takes it for our teal.
 - **Hull low is a white H on a full red field**, with two moments only:
   whole, then torn in two, with ragged edges. A longer tear, with a crack and sliding halves, was too complex to read at a glance.
