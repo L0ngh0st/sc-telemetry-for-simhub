@@ -118,7 +118,8 @@ the matrix says that something is wrong, the HUD says what and how much.
 
 SimHub's own flags are strong because they fill the matrix, use one colour and one simple shape, and move. A drawing of a missile does none of that: it has to be read. So:
 
-- **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Rings close in, a tank drains, a side lights up.
+- **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Rings close in, a side lights up, the red field breaks in two for
+  the hull. For low air, the tank shows what is left in amber, and empties again and again in red. Two red signals must never share the same movement.
 - **Red is act now, amber is look soon, teal informs.** Aviation law has the same first two, asks that amber and red stay rare elsewhere, and puts the more urgent first
   ([14 CFR 25.1322](https://www.law.cornell.edu/cfr/text/14/25.1322)).
 - **The most urgent wins:** missile, low air at red, hit, hull low, low air at amber, then whatever else the player switched on. A hit lasts about a second, then gives the place back.
