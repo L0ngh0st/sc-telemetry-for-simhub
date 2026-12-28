@@ -13,11 +13,14 @@ import that profile again from the new zip.
 new zip: on an older plugin it stays teal, with no ship colours and no red as the hull fails. The bridge, the lights, the bass shakers
 and the pedal motors have not changed: keep yours. From an older version, read the notes of 0.6.0 too.
 
-**Worth trying again:** the HUD on a tablet or a phone, where a lighter HUD should show most. In the game, a landing and a quantum
-jump: the two effects have only been tried with the demo. **A report from real pedal motors** still helps most.
+**Worth trying again:** the HUD on a tablet or a phone, where a lighter HUD should show most. In the game, a
+fight: hits and missile warnings have only been seen with the demo. And a landing and a quantum jump with shakers: the HUD works
+there, the two new effects have not been tried. **A report from real pedal motors** still helps most.
 
 ### Added
 
+- **Tested features, on the Build your own tab:** what is proven with the demo, with real data and by a person, and what still needs a
+  tester. The HUD is now confirmed in the live game for a landing, a quantum jump and a spacewalk.
 - **Two properties for your own dashboards:** `SCTelemetry.Accent` and `AccentBright`, the HUD's colour now and its light tone, as
   `RRGGBB`. They follow your ship's maker and turn red as the hull fails.
 
