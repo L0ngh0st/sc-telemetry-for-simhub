@@ -252,22 +252,24 @@ A second profile plays the same effects at a higher pitch, for ordinary speakers
 
 It also helps to find a fault: an effect you hear on the speakers but do not feel on the shakers points to the amplifier or the wiring. This profile is not made for shakers: load **SC Telemetry - default (all effects off)** before you go back to them.
 
-**Motors on your pedals** — context: SimHub main window, **ShakeIt Motors**, tab **Effects Profile**.
+**Motor shakers** — context: SimHub main window, **ShakeIt Motors**, tab **Effects Profile**.
 
-For small vibration motors on the throttle and the brake, driven by an Arduino board or by pedals SimHub supports. The profile holds three effects. Each tells you one thing:
+Motor shakers are small vibration motors you fix to your rig or controls, driven by an Arduino board or by a device SimHub supports. The profile holds three effects. Each tells you one thing:
 
-- **Quantum charging**, on the throttle: a hum that grows with the charge. Silence means the drive is ready.
-- **Quantum cooldown**, on the throttle: a hum that fades out after the travel.
-- **G-load**, on the brake: silent in normal flight, from 2 G it grows with the force, up to 8 G.
+- **Quantum charging**: a hum that grows with the charge. Silence means the drive is ready.
+- **Quantum cooldown**: a hum that fades out after the travel.
+- **G-load**: silent in normal flight, from 2 G it grows with the force, up to 8 G.
+
+**Where to fix them?** We suggest the two quantum effects on the throttle, and **G-load** on the stick or the seat. A single motor can play all three, and the motors of racing pedals work too.
 
 1. Click **Profiles manager**, then **Import profile**.
-2. Choose `ShakeIt-SC-Telemetry-pedal-motors.siprofile`, select **SC Telemetry - pedal motors (all effects off)** and click **Load**.
+2. Choose `ShakeIt-SC-Telemetry-motor-shakers.siprofile`, select **SC Telemetry - motor shakers (all effects off)** and click **Load**.
 3. Switch on one effect, and choose the motor it drives: only you know how yours are wired.
 4. On the Demo tab, click **Try this stage** on **3. High G** or **4. Quantum jump**, then adjust the slider. A motor that hums but does not turn needs more.
 
 A motor needs time to start and to stop, so it is best at slow signals. The launch, the arrival, the landing gear and the hits are short knocks: they are in the bass shaker profile. These effects are not yet checked in the live game.
 
-**You have both?** Each profile works alone, and both have **Quantum charging** and **G-load**. Feel each one in a single place: switch off its double. We would keep these two on the pedals, and the knocks on the bass shakers. The choice is yours.
+**You have both?** Each profile works alone, and both have **Quantum charging** and **G-load**. Feel each one in a single place: switch off its double. We would keep these two on the motors, and the knocks on the bass shakers. The choice is yours.
 
 Keep to about three effects on one shaker or motor: more of them blur together.
 

@@ -31,7 +31,7 @@ namespace StarCitizenTelemetry
             {
                 T("The HUD asks less of your computer. It looks and moves the same."),
                 T("The landing gear is a little quicker on the bass shakers."),
-                T("The quantum cooldown on the pedal motors lasts as long as the real one, and fades to nothing."),
+                T("The quantum cooldown on the motor shakers lasts as long as the real one, and fades to nothing."),
             };
         }
 
@@ -56,7 +56,7 @@ namespace StarCitizenTelemetry
                 {
                     T("Quantum travel on the bass shakers: a hum that grows with the charge, silence when ready, a kick at launch and a push at arrival."),
                     T("Landing gear on the bass shakers: a kick as it starts to move, a low rumble, and a kick when it locks."),
-                    T("A profile for vibration motors on your pedals: quantum charge, quantum cooldown and G-force. Not yet tried on real motors."),
+                    T("A profile for motor shakers, the small vibration motors you fix to your rig or controls: quantum charge, quantum cooldown and G-force. Not yet tried on real motors."),
                     T("A speaker preview: hear the bass shaker effects on ordinary speakers or headphones."),
                 }),
                 ("0.5.0", new[]
