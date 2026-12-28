@@ -27,6 +27,8 @@ The player decides the rest: which profiles to import, which effects to switch o
 and low, one switch per effect, and no profile needs another one to make sense.
 
 Some players have shakers, some have motors, some have both. So the two profiles carry the same main effects, and each works alone.
+Both are ways to make vibration: a shaker from sound, so pitch and strength move apart; a motor from a spinning weight, so they rise
+together, and later. The signal is the same in both profiles, only its shape is adapted.
 Who has both switches off the doubles; the tutorial suggests a split, it does not impose one.
 
 ## Rules
