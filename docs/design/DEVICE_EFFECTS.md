@@ -85,15 +85,15 @@ Rank is the order to build in. *Seen* says how far the game's own data is proven
 | Rank | Effect | Question it answers | Lights in a row | Matrix | Seen |
 |---|---|---|---|---|---|
 | 1 | Alert level | Am I safe? | All red, or all amber | The picture of the cause | demo |
-| 2 | Missile warning | Am I safe? | Red, soft wave | Missile | demo |
+| 2 | Missile warning | Am I safe? | Red, soft wave | Red frame, missile inside | demo |
 | 3 | Hit, and its side | From where? | Red on that end | Red edge | demo |
 | 4 | Quantum charge, travel, cooldown | What is ready? | Bar, then flow, then fade | Chevrons, then rays | author, on the HUD |
 | 5 | G-force | How close to the limit? | Bar from 2 to 8 G, teal to red | Bar | flight, up to 6 G |
 | 6 | Boost | What is ready? | Bar of the reserve, bright while engaged | Bar | flight |
 | 7 | Landing gear | Am I set up? | Amber while it moves, teal when down | Gear | author, landing on the HUD |
 | 8 | Shield | How much is left? | Bar | Shield, crossed out at zero | demo |
-| 9 | Hull low | Am I safe? | Red, steady | Triangle | demo |
-| 10 | Low air | Am I safe? | Amber, then red | O2 | demo |
+| 9 | Hull low | Am I safe? | Red, steady | Red frame, broken ship inside | demo |
+| 10 | Low air | Am I safe? | Amber, then red | O2, with the red frame once red | demo |
 | 11 | Ship lamps, ten of them | Which system? | One light each | The lamp panel (sketch B) | flight: only NOMINAL and OFF |
 | 12 | Fuel, hydrogen and quantum | Plan ahead | Bar, amber under a limit | Bar | flight, never low |
 | 13 | Mode, NAV or SCM | What am I in? | A colour at one light | N or S | flight: SCM only |
@@ -111,6 +111,9 @@ Two ways to use the same 64 lights. Both can ship, as two groups with their own 
 - **B, all ten lamps.** The game sends ten lamps, each with a level: normal, off, minor, major. Each keeps its place, so the place becomes the word. It shows everything, and has to be learned.
 
 **We suggest A as the one switched on**, because that is what a flag box is: one message, far from the eyes.
+
+**A picture of a missile is not a warning yet.** So the frame carries the alarm and the picture only says why: a red frame round the edge means act now, whatever is inside.
+Amber and teal pictures have no frame. The frame is also what is left to see from the corner of the eye.
 
 Rules we already have, and that hold here:
 - **Red, amber, teal**, and a shape with it. Aviation law says the same: red for a warning, amber or yellow for a caution, never red for anything else, and the more urgent first
