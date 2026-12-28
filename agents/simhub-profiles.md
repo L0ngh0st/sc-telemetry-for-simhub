@@ -93,6 +93,8 @@ Each has at least 4.5:1 contrast on the dark background, and a warning always ha
 
 ## ShakeIt
 
+What deserves an effect, and on which device: [haptics](haptics.md).
+
 - **Feedback, not noise.** An effect earns its place when it tells the player one thing they can name: how close to ready, gone,
   slowing down, locked. The rest stays silent: G-load says nothing at 1 G, starts at 2 and is full at 5. Silence is a signal too: a full quantum charge goes quiet to say "ready".
 - **Short, so effects do not cover each other.** The landing gear kicks, rumbles for 3 seconds at most, and kicks as it locks, however

@@ -51,7 +51,8 @@ The repo is public: no personal details or preferences in these pages.
 | Installing a build | Ask, close SimHub, back up, copy, compare | [plugin](agents/simhub-plugin.md#install-a-build) |
 | HUD | One screen that follows the moment, themes by formula, both page sizes from the same rules | [profiles](agents/simhub-profiles.md#dashboard) |
 | Lights | One effect per warning, waves and not blinks, transparent when idle | [profiles](agents/simhub-profiles.md#ambient-light-scripts) |
-| Bass shakers and motors | Feedback, not noise: each effect tells one thing, briefly. Off and at low gain when shipped. Nothing on foot | [profiles](agents/simhub-profiles.md#shakeit) |
+| What to feel, and where | One device, one job. One language across the profiles, the player chooses what to use. Feedback, not noise. Rhythm before strength, room at the top, three effects per output at most | [haptics](agents/haptics.md) |
+| Bass shakers and motors | Each effect tells one thing, briefly. Off and at low gain when shipped. Nothing on foot | [profiles](agents/simhub-profiles.md#shakeit) |
 | Colours and contrast | Teal informs, amber warns, red is critical, never colour alone | [profiles](agents/simhub-profiles.md#colours) |
 | Drawings | Our own, by hand. Never trace a game ship, armour or logo | [profiles](agents/simhub-profiles.md#dashboard) |
 | Making a release | Version, news, checks, package, status, changelog. The owner decides to publish | [release](agents/release-and-licences.md#make-a-release) |
