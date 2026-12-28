@@ -1,4 +1,4 @@
-// "What's new" on the Start here tab: what each major release (0.5.0, 0.6.0) added, newest first. No fix releases (0.3.1). The latest one
+// "What's new" on the Start here tab: what each major release (0.6.0, 0.7.0) added, newest first. No fix releases (0.3.1). The latest one
 // also says what changed and what is fixed, so players know what to test. Its predecessors keep their additions only: the
 // rest is in their notes on GitHub, one click away.
 // Add an entry for every major release: tools/check_words.py fails while 'For' is not the one the plugin belongs to.
@@ -14,14 +14,14 @@ namespace StarCitizenTelemetry
 
     static class News
     {
-        public const string For = "0.6.0";
+        public const string For = "0.7.0";
 
         public static string PatchNotes(string version) { return "https://github.com/L0ngh0st/sc-telemetry-for-simhub/releases/tag/v" + version; }
 
         /// What an update asks of the player.
         public static string ToDo()
         {
-            return T("If you updated: copy the new {0} too, and import the dashboard, light and shaker profiles again, from the new zip.", BridgeLauncher.ExeName);
+            return T("If you updated from 0.6.0: import the dashboard again, from the new zip. The bridge, the lights and the shakers are the same. From an older version, take everything from the new zip.");
         }
 
         /// What works differently in the latest major release: testers look at these too.
@@ -29,9 +29,9 @@ namespace StarCitizenTelemetry
         {
             return new[]
             {
-                T("You can tell the hits apart on the shakers: the shield gives one dry knock, the hull a knock that dies into a low rumble."),
-                T("The G-load shaker is silent in normal flight. It starts at 2 G and is full at 8 G."),
-                T("In the demo, Take-off now has a landing gear and a height, so the HUD opens on its landing view."),
+                T("The HUD asks less of your computer. It looks and moves the same."),
+                T("The landing gear is a little quicker on the bass shakers."),
+                T("The quantum cooldown on the pedal motors lasts as long as the real one, and fades to nothing."),
             };
         }
 
@@ -39,8 +39,7 @@ namespace StarCitizenTelemetry
         {
             return new[]
             {
-                T("In the live game, the contract you track stays on the HUD."),
-                T("In open space, the landing view shows -- for the height, instead of a huge number."),
+                T("In Build your own, the length of ViewChange is right: 1.2 s."),
             };
         }
 
@@ -48,7 +47,8 @@ namespace StarCitizenTelemetry
         {
             return new[]
             {
-                (For, new[]
+                (For, new[] { T("Two properties for your own dashboards: Accent and AccentBright, the HUD's colour now. They follow your ship's maker and turn red as the hull fails.") }),
+                ("0.6.0", new[]
                 {
                     T("Quantum travel on the bass shakers: a hum that grows with the charge, silence when ready, a kick at launch and a push at arrival."),
                     T("Landing gear on the bass shakers: a kick as it starts to move, a low rumble, and a kick when it locks."),

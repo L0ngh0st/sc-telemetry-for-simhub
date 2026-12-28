@@ -5,10 +5,16 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
-## Next version (unreleased)
+## 0.7.0 (2026-12-28, pre-release)
 
-**To update from 0.6.0:** replace the plugin first, then **import the dashboard again** from the new zip. The new dashboard on an
-older plugin stays teal: no ship colours, and no red as the hull fails.
+**A lighter HUD**, and two effects that feel better.
+
+**To update from 0.6.0:** exit SimHub from the tray and replace `SCTelemetryUnofficial.dll`. Then **import the dashboard again** from the
+new zip: on an older plugin it stays teal, with no ship colours and no red as the hull fails. The bridge, the lights, the bass shakers
+and the pedal motors have not changed: keep yours. From an older version, read the notes of 0.6.0 too.
+
+**Worth trying again:** the HUD on a tablet or a phone, where a lighter HUD should show most. In the game, a landing and a quantum
+jump: the two effects have only been tried with the demo. **A report from real pedal motors** still helps most.
 
 ### Added
 
