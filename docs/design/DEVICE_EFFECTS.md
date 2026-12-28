@@ -120,6 +120,9 @@ SimHub's own flags are strong because they fill the matrix, use one colour and o
 
 - **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Rings close in, a side lights up, the red field breaks in two for
   the hull. For the air, a tank drains. Two red signals must never share the same movement.
+- **A second colour must say something more, and two is the most.** White is the thing, the alarm colour is what happens to it: a white point (you) and red rings, a white tank and its air, a white shield and its amber
+  crack. A hit has no white: amber when the shield takes it, red when it reaches the hull (`HitHull`), because the player then does something else. Hull low stays all red: the full field is its strength.
+  White is often the brightest on real lights, so keep it dimmer than the alarm.
 - **Red is act now, amber is look soon, teal informs.** Aviation law has the same first two, asks that amber and red stay rare elsewhere, and puts the more urgent first
   ([14 CFR 25.1322](https://www.law.cornell.edu/cfr/text/14/25.1322)).
 - **The most urgent wins:** missile, air at critical, hit, hull low, air at low, then whatever else the player switched on. A hit lasts about a second, then gives the place back.
