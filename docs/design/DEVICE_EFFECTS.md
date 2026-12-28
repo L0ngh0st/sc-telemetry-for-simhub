@@ -118,7 +118,7 @@ the matrix says that something is wrong, the HUD says what and how much.
 
 SimHub's own flags are strong because they fill the matrix, use one colour and one simple shape, and move. A drawing of a missile does none of that: it has to be read. So:
 
-- **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Arrowheads close in, a side lights up, the hull is torn in two. For the air, O2 drains in its tank. Two red signals must never share the same movement.
+- **Fill the matrix, one idea at a time, and let the movement tell the meaning.** Arrowheads close in, a spike goes in, the hull is torn in two. For the air, O2 drains in its tank. Two red signals must never share the same movement.
 - **A second colour must say something more, and two is the most.** White is the thing, the alarm colour is what happens to it: a white point (you) and amber arrowheads, a white tank and its air.
   White is often the brightest on real lights, so keep it dimmer than the alarm.
 - **Blue is the shield**, as in most games: a blue shield with an amber lightning, whole then torn in two, and a hit in blue when the shield takes it, in red when it reaches the hull (`HitHull`). So the colour says what was struck: blue is holding, red is damage.
@@ -126,8 +126,11 @@ SimHub's own flags are strong because they fill the matrix, use one colour and o
 - **Hull low is a white H on a full red field**, with two moments only:
   whole, then torn in two, with ragged edges. A longer tear, with a crack and sliding halves, was too complex to read at a glance.
 - **A sign to name it, a movement to say what happens.** The H names the hull, the lightning names the shield, O2 names the air. Then the thing tears, or drains. A draft without the lightning lost the name: only the tearing was left.
+- **A white point of 2x2 lights is the ship**, for the missile and for the hits. What happens is drawn around it, at its scale.
+- **A hit has the shape of what stops it, or not.** On the shield, its arc lights up on the struck side and pushes outwards, like the ring of the HUD. On the hull there is no arc any more: a red spike, its tip as wide as the ship, goes in and reaches it.
+  One curve goes out, one point comes in, so they can be told apart without the colours. A first draft only lit the struck edge: it had a colour and a side, but no shape.
 - **The missile is the HUD's own warning:** four amber arrowheads come from the corners and close in on the ship, because the game does not say where the missile is. Rings came first: another language, and too close to a hit with no known side.
-- **Amber is danger coming, red is damage or no time left, teal informs.** An amber missile can still be avoided; the red edge says that it hit. The HUD and the ambient lights already show it in amber. Aviation law is stricter: it would make
+- **Amber is danger coming, red is damage or no time left, teal informs.** An amber missile can still be avoided; the red spike says that it hit. The HUD and the ambient lights already show it in amber. Aviation law is stricter: it would make
   a missile red, since the pilot must act at once. We chose one language across our devices. The law also asks that amber and red stay rare elsewhere, and puts the more urgent first
   ([14 CFR 25.1322](https://www.law.cornell.edu/cfr/text/14/25.1322)).
 - **The most urgent wins:** missile, air at critical, hit on the hull, hull low, hit on the shield, air at low, then whatever else the player switched on. A hit lasts about a second, then gives the place back.
@@ -138,7 +141,7 @@ SimHub's own flags are strong because they fill the matrix, use one colour and o
 - **It works out of the ship too.** Low air matters most on foot and on a spacewalk.
 
 **The side of a hit** comes from the shield face that lost the most. A ship with four faces gives front, back, left or right; with two, front or back. With one, or with the shield already down, there is no side, so
-all four edges light. Above and below cannot be told apart. On a strip, left and right use the two ends; front and back light the whole row.
+the arc or the spike comes from all four sides at once. Above and below cannot be told apart. On a strip, left and right use the two ends; front and back light the whole row.
 
 **The ten ship lamps** can fill a matrix, each at its own place, but then it has to be read and learned: last here, better on buttons. OFF is not a fault: in our recording the cooler lamp reads OFF for the whole
 flight while the coolers are powered. Only MINOR and MAJOR may light it.
