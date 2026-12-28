@@ -378,21 +378,20 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
-        public void The_cooldown_fades_in_half_the_time_of_the_one_before()
+        public void The_cooldown_fades_until_the_drive_is_ready()
         {
             var e = new Effects();
             e.Update(Drive("TRAVELING"), 0.95);
             Assert.Equal(0.0, e.JumpCooldown(0.95));
             e.Update(Drive("COOLDOWN"), 1.0);
             Assert.InRange(e.JumpCooldown(1.0), 0.99, 1.0);
-            Assert.InRange(e.JumpCooldown(2.5), 0.49, 0.51);   // the first one: 3 seconds
-            Assert.Equal(0.0, e.JumpCooldown(4.05));
+            Assert.InRange(e.JumpCooldown(4.0), 0.49, 0.51);   // the first one: 6 seconds
+            Assert.Equal(0.1, e.JumpCooldown(9.0));            // longer than expected: a trace of it stays
 
             Cool(e, 10, 20);
             Assert.Equal(0.0, e.JumpCooldown(30));             // the drive is ready
             Cool(e, 50, 1, "COOLDOWN");
-            Assert.InRange(e.JumpCooldown(55), 0.49, 0.51);    // that one lasted 20 seconds: 10 now
-            Assert.Equal(0.0, e.JumpCooldown(60.1));
+            Assert.InRange(e.JumpCooldown(60), 0.49, 0.51);    // that one lasted 20 seconds
         }
 
         [Fact]
@@ -405,7 +404,7 @@ namespace StarCitizenTelemetry.Tests
             e.Update(Drive("COOLDOWN"), 40);                   // the feed was away
             e.Update(Drive("IDLE"), 40.05);
             Cool(e, 50, 1, "COOLDOWN");
-            Assert.InRange(e.JumpCooldown(51.5), 0.49, 0.51);  // still 3 seconds
+            Assert.InRange(e.JumpCooldown(53), 0.49, 0.51);    // still 6 seconds
             var f = new Effects();
             f.Update(Drive("COOLDOWN"), 1.0);                  // the feed begins in the middle
             Assert.Equal(0.0, f.JumpCooldown(1.1));

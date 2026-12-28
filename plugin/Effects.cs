@@ -11,6 +11,7 @@ namespace StarCitizenTelemetry
         const double JumpSeconds = 1.0;       // length of the flash when a quantum jump starts
         const double ArrivalSeconds = 1.2;    // length of the braking effect when the travel ends
         const double FirstCooldown = 6.0;     // the drive's cooldown, in seconds, until one was seen from start to end: the demo's
+        const double CooldownLeast = 0.1;     // a cooldown longer than expected stays at this until the drive is ready
         const double ChargeReady = 0.995;     // spool and calibration this full: ready to jump, so the charge falls silent
         const double SeenGap = 0.5;           // after this long without a frame, a change was not seen as it happened: no effect, and the stance
                                               // and the view are taken as found
@@ -92,9 +93,9 @@ namespace StarCitizenTelemetry
         public double JumpCharge { get { return jumpCharge; } }
         /// 0 to 1 over 1.2 seconds when a quantum travel ends. 0 the rest of the time.
         public double JumpArrival(double now) { return Progress(arrivedAt, ArrivalSeconds, now); }
-        /// 1 falling to 0 over the first half of the drive's cooldown after a travel, sooner if the drive is ready sooner. 0 the rest
-        /// of the time. The game does not tell how long a cooldown lasts, so it is taken to last as long as the one before.
-        public double JumpCooldown(double now) { double p = Progress(cooldownAt, cooldownLength / 2, now); return p > 0 ? 1.0 - p : 0.0; }
+        /// 1 falling to 0 over the whole cooldown of the drive after a travel. 0 as soon as the drive is ready, and the rest of the time.
+        /// The game does not tell how long a cooldown lasts, so it is taken to last as long as the one before.
+        public double JumpCooldown(double now) { return cooldownAt < 0 ? 0.0 : Math.Max(CooldownLeast, 1.0 - (now - cooldownAt) / cooldownLength); }
         /// 0 to 1 over a quarter of a second as the landing gear starts to move, and again as it locks. 0 the rest of the time.
         public double GearKick(double now) { return Progress(gearKickAt, GearKickSeconds, now); }
         /// The landing gear is moving, for two and a half seconds at most.
