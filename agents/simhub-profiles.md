@@ -144,3 +144,20 @@ What deserves an effect, and on which device: [haptics](haptics.md).
 - To measure an effect without hardware: tick **Export output value as a property** and give it a name, then read
   `http://localhost:8888/api/getproperty/ShakeITBSV3Plugin.Export.<name>.All`. It works while the demo's page is open.
 - Players install the profile with Profiles manager > Import profile and the `.siprofile`. Nothing here writes into SimHub's settings.
+
+### Effects shared by players
+
+Players send theirs with the [Share your effects](../.github/ISSUE_TEMPLATE/share-your-effects.yml) form. Bass shakers and motor shakers only for now: an exported
+light profile can carry the player's own light names. It grows into a library with a page of its own when enough people have shared something, not before.
+
+1. **Read the file before anyone imports it.** A `.siprofile` is JSON, made by a stranger, and its formulas can be Javascript. Read every formula, and stop at
+   anything that does more than work out a number.
+2. **Check what sets it off.** A value the game sends, or a key? A key works only for that player's bindings.
+3. **Judge it by [the rules](haptics.md#rules):** one thing the player can name, room at the top, rhythm before strength.
+4. **Lower the gain before the first try.** It was set for another amplifier. The author tries it, and decides what is kept.
+5. **Never import it into the shipped files.** Write the effect again in `EFFECTS` or `MOTORS`, or its timing in `plugin/Effects.cs`, so that it is built and tested like the others.
+6. **Credit** the player in the changelog and the README, under the name they gave. No name given: no credit.
+7. **Answer in the issue:** what was kept, what was changed, and why the rest was not.
+
+We take an effect only with the licence box ticked: the project's extra permission can be given only by the person who made it
+([why](release-and-licences.md#do-not-copy-gpl-code-into-this-repo)).

@@ -1,0 +1,78 @@
+name: Share your effects
+description: Made your own bass shaker or motor shaker effects for Star Citizen? Share them with everyone.
+title: "[Effects] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing! Write in English or French, as you like.
+
+        We read and try each effect. The ones we keep can join the profiles of the plugin, with your name if you want it there.
+        We may adjust their strength or timing, so that they sit well next to the others.
+
+        **How to get the file:** in SimHub, open ShakeIt Bass Shakers or ShakeIt Motors, click **Profiles manager**, then **Export profile**.
+        Put the `.siprofile` in a zip: GitHub does not accept it on its own. If SimHub offers to include your output settings, leave them out.
+  - type: checkboxes
+    id: device
+    attributes:
+      label: Made for
+      options:
+        - label: Bass shakers
+        - label: Motor shakers
+  - type: textarea
+    id: effects
+    attributes:
+      label: Your effects
+      description: One line per effect. What does it tell you, and what do you feel?
+      placeholder: |
+        Laser fire: one short knock per shot.
+        Hull hit: a hard kick, then a rumble that fades.
+        Touchdown: one soft, deep push.
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Your profile
+      description: Drop the zip here. Only the profile, please, without a recorded flight or a log.
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Your hardware
+      description: Shakers or motors, amplifier, and where they sit. An effect made for a seat can feel different on a pedal.
+      placeholder: "Two bass shakers under the seat, one small amplifier."
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: What sets them off
+      description: |
+        Which value each effect uses, if you know it, for example `SCTelemetry.vehicle.state.flight.instruments.speed`.
+        If it follows a key or a button and not the game's data, say so: that helps too, above all for gunfire.
+  - type: dropdown
+    id: tried
+    attributes:
+      label: Where did you try them?
+      options:
+        - In the game
+        - With a recorded flight or the demo
+        - Both
+        - Not yet
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Name to credit
+      description: Leave empty if you prefer no credit.
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Licence
+      options:
+        - label: I made these effects myself, and I share them under this project's licence, [GPL-3.0 with its extra permission](https://github.com/L0ngh0st/sc-telemetry-for-simhub#licence-and-credits). Anyone may use and change them, for free.
+          required: true

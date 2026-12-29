@@ -53,6 +53,7 @@ The repo is public: no personal details or preferences in these pages.
 | Lights | One effect per warning, waves and not blinks, transparent when idle | [profiles](agents/simhub-profiles.md#ambient-light-scripts) |
 | What to feel, and where | The why shapes the how: why the device exists, what the player must do, then the shape. One device, one job. One language across the profiles, the player chooses what to use. Feedback, not noise. Rhythm before strength, room at the top, three effects per output at most | [haptics](agents/haptics.md) |
 | Bass shakers and motors | Each effect tells one thing, briefly. The best ones ship on, all at low gain. Nothing on foot | [profiles](agents/simhub-profiles.md#shakeit) |
+| Effects shared by players | Read the file before importing it, judge it by our rules, write it again in our sources, credit its maker | [profiles](agents/simhub-profiles.md#effects-shared-by-players) |
 | Colours and contrast | Teal informs, amber warns, red is critical, never colour alone | [profiles](agents/simhub-profiles.md#colours) |
 | Drawings | Our own, by hand. Never trace a game ship, armour or logo | [profiles](agents/simhub-profiles.md#dashboard) |
 | Making a release | Read the game's SDK again and go through the questions and answers first. Then version, news, checks, package, status, changelog. The owner decides to publish | [release](agents/release-and-licences.md#make-a-release) |
