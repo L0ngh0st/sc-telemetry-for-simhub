@@ -13,6 +13,8 @@ Before anything else, **read the game's SDK again**. The daily check compares th
   [the game's gaps](versions-and-schema.md#gaps-in-what-the-game-sends).
 - Write the date and the SDK version there.
 
+Then **[go through the questions and answers](#questions-and-answers)**: an answer can change what the release says, or what it ships.
+
 1. Set the version in `plugin/SCTelemetry.cs` (`Version`) and `plugin/SCTelemetry.csproj`. They must match. Also put
    it in the banner of `README.md` and in the version list of `.github/ISSUE_TEMPLATE/tester-report.yml`:
    `package.ps1` stops if either lacks it.
@@ -33,8 +35,35 @@ Before anything else, **read the game's SDK again**. The daily check compares th
    `SHA-256 of SC-Telemetry-<version>.zip: <hash>`, the hash `package.ps1` printed. After uploading, check that
    GitHub shows the same SHA-256 for the file.
 6. Publishing a GitHub release is the owner's decision. Ask first.
+7. Once it is out, tell the people it answers: [questions and answers](#questions-and-answers), the last part.
 
 Keep the zip out of git. It belongs on the Releases page.
+
+## Questions and answers
+
+Part of every release, before it and after it. A question left open costs a tester's trust, and an answer nobody read can make a release say something wrong.
+
+**Before: read both directions, in every place.**
+
+| Place | Who waits for us | Whom we wait for |
+|---|---|---|
+| Our GitHub: issues and pull requests, open and recently closed | Testers, translators | The same people: what we asked them |
+| Our Spectrum thread, the replies under each reply too | Players | Players |
+| [The game's SDK](https://github.com/cig-oss/starcitizen-sdk/issues) on GitHub, and Ask The Devs on Spectrum | | CIG: our own questions, and those of others on the same subject |
+| [SimHub's GitHub](https://github.com/SHWotever/SimHub/issues?q=star+citizen) | Players who look for Star Citizen there | SimHub's author |
+
+- Look for a CIG answer beyond the thread where we asked: it often comes under someone else's question, in a chat room, or for all questions at once.
+  Spectrum's search has a filter by author.
+- For each person, note one of three: **answered**, **we owe an answer**, **we wait for theirs**. A promise counts as an answer we owe ("I'll tell you when it is out"),
+  and so does a cause found later: the first answer may have been only a request to test.
+- Correct what an answer changes: the known limits, the tested table, [the game's gaps](versions-and-schema.md#gaps-in-what-the-game-sends), the licence section below.
+- Read our older posts again. A sentence that was true for the last version can be wrong for this one.
+
+**After: tell them.** Answer where each person asked, under their own message, so that they are notified. Say what changed from their report, how to update, and what
+to try. Say plainly what is still not solved, and keep that issue open. The owner reads each text and decides to post it.
+
+*The case that taught it (0.8.0, 2026-12-29):* the check came after the release. A tester still waited for the promised "it is out", and a player still believed that
+their own ship was why gunfire stayed silent, four days after we had asked them for a test. Our first post still said that every effect starts off, and asked for recordings.
 
 ## Two licences, kept apart
 
