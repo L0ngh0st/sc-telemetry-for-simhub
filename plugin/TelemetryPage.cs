@@ -1190,7 +1190,7 @@ namespace StarCitizenTelemetry
                 bool on = i == current;
                 stageBorders[i].BorderBrush = on ? PageStyle.Accent : null;
                 stageBorders[i].BorderThickness = on ? new Thickness(2) : new Thickness(0);
-                // On the quantum card, the NOW line also names the sub-phase (Align, Travel, Cool down) of the frame it sent.
+                // On a card with several moments, the NOW line also names the one of the frame it sent: Align, Travel, Low hull...
                 DemoFrame last = Demo != null ? Demo.Last : null;
                 string phaseTag = on && last != null && last.Stage == i && last.Phase.Length > 0 ? ": " + T(last.Phase) : "";
                 stageTitles[i].Text = (i + 1) + ". " + T(DemoStages.StageName(i)) + (on && Demo != null ? "   -  " + T("NOW") + phaseTag : "");

@@ -152,9 +152,9 @@ namespace StarCitizenTelemetry.Tests
             var effects = new Effects();
             var seen = new List<string>();
             double before = -1.0;
-            for (double u = 0.0; u < DemoStages.Length(10); u += 0.05)
+            for (double u = 0.0; u < DemoStages.Length(9); u += 0.05)
             {
-                var frame = Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(10, u, u, before).ToJson(1)));
+                var frame = Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(9, u, u, before).ToJson(1)));
                 effects.Update(frame, u);
                 if (seen.Count == 0 || seen[seen.Count - 1] != effects.Stance) seen.Add(effects.Stance);
                 Assert.Equal(u >= 16.0, frame.ContainsKey("vehicle.state.name"));
@@ -169,7 +169,8 @@ namespace StarCitizenTelemetry.Tests
         [Fact]
         public void Ship_destruction_turns_the_hit_warning_on_like_the_bridge()
         {
-            var f = DemoStages.At(9, 1.0, 0, 0.95);
+            Assert.False(DemoStages.At(8, 7.9, 0, 7.85).HitActive);   // the hull is low, nobody shoots yet
+            var f = DemoStages.At(8, 9.0, 0, 8.95);
             Assert.Contains("_MAJOR_", f.Annunciator);
             Assert.True(f.HitActive);
         }
@@ -209,7 +210,7 @@ namespace StarCitizenTelemetry.Tests
                     effects.Update(Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(stage, u, now, before).ToJson(1))), now);
                     before = u;
                     // Both are on the flight view only.
-                    if (name == "Flight moves" || name == "High G" || name == "Low hull")
+                    if (name == "Flight moves" || name == "High G" || (name == "Ship destruction" && u < 8.0))
                         Assert.True(effects.View == "ship", name + " shows " + effects.View + " at " + u + " s");
                 }
             }
@@ -233,12 +234,13 @@ namespace StarCitizenTelemetry.Tests
         {
             var effects = new Effects();
             double before = -1.0;
-            for (double u = 0.01; u < DemoStages.StageSeconds; u += 0.05)
+            for (double u = 0.01; u < DemoStages.Length(8); u += 0.05)
             {
-                var frame = DemoStages.At(9, u, u, before);
+                var frame = DemoStages.At(8, u, u, before);
                 effects.Update(Frame.Read(Encoding.UTF8.GetBytes(frame.ToJson(1))), u);
                 if (effects.Hit(u) > 0) Assert.True(effects.HitHull, "a shield hit at " + u + " s");
-                if (before >= 4.0) Assert.Equal(0.0, frame.HitHull);   // nothing left to lose
+                if (u < 8.0 || before >= 12.0) Assert.Equal(0.0, frame.HitHull);   // not shot at yet, or nothing left to lose
+                Assert.Equal(u < 8.0 ? "Low hull" : "Destruction", frame.Phase);
                 before = u;
             }
         }
