@@ -480,17 +480,23 @@ namespace StarCitizenTelemetry
             replayBanner.Margin = new Thickness(4, 0, 8, 0);
             buttons.Children.Add(replayBanner);
             top.Children.Add(buttons);
+            // Tab goes from left to right: the loop is first in the panel only because it is docked.
+            foreach (DependencyObject part in new DependencyObject[] { top, buttons, loopPlace })
+                System.Windows.Input.KeyboardNavigation.SetTabNavigation(part, System.Windows.Input.KeyboardNavigationMode.Local);
+            System.Windows.Input.KeyboardNavigation.SetTabIndex(buttons, 1);
+            System.Windows.Input.KeyboardNavigation.SetTabIndex(loopPlace, 2);
             player.Children.Add(top);
             flightIntro = Body(T("Plays a flight saved with Record, in the bridge window: yours, or one that somebody shared."));
             flightIntro.Margin = new Thickness(0, 10, 0, 0);
             player.Children.Add(flightIntro);
-            // Only what the player must know: that the file is being read, or why nothing plays.
-            replayStatus = Body("");
-            replayStatus.Margin = new Thickness(0, 10, 0, 0);
-            player.Children.Add(replayStatus);
             player.Children.Add(timePlace = new ContentControl { Focusable = false });
             page.Children.Add(Card(player));
             page.Children.Add(flightPlace = new ContentControl { Focusable = false });
+            // Only what the player must know: that the file is being read, or why nothing plays. It comes and goes, so it sits
+            // under the effects: above them, it would push them away from the mouse.
+            replayStatus = Body("");
+            replayStatus.Margin = new Thickness(2, 0, 0, 6);
+            page.Children.Add(replayStatus);
 
             var setUp = new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Muted, Margin = new Thickness(2, 2, 0, 0) };
             setUp.Inlines.Add(new Run(T("Nothing moves or lights up? Set up:") + "  "));
@@ -506,7 +512,7 @@ namespace StarCitizenTelemetry
             return page;
         }
 
-        /// The line under the player's buttons. Empty, it takes no room.
+        /// The line under the effects. Empty, it takes no room.
         void SayReplay(string text)
         {
             replayStatus.Text = text;
@@ -560,7 +566,7 @@ namespace StarCitizenTelemetry
             ShowReplayButton();
         }
 
-        /// Stops the replay. 'why' is the line shown under the buttons.
+        /// Stops the replay. 'why' is the line shown under the effects.
         void StopReplay(string why = null)
         {
             double reached = Replay != null ? Replay.Position : 0;
