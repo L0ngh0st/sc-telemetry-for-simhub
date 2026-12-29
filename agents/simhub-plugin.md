@@ -31,7 +31,7 @@
 | `Switches.cs` | Reads, never writes, the profile SimHub has loaded for the shakers, the motors and the lights, and which effects are on. SimHub's own classes, not a promise to plugins: what cannot be read gives null and the page says nothing. A light effect is known by the first line of its script: keep `// SC Telemetry - <name>` |
 | `TrackBar.cs` | The bar of one effect on the Recorded flight page, and the cursor; `CurveBar`, the value behind an effect with its limits |
 | `Curve.cs` | One value over a whole flight, in 1000 slices at most: the lowest and the highest of each. No SimHub: tested |
-| `FlightView.cs` | The Recorded flight page once a flight is read: the time and loop for the player strip, the effects that play, and under them the panel that says why the chosen one is silent. The panel stays under the list: choose first, then read the result |
+| `FlightView.cs` | The Recorded flight page once a flight is read: the time and loop for the player strip, the effects, one tab per output, and under them the panel that says why the chosen one is silent. The panel stays under the list, and in sight: choose first, then read the result. A list of all outputs pushed it off the screen |
 | `Fields.g.cs` | Generated property list |
 
 ## Build

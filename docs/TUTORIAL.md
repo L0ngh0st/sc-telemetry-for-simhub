@@ -87,7 +87,7 @@ It stops by itself after 10 minutes, or when live game data arrives.
 
 1. Click **Choose a flight...** and pick a `flight-<date>-<time>.jsonl.gz` file: one you saved with **Record** ([section 6](#6-connect-the-game-live-data)), or one that somebody shared with you. To tune without a recording, click **Sample flight**: the demo, with one line per effect.
 2. Watch the HUD, the lights and the shakers: they react as they did in the game.
-3. Follow the cursor on the page. Each effect that plays in this flight has its own line, with a bar where it plays. The others are folded under the lines.
+3. Follow the cursor on the page. Each output has its tab, with a dot while one of its effects plays. Each effect that plays in this flight has its own line, with a bar where it plays. The others are folded under the lines.
    A pale bar, with **off** beside the name, is an effect that is switched off in SimHub.
 4. The flight plays once. **Stop** pauses it, and **Play** goes on from the cursor. To play from another moment, click on a bar, or drag along it: the flight goes on from half a second before.
 5. To know why an effect plays or stays silent, click on its line, or on its name among the folded ones. The panel under the list says when it plays and what the flight and SimHub each do about it, and draws the value behind it with its limit as a dashed line.

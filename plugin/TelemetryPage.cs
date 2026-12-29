@@ -337,39 +337,61 @@ namespace StarCitizenTelemetry
         /// Demo: two pages of its own, the sample flight and a recorded one. Only one of the two plays at a time.
         StackPanel DemoTab()
         {
+            // SimHub can build this page again while a flight plays: open where it is.
+            return Tabs(new[] { T("Sample flight"), T("Recorded flight") }, new UIElement[] { SampleFlight(), RecordedFlight() }, Replay != null ? 1 : 0, new Thickness(16, 12, 16, 0));
+        }
+
+        /// Pages under a row of titles, one shown at a time. Underlined, not pills: the pills above are the page's own tabs.
+        /// 'chosen' is told each choice, the first one included. 'marks', when given, receives a mark for each title, to light by its opacity.
+        internal static StackPanel Tabs(string[] names, UIElement[] pages, int first, Thickness margin, Action<int> chosen = null, System.Collections.Generic.List<UIElement> marks = null)
+        {
             var tab = new StackPanel();
-            StackPanel[] pages = { SampleFlight(), RecordedFlight() };
-            string[] names = { T("Sample flight"), T("Recorded flight") };
-            var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(16, 12, 16, 0) };
+            var bar = new WrapPanel { Margin = margin };
             var titles = new Border[pages.Length];
+            var texts = new TextBlock[pages.Length];
             Action<int> select = i =>
             {
                 for (int k = 0; k < pages.Length; k++)
                 {
                     pages[k].Visibility = k == i ? Visibility.Visible : Visibility.Collapsed;
                     titles[k].BorderBrush = k == i ? PageStyle.Accent : PageStyle.Line;
-                    ((TextBlock)titles[k].Child).Foreground = k == i ? Brushes.White : PageStyle.Soft;
+                    texts[k].Foreground = k == i ? Brushes.White : PageStyle.Soft;
                 }
+                chosen?.Invoke(i);
             };
             tab.Children.Add(bar);
             for (int i = 0; i < pages.Length; i++)
             {
                 int index = i;
-                // Underlined, not a pill: the pills above are the page's own tabs.
+                var title = new StackPanel { Orientation = Orientation.Horizontal };
+                title.Children.Add(texts[i] = new TextBlock { Text = names[i], FontSize = 15, FontWeight = FontWeights.SemiBold });
+                if (marks != null)
+                {
+                    var mark = new Border { Width = 7, Height = 7, CornerRadius = new CornerRadius(4), Background = PageStyle.AccentLight, Margin = new Thickness(7, 2, 0, 0), VerticalAlignment = VerticalAlignment.Center, Opacity = 0 };
+                    title.Children.Add(mark);
+                    marks.Add(mark);
+                }
                 titles[i] = new Border
                 {
                     BorderThickness = new Thickness(0, 0, 0, 3),
                     Background = Brushes.Transparent,   // without a background, only the letters take the click
                     Padding = new Thickness(14, 6, 14, 6),
                     Cursor = System.Windows.Input.Cursors.Hand,
-                    Child = new TextBlock { Text = names[i], FontSize = 15, FontWeight = FontWeights.SemiBold }
+                    Focusable = true,
+                    Child = title
                 };
+                System.Windows.Automation.AutomationProperties.SetName(titles[i], names[i]);
                 titles[i].MouseLeftButtonUp += (s, e) => select(index);
+                titles[i].KeyDown += (s, e) =>
+                {
+                    if (e.Key != System.Windows.Input.Key.Enter && e.Key != System.Windows.Input.Key.Space) return;
+                    e.Handled = true;
+                    select(index);
+                };
                 bar.Children.Add(titles[i]);
                 tab.Children.Add(pages[i]);
             }
-            // SimHub can build this page again while a flight plays: open where it is.
-            select(Replay != null ? 1 : 0);
+            select(first);
             return tab;
         }
 

@@ -1,4 +1,4 @@
-// The Recorded flight page once a flight is read: the line of time and the loop, for the player strip, then the effects that play, then why
+// The Recorded flight page once a flight is read: the line of time and the loop, for the player strip, then the effects, one tab per output, then why
 // the chosen one plays or stays silent. That panel sits under the list and never moves the lines: the player chooses, then reads below.
 using System;
 using System.Collections.Generic;
@@ -20,8 +20,6 @@ namespace StarCitizenTelemetry
         const double Hold = 0.5;
         /// The labels are all as wide, so the bars, the curve and the cursor line up.
         const double LabelWidth = 340;
-        /// The first part of a label: the output, named once for its effects.
-        const double OutputWidth = 120;
         const double Edge = 3, EdgeSpace = 9;
 
         sealed class Row
@@ -42,6 +40,8 @@ namespace StarCitizenTelemetry
         readonly Button loopEffect;
         readonly List<Row> rows = new List<Row>();
         readonly Dictionary<Track, Hyperlink> links = new Dictionary<Track, Hyperlink>();
+        /// One mark per output, beside the name of its tab: lit while one of its effects plays, so the closed tabs still tell it.
+        readonly List<UIElement> marks = new List<UIElement>();
         /// The switches of each output, or null when they cannot be read.
         readonly Dictionary<string, Switches> switches = new Dictionary<string, Switches>();
         /// The effects that SimHub does not play: switched off, muted, or not in its loaded profile.
@@ -96,8 +96,15 @@ namespace StarCitizenTelemetry
             list.Children.Add(choose);
             string[] outputs = StarCitizenTelemetry.Timeline.Outputs;
             string[] names = { T("Bass shakers"), T("Motor shakers"), T("Lights"), T("Light strip"), T("Light matrix") };
-            for (int i = 0; i < outputs.Length; i++) AddOutput(list, names[i], tracks, outputs[i]);
-            AddSilent(list, names, outputs.Select(output => tracks.Where(track => track.Output == output && track.Stretches.Length == 0).ToArray()).ToArray());
+            // One tab per output, so the reasons of the chosen effect stay in sight under a short list.
+            Track[][] each = outputs.Select(output => tracks.Where(track => track.Output == output).OrderBy(track => track.Stretches.Length == 0).ToArray()).ToArray();
+            var pages = new StackPanel[outputs.Length];
+            for (int i = 0; i < outputs.Length; i++)
+            {
+                pages[i] = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
+                AddOutput(pages[i], names[i], each[i].Where(track => track.Stretches.Length > 0));
+                AddSilent(pages[i], each[i].Where(track => track.Stretches.Length == 0).ToArray());
+            }
             View = new StackPanel();
             View.Children.Add(TelemetryPage.Card(list));
             // As high for every effect, so nothing under it moves.
@@ -105,7 +112,9 @@ namespace StarCitizenTelemetry
             panel.MinHeight = CurveHeight + panel.Padding.Top + panel.Padding.Bottom + 8;
             View.Children.Add(panel);
             ShowSwitches(output => null);
-            Choose(rows.Count > 0 ? rows[0].Track : tracks.FirstOrDefault());
+            // Opens on the first output that this flight plays. A tab opens on its first effect.
+            int first = Math.Max(0, Array.FindIndex(each, effects => effects.Any(track => track.Stretches.Length > 0)));
+            list.Children.Add(TelemetryPage.Tabs(names, pages, first, new Thickness(0), i => { if (chosen?.Output != outputs[i]) Choose(each[i].FirstOrDefault()); }, marks));
             Show(0, false);
         }
 
@@ -130,26 +139,23 @@ namespace StarCitizenTelemetry
         }
 
         /// One line per effect of this output that plays in this flight.
-        void AddOutput(StackPanel into, string title, Track[] tracks, string output)
+        void AddOutput(StackPanel into, string title, IEnumerable<Track> tracks)
         {
-            bool first = true;
-            foreach (Track each in tracks.Where(track => track.Output == output && track.Stretches.Length > 0))
+            foreach (Track each in tracks)
             {
                 Track track = each;
                 var name = new TextBlock { Text = track.Name, FontSize = 14, VerticalAlignment = VerticalAlignment.Center };
                 var state = new TextBlock { FontSize = 13, Foreground = PageStyle.Amber, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
                 var label = new StackPanel { Orientation = Orientation.Horizontal };
-                label.Children.Add(new TextBlock { Text = first ? title : "", Width = OutputWidth - Edge - EdgeSpace, FontSize = 13, Foreground = PageStyle.Muted, VerticalAlignment = VerticalAlignment.Center });
                 label.Children.Add(name);
                 label.Children.Add(state);
-                first = false;
                 TrackBar bar = Pickable(new TrackBar(track.Stretches, length, 14));
                 // A click on the bar goes to that moment, and also shows its reasons.
                 bar.Picked += seconds => Choose(track);
                 DockPanel content = Line(label, bar);
                 label.Width = LabelWidth - Edge - EdgeSpace;
                 // Without a background, only the letters take the click.
-                var line = new Border { BorderThickness = new Thickness(Edge, 0, 0, 0), Padding = new Thickness(EdgeSpace, 5, 0, 5), Background = Brushes.Transparent, Cursor = Cursors.Hand, Focusable = true, Child = content };
+                var line = new Border { BorderThickness = new Thickness(Edge, 0, 0, 0), Padding = new Thickness(EdgeSpace, 3, 0, 3), Background = Brushes.Transparent, Cursor = Cursors.Hand, Focusable = true, Child = content };
                 AutomationProperties.SetName(line, title + ", " + track.Name);
                 line.MouseLeftButtonUp += (s, e) => Choose(track);
                 line.KeyDown += (s, e) =>
@@ -163,27 +169,20 @@ namespace StarCitizenTelemetry
             }
         }
 
-        /// The effects that this flight does not play: their number, and their names once it is opened.
-        void AddSilent(StackPanel into, string[] titles, Track[][] silent)
+        /// The effects of an output that this flight does not play: their number, and their names once it is opened.
+        void AddSilent(StackPanel into, Track[] silent)
         {
-            int count = silent.Sum(tracks => tracks.Length);
+            int count = silent.Length;
             if (count == 0) return;
-            var names = new StackPanel { Visibility = Visibility.Collapsed, Margin = new Thickness(Edge + EdgeSpace, 0, 0, 0) };
-            for (int i = 0; i < titles.Length; i++)
+            var names = new TextBlock { Visibility = Visibility.Collapsed, FontSize = 13, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Muted, Margin = new Thickness(Edge + EdgeSpace, 6, 0, 0) };
+            foreach (Track each in silent)
             {
-                if (silent[i].Length == 0) continue;
-                var text = new TextBlock { FontSize = 13, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Muted, Margin = new Thickness(0, 6, 0, 0) };
-                text.Inlines.Add(new Run(T("{0}:", titles[i]) + " "));
-                for (int k = 0; k < silent[i].Length; k++)
-                {
-                    Track track = silent[i][k];
-                    var link = new Hyperlink(new Run(track.Name));
-                    link.Click += (s, e) => Choose(track);
-                    if (k > 0) text.Inlines.Add(new Run(", "));
-                    text.Inlines.Add(link);
-                    links[track] = link;
-                }
-                names.Children.Add(text);
+                Track track = each;
+                var link = new Hyperlink(new Run(track.Name));
+                link.Click += (s, e) => Choose(track);
+                if (names.Inlines.Count > 0) names.Inlines.Add(new Run(", "));
+                names.Inlines.Add(link);
+                links[track] = link;
             }
             string title = count == 1 ? T("1 effect does not play in this flight") : T("{0} effects do not play in this flight", count);
             Button fold = null;
@@ -362,6 +361,8 @@ namespace StarCitizenTelemetry
                 row.Bar.Show(position, playing && !off.Contains(row.Track));
                 row.Name.Foreground = on ? Brushes.White : PageStyle.Soft;
             }
+            for (int i = 0; i < marks.Count; i++)
+                marks[i].Opacity = playing && rows.Any(row => row.Track.Output == StarCitizenTelemetry.Timeline.Outputs[i] && !off.Contains(row.Track) && row.Track.Plays(position - Hold, position)) ? 1 : 0;
             if (curve == null) return;
             curve.Show(position, playing);
             ShowReasons();
