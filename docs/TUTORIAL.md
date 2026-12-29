@@ -12,7 +12,7 @@ New to SimHub? The README explains [how the parts fit together](https://github.c
 [which profile suits your hardware](https://github.com/L0ngh0st/sc-telemetry-for-simhub#what-do-you-own).
 
 **On this page:** [Install](#install-the-plugin) · [1. Open the plugin](#1-open-the-plugins-page) · [2. Demo](#2-try-it-with-the-demo-no-game-needed) ·
-[3. HUD](#3-hud-dash-studio) · [4. Ambient lights](#4-ambient-lights) · [5. Bass shakers](#5-bass-shakers-shakeit) ·
+[3. HUD](#3-hud-dash-studio) · [4. Ambient lights](#4-ambient-lights) · [Light strip and matrix](#light-strip-and-light-matrix) · [5. Bass shakers](#5-bass-shakers-shakeit) ·
 [6. Connect the game](#6-connect-the-game-live-data) · [7. Your own dashboard](#7-use-a-value-in-your-own-dashboard) ·
 [Troubleshooting](#troubleshooting)
 
@@ -62,7 +62,7 @@ of the zip you installed.
 ## 2. Try it with the demo (no game needed)
 
 Each output needs one step before the demo can move it: start the HUD ([section 3](#3-hud-dash-studio)), click
-**Force enable** for the lights ([section 4](#4-ambient-lights)), and switch on one shaker effect, with Star Citizen as
+**Force enable** for the lights ([section 4](#4-ambient-lights)), and load the shaker profile, with Star Citizen as
 SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them under **Before you watch**.
 
 **Run the demo** — context: SC Telemetry page, Demo section, **Sample flight**.
@@ -213,10 +213,48 @@ From top to bottom: hit, missile, quantum, explosion, G-force, low air.
 
 The scripts are in `profiles/ambient-lights/src`, one commented file per effect.
 
+## Light strip and light matrix
+
+Two profiles for lights on an Arduino board, or on a device that SimHub supports. **Nobody has tried them on a real strip or matrix yet:** tell us how they look on yours.
+
+- **Light strip**: the G-force, as a gauge. Zero is in the middle, G+ grows to one end and G- to the other. Teal, then amber, then red.
+- **Light matrix**, 8 by 8 lights, such as a flag box: six warnings. When two come together, the most urgent shows.
+
+**Import the light strip profile** — context: SimHub main window, **Arduino**, tab **RGB Leds**. For another device, the page where SimHub edits its lights.
+
+1. Click **Profiles manager**, then **Import profile**.
+2. Choose `SC-Telemetry-light-strip.ledsprofile`, select **SC Telemetry - light strip** and click **Load**.
+3. Click **Edit profile**, open the effect and set your number of lights in two places: **LED count**, and `var lights` in the first lines of the script.
+4. If G+ goes the wrong way on your strip, change `var flip = false` to `true`, on the next lines.
+
+**Import the light matrix profile** — context: SimHub main window, **Arduino**, tab **RGB Matrix**.
+
+1. Click **Profiles manager**, then **Import profile**.
+2. Choose `SC-Telemetry-light-matrix-8x8.ledsprofile`, select **SC Telemetry - light matrix 8x8** and click **Load**.
+3. Turn each warning on or off with its green switch. **Shield down** starts off.
+4. To change the speed or the brightness, open an effect: both are in the first lines of its script.
+
+| Warning | What you see | Demo stage |
+|---|---|---|
+| Missile warning | Amber arrowheads close in on your ship, the white point in the middle | 5. Enemy alert |
+| Low air | O2 drains in its white tank, amber, then red | 10. Out of the ship |
+| Hit on the hull | A red spike goes in to your ship, from the side that was hit | 6. Hit taken |
+| Hull low | A white H on red, torn in two | 9. Ship destruction |
+| Hit on the shield | The shield lights up in blue around your ship, on the side that was hit | 6. Hit taken |
+| Shield down | A blue shield with its lightning, torn in two | 8. Low shield |
+
+**Test them without the game** — context: the SC Telemetry page, **Demo**.
+
+1. For the strip, click **Try this stage** on **3. High G**. For the matrix, use the stages of the table.
+2. SimHub draws both on the page where you imported them, so you can see them before you own the lights.
+
 ## 5. Bass shakers (ShakeIt)
 
 The profile holds eighteen effects in four groups: Movements, Fights feedback, Ship alerts, Quantum travel.
-**Every effect starts off, at low gain.** The levels are not yet checked against live flight data.
+Nine start on, one or more for each moment that matters, all at low gain. The levels are not yet checked against live flight data.
+
+- **On at first:** Hull hit, Shield hit, Missile warning, G-load, Landing gear, Quantum charging, Quantum launch, Quantum arrival, Dead.
+- **Off at first:** Speed rumble, Hull low pulse and Shield drop shake without a break. Hit warning and Boost push repeat what another effect says. Downed lasts long. Gunfire, Stick shaker and Manoeuvre resistance wait for the game's data.
 
 **Choose the game** — context: SimHub main window, **Home**.
 
@@ -233,19 +271,20 @@ SimHub remembers one profile per game: choose the game first, then load the prof
 
 **Import the profile** — context: SimHub main window, **ShakeIt Bass Shakers**, tab **Effects Profile**.
 
-1. Click **Profiles manager**, then **Import profile**.
-2. Choose `ShakeIt-SC-Telemetry-default.siprofile`.
-3. Select **SC Telemetry - default (all effects off)** and click **Load**.
+1. Turn your amplifier down: some effects are on as soon as you load the profile.
+2. Click **Profiles manager**, then **Import profile**.
+3. Choose `ShakeIt-SC-Telemetry-default.siprofile`.
+4. Select **SC Telemetry - default** and click **Load**.
 
 ![Import profile, then Load](images/shakeit-import.jpg)
 
-**Switch effects on** — context: the same tab.
+**Choose and adjust the effects** — context: the same tab.
 
 1. Click the arrow on the left of a group to see its effects. SimHub titles them all *Custom Effect*; the real name follows.
-2. Turn your amplifier down, then use the green switch to turn on one effect.
-3. Run the demo on the SC Telemetry page, then adjust the slider. Go on to the next effect.
+2. Run the demo on the SC Telemetry page, then adjust the slider of each effect.
+3. The green switch turns an effect on or off.
 
-![The effects, shown here switched on](images/shakeit-effects.jpg)
+![The effects, shown here all switched on](images/shakeit-effects.jpg)
 
 **Gunfire**, **Stick shaker** and **Manoeuvre resistance** play in the demo only, for now: in our test flights, the game did
 not send the data they need.
@@ -259,10 +298,10 @@ A second profile plays the same effects at a higher pitch, for ordinary speakers
 
 1. Turn your volume down.
 2. In the tab **Sound Output**, choose your speakers or your headphones.
-3. Import `ShakeIt-SC-Telemetry-speakers.siprofile` the same way, select **SC Telemetry - speaker preview (all effects off)** and click **Load**.
-4. Switch on one effect, then run the demo on the SC Telemetry page.
+3. Import `ShakeIt-SC-Telemetry-speakers.siprofile` the same way, select **SC Telemetry - speaker preview** and click **Load**.
+4. Run the demo on the SC Telemetry page.
 
-It also helps to find a fault: an effect you hear on the speakers but do not feel on the shakers points to the amplifier or the wiring. This profile is not made for shakers: load **SC Telemetry - default (all effects off)** before you go back to them.
+It also helps to find a fault: an effect you hear on the speakers but do not feel on the shakers points to the amplifier or the wiring. This profile is not made for shakers: load **SC Telemetry - default** before you go back to them.
 
 **Motor shakers** — context: SimHub main window, **ShakeIt Motors**, tab **Effects Profile**.
 
@@ -275,8 +314,8 @@ Motor shakers are small vibration motors you fix to your rig or controls, driven
 **Where to fix them?** We suggest the two quantum effects on the throttle, and **G-load** on the stick or the seat. A single motor can play all three, and the motors of racing pedals work too.
 
 1. Click **Profiles manager**, then **Import profile**.
-2. Choose `ShakeIt-SC-Telemetry-motor-shakers.siprofile`, select **SC Telemetry - motor shakers (all effects off)** and click **Load**.
-3. Switch on one effect, and choose the motor it drives: only you know how yours are wired.
+2. Choose `ShakeIt-SC-Telemetry-motor-shakers.siprofile`, select **SC Telemetry - motor shakers** and click **Load**.
+3. The three effects start on. Choose the motor each one drives: only you know how yours are wired.
 4. On the Demo tab, click **Try this stage** on **3. High G** or **4. Quantum jump**, then adjust the slider. A motor that hums but does not turn needs more.
 
 A motor needs time to start and to stop, so it is best at slow signals. The launch, the arrival, the landing gear and the hits are short knocks: they are in the bass shaker profile. These effects are not yet checked in the live game.

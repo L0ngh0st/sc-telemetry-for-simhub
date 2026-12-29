@@ -24,6 +24,8 @@
     <Compile Include="../plugin/Timeline.cs" Link="Plugin/Timeline.cs" />
     <Compile Include="../plugin/BridgeReport.cs" Link="Plugin/BridgeReport.cs" />
     <Compile Include="../plugin/Diagnosis.cs" Link="Plugin/Diagnosis.cs" />
+    <Compile Include="../plugin/OldProfiles.cs" Link="Plugin/OldProfiles.cs" />
+    <Compile Include="../plugin/OldProfiles.g.cs" Link="Plugin/OldProfiles.g.cs" />
     <Compile Include="../plugin/Themes.cs" Link="Plugin/Themes.cs" />
     <Compile Include="../plugin/Words.cs" Link="Plugin/Words.cs" />
     <Compile Include="../plugin/ChildProcess.cs" Link="Plugin/ChildProcess.cs" />
@@ -36,6 +38,8 @@
     <EmbeddedResource Include="../profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile" LogicalName="lights.ledsprofile" />
     <EmbeddedResource Include="../profiles/light-strip/SC-Telemetry-light-strip.ledsprofile" LogicalName="strip.ledsprofile" />
     <EmbeddedResource Include="../profiles/light-matrix/SC-Telemetry-light-matrix-8x8.ledsprofile" LogicalName="matrix.ledsprofile" />
+    <Reference Include="System.IO.Compression" />
+    <EmbeddedResource Include="../profiles/dashboard/SC-Telemetry-dashboard.simhubdash" LogicalName="dashboard.simhubdash" />
   </ItemGroup>
 
   <ItemGroup>

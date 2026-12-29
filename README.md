@@ -87,7 +87,7 @@ Open a profile's file below, then click **Download raw file** (the arrow at the 
 | **[Speaker preview](profiles/shakeit/ShakeIt-SC-Telemetry-speakers.siprofile)** | ShakeIt Bass Shakers › Profiles manager › **Import profile** | [Tutorial 5](docs/TUTORIAL.md#5-bass-shakers-shakeit) |
 | **[Motor shakers](profiles/shakeit/ShakeIt-SC-Telemetry-motor-shakers.siprofile)** | ShakeIt Motors › Profiles manager › **Import profile** | [Tutorial 5](docs/TUTORIAL.md#5-bass-shakers-shakeit) |
 
-The same files are in the zip, under `profiles`. Every shaker and motor effect starts **off**.
+The same files are in the zip, under `profiles`. The best shaker effects and the three motor effects start **on**, at low gain: turn your amplifier down first.
 For the bass shakers and the motors, also choose **Star Citizen (SC Telemetry, unofficial)** on SimHub's Home page, with **Change active game**:
 SimHub plays them only for the game it is set to. The plugin adds that game to the list.
 Lights stay off without a game until you click **Force enable** on SimHub's Ambient lights page.

@@ -29,6 +29,8 @@ namespace StarCitizenTelemetry
         sealed class Effect
         {
             public string Name;
+            /// Its formula, or its script.
+            public string Code;
             public bool On;
             public double? Gain;
         }
@@ -41,6 +43,9 @@ namespace StarCitizenTelemetry
             Effect[] found = effects.Where(effect => track.IsNamed(effect.Name)).ToArray();
             return found.Length == 0 ? (bool?)null : found.Any(effect => effect.On);
         }
+
+        /// The loaded profile holds an effect of an earlier release that changed since: it should be imported again.
+        public bool Old { get { return effects.Any(effect => OldProfiles.IsOldEffect(effect.Code)); } }
 
         /// Its strength from 0 to 100, the highest when the profile holds it more than once. Null when it is not on, or has none.
         public double? Gain(Track track)
@@ -96,7 +101,7 @@ namespace StarCitizenTelemetry
                 bool on = groupOn && container.IsEnabled && !container.IsMuted;
                 double gain = groupGain * container.Gain / 100;
                 if (container is SimHub.Plugins.DataPlugins.ShakeItV3.EffectsContainers.GroupContainer group) AddShakers(group.EffectsContainers, on, gain);
-                else effects.Add(new Effect { Name = container.Description ?? "", On = on, Gain = gain });
+                else effects.Add(new Effect { Name = container.Description ?? "", Code = (container as CustomEffectContainer)?.FrontLeftFormula?.Expression, On = on, Gain = gain });
             }
         }
 
@@ -140,6 +145,12 @@ namespace StarCitizenTelemetry
             return read.HoldsOurs ? read : null;
         }
 
+        /// SimHub saves no name for a light's script: its first line says which effect it is.
+        void AddScript(string code, bool on)
+        {
+            effects.Add(new Effect { Name = (code ?? "").Split('\n')[0].Trim(), Code = code, On = on });
+        }
+
         bool HoldsOurs { get { return effects.Any(effect => effect.Name.StartsWith(Track.Script, StringComparison.OrdinalIgnoreCase)); } }
 
         /// The same as AddLights, for the other classes SimHub has for a matrix.
@@ -151,7 +162,7 @@ namespace StarCitizenTelemetry
                 bool on = groupOn && container.IsEnabled;
                 if (container is SimHub.Plugins.DataPlugins.RGBMatrixDriver.MatrixContainers.Base.GroupContainerBase group) AddMatrix(group.LedContainers, on);
                 else if (container is SimHub.Plugins.DataPlugins.RGBMatrixDriver.MatrixContainers.ScriptedContentContainer script)
-                    effects.Add(new Effect { Name = (script.ContentFormula?.Expression ?? "").Split('\n')[0].Trim(), On = on });
+                    AddScript(script.ContentFormula?.Expression, on);
             }
         }
 
@@ -162,9 +173,8 @@ namespace StarCitizenTelemetry
             {
                 bool on = groupOn && container.IsEnabled;
                 if (container is SimHub.Plugins.DataPlugins.RGBDriver.LedsContainers.Base.GroupContainerBase group) AddLights(group.LedContainers, on);
-                // SimHub saves no name for a script: the first line of the script says which effect it is.
                 else if (container is ScriptedContentContainer script)
-                    effects.Add(new Effect { Name = (script.ContentFormula?.Expression ?? "").Split('\n')[0].Trim(), On = on });
+                    AddScript(script.ContentFormula?.Expression, on);
             }
         }
     }

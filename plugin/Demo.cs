@@ -158,7 +158,7 @@ namespace StarCitizenTelemetry
         public string Hud, Lights;
         /// The same for a light strip and a light matrix. Few players have them: no line on the card when nothing is worth watching.
         public string Strip, Matrix;
-        /// The shaker effects to feel, named exactly as in the ShakeIt profile (DemoTests checks it). All start off there.
+        /// The shaker effects to feel, named exactly as in the ShakeIt profile (DemoTests checks it). Some start off there: a note says so where nothing else plays.
         public string[] ShakerEffects = new string[0];
         /// How those effects behave, or null when the names say enough.
         public string ShakerNote;
@@ -368,7 +368,7 @@ namespace StarCitizenTelemetry
                 Hud = "the shield falls to zero.",
                 Matrix = "switch Shield down on first, it starts off. Once the shield is gone, lightning tears a blue shield in two.",
                 ShakerEffects = new[] { "Shield drop" },
-                ShakerNote = "grows as the shield falls",
+                ShakerNote = "switch it on first, it starts off. It grows as the shield falls",
                 Expected = "shield 0.5 down to 0 in 4 s, then gone for 4 s",
                 Seconds = 8.0,   // with Hit given, long enough for the Combat view to let go before the hull fails
                 Fill = (f, before) =>

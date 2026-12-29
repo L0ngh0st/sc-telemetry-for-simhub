@@ -205,7 +205,7 @@ namespace StarCitizenTelemetry
                 Shaker("Hull hit", hull, f => If(f.Hit > 0 && f.Hit < 0.83 && f.HitHull)).When(() => T("Plays when the hull is hit.")),
                 Shaker("Shield hit", shield, f => If(f.Hit > 0 && f.Hit < 0.2 && !f.HitHull)).When(() => T("Plays when a hit is held by the shield.")),
                 Shaker("Hull low pulse", hull, f => f.Number("derived.hull_low")).Below(DemoStages.HullLow * 100),
-                Shaker("Shield drop", shield, f => f.Number("derived.has_shields") * (1.0 - f.Number("derived.shield_level"))).Below(100 - Felt * 100),
+                Shaker("Shield drop", shield, f => Navigates(f) ? 0.0 : f.Number("derived.has_shields") * (1.0 - f.Number("derived.shield_level"))).When(() => T("Plays as the shield goes down, but not in navigation mode, where the ship switches it off.")).Below(100 - Felt * 100),
                 Shaker("Hit warning", hitLight, f => If(Hit(f))).When(() => T("Plays while the ship's hit warning is on.")),
                 Shaker("Missile warning", missileLight, f => If(Missile(f))).When(() => T("Plays while the ship's missile warning is on.")),
                 Shaker("Downed", downed, f => f.Number("derived.downed")).When(() => T("Plays when you are downed.")),

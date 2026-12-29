@@ -17,6 +17,7 @@ Which number: [versions-and-schema.md](versions-and-schema.md).
    `THIRD-PARTY-NOTICES.txt`. To change a package, edit `bridge/requirements.txt` or `bridge/requirements-build.in`,
    then regenerate with the `pip-compile` line at the top of `requirements-build.in`.
    Windows Defender may slow the build; it retries by itself.
+   After publishing, run `git fetch --tags` and `python tools/gen_old_profiles.py`: it learns what this release shipped, so the next one can say what is old.
 4. Update `agents/status.md`.
 5. In `CHANGELOG.md`, give the version its date, and check it says which profiles to import again and what
    testers should try again. The release notes start from that section, and end with the line

@@ -104,6 +104,20 @@ namespace StarCitizenTelemetry.Tests
             }
         }
 
+        /// The ship switches its shields off for the travel: that is no damage, and it shook for the whole jump.
+        [Theory]
+        [InlineData("VEHICLE_MASTER_MODE_NAVIGATION", 0)]
+        [InlineData("VEHICLE_MASTER_MODE_SCM", 1)]
+        public void Shield_drop_is_silent_in_navigation_mode(string mode, int stretches)
+        {
+            var frame = JObject.Parse(Encoding.UTF8.GetString(Hurt(1, 0, false, false)));
+            frame["vehicle"]["state"]["master_mode"] = new JObject { ["mode"] = mode };
+            byte[] sent = Encoding.UTF8.GetBytes(frame.ToString());
+            var timeline = new Timeline();
+            for (int i = 0; i < 100; i++) timeline.Add(sent, i * 0.05);
+            Assert.Equal(stretches, Of(timeline.Finish(), Timeline.Shakers, "Shield drop").Stretches.Length);
+        }
+
         [Fact]
         public void The_matrix_warns_of_a_low_hull_and_of_a_shield_that_is_gone()
         {

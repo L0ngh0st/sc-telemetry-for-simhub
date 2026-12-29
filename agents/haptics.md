@@ -39,8 +39,9 @@ shakers have pitch. Take the idea from the wheel, not the force.
 A signal means the same on every device: "ready", "gone", "locked" and "danger" come at the same moment, from the same property, on the
 HUD, the lights, the bass shakers and the motor shakers. So the timing lives in the plugin, never in one profile alone.
 
-The player decides the rest: which profiles to import, which effects to switch on, how strong, and on which output. Everything ships off
-and low, one switch per effect, and no profile needs another one to make sense.
+The player decides the rest: which profiles to import, which effects to switch on, how strong, and on which output. The best effects ship on, one good feedback
+for each case, all at low gain: nothing plays until the player sets up an output, so "all off" only made a new player hunt for switches (the author, 2026-12-29).
+Off: what shakes without a break, repeats another effect, or needs data the game does not send. One switch per effect, and no profile needs another one to make sense.
 
 Some players have shakers, some have motors, some have both. So each profile works alone, and holds what suits its
 device best: that choice is our advice. They overlap on quantum charging and G-load.

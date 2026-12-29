@@ -86,7 +86,7 @@ Learned by testing:
 - The plugin sends 0 for a number the game left out. To know if there is a ship, test `vehicle.state.name`.
 - The web view keeps the old dashboard when only the part after `#` changes: open another page first.
 - `Explosion` (0 to 1 in four seconds) drives the explosion on the dashboard and the lights. One flash, never a strobe.
-- `plugin/Timeline.cs` repeats when each effect plays, for the Recorded flight page, and finds each effect's switch by its name: `<name>, <place>` for a shaker, the script's first line for a light. A formula, a light script or a limit changed here changes there too.
+- `plugin/Timeline.cs` repeats when each effect plays, for the Recorded flight page, and finds each effect's switch by its name: `<name>, <place>` for a shaker, the script's first line for a light. A formula, a light script or a limit changed here changes there too. Then run `tools/gen_old_profiles.py`.
 - `GStrain` (-1 to 1) drives the G-force light: an estimate, limits in `plugin/Effects.cs`. It takes a second at least to come and two
   to go, never a flash.
 - `Stance` (`seated`, `foot`, `eva`, or empty) says where the player is, and `StanceChange` (0 to 1 in 1.5 seconds) plays when it changes.
@@ -131,6 +131,7 @@ What deserves an effect, and on which device: [haptics](haptics.md).
 - **The quantum cooldown fades over the whole of the real one** (the author's choice). In the game the drive says
   IDLE for 0.3 s between the travel and the cooldown, and `spool_ratio` goes from 0 to 1 while it cools down (recorded on 2026-12-29): the effects show 1 - spool.
   The demo once did the opposite, and hid that nothing played in the game. The demo must copy a recording, never an idea of the game.
+- **The ids of the ShakeIt profiles come from their first names,** which ended with "(all effects off)": `ID_SUFFIX` keeps them, so SimHub offers to replace the old copy.
 - **Short, so effects do not cover each other.** The landing gear kicks, rumbles for 2.5 seconds at most, and kicks as it locks, however
   slow the gear is. The last kick follows the game's state the first time; then the plugin knows the ship's gear time, and kicks 0.4 s before.
 - **No pitch under 40 Hz for what must be felt:** a tester's shakers stop there. Still lower: the launch (30), the start of the charge and the end of a hull hit (25).

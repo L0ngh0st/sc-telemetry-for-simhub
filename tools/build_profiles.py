@@ -7,7 +7,7 @@ profile. Both kinds share that shape: OutputMode and each effect's Output tell t
 
 Feedback, not noise: an effect is here because it tells the player one thing they can name. See agents/simhub-profiles.md.
 
-Every effect ships OFF (IsEnabled=false) at a low gain (rule 3 of AGENTS.md). Effects are centre effects (AggregationMode Mono). The group is written
+The best effects ship on, the others off (ON below), all at a low gain (rule 3 of AGENTS.md). Effects are centre effects (AggregationMode Mono). The group is written
 into the Description, because ShakeIt has no group object in the saved file.
 
 Run:  python tools/build_profiles.py
@@ -54,7 +54,9 @@ EFFECTS = [
     ("Fights feedback", "Hull hit", HULL_HIT),
     ("Fights feedback", "Shield hit", SHIELD_HIT),
     ("Ship alerts", "Hull low pulse", "[SCTelemetry.derived.hull_low] * 100"),
-    ("Ship alerts", "Shield drop", "[SCTelemetry.derived.has_shields] * (1 - [SCTelemetry.derived.shield_level]) * 100"),
+    # In navigation mode, for quantum travel, the ship switches its shields off itself: without the first test, this shook for the whole jump.
+    ("Ship alerts", "Shield drop", "if([SCTelemetry.vehicle.state.master_mode.mode] = 'VEHICLE_MASTER_MODE_NAVIGATION', 0, "
+                                   "[SCTelemetry.derived.has_shields] * (1 - [SCTelemetry.derived.shield_level]) * 100)"),
     ("Ship alerts", "Hit warning", "[SCTelemetry.derived.hit_annunciator_active] * 100"),
     ("Ship alerts", "Missile warning", "[SCTelemetry.derived.missile_warning_active] * 100"),
     ("Ship alerts", "Downed", "[SCTelemetry.derived.downed] * 100"),
@@ -67,6 +69,13 @@ EFFECTS = [
     # The launch again, one second, at a higher pitch: the travel ends abruptly, so a slow push came after it (a tester, 2026-12-29).
     ("Quantum travel", "Quantum arrival", "if([SCTelemetry.JumpArrival] > 0 && [SCTelemetry.JumpArrival] < 0.83, (1 - [SCTelemetry.JumpArrival] / 0.83) * 100, 0)"),
 ]
+
+# The effects that ship on, chosen by the author on 2026-12-29: one good feedback for each case. Nothing plays before the player has set up
+# an output. The others are off: they shake without a break (Speed rumble, Hull low pulse, Shield drop), repeat one that is on
+# (Hit warning, Boost push), last too long (Downed), or need data that the game does not send yet (Gunfire, Stick shaker, Manoeuvre resistance).
+# The three motor effects are all on. Changed here: change the tutorial's list too.
+ON = {"Hull hit", "Shield hit", "Missile warning", "G-load", "Landing gear", "Quantum charging", "Quantum launch", "Quantum arrival", "Dead",
+      "Quantum cooldown"}
 
 GROUPS = ["Movements", "Fights feedback", "Ship alerts", "Quantum travel"]
 
@@ -87,9 +96,14 @@ MOTORS = [
 ]
 MOTOR_GROUPS = ["Movements", "Quantum travel"]
 
-PROFILE_NAME = "SC Telemetry - default (all effects off)"
-SPEAKERS_NAME = "SC Telemetry - speaker preview (all effects off)"
-MOTORS_NAME = "SC Telemetry - motor shakers (all effects off)"
+PROFILE_NAME = "SC Telemetry - default"
+SPEAKERS_NAME = "SC Telemetry - speaker preview"
+MOTORS_NAME = "SC Telemetry - motor shakers"
+
+
+# The ids of these three profiles were made from these names, before some effects shipped on. The ids stay, so that SimHub offers to replace the
+# player's older copy instead of adding a second one.
+ID_SUFFIX = " (all effects off)"
 
 
 def formula(expr):
@@ -147,7 +161,7 @@ def motor(group, name, expr):
 def effect(key, title, expr, gain, output, pitch=""):
     return {
         "ContainerType": "CustomEffectContainer",
-        "IsEnabled": False,
+        "IsEnabled": title.split(",")[0] in ON,
         "Gain": gain,
         "Description": title,
         "FrontLeftFormula": formula(expr),
@@ -185,7 +199,7 @@ def build(name, output_mode, groups):
         "UseProfileGain": False,
         "LastLoaded": "0001-01-01T00:00:00",
         "Name": name,
-        "ProfileId": str(uuid.uuid5(NS, "profile:" + name)),
+        "ProfileId": str(uuid.uuid5(NS, "profile:" + name + ID_SUFFIX)),
         # Star Citizen, as SimHub names our game definition (GamePacket.GameId): the profile shows its logo.
         "GameCode": "External_5c7e1e5a-9d3b-4f2a-8c61-3a7d2b5e9f10",
         "CarChoice": None,
@@ -207,7 +221,7 @@ def main():
                                 (SPEAKERS_OUT, build(SPEAKERS_NAME, 1, speakers), len(EFFECTS)),
                                 (MOTORS_OUT, build(MOTORS_NAME, 0, motors), len(MOTORS))):
         out.write_text(json.dumps(profile, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-        print(f"wrote {out} with {count} effects, all IsEnabled=false, for Profiles manager > Import profile")
+        print(f"wrote {out} with {count} effects, for Profiles manager > Import profile")
 
 
 if __name__ == "__main__":

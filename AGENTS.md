@@ -52,7 +52,7 @@ The repo is public: no personal details or preferences in these pages.
 | HUD | One screen that follows the moment, themes by formula, both page sizes from the same rules | [profiles](agents/simhub-profiles.md#dashboard) |
 | Lights | One effect per warning, waves and not blinks, transparent when idle | [profiles](agents/simhub-profiles.md#ambient-light-scripts) |
 | What to feel, and where | The why shapes the how: why the device exists, what the player must do, then the shape. One device, one job. One language across the profiles, the player chooses what to use. Feedback, not noise. Rhythm before strength, room at the top, three effects per output at most | [haptics](agents/haptics.md) |
-| Bass shakers and motors | Each effect tells one thing, briefly. Off and at low gain when shipped. Nothing on foot | [profiles](agents/simhub-profiles.md#shakeit) |
+| Bass shakers and motors | Each effect tells one thing, briefly. The best ones ship on, all at low gain. Nothing on foot | [profiles](agents/simhub-profiles.md#shakeit) |
 | Colours and contrast | Teal informs, amber warns, red is critical, never colour alone | [profiles](agents/simhub-profiles.md#colours) |
 | Drawings | Our own, by hand. Never trace a game ship, armour or logo | [profiles](agents/simhub-profiles.md#dashboard) |
 | Making a release | Version, news, checks, package, status, changelog. The owner decides to publish | [release](agents/release-and-licences.md#make-a-release) |
@@ -73,6 +73,7 @@ python tools/check_paths.py                         # every bridge value has a S
 python tools/build_light_profile.py                 # after editing a src folder of ambient-lights, light-strip or light-matrix
 python tools/build_profiles.py                      # ShakeIt profiles, shakers and motors
 python tools/build_dashboard.py                     # dashboard
+python tools/gen_old_profiles.py                    # after changing any profile: which effects of earlier releases are old
 python tools/gen_fields.py                          # after a new game schema
 python tools/check_sdk.py                           # has the game's SDK changed the schema? needs grpcio-tools
 python tools/check_words.py                         # the translations against the English
@@ -86,10 +87,10 @@ On every pull request, `.github/workflows/checks.yml` runs `test_bridge.py`, `ch
 
 ## Rules that hold everywhere
 
-1. **Never edit generated files.** `plugin/Fields.g.cs`, `docs/PROPERTIES.md`, `bridge/gen/` and the
+1. **Never edit generated files.** `plugin/Fields.g.cs`, `plugin/OldProfiles.g.cs`, `docs/PROPERTIES.md`, `bridge/gen/` and the
    importable profile files come from the scripts above. Edit the source, then rerun.
 2. **Never rename a published property** (`SCTelemetry.*`). Users' own dashboards bind to these names.
-3. **Every ShakeIt effect ships off, at low gain.** It drives physical hardware.
+3. **Every ShakeIt effect ships at low gain:** it drives physical hardware. Only the best ones ship on, one good feedback for each case (`ON` in `tools/build_profiles.py`).
 4. **Never send anything to the game.** The telemetry service has an action call; this project does not use it.
 5. **Never log the telemetry passphrase, and keep it only in Windows Credential Manager** (`bridge/passphrase_store.py`).
    Never in a file, a setting, the registry or an environment variable that outlives the window.
