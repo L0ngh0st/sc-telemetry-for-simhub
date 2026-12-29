@@ -368,8 +368,8 @@ window, or right-click it and choose **Stop the bridge**. **Show log** opens a l
 it never shows the passphrase.
 
 **Record** saves your flight to `Documents\SC Telemetry recordings`, one `flight-<date>-<time>.jsonl.gz` file per
-recording, until you click **Stop recording**. Keep the file on your computer, for tuning your own effects: the game's licence
-asks for telemetry to stay with the player, and it is not clear yet whether a recording may be shared. A recording leaves out your in-game name, the server you played on, your aUEC balance, crime stat, location, quantum destination,
+recording, until you click **Stop recording**. Replay it in SimHub, on the **Recorded flight** page of the **Demo** tab, to tune your effects without the game.
+A recording leaves out your in-game name, the server you played on, your aUEC balance, crime stat, location, quantum destination,
 tracked contract and the game's clock. It keeps your ship, its systems and what happened to it.
 
 If the game refuses the passphrase (`UNAUTHENTICATED`), usually because **Regenerate** was clicked in the
