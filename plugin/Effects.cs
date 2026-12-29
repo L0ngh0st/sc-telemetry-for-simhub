@@ -12,7 +12,7 @@ namespace StarCitizenTelemetry
         const double ArrivalSeconds = 1.2;    // length of the braking effect when the travel ends
         const double CooldownLeast = 0.1;     // the spool is full a second before the cooldown ends: it stays at this until the drive is ready
         const double ChargeReady = 0.995;     // spool and calibration this full: ready to jump, so the charge falls silent
-        const double SeenGap = 0.5;           // after this long without a frame, a change was not seen as it happened: no effect, and the stance
+        public const double SeenGap = 0.5;           // after this long without a frame, a change was not seen as it happened: no effect, and the stance
                                               // and the view are taken as found
         const double LongestStep = 0.25;      // the strain and the heart never move further than this at once, in seconds: a gap is not a jump
         const double GearKickSeconds = 0.18;  // the short kick as the gear starts to move, and as it locks

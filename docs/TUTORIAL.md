@@ -65,7 +65,7 @@ Each output needs one step before the demo can move it: start the HUD ([section 
 **Force enable** for the lights ([section 4](#4-ambient-lights)), and switch on one shaker effect, with Star Citizen as
 SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them under **Before you watch**.
 
-**Run the demo** — context: SC Telemetry page, Demo section.
+**Run the demo** — context: SC Telemetry page, Demo section, **Sample flight**.
 
 1. Click **Start demo**. The button changes to **Stop demo**.
 2. Read the line under the button:
@@ -82,6 +82,18 @@ SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them un
 
 The demo keeps running when you go to another SimHub page, so you can tune a light or a shaker effect while it plays.
 It stops by itself after 10 minutes, or when live game data arrives.
+
+**Replay a recorded flight** — context: SC Telemetry page, Demo section, **Recorded flight**.
+
+1. Click **Choose a flight...** and pick a `flight-<date>-<time>.jsonl.gz` file: one you saved with **Record** ([section 6](#6-connect-the-game-live-data)), or one that somebody shared with you.
+2. Watch the HUD, the lights and the shakers: they react as they did in the game.
+3. Follow the cursor on the page. Each effect that plays in this flight has its own line, with a bar where it plays. The others are folded under the lines.
+   A pale bar, with **off** beside the name, is an effect that is switched off in SimHub.
+4. The flight plays once. **Stop** pauses it, and **Play** goes on from the cursor. To play from another moment, click on a bar, or drag along it: the flight goes on from half a second before.
+5. To know why an effect plays or stays silent, click on its line, or on its name among the folded ones. The panel under the list says when it plays and what the flight and SimHub each do about it, and draws the value behind it with its limit as a dashed line.
+6. To feel a moment again while you tune it, click **Loop this effect**, or set your own part with **Loop start** and **Loop end**. **Stop looping** ends it.
+
+A replay shows no contract and no quantum destination, because a recording leaves them out. A pause longer than three seconds is shortened. Like the demo, a replay stops when live game data arrives.
 
 ## 3. HUD (Dash Studio)
 
@@ -296,8 +308,8 @@ Keep to about three effects on one shaker or motor: more of them blur together.
 
    Amber Game: is the game running, with Game Telemetry on? Amber SimHub: is SimHub running, with the plugin?
 
-6. Open the **Live status** tab: **Bridge** says whether it runs, and **Connection** should read `Connected`,
-   at about 20 packets a second, once you are in a session.
+6. Open the **Live status** tab. Its first card says **Everything works** once you are in a session. If something is missing,
+   it names the problem and what to do.
 
 The **Bridge** card on the **Live status** tab:
 
@@ -393,7 +405,7 @@ Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.ve
 | Live status says **Bridge: Not found** | Copy `SC-Telemetry-Bridge.exe` into the SimHub folder, or use **Choose where it is…** |
 | The HUD says NO SIGNAL | Start the demo and stay on its page, or start the bridge |
 | The HUD shows the wrong ship | Its name is not in the list yet: open an issue with the value of `SCTelemetry.vehicle.state.class_name` |
-| Connected stays `no` | Bridge running; game session started; Game Telemetry is Yes |
+| Connected stays `no` | The first card of the **Live status** tab names the problem and what to do |
 | Bridge says the passphrase was refused | Copied wrongly, or regenerated in the game. Paste the current one in the bridge window |
 | Lights stay off in the demo | Click **Force enable** on the Ambient lights page |
 | Shakers stay silent | **Live status › Connection › Bass shakers** says **Ready**. If not, choose the game on SimHub's Home page (section 5). Then check the effect is on, and that **Sound Output** has an active output |

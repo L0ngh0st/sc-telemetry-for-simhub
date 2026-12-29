@@ -19,6 +19,11 @@
     <Compile Include="../plugin/Fields.g.cs" Link="Plugin/Fields.g.cs" />
     <Compile Include="../plugin/GamePacket.cs" Link="Plugin/GamePacket.cs" />
     <Compile Include="../plugin/LoopbackSender.cs" Link="Plugin/LoopbackSender.cs" />
+    <Compile Include="../plugin/Replay.cs" Link="Plugin/Replay.cs" />
+    <Compile Include="../plugin/Curve.cs" Link="Plugin/Curve.cs" />
+    <Compile Include="../plugin/Timeline.cs" Link="Plugin/Timeline.cs" />
+    <Compile Include="../plugin/BridgeReport.cs" Link="Plugin/BridgeReport.cs" />
+    <Compile Include="../plugin/Diagnosis.cs" Link="Plugin/Diagnosis.cs" />
     <Compile Include="../plugin/Themes.cs" Link="Plugin/Themes.cs" />
     <Compile Include="../plugin/Words.cs" Link="Plugin/Words.cs" />
     <Compile Include="../plugin/ChildProcess.cs" Link="Plugin/ChildProcess.cs" />
@@ -26,6 +31,9 @@
     <EmbeddedResource Include="../lang/tutorial/*.json" LogicalName="tutorial/%(Filename).json" WithCulture="false" />
     <EmbeddedResource Include="../plugin/StarCitizen.simdef" LogicalName="StarCitizen.simdef" />
     <EmbeddedResource Include="../profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile" LogicalName="shakeit.siprofile" />
+    <EmbeddedResource Include="../profiles/shakeit/ShakeIt-SC-Telemetry-motor-shakers.siprofile" LogicalName="motors.siprofile" />
+    <EmbeddedResource Include="../profiles/shakeit/ShakeIt-SC-Telemetry-speakers.siprofile" LogicalName="speakers.siprofile" />
+    <EmbeddedResource Include="../profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile" LogicalName="lights.ledsprofile" />
   </ItemGroup>
 
   <ItemGroup>

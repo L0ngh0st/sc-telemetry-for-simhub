@@ -31,6 +31,7 @@ namespace StarCitizenTelemetry
 
         Feed feed;
         Receiver receiver;
+        BridgeNews bridgeNews;
 
         ThemeSettings themeSettings = new ThemeSettings();
         HudSettings hudSettings = new HudSettings();
@@ -40,6 +41,7 @@ namespace StarCitizenTelemetry
         BridgeLauncher bridge;
         GameFeed gameFeed;
         DemoSender demo;
+        ReplaySender replay;
 
         /// Starts and stops SC-Telemetry-Bridge.exe with SimHub. Read by the left-menu page.
         internal BridgeLauncher Bridge { get { return bridge; } }
@@ -80,7 +82,14 @@ namespace StarCitizenTelemetry
         internal void StartDemo(int hold)
         {
             StopDemo();
-            demo = new DemoSender(FeedPort, hold, () => { Feed f = feed; return f == null ? 0 : f.PacketsPerSec; });
+            StopReplay();
+            demo = new DemoSender(FeedPort, hold, FramesPerSec);
+        }
+
+        double FramesPerSec()
+        {
+            Feed f = feed;
+            return f == null ? 0 : f.PacketsPerSec;
         }
 
         internal void StopDemo()
@@ -89,11 +98,51 @@ namespace StarCitizenTelemetry
             demo = null;
         }
 
+        /// The recorded flight being played, or null. Held here for the same reason as the demo.
+        internal ReplaySender Replay { get { return replay; } }
+
+        /// The last flight chosen since SimHub started, to play it again. Null before the first.
+        internal string Flight { get; private set; }
+
+        /// Plays a recorded flight from its start. The demo uses the same port, so it stops.
+        internal void StartReplay(string path, double from = 0.0)
+        {
+            StopDemo();
+            StopReplay();
+            Flight = path;
+            replay = new ReplaySender(FeedPort, path, FramesPerSec, from);
+        }
+
+        internal void StopReplay()
+        {
+            replay?.Dispose();
+            replay = null;
+        }
+
         /// What the receiver is doing, in one line. Read by the left-menu page.
         internal string ReceiverStatus { get { return receiver == null ? "Stopped" : receiver.State; } }
 
         /// The same line in the page's language.
         internal string ReceiverStatusShown { get { return receiver == null ? Words.T("Stopped") : receiver.Shown(); } }
+
+        /// What stands between the player and the game's data now. sample: "demo" or "replay" while its values arrive, else empty.
+        internal Diagnosis Diagnose(string sample)
+        {
+            Feed f = feed;
+            return Diagnosis.Of(new Situation
+            {
+                Stopped = f == null || receiver == null,
+                PortBlocked = receiver != null && receiver.Blocked,
+                Port = FeedPort,
+                Sample = sample,
+                Connected = f != null && f.Connected,
+                PacketsPerSec = FramesPerSec(),
+                BridgeRuns = BridgeLauncher.Running,
+                BridgeFound = () => bridge != null && bridge.Find() != null,
+                Report = bridgeNews?.Latest,
+                GameRuns = GameDefinition.Running
+            });
+        }
 
         /// The language of the page. Setting it saves it.
         internal string LanguageChoice
@@ -122,7 +171,11 @@ namespace StarCitizenTelemetry
             languageSettings = this.ReadCommonSettings("Language", () => new LanguageSettings()) ?? new LanguageSettings();
             bridgeSettings = this.ReadCommonSettings("Bridge", () => new BridgeSettings()) ?? new BridgeSettings();
             feed = new Feed();
-            receiver = new Receiver(FeedPort, feed.Accept);
+            System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+            BridgeNews news = bridgeNews = new BridgeNews(() => watch.Elapsed.TotalSeconds);
+            Feed frames = feed;
+            // The bridge's reports about itself are not flight data: the feed never sees them.
+            receiver = new Receiver(FeedPort, packet => { if (!news.Take(packet)) frames.Accept(packet); });
             GameDefinition.Install();
             gameFeed = new GameFeed(feed);
             bool firstRun = false;
@@ -208,6 +261,7 @@ namespace StarCitizenTelemetry
         public void End(PluginManager pluginManager)
         {
             StopDemo();
+            StopReplay();
             bridge?.StopIfOurs();
             gameFeed?.Dispose();
             gameFeed = null;
