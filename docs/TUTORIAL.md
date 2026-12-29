@@ -470,6 +470,7 @@ Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.ve
 | Bridge says the passphrase was refused | Copied wrongly, or regenerated in the game. Paste the current one in the bridge window |
 | Lights stay off in the demo | Click **Force enable** on the Ambient lights page |
 | Shakers stay silent | **Live status › Connection › Bass shakers** says **Ready**. If not, choose the game on SimHub's Home page (section 5). Then check the effect is on, and that **Sound Output** has an active output |
+| You use another Star Citizen plugin for SimHub too | Choose **Star Citizen (SC Telemetry, unofficial)** once on SimHub's Home page (section 5). SimHub then keeps it, because it goes back to the Star Citizen entry you used last. With the other entry, this plugin's shaker and light profiles do not load |
 | Star Citizen is not in SimHub's list of games | Look for `could not add Star Citizen` in the SimHub log. To add it by hand, copy `StarCitizen.simdef` and `StarCitizen.png` from the zip to `%LOCALAPPDATA%\SimHub\ExternalSims\Definitions\StarCitizen` |
 | Star Citizen is chosen but SimHub never says *Running* | Another program may use port 61711 |
 | Values stay at 0 | You are not in a vehicle (vehicle fields are only sent in a ship) |
