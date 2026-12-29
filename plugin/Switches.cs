@@ -9,8 +9,10 @@ using SimHub.Plugins;
 using SimHub.Plugins.DataPlugins.RGBDriver;
 using SimHub.Plugins.DataPlugins.RGBDriver.LedsContainers;
 using SimHub.Plugins.DataPlugins.RGBDriver.LedsContainers.Base;
+using SimHub.Plugins.DataPlugins.RGBMatrixDriver.MatrixContainers.Base;
 using SimHub.Plugins.DataPlugins.ShakeItV3;
 using SimHub.Plugins.DataPlugins.ShakeItV3.EffectsContainers;
+using SimHub.Plugins.OutputPlugins.Dash;
 using SimHub.Plugins.SimuLight;
 
 namespace StarCitizenTelemetry
@@ -51,7 +53,17 @@ namespace StarCitizenTelemetry
         {
             if (pm == null) return null;
             // A class or a property that this SimHub does not have throws as the method that names it starts: here, not in the page.
-            try { return output == Timeline.Shakers ? ReadShakers(pm) : output == Timeline.Motors ? ReadMotors(pm) : ReadLights(pm); }
+            try
+            {
+                switch (output)
+                {
+                    case Timeline.Shakers: return ReadShakers(pm);
+                    case Timeline.Motors: return ReadMotors(pm);
+                    case Timeline.Strip: return ReadStrip(pm);
+                    case Timeline.Matrix: return ReadMatrix(pm);
+                    default: return ReadLights(pm);
+                }
+            }
             catch (Exception) { return null; }
         }
 
@@ -106,13 +118,50 @@ namespace StarCitizenTelemetry
             return read.Profile == null ? null : read;
         }
 
+        /// A strip or a matrix can hang on an Arduino, or on many other devices, each with settings of its own. Only the Arduino's are read:
+        /// when they hold none of our effects, the answer is null, because they may well be on another device.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static Switches ReadStrip(PluginManager pm)
+        {
+            var profile = pm.GetPlugin<SerialDashPlugin>()?.Settings?.RGBLedsDriver?.Settings?.CurrentProfile;
+            if (profile == null) return null;
+            var read = new Switches { Profile = profile.Name };
+            read.AddLights(profile.LedContainers, true);
+            return read.HoldsOurs ? read : null;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static Switches ReadMatrix(PluginManager pm)
+        {
+            var profile = pm.GetPlugin<SerialDashPlugin>()?.Settings?.RGBMatrixDriver?.Settings?.CurrentProfile;
+            if (profile == null) return null;
+            var read = new Switches { Profile = profile.Name };
+            read.AddMatrix(profile.LedContainers, true);
+            return read.HoldsOurs ? read : null;
+        }
+
+        bool HoldsOurs { get { return effects.Any(effect => effect.Name.StartsWith(Track.Script, StringComparison.OrdinalIgnoreCase)); } }
+
+        /// The same as AddLights, for the other classes SimHub has for a matrix.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        void AddMatrix(IEnumerable<MatrixContainerBase> containers, bool groupOn)
+        {
+            foreach (MatrixContainerBase container in containers)
+            {
+                bool on = groupOn && container.IsEnabled;
+                if (container is SimHub.Plugins.DataPlugins.RGBMatrixDriver.MatrixContainers.Base.GroupContainerBase group) AddMatrix(group.LedContainers, on);
+                else if (container is SimHub.Plugins.DataPlugins.RGBMatrixDriver.MatrixContainers.ScriptedContentContainer script)
+                    effects.Add(new Effect { Name = (script.ContentFormula?.Expression ?? "").Split('\n')[0].Trim(), On = on });
+            }
+        }
+
         [MethodImpl(MethodImplOptions.NoInlining)]
         void AddLights(IEnumerable<LedsContainerBase> containers, bool groupOn)
         {
             foreach (LedsContainerBase container in containers)
             {
                 bool on = groupOn && container.IsEnabled;
-                if (container is GroupContainerBase group) AddLights(group.LedContainers, on);
+                if (container is SimHub.Plugins.DataPlugins.RGBDriver.LedsContainers.Base.GroupContainerBase group) AddLights(group.LedContainers, on);
                 // SimHub saves no name for a script: the first line of the script says which effect it is.
                 else if (container is ScriptedContentContainer script)
                     effects.Add(new Effect { Name = (script.ContentFormula?.Expression ?? "").Split('\n')[0].Trim(), On = on });

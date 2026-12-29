@@ -61,6 +61,23 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
+        public void A_card_says_the_matrix_reacts_only_where_it_does()
+        {
+            for (int stage = 0; stage < DemoStages.StageCount; stage++)
+            {
+                bool lit = false;
+                double before = -1.0;
+                for (double u = 0.0; u < DemoStages.Length(stage); u += 0.05)
+                {
+                    var frame = DemoStages.At(stage, u, u, before);
+                    lit |= frame.MatrixOn || frame.Hit || frame.HitHull > 0;
+                    before = u;
+                }
+                Assert.True(lit == (DemoStages.Stage(stage).Matrix != null), "stage " + (stage + 1));
+            }
+        }
+
+        [Fact]
         public void The_low_air_alarm_plays_on_the_spacewalk_only_amber_then_red()
         {
             int last = DemoStages.StageCount - 1;

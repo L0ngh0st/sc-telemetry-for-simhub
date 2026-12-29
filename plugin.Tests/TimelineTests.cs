@@ -83,12 +83,63 @@ namespace StarCitizenTelemetry.Tests
             Assert.InRange(Of(tracks, Timeline.Lights, "Quantum").Stretches.Last().To, 13.9, 14.2);
         }
 
+        static byte[] Hurt(double hull, double shield, bool onHull, bool hit)
+        {
+            var frame = JObject.Parse(Encoding.UTF8.GetString(Frame()));
+            frame["derived"] = new JObject { ["hull_ratio"] = hull, ["hull_low"] = hull < 0.4, ["shield_level"] = shield, ["has_shields"] = true, ["hit_shield"] = hit, ["hit_hull"] = hit && onHull };
+            return Encoding.UTF8.GetBytes(frame.ToString());
+        }
+
+        [Fact]
+        public void The_matrix_tells_a_hit_on_the_hull_from_one_on_the_shield()
+        {
+            foreach (bool onHull in new[] { true, false })
+            {
+                var timeline = new Timeline();
+                for (int i = 0; i < 100; i++) timeline.Add(Hurt(1, 0.8, onHull, i == 40), i * 0.05);
+                Track[] tracks = timeline.Finish();
+                Stretch play = Of(tracks, Timeline.Matrix, onHull ? "Hit on the hull" : "Hit on the shield").Stretches.Single();
+                Assert.InRange(play.To - play.From, 1.0, 1.3);
+                Assert.Empty(Of(tracks, Timeline.Matrix, onHull ? "Hit on the shield" : "Hit on the hull").Stretches);
+            }
+        }
+
+        [Fact]
+        public void The_matrix_warns_of_a_low_hull_and_of_a_shield_that_is_gone()
+        {
+            var timeline = new Timeline();
+            for (int i = 0; i < 40; i++) timeline.Add(Hurt(i < 20 ? 0.5 : 0.3, i < 10 ? 0.1 : 0, false, false), i * 0.05);
+            Track[] tracks = timeline.Finish();
+            Assert.Equal(1.0, Of(tracks, Timeline.Matrix, "Hull low").Stretches.Single().From, 2);
+            Assert.Equal(0.5, Of(tracks, Timeline.Matrix, "Shield down").Stretches.Single().From, 2);
+        }
+
+        /// Recorded on 2026-12-29: the shields read 0 for the whole jump, and nothing is wrong.
+        [Fact]
+        public void The_matrix_does_not_warn_of_shields_that_navigation_mode_switches_off()
+        {
+            var frame = JObject.Parse(Encoding.UTF8.GetString(Hurt(1, 0, false, false)));
+            frame["vehicle"]["state"]["master_mode"] = new JObject { ["mode"] = "VEHICLE_MASTER_MODE_NAVIGATION" };
+            var timeline = new Timeline();
+            for (int i = 0; i < 40; i++) timeline.Add(Encoding.UTF8.GetBytes(frame.ToString()), i * 0.05);
+            Assert.Empty(Of(timeline.Finish(), Timeline.Matrix, "Shield down").Stretches);
+        }
+
+        [Fact]
+        public void The_strip_shows_the_G_force_in_level_flight_too()
+        {
+            var timeline = new Timeline();
+            for (int i = 0; i < 40; i++) timeline.Add(Frame(), i * 0.05);
+            Assert.Single(Of(timeline.Finish(), Timeline.Strip, "G-force gauge").Stretches);
+        }
+
         [Fact]
         public void Drifting_has_no_speed_rumble_and_level_flight_no_G()
         {
             var timeline = new Timeline();
             for (int i = 0; i < 40; i++) timeline.Add(Frame(speed: 1), i * 0.05);
-            Assert.All(timeline.Finish(), track => Assert.Empty(track.Stretches));
+            // The strip is a gauge: it always shows the G of the moment.
+            Assert.All(timeline.Finish().Where(track => track.Output != Timeline.Strip), track => Assert.Empty(track.Stretches));
         }
 
         [Fact]
@@ -183,6 +234,8 @@ namespace StarCitizenTelemetry.Tests
         [InlineData("speakers.siprofile", Timeline.Shakers, "Description\": \"")]
         [InlineData("motors.siprofile", Timeline.Motors, "Description\": \"")]
         [InlineData("lights.ledsprofile", Timeline.Lights, "Expression\": \"")]
+        [InlineData("strip.ledsprofile", Timeline.Strip, "Expression\": \"")]
+        [InlineData("matrix.ledsprofile", Timeline.Matrix, "Expression\": \"")]
         public void Each_effect_is_found_once_in_its_profile(string resource, string output, string before)
         {
             string text;
@@ -191,6 +244,8 @@ namespace StarCitizenTelemetry.Tests
             string[] named = text.Split(new[] { before }, System.StringSplitOptions.None).Skip(1).Select(part => part.Split('"', '\\')[0]).ToArray();
             foreach (Track track in new Timeline().Finish().Where(t => t.Output == output))
                 Assert.True(named.Count(track.IsNamed) == 1, track.Name + " in " + resource);
+            // And no effect of a light, a strip or a matrix is missing from the page.
+            if (output != Timeline.Shakers && output != Timeline.Motors) Assert.Equal(named.Length, new Timeline().Finish().Count(t => t.Output == output));
         }
 
         [Fact]

@@ -53,7 +53,6 @@
  "Plays while the quantum drive charges, travels or cools down.": "Actúa mientras el motor cuántico carga, viaja o se enfría.",
  "Plays out of the ship, without air to breathe, when the oxygen is under 50 %.": "Actúa fuera de la nave, sin aire respirable, cuando el oxígeno está por debajo del 50 %.",
  "off": "apagado",
- "not in this profile": "no está en este perfil",
  "Replay": "Reproducción",
  "Replay running, {0} of {1}": "Reproducción en marcha, {0} de {1}",
  "Take-off": "Despegue",
@@ -458,5 +457,19 @@
  "The game restarted or stopped sending. The bridge tries again by itself, at least every 10 seconds or so.": "El juego se ha reiniciado o ha dejado de enviar. El puente lo intenta de nuevo solo, al menos cada 10 segundos más o menos.",
  "Waiting for the game's data": "Esperando los datos del juego",
  "The game does not send telemetry": "El juego no envía telemetría",
- "Still loading? Wait a moment. If not, set Game Telemetry to Yes in the game: Options > Comms, FOIP, VR & Head Tracking.": "¿Aún está cargando? Espera un momento. Si no, pon Game Telemetry en Yes en el juego: Options > Comms, FOIP, VR & Head Tracking."
+ "Still loading? Wait a moment. If not, set Game Telemetry to Yes in the game: Options > Comms, FOIP, VR & Head Tracking.": "¿Aún está cargando? Espera un momento. Si no, pon Game Telemetry en Yes en el juego: Options > Comms, FOIP, VR & Head Tracking.",
+ "not loaded": "no cargado",
+ "Light strip": "Tira LED",
+ "Light matrix": "Matriz LED",
+ "SimHub: not found on an Arduino. This page cannot see other devices.": "SimHub: no está en ningún Arduino. Esta página no ve otros dispositivos.",
+ "A more urgent warning covers it.": "Una alerta más urgente la tapa.",
+ "Shows the G-force at any time: amber from 4 G or -2 G, red from 6 G or -3 G.": "Muestra la fuerza G en todo momento: ámbar desde 4 G o -2 G, rojo desde 6 G o -3 G.",
+ "Plays when the shield is gone, but not in navigation mode, where the ship switches it off.": "Se activa cuando ya no queda escudo, pero no en modo navegación, donde la nave lo apaga.",
+ "a teal bar grows from the middle, one way, then the other.": "una barra verde azulada crece desde el centro, hacia un lado y luego hacia el otro.",
+ "the bar runs from teal to amber to red, to one end in the pull, to the other in the push.": "la barra pasa de verde azulado a ámbar y a rojo, hacia un extremo al tirar y hacia el otro al empujar.",
+ "amber arrowheads close in on a white point, your ship.": "puntas de flecha ámbar se cierran sobre un punto blanco, tu nave.",
+ "a red spike comes in from the front, then a blue arc lights up on the left.": "una púa roja entra por delante y luego se enciende un arco azul a la izquierda.",
+ "a white H on red is torn in two, again and again.": "una H blanca sobre rojo se parte en dos, una y otra vez.",
+ "red spikes reach the ship again and again, then dark as it explodes.": "púas rojas alcanzan la nave una y otra vez, y luego se apaga cuando explota.",
+ "O2 drains in a white tank, amber, then red.": "el O2 se vacía en un tanque blanco, ámbar y luego rojo."
 }

@@ -58,6 +58,8 @@ namespace StarCitizenTelemetry
         public bool LowAir { get { return !Aboard && Pressure <= 0.5 && Oxygen < 50; } }
         /// This frame alone turns the ready-made lights on. The explosion and the G-force fade last longer: the page adds them.
         public bool LightsOn { get { return HitActive || Missile || TooMuchG || LowAir || QState == "ALIGNING" || QState == "TRAVELING" || QState == "COOLDOWN"; } }
+        /// This frame alone puts a warning on the light matrix. A hit lasts longer than its frame: the page adds it.
+        public bool MatrixOn { get { return Missile || LowAir || (Aboard && HullLow); } }
         /// Enough G, either way, to dim or redden the pilot's sight.
         public bool TooMuchG { get { return GForce > Effects.DarkFrom || GForce < Effects.RedFrom; } }
         public bool HullLow { get { return Hull < DemoStages.HullLow; } }
@@ -151,6 +153,8 @@ namespace StarCitizenTelemetry
         public string Name;
         /// What should react with the ready-made profiles, one line per output. Null: nothing does in this stage.
         public string Hud, Lights;
+        /// The same for a light strip and a light matrix. Few players have them: no line on the card when nothing is worth watching.
+        public string Strip, Matrix;
         /// The shaker effects to feel, named exactly as in the ShakeIt profile (DemoTests checks it). All start off there.
         public string[] ShakerEffects = new string[0];
         /// How those effects behave, or null when the names say enough.
@@ -212,6 +216,7 @@ namespace StarCitizenTelemetry
             {
                 Name = "Flight moves",
                 Hud = "the G-force curve rises above the zero line, then falls below it.",
+                Strip = "a teal bar grows from the middle, one way, then the other.",
                 ShakerEffects = new[] { "Manoeuvre resistance", "G-load" },
                 ShakerNote = "both swing back and forth",
                 Expected = "stick resistance 0.1 to 0.9, G-load -1.7 to 3.7",
@@ -231,6 +236,7 @@ namespace StarCitizenTelemetry
                 Name = "High G",
                 Hud = "the edges darken and a banner says BLACKOUT RISK, then they turn red and it says REDOUT RISK.",
                 Lights = "they darken in the hard pull, then a deep red comes up in the hard push.",
+                Strip = "the bar runs from teal to amber to red, to one end in the pull, to the other in the push.",
                 ShakerEffects = new[] { "G-load" },
                 ShakerNote = "silent in level flight, at full in the pull and in the push",
                 ShakersOn = u => (u > 0.2 && u < 7.4) || (u > 9.6 && u < 14.3),
@@ -296,6 +302,7 @@ namespace StarCitizenTelemetry
                 Name = "Enemy alert",
                 Hud = "amber brackets pulse, the decoys go down and the G-load swings.",
                 Lights = "an amber wave, one per second.",
+                Matrix = "amber arrowheads close in on a white point, your ship.",
                 ShakerEffects = new[] { "Missile warning", "G-load" },
                 Expected = "missile warning on, speed 250, decoys 48 to 38, noise 5 to 3, G-load -0.9 to 3.9",
                 Seconds = 8.0,
@@ -313,6 +320,7 @@ namespace StarCitizenTelemetry
                 Name = "Hit taken",
                 Hud = "the front lights up, then the left.",
                 Lights = "solid red while the hit warning lasts, 7 s.",
+                Matrix = "a red spike comes in from the front, then a blue arc lights up on the left.",
                 ShakerEffects = new[] { "Hull hit", "Shield hit", "Hit warning" },
                 ShakerNote = "the hull: a knock dying into a low rumble; the shield, 3.5 s later: one dry knock",
                 ShakersOn = u => u < 7.0,
@@ -367,6 +375,7 @@ namespace StarCitizenTelemetry
             {
                 Name = "Low hull",
                 Hud = "hull at 30 percent, the whole HUD turns red, and two warning lights come on.",
+                Matrix = "a white H on red is torn in two, again and again.",
                 ShakerEffects = new[] { "Hull low pulse" },
                 ShakerNote = "steady",
                 Expected = "hull 0.3, hull-low on, warning lights on power and shields",
@@ -383,6 +392,7 @@ namespace StarCitizenTelemetry
                 Name = "Ship destruction",
                 Hud = "the hit warning flashes, the hull runs to 0, then the ship explodes at 4 s.",
                 Lights = "red for the hit warning, then one white flash, a fireball, then dark.",
+                Matrix = "red spikes reach the ship again and again, then dark as it explodes.",
                 ShakerEffects = new[] { "Stick shaker", "Hull hit", "Hit warning", "Downed", "Dead" },
                 ShakerNote = "Downed is a short jolt at 4 s, Dead fades with the explosion",
                 ShakersOn = u => u < ExplodesAt + 0.5,   // the page adds Dead from the explosion itself
@@ -410,6 +420,7 @@ namespace StarCitizenTelemetry
                 Name = "Out of the ship",
                 Hud = "a spaceman takes the ship's place, with rings for oxygen and health, and your heartbeat. Then a low air warning.",
                 Lights = "a slow amber wave when the oxygen runs low on the spacewalk, then red.",
+                Matrix = "O2 drains in a white tank, amber, then red.",
                 ShakersOn = u => false,
                 Expected = "On foot 0 to 8 s: heart rate 75 to 110. Spacewalk 8 to 16 s: no gravity, no air, -120 degrees outside, oxygen 100 to 10, heart rate to 140. Then back in the seat",
                 Seconds = FootSeconds + EvaSeconds + BackSeconds,

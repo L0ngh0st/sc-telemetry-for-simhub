@@ -44,6 +44,7 @@ The rules for lights hold here too. What is different, read from SimHub 9.13.15 
 - **A matrix effect is another type**, `ScriptedContentContainer`, with `Rows`, `Columns`, a start position, a name (`Description`) and a switch (`IsEnabled`). The profile says `DeviceKind` 2, for 8x8. A strip's effect does not fit in it.
 - **SimHub draws the list from first to last, so the last effect wins.** The file names go from the least urgent to the most urgent. If the player switches one off, the next shows through.
 - So an active warning paints its unlit lights **opaque black**, to hide what is under it, and an idle one is transparent.
+- **In navigation mode the ship switches its shields off itself:** they read 0 for a whole quantum jump (recorded on 2026-12-29). Zero is not always a fault: check why a value is low before you warn.
 - Return 64 colours, row by row. Draw as eight rows of letters: they can be read and changed in SimHub's editor. A small letter is the same colour, dimmed.
 - `shared.js` and `shared-hit.js` are added at the end of each script by the build, so each effect still works alone.
 - `speed` is the first number a player can change, kept between 0.25 and 2 by the script. At 2 no light flashes more than three times a second, the usual safety limit for flashing lights. Keep that limit.

@@ -34,6 +34,8 @@
     <EmbeddedResource Include="../profiles/shakeit/ShakeIt-SC-Telemetry-motor-shakers.siprofile" LogicalName="motors.siprofile" />
     <EmbeddedResource Include="../profiles/shakeit/ShakeIt-SC-Telemetry-speakers.siprofile" LogicalName="speakers.siprofile" />
     <EmbeddedResource Include="../profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile" LogicalName="lights.ledsprofile" />
+    <EmbeddedResource Include="../profiles/light-strip/SC-Telemetry-light-strip.ledsprofile" LogicalName="strip.ledsprofile" />
+    <EmbeddedResource Include="../profiles/light-matrix/SC-Telemetry-light-matrix-8x8.ledsprofile" LogicalName="matrix.ledsprofile" />
   </ItemGroup>
 
   <ItemGroup>

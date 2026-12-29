@@ -26,6 +26,7 @@ import that profile again from the new zip.
   lights: zero in the middle, G+ one way, G- the other. Teal, then amber, then red. Set your number of lights in the effect. **Nobody has tried it on a real strip yet.**
 - **Warnings for a light matrix of 8 by 8 lights, such as a flag box,** `profiles/light-matrix/SC-Telemetry-light-matrix-8x8.ledsprofile`. Missile, hit on the hull, hull low, hit on
   the shield, low air, and shield down, which starts off. One switch each; when two come together, the most urgent shows. The first lines of each effect set its speed and its brightness. **Nobody has tried it on a real matrix yet.**
+- **The light strip and the light matrix are on the Demo tab too:** the stage cards say what they should show, and a recorded flight has a line for each of their effects.
 
 ### Changed
 

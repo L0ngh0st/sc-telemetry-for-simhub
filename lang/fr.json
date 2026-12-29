@@ -53,7 +53,6 @@
  "Plays while the quantum drive charges, travels or cools down.": "Joue pendant que le moteur quantique charge, voyage ou refroidit.",
  "Plays out of the ship, without air to breathe, when the oxygen is under 50 %.": "Joue hors du vaisseau, sans air respirable, quand l'oxygène est sous 50 %.",
  "off": "arrêté",
- "not in this profile": "absent de ce profil",
  "Replay": "Relecture",
  "Replay running, {0} of {1}": "Relecture en cours, {0} sur {1}",
  "Take-off": "Décollage",
@@ -458,5 +457,19 @@
  "The game restarted or stopped sending. The bridge tries again by itself, at least every 10 seconds or so.": "Le jeu a redémarré ou n'envoie plus rien. La passerelle réessaie toute seule, au moins toutes les 10 secondes environ.",
  "Waiting for the game's data": "En attente des données du jeu",
  "The game does not send telemetry": "Le jeu n'envoie pas de télémétrie",
- "Still loading? Wait a moment. If not, set Game Telemetry to Yes in the game: Options > Comms, FOIP, VR & Head Tracking.": "Encore en chargement ? Patientez un instant. Sinon, mettez Game Telemetry sur Yes dans le jeu : Options > Comms, FOIP, VR & Head Tracking."
+ "Still loading? Wait a moment. If not, set Game Telemetry to Yes in the game: Options > Comms, FOIP, VR & Head Tracking.": "Encore en chargement ? Patientez un instant. Sinon, mettez Game Telemetry sur Yes dans le jeu : Options > Comms, FOIP, VR & Head Tracking.",
+ "not loaded": "non chargé",
+ "Light strip": "Bande LED",
+ "Light matrix": "Matrice LED",
+ "SimHub: not found on an Arduino. This page cannot see other devices.": "SimHub : introuvable sur un Arduino. Cette page ne voit pas les autres appareils.",
+ "A more urgent warning covers it.": "Une alerte plus urgente la masque.",
+ "Shows the G-force at any time: amber from 4 G or -2 G, red from 6 G or -3 G.": "Montre la force G à tout moment : ambre dès 4 G ou -2 G, rouge dès 6 G ou -3 G.",
+ "Plays when the shield is gone, but not in navigation mode, where the ship switches it off.": "Se joue quand il n'y a plus de bouclier, sauf en mode navigation, où le vaisseau le coupe.",
+ "a teal bar grows from the middle, one way, then the other.": "une barre bleu canard grandit depuis le milieu, d'un côté, puis de l'autre.",
+ "the bar runs from teal to amber to red, to one end in the pull, to the other in the push.": "la barre passe du bleu canard à l'ambre puis au rouge, vers un bout en tirant, vers l'autre en poussant.",
+ "amber arrowheads close in on a white point, your ship.": "des pointes de flèche ambre se referment sur un point blanc, votre vaisseau.",
+ "a red spike comes in from the front, then a blue arc lights up on the left.": "une pointe rouge arrive de l'avant, puis un arc bleu s'allume à gauche.",
+ "a white H on red is torn in two, again and again.": "un H blanc sur fond rouge se déchire en deux, encore et encore.",
+ "red spikes reach the ship again and again, then dark as it explodes.": "des pointes rouges touchent le vaisseau encore et encore, puis tout s'éteint quand il explose.",
+ "O2 drains in a white tank, amber, then red.": "l'O2 se vide dans un réservoir blanc, ambre, puis rouge."
 }

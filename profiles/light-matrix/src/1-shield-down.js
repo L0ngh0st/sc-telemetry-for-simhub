@@ -12,6 +12,8 @@ if (!($prop('SCTelemetry.Connected') > 0) || $prop('SCTelemetry.Explosion') > 0)
 
 // A ship without shields has none to lose. A shield counts as down under 1%.
 if (!($prop('SCTelemetry.derived.has_shields') > 0) || $prop('SCTelemetry.derived.shield_level') > 0.01) return nothing();
+// In navigation mode, for quantum travel, the ship switches its shields off itself: nothing to warn about.
+if (('' + $prop('SCTelemetry.vehicle.state.master_mode.mode')).indexOf('NAVIGATION') >= 0) return nothing();
 
 // B is blue, A is amber.
 var whole = ['BBBBBBBB', 'BBBBAABB', 'BBBAABBB', 'BBAAAABB', 'BBBAABBB', '.BAABBB.', '..BBBB..', '...BB...'];
