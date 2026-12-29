@@ -40,6 +40,11 @@ SimHub plugin (GameFeed)  --UDP, SimHub's external-game format, 127.0.0.1:61711-
   The file is first read to its end, for its length and for the effects it plays (`plugin/Timeline.cs`, through a `Feed` of its own).
   From a chosen moment (`PlayFrom`), it is silent for 0.6 s, longer than `Effects.SeenGap`, so the jump makes no effect of its own, and starts 0.5 s early.
   An effect of a moment, such as an explosion, that began before that does not play, though its bar is lit. A shared file is not trusted: it is read one line at a time, a line longer than a packet is dropped, and a cut or broken file never throws.
+- **Bridge report**: once a second, and at once on a change, the bridge sends the plugin what its window knows: passphrase state, game state,
+  whether anything answers on the game's port, whether the connection was lost. Never the passphrase. It uses the frames' port, with
+  `SCTELEMETRY-BRIDGE ` in front (`MARK` in `bridge_session.py`, `Mark` in `BridgeReport.cs`): the feed never sees it, and an older plugin
+  counts it as unreadable, not as flight data. `plugin/Diagnosis.cs` turns it into one message. Whether the game runs is read from Windows' list of
+  programs (`StarCitizen`), nothing of the game is opened.
 - **Bridge launcher** (`plugin/BridgeLauncher.cs`): the plugin starts `SC-Telemetry-Bridge.exe --tray` on `Init`
   (next to SimHub, or the path chosen on the Live status tab) and, on `End`, stops only a bridge it started: the
   Quit event first, the whole process tree after three seconds. Setting `Bridge` holds the switch and the path,

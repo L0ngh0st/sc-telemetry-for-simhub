@@ -300,6 +300,7 @@ class BridgeWindow:
             elif kind == "ui" and value == "quit":
                 self.quit()
                 return
+        self.session.tell_plugin(now)
         self.refresh(now)
         error = self.recorder.take_error()
         if error:

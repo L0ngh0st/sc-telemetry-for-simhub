@@ -16,6 +16,10 @@ import that profile again from the new zip.
   Click on a bar, or drag along it, to play from that moment. Click on an effect to see, under the list, why it plays or stays silent, with the value
   behind it and its limit. **Loop this effect** repeats its moment while you tune it.
   ([#21](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/21))
+- **Live status says what is wrong, and what to do.** Its first card names the problem in one sentence: the game is not running, the passphrase was
+  refused, another program holds the port, the game restarted, the bridge is missing. The top of the page shows the same words instead of
+  "No data". **Replace the bridge as well as the plugin:** an older bridge cannot tell. ([#8](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/8))
+  When nothing arrives any more, hull, shield and quantum drive show no value, instead of the last one of a demo or a flight.
 
 ### Changed
 

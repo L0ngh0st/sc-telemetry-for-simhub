@@ -31,6 +31,7 @@ namespace StarCitizenTelemetry
 
         Feed feed;
         Receiver receiver;
+        BridgeNews bridgeNews;
 
         ThemeSettings themeSettings = new ThemeSettings();
         HudSettings hudSettings = new HudSettings();
@@ -124,6 +125,25 @@ namespace StarCitizenTelemetry
         /// The same line in the page's language.
         internal string ReceiverStatusShown { get { return receiver == null ? Words.T("Stopped") : receiver.Shown(); } }
 
+        /// What stands between the player and the game's data now. sample: "demo" or "replay" while its values arrive, else empty.
+        internal Diagnosis Diagnose(string sample)
+        {
+            Feed f = feed;
+            return Diagnosis.Of(new Situation
+            {
+                Stopped = f == null || receiver == null,
+                PortBlocked = receiver != null && receiver.Blocked,
+                Port = FeedPort,
+                Sample = sample,
+                Connected = f != null && f.Connected,
+                PacketsPerSec = FramesPerSec(),
+                BridgeRuns = BridgeLauncher.Running,
+                BridgeFound = () => bridge != null && bridge.Find() != null,
+                Report = bridgeNews?.Latest,
+                GameRuns = GameDefinition.Running
+            });
+        }
+
         /// The language of the page. Setting it saves it.
         internal string LanguageChoice
         {
@@ -151,7 +171,11 @@ namespace StarCitizenTelemetry
             languageSettings = this.ReadCommonSettings("Language", () => new LanguageSettings()) ?? new LanguageSettings();
             bridgeSettings = this.ReadCommonSettings("Bridge", () => new BridgeSettings()) ?? new BridgeSettings();
             feed = new Feed();
-            receiver = new Receiver(FeedPort, feed.Accept);
+            System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+            BridgeNews news = bridgeNews = new BridgeNews(() => watch.Elapsed.TotalSeconds);
+            Feed frames = feed;
+            // The bridge's reports about itself are not flight data: the feed never sees them.
+            receiver = new Receiver(FeedPort, packet => { if (!news.Take(packet)) frames.Accept(packet); });
             GameDefinition.Install();
             gameFeed = new GameFeed(feed);
             bool firstRun = false;
