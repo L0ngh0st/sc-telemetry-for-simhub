@@ -7,7 +7,7 @@ See and feel your Star Citizen ship on your own hardware: a HUD on a second scre
 > **Unofficial community project.** Independent, and not made, endorsed or supported by RSI or Cloud Imperium Games.
 >
 > **Version 0.7.0, for testers.** Everything below works with the built-in demo, and SimHub runs the bridge for live data.
-> Live-game testing is under way: [status](agents/status.md). Found something? [Report it](../../issues/new/choose), with a [recorded flight](docs/TUTORIAL.md#6-connect-the-game-live-data) if you can.
+> Live-game testing is under way: [status](agents/status.md). Found something? [Report it](../../issues/new/choose).
 
 ![The HUD during a quantum jump](docs/images/hud-quantum.jpg)
 
@@ -127,7 +127,7 @@ the main families, then lists every property in groups, with its type, its value
 
 ## Privacy
 
-Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. A recording stays in your Documents folder until you share it, and leaves out your in-game name, server, aUEC balance, crime stat, location, quantum destination, tracked contract and the game's clock. The passphrase is never logged. The bridge presents it to whatever program listens on the game's telemetry port (127.0.0.1:2942), as the game's own service expects; it cannot check that this program is the game. It is saved only in Windows Credential Manager, encrypted for your Windows account; **Change passphrase** replaces it, and `SC-Telemetry-Bridge.exe --forget` removes it. The window's own settings file, `%APPDATA%\SC Telemetry for SimHub\bridge-settings.json`, holds only the close choice and the language. Questions about privacy: [Issues](../../issues).
+Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. A recording stays in your Documents folder: please keep it to yourself for now, the [tutorial](docs/TUTORIAL.md#6-connect-the-game-live-data) says why. It leaves out your in-game name, server, aUEC balance, crime stat, location, quantum destination, tracked contract and the game's clock. The passphrase is never logged. The bridge presents it to whatever program listens on the game's telemetry port (127.0.0.1:2942), as the game's own service expects; it cannot check that this program is the game. It is saved only in Windows Credential Manager, encrypted for your Windows account; **Change passphrase** replaces it, and `SC-Telemetry-Bridge.exe --forget` removes it. The window's own settings file, `%APPDATA%\SC Telemetry for SimHub\bridge-settings.json`, holds only the close choice and the language. Questions about privacy: [Issues](../../issues).
 
 ## What is in this repo
 

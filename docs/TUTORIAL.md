@@ -85,7 +85,7 @@ It stops by itself after 10 minutes, or when live game data arrives.
 
 **Replay a recorded flight** — context: SC Telemetry page, Demo section, **Recorded flight**.
 
-1. Click **Choose a flight...** and pick a `flight-<date>-<time>.jsonl.gz` file: one you saved with **Record** ([section 6](#6-connect-the-game-live-data)), or one that somebody shared with you. To tune without a recording, click **Sample flight**: the demo, with one line per effect.
+1. Click **Choose a flight...** and pick a `flight-<date>-<time>.jsonl.gz` file, a flight you saved with **Record** ([section 6](#6-connect-the-game-live-data)). To tune without a recording, click **Sample flight**: the demo, with one line per effect.
 2. Watch the HUD, the lights and the shakers: they react as they did in the game.
 3. Follow the cursor on the page. Each output has its tab, with a dot while one of its effects plays. Each effect that plays in this flight has its own line, with a bar where it plays. The others are folded under the lines.
    A pale bar, with **off** beside the name, is an effect that is switched off in SimHub.
@@ -368,8 +368,8 @@ window, or right-click it and choose **Stop the bridge**. **Show log** opens a l
 it never shows the passphrase.
 
 **Record** saves your flight to `Documents\SC Telemetry recordings`, one `flight-<date>-<time>.jsonl.gz` file per
-recording, until you click **Stop recording**. Testers: attach the file to your report, it turns your flight into a
-repeatable test. A recording leaves out your in-game name, the server you played on, your aUEC balance, crime stat, location, quantum destination,
+recording, until you click **Stop recording**. Keep the file on your computer, for tuning your own effects: the game's licence
+asks for telemetry to stay with the player, and it is not clear yet whether a recording may be shared. A recording leaves out your in-game name, the server you played on, your aUEC balance, crime stat, location, quantum destination,
 tracked contract and the game's clock. It keeps your ship, its systems and what happened to it.
 
 If the game refuses the passphrase (`UNAUTHENTICATED`), usually because **Regenerate** was clicked in the

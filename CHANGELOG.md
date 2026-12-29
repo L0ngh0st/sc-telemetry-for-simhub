@@ -11,7 +11,7 @@ import that profile again from the new zip.
 
 ### Added
 
-- **Replay a recorded flight, on the Demo tab:** choose a flight saved with **Record**, yours or one that somebody shared, and the HUD, the lights
+- **Replay a recorded flight, on the Demo tab:** choose a flight you saved with **Record**, and the HUD, the lights
   and the shakers react to it as they did in the game, without the game. It plays once, and stops when live data arrives.
   The Demo tab now has two pages, **Sample flight** and **Recorded flight**. The second one is a small player, with one tab per output and one line per effect
   that plays in the flight; the others are folded. It also says which effects are switched off in SimHub.
@@ -37,6 +37,8 @@ import that profile again from the new zip.
 
 ### Changed
 
+- **Please keep your recordings to yourself for now.** We used to ask testers to attach them. The game's licence asks for telemetry to stay on the player's computer, and CIG has not said yet
+  whether a player may share a recording. Recording and replaying your own flights works as before.
 - **The shaker profiles are ready to feel: the best effects start on.** They all started off. On the bass shakers and the speaker preview: Hull hit, Shield hit, Missile warning, G-load,
   Landing gear, the three Quantum effects and Dead. On the motor shakers: all three. Still at low gain, and nothing plays before you set up an output.
   **If yours is already set up, turn the amplifier down before you load the profile.** The names no longer say "(all effects off)".

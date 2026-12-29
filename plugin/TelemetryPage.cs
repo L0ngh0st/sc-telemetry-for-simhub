@@ -574,7 +574,7 @@ namespace StarCitizenTelemetry
             System.Windows.Input.KeyboardNavigation.SetTabIndex(buttons, 1);
             System.Windows.Input.KeyboardNavigation.SetTabIndex(loopPlace, 2);
             player.Children.Add(top);
-            flightIntro = Body(T("Tune your effects on the sample flight, which is the demo with one line per effect, or on a flight saved with Record, in the bridge window: yours, or one that somebody shared."));
+            flightIntro = Body(T("Tune your effects on the sample flight, which is the demo with one line per effect, or on a flight you saved with Record, in the bridge window."));
             flightIntro.Margin = new Thickness(0, 10, 0, 0);
             player.Children.Add(flightIntro);
             player.Children.Add(timePlace = new ContentControl { Focusable = false });
