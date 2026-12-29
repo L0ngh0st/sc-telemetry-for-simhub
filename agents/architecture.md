@@ -33,7 +33,18 @@ SimHub plugin (GameFeed)  --UDP, SimHub's external-game format, 127.0.0.1:61711-
 - **Recording** (`bridge/recording.py`): the window's **Record** button hands `Control.recorder` every frame sent,
   written as gzip JSON Lines, `{"t": seconds, "frame": ...}`. `recording.LEFT_OUT` drops the player's name, server,
   aUEC balance, crime stat, location, quantum destination, tracked contract and `header.game_time_unix_ms`, so testers can share the file;
-  a replay shows no contract and no destination on the HUD. `SC_RECORDINGS_DIR` moves the folder (tests). Replay in the demo is next (#1).
+  a replay shows no contract and no destination on the HUD. `SC_RECORDINGS_DIR` moves the folder (tests). The plugin plays the file back (`plugin/Replay.cs`).
+- **Replay** (`plugin/Replay.cs`): sends each frame of a recording to the plugin's own port, byte for byte and at its own time, so everything after
+  the port behaves as in the flight. The `derived` block is the one of the day: a value the bridge learned later reads 0. A pause over
+  3 s is cut to 3 s. It waits 1.2 s for a quiet port before the first frame, then stops when more frames arrive than it sent.
+  The file is first read to its end, for its length and for the effects it plays (`plugin/Timeline.cs`, through a `Feed` of its own).
+  From a chosen moment (`PlayFrom`), it is silent for 0.6 s, longer than `Effects.SeenGap`, so the jump makes no effect of its own, and starts 0.5 s early.
+  An effect of a moment, such as an explosion, that began before that does not play, though its bar is lit. A shared file is not trusted: it is read one line at a time, a line longer than a packet is dropped, and a cut or broken file never throws.
+- **Bridge report**: once a second, and at once on a change, the bridge sends the plugin what its window knows: passphrase state, game state,
+  whether anything answers on the game's port, whether the connection was lost. Never the passphrase. It uses the frames' port, with
+  `SCTELEMETRY-BRIDGE ` in front (`MARK` in `bridge_session.py`, `Mark` in `BridgeReport.cs`): the feed never sees it, and an older plugin
+  counts it as unreadable, not as flight data. `plugin/Diagnosis.cs` turns it into one message. Whether the game runs is read from Windows' list of
+  programs (`StarCitizen`), nothing of the game is opened.
 - **Bridge launcher** (`plugin/BridgeLauncher.cs`): the plugin starts `SC-Telemetry-Bridge.exe --tray` on `Init`
   (next to SimHub, or the path chosen on the Live status tab) and, on `End`, stops only a bridge it started: the
   Quit event first, the whole process tree after three seconds. Setting `Bridge` holds the switch and the path,
@@ -74,4 +85,4 @@ To add a derived value: `derive()`, then `DERIVED`, then rerun `gen_fields.py`, 
   `hit_annunciator_active` is the ship's own warning and stays on longer: use it for a light.
 - Quantum states: `QUANTUM_TRAVEL_STATE_` + `OFF`, `IDLE`, `ALIGNING`, `TRAVELING`, `COOLDOWN` are the ones the demo sends.
   The full list is in `bridge/proto`.
-- The plugin holds UDP port 61710 only for its own receiver. The demo and the bridge must not run together.
+- The plugin holds UDP port 61710 only for its own receiver. The demo, a replay and the bridge must not run together.

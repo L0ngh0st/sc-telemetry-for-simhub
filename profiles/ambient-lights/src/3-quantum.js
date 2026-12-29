@@ -17,7 +17,7 @@ if ($prop('SCTelemetry.Explosion') > 0) return ['#00000000'];
 var live = $prop('SCTelemetry.Connected') > 0;
 // Quantum state as text, e.g. QUANTUM_TRAVEL_STATE_ALIGNING.
 var qs = '' + $prop('SCTelemetry.vehicle.state.quantum_travel.state');
-// Spool ratio from 0 to 1: rises while aligning, falls while cooling down.
+// Spool ratio from 0 to 1: rises while aligning, and again while cooling down.
 var spool = $prop('SCTelemetry.vehicle.state.quantum_travel.spool_ratio');
 
 // Spooling: teal fades in with the spool ratio, from transparent at 0 to full teal at 1.
@@ -29,7 +29,7 @@ if (live && qs.indexOf('TRAVELING') >= 0) {
   // Keep a 15% floor so the teal never disappears completely.
   return ['#' + alphaHex(0.15 + 0.85 * wave) + '2EC4B6'];
 }
-// Cooling down: teal fades out with the spool ratio, from full teal at 1 to transparent at 0.
-if (live && qs.indexOf('COOLDOWN') >= 0) return ['#' + alphaHex(spool) + '2EC4B6'];
+// Cooling down: teal fades out as the drive fills again, from full teal at 0 to transparent at 1.
+if (live && qs.indexOf('COOLDOWN') >= 0) return ['#' + alphaHex(1 - spool) + '2EC4B6'];
 // Idle: transparent, so the ambient light shows.
 return ['#00000000'];

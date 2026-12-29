@@ -4,8 +4,10 @@ BridgeSession starts and stops the bridge thread, chooses which passphrase to us
 and works out what to do when the bridge ends. Status turns the bridge's reports into the window's four lines.
 No tkinter here, so both are tested without a screen (bridge/test_bridge.py). bridge_app.py draws them.
 """
+import json
 import os
 import queue
+import socket
 import threading
 import time
 
@@ -16,6 +18,12 @@ from bridge_words import T
 # The logo's colours (plugin/Logo.cs), for the status lines. Amber is the project's warning colour.
 TEAL, MUTED, DIM = "#2EC4B6", "#9AA8B0", "#5B6A73"
 AMBER, RED = "#E3A23B", "#E5484D"
+# In front of the bridge's own report, on the port of the frames. The same text as Mark in plugin/BridgeReport.cs. It makes the
+# packet unreadable as a frame, so an older plugin never takes a report for flight data.
+MARK = b"SCTELEMETRY-BRIDGE "
+REPORT_EVERY = 1.0  # seconds between two reports when nothing changes
+# Longer than the longest wait between two tries (10 s) and the try itself.
+UNANSWERED_FOR = 15.0
 NO_DATA_AFTER = 2.0  # seconds without a frame before telemetry reads "No data"
 
 
@@ -30,14 +38,26 @@ class Status:
         self.ship = ""
         self.frame_times = []
         self.last_frame = None
+        self.lost = False             # was connected since the bridge started, and is not any more
+        self.last_unanswered = None   # when nothing listened on the game's port
+
+    def for_plugin(self, now):
+        """What the plugin's Live status tab needs to say what is wrong. Never the passphrase itself."""
+        answers = self.last_unanswered is None or now - self.last_unanswered > UNANSWERED_FOR
+        return {"passphrase": self.passphrase, "game": self.game, "answers": answers, "lost": self.lost}
 
     def report(self, name, value, now):
         if name == "passphrase":
             self.passphrase = value
         elif name == "game":
+            self.lost = value != "connected" and (self.lost or self.game == "connected")
             self.game = value
             if value != "connected":
                 self.frame_times = []
+            else:
+                self.last_unanswered = None
+        elif name == "unanswered":
+            self.last_unanswered = now
         elif name == "simhub":
             self.simhub = value
         elif name == "frame":
@@ -99,6 +119,19 @@ class BridgeSession:
         self.worker = None
         # True when the running passphrase is the one in Credential Manager, so a refusal deletes it.
         self.passphrase_saved = False
+        self.report_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.last_report = None       # (when, what) was last told to the plugin
+
+    def tell_plugin(self, now):
+        """Tells the plugin how the bridge is doing: at once when it changes, else once a second."""
+        what = self.status.for_plugin(now)
+        if self.last_report and self.last_report[1] == what and now - self.last_report[0] < REPORT_EVERY:
+            return
+        self.last_report = (now, what)
+        try:
+            self.report_socket.sendto(MARK + json.dumps(what).encode("ascii"), ("127.0.0.1", self.udp_port))
+        except OSError:
+            pass  # SimHub is not there: nobody to tell
 
     def begin(self):
         """Starts with the passphrase from the environment, or the saved one. Returns True when there is
@@ -175,6 +208,9 @@ class BridgeSession:
 
     def _start(self, passphrase, saved=True):
         self.passphrase_saved = saved
+        self.status.lost = False
+        # Said here, not only by the thread: the plugin must not hear "stopped" from a bridge that is starting.
+        self.status.game = "waiting"
         self.control = bridge.Control()
         self.control.recorder = self.recorder  # writes only while recording
         control = self.control

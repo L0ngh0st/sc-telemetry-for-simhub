@@ -369,45 +369,26 @@ namespace StarCitizenTelemetry.Tests
             Assert.Equal(0.0, e.JumpArrival(1.0 + wait + 1.3));   // once, then over
         }
 
-        /// A travel that ends at 'at', then a cooldown of so many seconds, 20 frames a second.
-        static void Cool(Effects e, double at, double seconds, string after = "IDLE")
-        {
-            e.Update(Drive("TRAVELING"), at - 0.05);
-            for (int i = 0; i < seconds * 20; i++) e.Update(Drive("COOLDOWN"), at + i * 0.05);
-            e.Update(Drive(after), at + seconds);
-        }
-
+        /// The end of a real jump, a Zeus Mk II recorded on 2026-12-29: ready for a third of a second, then 9.8 s of cooldown, while the
+        /// spool fills in 8.7. The plugin once waited for a cooldown right after the travel, and never played it in the game.
         [Fact]
-        public void The_cooldown_fades_until_the_drive_is_ready()
+        public void The_cooldown_fades_as_the_game_fills_the_drive_again()
         {
             var e = new Effects();
-            e.Update(Drive("TRAVELING"), 0.95);
-            Assert.Equal(0.0, e.JumpCooldown(0.95));
-            e.Update(Drive("COOLDOWN"), 1.0);
-            Assert.InRange(e.JumpCooldown(1.0), 0.99, 1.0);
-            Assert.InRange(e.JumpCooldown(4.0), 0.49, 0.51);   // the first one: 6 seconds
-            Assert.Equal(0.1, e.JumpCooldown(9.0));            // longer than expected: a trace of it stays
-
-            Cool(e, 10, 20);
-            Assert.Equal(0.0, e.JumpCooldown(30));             // the drive is ready
-            Cool(e, 50, 1, "COOLDOWN");
-            Assert.InRange(e.JumpCooldown(60), 0.49, 0.51);    // that one lasted 20 seconds
-        }
-
-        [Fact]
-        public void A_cooldown_not_seen_to_its_end_teaches_nothing()
-        {
-            var e = new Effects();
-            Cool(e, 10, 1, "OFF");                             // the drive was switched off
-            e.Update(Drive("TRAVELING"), 20);
-            e.Update(Drive("COOLDOWN"), 20.05);
-            e.Update(Drive("COOLDOWN"), 40);                   // the feed was away
-            e.Update(Drive("IDLE"), 40.05);
-            Cool(e, 50, 1, "COOLDOWN");
-            Assert.InRange(e.JumpCooldown(53), 0.49, 0.51);    // still 6 seconds
-            var f = new Effects();
-            f.Update(Drive("COOLDOWN"), 1.0);                  // the feed begins in the middle
-            Assert.Equal(0.0, f.JumpCooldown(1.1));
+            e.Update(Drive("TRAVELING", 1, 1), 66.01);
+            Assert.Equal(0.0, e.JumpCooldown);
+            for (double t = 66.06; t < 66.36; t += 0.05) e.Update(Drive("IDLE", 1, 1), t);
+            Assert.True(e.JumpArrival(66.3) > 0);
+            Assert.Equal(0.0, e.JumpCooldown);
+            e.Update(Drive("COOLDOWN", 0, 0), 66.37);
+            Assert.Equal(1.0, e.JumpCooldown);
+            Assert.InRange(e.JumpArrival(66.37), 0.2, 0.3);   // the same arrival, not a second one
+            e.Update(Drive("COOLDOWN", 0.6, 0), 71.6);
+            Assert.InRange(e.JumpCooldown, 0.39, 0.41);
+            e.Update(Drive("COOLDOWN", 1, 0), 75.1);
+            Assert.Equal(0.1, e.JumpCooldown);                // full, but not ready yet: a trace of it stays
+            e.Update(Drive("IDLE", 1, 0), 76.2);
+            Assert.Equal(0.0, e.JumpCooldown);
         }
 
         static Dictionary<string, object> Gear(string state) { return Flight(state, 0, 0); }
@@ -442,6 +423,59 @@ namespace StarCitizenTelemetry.Tests
             }
             e.Update(Gear("DEPLOYED"), 9.0);
             Assert.True(e.GearKick(9.1) > 0);
+        }
+
+        static Dictionary<string, object> ShipGear(string ship, string state)
+        {
+            var f = Gear(state);
+            f["vehicle.state.class_name"] = ship;
+            return f;
+        }
+
+        /// The gear moves for so many seconds, then locks. Returns when the last kick came, counted from the start; -1 for none.
+        static double LastKick(Effects e, ref double t, string ship, string from, string moving, string locked, double seconds)
+        {
+            e.Update(ShipGear(ship, from), t);
+            double start = t += 0.05, last = -1;
+            bool on = true;
+            for (; t < start + seconds + 1; t += 0.05)
+            {
+                e.Update(ShipGear(ship, t < start + seconds ? moving : locked), t);
+                bool kick = e.GearKick(t + 0.001) > 0;
+                if (kick && !on) { Assert.True(last < 0, "more than one last kick"); last = t - start; }
+                on = kick;
+            }
+            return last;
+        }
+
+        [Fact]
+        public void The_last_kick_comes_early_once_the_ship_s_gear_is_known()
+        {
+            var e = new Effects();
+            double t = 1;
+            Assert.InRange(LastKick(e, ref t, "ZEUS", "RETRACTED", "DEPLOYING", "DEPLOYED", 4.67), 4.6, 4.8);
+            Assert.InRange(LastKick(e, ref t, "ZEUS", "DEPLOYED", "RETRACTING", "RETRACTED", 4.67), 4.6, 4.8);   // the other way is learned apart
+            Assert.InRange(LastKick(e, ref t, "ZEUS", "RETRACTED", "DEPLOYING", "DEPLOYED", 4.67), 4.2, 4.4);
+            Assert.InRange(LastKick(e, ref t, "HULL", "RETRACTED", "DEPLOYING", "DEPLOYED", 7), 6.9, 7.1);       // another ship
+            Assert.InRange(LastKick(e, ref t, "ZEUS", "RETRACTED", "DEPLOYING", "DEPLOYED", 4.67), 4.2, 4.4);
+            // Too quick for an early kick.
+            LastKick(e, ref t, "DART", "RETRACTED", "DEPLOYING", "DEPLOYED", 0.8);
+            Assert.InRange(LastKick(e, ref t, "DART", "RETRACTED", "DEPLOYING", "DEPLOYED", 0.8), 0.75, 0.9);
+        }
+
+        [Fact]
+        public void A_gear_turned_back_halfway_teaches_nothing()
+        {
+            var e = new Effects();
+            double t = 1;
+            e.Update(ShipGear("ZEUS", "RETRACTED"), t);
+            for (t = 1.05; t < 3; t += 0.05) e.Update(ShipGear("ZEUS", "DEPLOYING"), t);
+            for (; t < 5; t += 0.05) e.Update(ShipGear("ZEUS", "RETRACTING"), t);
+            e.Update(ShipGear("ZEUS", "RETRACTED"), t);
+            Assert.True(e.GearKick(t + 0.05) > 0);
+            t += 1;
+            e.Update(ShipGear("ZEUS", "DEPLOYED"), t);
+            Assert.InRange(LastKick(e, ref t, "ZEUS", "DEPLOYED", "RETRACTING", "RETRACTED", 4.67), 4.6, 4.8);
         }
 
         [Fact]

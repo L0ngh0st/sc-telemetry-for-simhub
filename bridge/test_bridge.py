@@ -425,6 +425,94 @@ class RetryTests(unittest.TestCase):
             server.stop(0)
 
 
+class ReportTests(unittest.TestCase):
+    """What the bridge tells the plugin about itself, for the Live status tab."""
+
+    def test_the_game_goes_away_and_comes_back(self):
+        s = bridge_session.Status(61710)
+        s.passphrase = "saved"
+        s.report("game", "waiting", 0)
+        self.assertEqual(s.for_plugin(0), {"passphrase": "saved", "game": "waiting", "answers": True, "lost": False})
+        s.report("unanswered", None, 1)
+        self.assertFalse(s.for_plugin(12)["answers"], "between two tries the last answer still counts")
+        self.assertTrue(s.for_plugin(17)["answers"])
+        s.report("game", "connected", 20)
+        s.report("game", "waiting", 30)
+        s.report("game", "waiting", 31)
+        self.assertTrue(s.for_plugin(31)["lost"])
+        s.report("game", "connected", 40)
+        self.assertFalse(s.for_plugin(40)["lost"])
+
+    def test_nobody_on_the_games_port_is_reported(self):
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            dead_port = s.getsockname()[1]
+        rx, udp_port = free_udp_socket()
+        control, seen = bridge.Control(), []
+        control.stop = CountedStop(1)
+        bridge.run(PASS, dead_port, udp_port, 0.40, log=lambda s: None, control=control,
+                   status=lambda name, value: seen.append(name))
+        rx.close()
+        self.assertIn("unanswered", seen)
+
+    def test_the_plugin_is_told_at_once_then_every_second_and_never_the_passphrase(self):
+        rx, udp_port = free_udp_socket()
+        rx.settimeout(0.3)
+        session = bridge_session.BridgeSession(FakeStore(PASS), {"SC_BRIDGE_UDP_PORT": str(udp_port)}, lambda *a, **k: 0)
+        session.status.passphrase = "accepted"
+        session.status.report("game", "connected", 0)
+        session.status.report("game", "waiting", 0)
+        session.status.report("unanswered", None, 0)
+        got = []
+        for now in (0, 0.5, 1.1):
+            session.tell_plugin(now)
+        session.status.report("game", "connected", 1.2)
+        session.tell_plugin(1.2)
+        try:
+            while True:
+                got.append(rx.recv(1000))
+        except socket.timeout:
+            pass
+        rx.close()
+        self.assertEqual(len(got), 3)
+        # The same line as in plugin.Tests/DiagnosisTests.cs.
+        self.assertEqual(got[0], b'SCTELEMETRY-BRIDGE {"passphrase": "accepted", "game": "waiting", "answers": false, "lost": true}')
+        self.assertNotIn(PASS.encode(), b"".join(got))
+
+    def test_a_starting_bridge_never_says_stopped(self):
+        session = bridge_session.BridgeSession(FakeStore(PASS), {}, lambda *a, **k: 0)
+        session.begin()
+        self.assertEqual(session.status.for_plugin(0)["game"], "waiting")
+
+    def test_it_reconnects_by_itself_when_the_game_restarts(self):
+        server, port = start_fake_game()
+        rx, udp_port = free_udp_socket()
+        control = bridge.Control()
+        t = threading.Thread(target=bridge.run, args=(PASS, port, udp_port, 0.40),
+                             kwargs={"log": lambda s: None, "control": control}, daemon=True)
+        t.start()
+        try:
+            rx.recv(65535)
+            server.stop(0).wait()
+            rx.settimeout(0.5)
+            try:
+                while True:
+                    rx.recv(65535)   # what was still on its way
+            except socket.timeout:
+                pass
+            server = grpc.server(futures.ThreadPoolExecutor(max_workers=4))
+            api_pb2_grpc.add_GameTelemetryServiceServicer_to_server(FakeGame(), server)
+            self.assertEqual(server.add_insecure_port("127.0.0.1:%d" % port), port)
+            server.start()
+            rx.settimeout(15)
+            self.assertIn("derived", json.loads(rx.recv(65535)))
+        finally:
+            control.cancel()
+            t.join(5)
+            server.stop(0)
+            rx.close()
+
+
 class WindowLogicTests(unittest.TestCase):
     """The window's four lines and its settings file, without opening a window."""
 

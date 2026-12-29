@@ -61,9 +61,9 @@ sits; the tutorial suggests a place. The motor profile was first called "pedal m
 
 | Effect | Against the rules | State |
 |---|---|---|
-| Launch, arrival, landing gear | Follow them: short, each with its own shape | Not felt on real hardware yet |
+| Launch, arrival, landing gear | Follow them: short, each with its own shape | Felt by a tester on bass shakers (2026-12-29): the launch is good. The arrival was a slow push, now a kick; the gear rumble was too low to feel, now 40 Hz. The new settings are not felt yet |
 | Motor shakers | Had the launch, the arrival, the landing gear and the hits: short knocks, a poor fit for a motor (rule 6) | Done: only G-load, quantum charging and cooldown |
-| G-load | Was full at 5 G, flat above, though a recorded flight reached 6 (rule 3) | Done: from 2 to 8 G |
+| G-load | Was full at 5 G, flat above, though a recorded flight reached 6 (rule 3) | Done: from 1.5 to 8 G. It began at 2 until a tester found the ship less alive |
 | Hull hit and Shield hit | Had the same shape, so hard to tell apart (rule 5) | Done: one dry knock for the shield; for the hull, a knock dying into a low rumble within a second, scrap leaving the ship |
 
 ## How much G to expect

@@ -51,6 +51,14 @@ namespace StarCitizenTelemetry
             }
         }
 
+        /// Whether the game's program runs, by its name in Windows' list. Nothing of the game itself is opened or read.
+        public static bool Running()
+        {
+            System.Diagnostics.Process[] all = System.Diagnostics.Process.GetProcessesByName("StarCitizen");
+            foreach (System.Diagnostics.Process p in all) p.Dispose();
+            return all.Length > 0;
+        }
+
         /// SimHub's own name for this game is "External_" and its id.
         public static bool IsSelected(string simHubGame)
         {

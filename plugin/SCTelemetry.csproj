@@ -16,7 +16,7 @@
 
   <!-- Libraries that SimHub loads itself: used to build, never copied next to the plugin. -->
   <ItemGroup>
-    <SimHubLibrary Include="SimHub.Plugins;SimHub.Logging;GameReaderCommon;log4net;Newtonsoft.Json" />
+    <SimHubLibrary Include="SimHub.Plugins;SimHub.Plugins.SimuLight;SimHub.Logging;GameReaderCommon;log4net;Newtonsoft.Json" />
     <Reference Include="@(SimHubLibrary)" HintPath="$(SimHubDir)\%(Identity).dll" Private="false" />
   </ItemGroup>
 
