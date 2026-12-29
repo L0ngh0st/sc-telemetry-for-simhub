@@ -180,6 +180,9 @@ namespace StarCitizenTelemetry
 
         Dictionary<string, object> Latest { get { lock (gate) return snapshot; } }
 
+        /// The last frame holds this value. False when the game does not send it, or not now.
+        public bool Has(string path) { return Latest.ContainsKey(path); }
+
         /// A number field, read as Frame.Number reads it.
         public double Number(string path)
         {

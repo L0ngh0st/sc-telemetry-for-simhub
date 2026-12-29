@@ -128,7 +128,16 @@ namespace StarCitizenTelemetry
         }
     }
 
-    /// Plays a recording once, from its start to its end, to our own UDP port. Stops by itself at the end, or when live
+    /// A part of a flight that plays again and again. Both in seconds.
+    sealed class Loop
+    {
+        /// Shorter, it would be more silence than flight.
+        public const double Shortest = 1.0;
+        public readonly double From, To;
+        public Loop(double from, double to) { From = Math.Max(0.0, from); To = Math.Max(From + Shortest, to); }
+    }
+
+    /// Plays a recording once, from its start or from a chosen moment to its end, to our own UDP port. Stops by itself at the end, or when live
     /// game data arrives.
     sealed class ReplaySender : IDisposable
     {
@@ -142,6 +151,12 @@ namespace StarCitizenTelemetry
         /// A computer that slept, or was busy, goes on from where it was: past this delay, in seconds, it does not catch up.
         const double LongestDelay = 1.0;
 
+        /// The silence before the flight goes on from a chosen moment, in seconds. Past Effects.SeenGap, a change is not taken for
+        /// something that just happened: landing in the middle of a jump gives no launch kick.
+        const double Break = 0.6;
+        /// It starts this long before the chosen moment, in seconds: an effect picked at its very start is then felt whole.
+        const double Before = 0.5;
+
         readonly string path;
         readonly Func<double> framesPerSec;
         readonly LoopbackSender sender;
@@ -149,18 +164,21 @@ namespace StarCitizenTelemetry
         readonly Queue<double> sent = new Queue<double>();   // when each frame of the last second left
         volatile Recording recording;
         volatile bool disposed;
+        volatile Track[] tracks;
+        volatile Loop loop;
         // Only the timer's thread uses these.
         double startedAt, due;
         string frame;
         // Read by the page while the timer writes them.
-        long positionMs, lengthMs, playingSinceMs = -1;
+        long positionMs, lengthMs, playingSinceMs = -1, wantedMs = -1;
 
         /// Null while it plays. Once it stopped by itself, the sentence that says why; it sends nothing more.
         public volatile string StoppedBecause;
 
-        /// Starts at once. 'framesPerSec' reads how many frames reach the plugin's port each second, these included.
-        public ReplaySender(int port, string path, Func<double> framesPerSec)
+        /// Starts at once, 'from' that many seconds into the flight. 'framesPerSec' reads how many frames reach the plugin's port each second, these included.
+        public ReplaySender(int port, string path, Func<double> framesPerSec, double from = 0.0)
         {
+            if (from > 0) PlayFrom(from);
             this.path = path;
             this.framesPerSec = framesPerSec;
             sender = new LoopbackSender(port, PeriodMs, Next);
@@ -172,6 +190,9 @@ namespace StarCitizenTelemetry
         /// Where the replay is, and how long it lasts, in seconds.
         public double Position { get { return Interlocked.Read(ref positionMs) / 1000.0; } }
         public double Length { get { return Interlocked.Read(ref lengthMs) / 1000.0; } }
+
+        /// What this flight plays, and when. Null until the file is read.
+        public Track[] Tracks { get { return tracks; } }
 
         /// Its frames are leaving: the file is read, and the port was quiet.
         public bool Playing { get { return Interlocked.Read(ref playingSinceMs) >= 0; } }
@@ -185,6 +206,15 @@ namespace StarCitizenTelemetry
                 return since < 0 ? 0.0 : (clock.ElapsedMilliseconds - since) / 1000.0;
             }
         }
+
+        /// Goes on from this moment, in seconds, forward or back. The last one asked for wins.
+        public void PlayFrom(double seconds)
+        {
+            Interlocked.Exchange(ref wantedMs, (long)(Math.Max(0.0, seconds) * 1000));
+        }
+
+        /// The part that repeats, or null for none. It starts exactly at its start.
+        public Loop Loop { set { loop = value; } }
 
         public void Dispose()
         {
@@ -200,7 +230,16 @@ namespace StarCitizenTelemetry
         {
             if (StoppedBecause != null || disposed) return null;
             double now = clock.Elapsed.TotalSeconds;
-            if (recording == null) { StoppedBecause = Open(); return null; }
+            if (recording == null) { StoppedBecause = Try(Open); return null; }
+            long wanted = Interlocked.Exchange(ref wantedMs, -1);
+            if (wanted >= 0)
+            {
+                StoppedBecause = Try(() => MoveTo(Math.Min(wanted / 1000.0, Length) - Before));
+                Interlocked.Exchange(ref positionMs, (long)(due * 1000));
+                // Finding the moment took its own time, in a long flight.
+                startedAt = clock.Elapsed.TotalSeconds + Break - due;
+                return null;
+            }
             bool playing = playingSinceMs >= 0;
             if (!playing && now < QuietFirst) return null;
             while (sent.Count > 0 && now - sent.Peek() > 1.0) sent.Dequeue();
@@ -211,7 +250,7 @@ namespace StarCitizenTelemetry
             }
             if (!playing)
             {
-                startedAt = now;
+                startedAt = now - due;
                 Interlocked.Exchange(ref playingSinceMs, (long)(now * 1000));
             }
             double late = now - startedAt - due;
@@ -220,27 +259,57 @@ namespace StarCitizenTelemetry
             byte[] packet = Encoding.UTF8.GetBytes(frame);
             sent.Enqueue(now);
             Interlocked.Exchange(ref positionMs, (long)(due * 1000));
-            if (!recording.Next(out due, out frame)) StoppedBecause = T("Replay finished: the whole flight was played.");
+            bool more = recording.Next(out due, out frame);
+            Loop part = loop;
+            // A moment the player has just chosen comes first.
+            if (part != null && (!more || due > part.To)) Interlocked.CompareExchange(ref wantedMs, (long)((part.From + Before) * 1000), -1);
+            else if (!more) StoppedBecause = T("Replay finished: the whole flight was played.");
             return packet;
         }
 
-        /// Reads the file once for its length, then opens it again on its first frame. Null when it can play, or why not.
+        /// Reads the file once for its length and for what it plays, then opens it again on its first frame. Null when it can play, or why not.
         string Open()
         {
-            try
+            using (recording = new Recording(path))
             {
-                using (recording = new Recording(path))
-                {
-                    // Dispose may have come just before the line above, and found nothing to cancel.
-                    if (disposed) return null;
-                    double last = 0.0;
-                    while (recording.Next(out due, out frame)) last = due;
-                    Interlocked.Exchange(ref lengthMs, (long)(last * 1000));
-                }
-                recording = new Recording(path);
+                // Dispose may have come just before the line above, and found nothing to cancel.
                 if (disposed) return null;
-                return recording.Next(out due, out frame) ? null : T("This file holds no recorded flight. Choose one made with Record, in the bridge window.");
+                double last = 0.0;
+                var timeline = new Timeline();
+                while (recording.Next(out due, out frame))
+                {
+                    timeline.Add(Encoding.UTF8.GetBytes(frame), due);
+                    last = due;
+                }
+                Interlocked.Exchange(ref lengthMs, (long)(last * 1000));
+                tracks = timeline.Finish();
             }
+            return Rewind();
+        }
+
+        /// Opens the file on its first frame. Null when it can play, or why not.
+        string Rewind()
+        {
+            recording.Dispose();
+            recording = new Recording(path);
+            if (disposed) return null;
+            return recording.Next(out due, out frame) ? null : T("This file holds no recorded flight. Choose one made with Record, in the bridge window.");
+        }
+
+        /// Makes the first frame at or after this moment the next one to leave. A compressed file is only read forward, so
+        /// going back starts it again.
+        string MoveTo(double seconds)
+        {
+            string problem = seconds < due || frame == null ? Rewind() : null;
+            while (problem == null && !disposed && due < seconds)
+                if (!recording.Next(out due, out frame)) problem = T("Replay finished: the whole flight was played.");
+            return problem;
+        }
+
+        /// Runs what reads the file. Null when it went well, or the sentence for the page.
+        static string Try(Func<string> read)
+        {
+            try { return read(); }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is NotSupportedException)
             {
                 return T("Could not open the flight: {0}", e.Message);

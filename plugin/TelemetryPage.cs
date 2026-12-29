@@ -34,7 +34,7 @@ namespace StarCitizenTelemetry
         /// Each card's three output lines: HUD, lights, bass shakers. Null where nothing reacts.
         Reaction[][] stageReactions;
         ProgressBar[] meters;
-        TextBlock banner;
+        TextBlock banner, replayBanner;
         TextBlock headerStatus;
         /// The first card of Live status: what is wrong, and what to do.
         TextBlock stateMark, stateTitle, stateAdvice;
@@ -44,6 +44,11 @@ namespace StarCitizenTelemetry
         ComboBox demoPick;
         TextBlock replayStatus;
         Button replayButton;
+        TextBlock flightName, flightIntro;
+        Button flightChoose;
+        /// In the player strip: the loop's buttons and the line of time. Under it: the effects. All empty until a flight is read.
+        ContentControl loopPlace, timePlace, flightPlace;
+        FlightView flight;
         /// The least width of a stage card. Below it a line gets too short to read well.
         const double NarrowestCard = 400;
         /// The running demo, or null. The plugin holds it, so it outlives this page.
@@ -329,11 +334,49 @@ namespace StarCitizenTelemetry
             return pick;
         }
 
-        /// Demo: what to set up first, the start button, the stage picker, the sample-values banner, the meters and one card per stage.
+        /// Demo: two pages of its own, the sample flight and a recorded one. Only one of the two plays at a time.
         StackPanel DemoTab()
         {
-            var page = new StackPanel { Margin = new Thickness(16) };
-            page.Children.Add(Heading(T("Demo")));
+            var tab = new StackPanel();
+            StackPanel[] pages = { SampleFlight(), RecordedFlight() };
+            string[] names = { T("Sample flight"), T("Recorded flight") };
+            var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(16, 12, 16, 0) };
+            var titles = new Border[pages.Length];
+            Action<int> select = i =>
+            {
+                for (int k = 0; k < pages.Length; k++)
+                {
+                    pages[k].Visibility = k == i ? Visibility.Visible : Visibility.Collapsed;
+                    titles[k].BorderBrush = k == i ? PageStyle.Accent : PageStyle.Line;
+                    ((TextBlock)titles[k].Child).Foreground = k == i ? Brushes.White : PageStyle.Soft;
+                }
+            };
+            tab.Children.Add(bar);
+            for (int i = 0; i < pages.Length; i++)
+            {
+                int index = i;
+                // Underlined, not a pill: the pills above are the page's own tabs.
+                titles[i] = new Border
+                {
+                    BorderThickness = new Thickness(0, 0, 0, 3),
+                    Background = Brushes.Transparent,   // without a background, only the letters take the click
+                    Padding = new Thickness(14, 6, 14, 6),
+                    Cursor = System.Windows.Input.Cursors.Hand,
+                    Child = new TextBlock { Text = names[i], FontSize = 15, FontWeight = FontWeights.SemiBold }
+                };
+                titles[i].MouseLeftButtonUp += (s, e) => select(index);
+                bar.Children.Add(titles[i]);
+                tab.Children.Add(pages[i]);
+            }
+            // SimHub can build this page again while a flight plays: open where it is.
+            select(Replay != null ? 1 : 0);
+            return tab;
+        }
+
+        /// The sample flight: what to set up first, the start button, the stage picker, the sample-values banner, the meters and one card per stage.
+        StackPanel SampleFlight()
+        {
+            var page = new StackPanel { Margin = new Thickness(16, 6, 16, 16) };
             page.Children.Add(Body(
                 T("Plays a sample flight in {3} stages, {0} seconds in all, so you can watch the HUD, " +
                 "the lights and the shakers react without the game. Each card says what should react. It keeps running while you tune effects " +
@@ -365,18 +408,8 @@ namespace StarCitizenTelemetry
             page.Children.Add(demoPick);
             demoStatus = Body(T("Demo: stopped"));
             page.Children.Add(demoStatus);
-            page.Children.Add(ReplayCard());
-            // Shown only while the demo or a recorded flight plays, so nobody mistakes it for live game data.
-            banner = new TextBlock
-            {
-                Visibility = Visibility.Collapsed,
-                Background = PageStyle.Amber,
-                Foreground = Brushes.Black,
-                FontWeight = FontWeights.Bold,
-                Padding = new Thickness(8, 4, 8, 4),
-                Margin = new Thickness(0, 8, 0, 6),
-                HorizontalAlignment = HorizontalAlignment.Left
-            };
+            // Shown only while the demo plays, so nobody mistakes it for live game data.
+            banner = Banner(T("SAMPLE VALUES, NOT GAME DATA"));
             page.Children.Add(banner);
             page.Children.Add(Meters());
 
@@ -404,35 +437,97 @@ namespace StarCitizenTelemetry
             return page;
         }
 
-        /// Replay a recorded flight: what it is, the file to choose, and where it is while it plays.
-        Border ReplayCard()
+        /// The amber line that says these values are not the game's. Hidden until something plays.
+        static TextBlock Banner(string text)
         {
-            var stack = new StackPanel();
-            stack.Children.Add(new TextBlock { Text = T("Replay a recorded flight"), FontWeight = FontWeights.Bold, FontSize = 14, Foreground = Brushes.White });
-            var text = Body(T("Plays a flight you saved with Record, in the bridge window, or one that somebody shared with you. The HUD, the lights and " +
-                "the shakers react as they did in the game. It plays once, and stops when live game data arrives."));
-            text.Foreground = PageStyle.Soft;
-            text.Margin = new Thickness(0, 6, 0, 8);
-            stack.Children.Add(text);
+            return new TextBlock
+            {
+                Text = text,
+                Visibility = Visibility.Collapsed,
+                Background = PageStyle.Amber,
+                Foreground = Brushes.Black,
+                FontWeight = FontWeights.Bold,
+                Padding = new Thickness(8, 4, 8, 4),
+                Margin = new Thickness(0, 8, 0, 6),
+                HorizontalAlignment = HorizontalAlignment.Left
+            };
+        }
+
+        /// A recorded flight: a player first (play, file, time, loop), then what the flight plays.
+        StackPanel RecordedFlight()
+        {
+            var page = new StackPanel { Margin = new Thickness(16, 6, 16, 16) };
+            var player = new StackPanel();
+            var top = new DockPanel();
+            loopPlace = new ContentControl { Focusable = false };
+            DockPanel.SetDock(loopPlace, Dock.Right);
+            top.Children.Add(loopPlace);
             var buttons = new WrapPanel();
-            Button choose = SmallButton(T("Choose a flight..."), PageStyle.Accent);
-            choose.Click += (s, e) => ChooseFlight();
-            buttons.Children.Add(choose);
-            // Stop while it plays, Play again after.
-            replayButton = SmallButton("", PageStyle.Idle);
+            replayButton = SmallButton("", PageStyle.Accent);
+            replayButton.MinWidth = 90;
             replayButton.Click += (s, e) =>
             {
-                if (Replay != null) StopReplay(); else StartReplay(plugin.Flight);
+                if (Replay != null) StopReplay();
+                else if (flight == null) StartReplay(plugin.Flight);
+                // On from the cursor. At the end: again from the start, or from the start of the loop.
+                else if (flight.Loop != null) PlayFrom(flight.Loop.From);
+                else PlayFrom(flight.Position >= flight.Length - 1 ? 0 : flight.Position);
             };
             buttons.Children.Add(replayButton);
-            stack.Children.Add(buttons);
+            buttons.Children.Add(flightName = new TextBlock { FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 12, 0) });
+            flightChoose = SmallButton("", PageStyle.Accent);
+            flightChoose.Click += (s, e) => ChooseFlight();
+            buttons.Children.Add(flightChoose);
+            replayBanner = Banner(T("RECORDED, NOT LIVE"));
+            replayBanner.VerticalAlignment = VerticalAlignment.Center;
+            replayBanner.Margin = new Thickness(4, 0, 8, 0);
+            buttons.Children.Add(replayBanner);
+            top.Children.Add(buttons);
+            // Tab goes from left to right: the loop is first in the panel only because it is docked.
+            foreach (DependencyObject part in new DependencyObject[] { top, buttons, loopPlace })
+                System.Windows.Input.KeyboardNavigation.SetTabNavigation(part, System.Windows.Input.KeyboardNavigationMode.Local);
+            System.Windows.Input.KeyboardNavigation.SetTabIndex(buttons, 1);
+            System.Windows.Input.KeyboardNavigation.SetTabIndex(loopPlace, 2);
+            player.Children.Add(top);
+            flightIntro = Body(T("Plays a flight saved with Record, in the bridge window: yours, or one that somebody shared."));
+            flightIntro.Margin = new Thickness(0, 10, 0, 0);
+            player.Children.Add(flightIntro);
+            player.Children.Add(timePlace = new ContentControl { Focusable = false });
+            page.Children.Add(Card(player));
+            page.Children.Add(flightPlace = new ContentControl { Focusable = false });
+            // Only what the player must know: that the file is being read, or why nothing plays. It comes and goes, so it sits
+            // under the effects: above them, it would push them away from the mouse.
             replayStatus = Body("");
-            replayStatus.Margin = new Thickness(0, 8, 0, 0);
-            stack.Children.Add(replayStatus);
+            replayStatus.Margin = new Thickness(2, 0, 0, 6);
+            page.Children.Add(replayStatus);
+
+            var setUp = new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Muted, Margin = new Thickness(2, 2, 0, 0) };
+            setUp.Inlines.Add(new Run(T("Nothing moves or lights up? Set up:") + "  "));
+            setUp.Inlines.Add(ToTutorial(T("HUD"), "3-hud-dash-studio"));
+            setUp.Inlines.Add(new Run("   "));
+            setUp.Inlines.Add(ToTutorial(T("Lights"), "4-ambient-lights"));
+            setUp.Inlines.Add(new Run("   "));
+            setUp.Inlines.Add(ToTutorial(T("Shakers"), "5-bass-shakers-shakeit"));
+            page.Children.Add(setUp);
+            flight = null;
+            SayReplay("");
             ShowReplayButton();
-            var card = Card(stack);
-            card.Margin = new Thickness(0, 6, 0, 10);
-            return card;
+            return page;
+        }
+
+        /// The line under the effects. Empty, it takes no room.
+        void SayReplay(string text)
+        {
+            replayStatus.Text = text;
+            replayStatus.Visibility = text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        void PlaceFlight(FlightView view)
+        {
+            flight = view;
+            loopPlace.Content = view?.Loops;
+            timePlace.Content = view?.Timeline;
+            flightPlace.Content = view?.View;
         }
 
         /// Asks for the file, in the folder where the bridge saves recordings, and plays it.
@@ -453,23 +548,62 @@ namespace StarCitizenTelemetry
         {
             if (Demo != null) StopDemo();
             plugin.StartReplay(path);
-            replayStatus.Text = T("Reading the flight...");
+            PlaceFlight(null);
+            SayReplay(T("Reading the flight..."));
             ShowReplayButton();
         }
 
-        /// Stops the replay. 'why' is the line shown under the buttons.
+        /// Goes on from this moment of the flight on the page, in seconds, or starts it again from there once it stopped.
+        void PlayFrom(double seconds)
+        {
+            if (Replay != null && Replay.StoppedBecause == null)
+            {
+                Replay.PlayFrom(seconds);
+                return;
+            }
+            // The same flight: its effects stay on the page while the file is read again.
+            if (Demo != null) StopDemo();
+            plugin.StartReplay(plugin.Flight, seconds);
+            Replay.Loop = flight?.Loop;
+            SayReplay(T("Reading the flight..."));
+            ShowReplayButton();
+        }
+
+        /// Stops the replay. 'why' is the line shown under the effects.
         void StopReplay(string why = null)
         {
+            double reached = Replay != null ? Replay.Position : 0;
+            // A flight shorter than one refresh is over before the page showed it.
+            ShowFlight();
             plugin.StopReplay();
-            replayStatus.Text = why ?? T("Replay stopped.");
+            // The effects stay on the page, so they can be read once the flight is over.
+            flight?.Show(reached, false);
+            SayReplay(why ?? "");
+            replayBanner.Visibility = Visibility.Collapsed;
             ShowReplayButton();
-            UpdateStageCards(-1);
+        }
+
+        /// Puts the effects of the flight on the page, once its file is read.
+        void ShowFlight()
+        {
+            if (flight != null || Replay == null || Replay.Tracks == null || Replay.Length <= 0) return;
+            PlaceFlight(new FlightView(Replay.Tracks, Replay.Length));
+            flight.Picked += PlayFrom;
+            flight.LoopChanged += () => { if (Replay != null) Replay.Loop = flight.Loop; };
+            flight.ShowSwitches(output => Switches.Read(pm, output));
         }
 
         void ShowReplayButton()
         {
-            replayButton.Visibility = plugin.Flight == null ? Visibility.Collapsed : Visibility.Visible;
-            replayButton.Content = Replay != null ? T("Stop replay") : T("Play again");
+            bool any = plugin.Flight != null;
+            replayButton.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+            replayButton.Content = Replay != null ? T("Stop") : T("Play");
+            flightName.Visibility = replayButton.Visibility;
+            flightName.Text = any ? Path.GetFileName(plugin.Flight).Replace(".jsonl", "").Replace(".gz", "") : "";
+            flightChoose.Content = any ? T("Change...") : T("Choose a flight...");
+            flightChoose.Background = any ? PageStyle.Idle : PageStyle.Accent;
+            flightChoose.Foreground = any ? Brushes.White : Brushes.Black;
+            flightIntro.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
         }
 
         /// Before you watch: the one step each output needs before the demo can move it. Without them a newcomer
@@ -931,7 +1065,7 @@ namespace StarCitizenTelemetry
             return link;
         }
 
-        static Button SmallButton(string text, Brush background)
+        internal static Button SmallButton(string text, Brush background)
         {
             var button = new Button
             {
@@ -960,7 +1094,7 @@ namespace StarCitizenTelemetry
         }
 
         /// A dark rounded panel around a block of content, the same look as the sub-tab pills.
-        static Border Card(UIElement content)
+        internal static Border Card(UIElement content)
         {
             return new Border
             {
@@ -1063,7 +1197,6 @@ namespace StarCitizenTelemetry
                 outputs[1]?.Show(drives && (last.LightsOn || exploding || strained));
                 outputs[2]?.Show(drives && (DemoStages.Stage(i).ShakersOn(last.U) || exploding));
             }
-            banner.Text = T("SAMPLE VALUES, NOT GAME DATA");
             banner.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
             DemoFrame sent = Demo != null ? Demo.Last : null;
             if (running && sent != null)
@@ -1176,6 +1309,8 @@ namespace StarCitizenTelemetry
 
         void ShowReplay(Feed feed)
         {
+            // Also once the flight stopped: the player switches an effect on in SimHub, comes back and sees it.
+            if (flight != null && flight.View.IsVisible) flight.ShowSwitches(output => Switches.Read(pm, output));
             if (Replay == null || feed == null) return;
             // It stopped by itself: at its end, for live game data, or for a file it cannot play.
             if (Replay.StoppedBecause != null)
@@ -1184,26 +1319,29 @@ namespace StarCitizenTelemetry
                 return;
             }
             ShowReplayButton();
+            ShowFlight();
             if (!Replay.Playing) return;
             // Nothing at all came through the port since SimHub started.
             if (feed.PacketsTotal == 0 && Replay.SecondsPlaying > 3)
             {
-                replayStatus.Text = T("Replay failed: no data arrived on 127.0.0.1:{0}. Another program may use that port.", SCTelemetry.FeedPort);
+                SayReplay(T("Replay failed: no data arrived on 127.0.0.1:{0}. Another program may use that port.", SCTelemetry.FeedPort));
                 return;
             }
-            replayStatus.Text = T("Playing {0}: {1} of {2}", Replay.Name, Minutes(Replay.Position), Minutes(Replay.Length));
-            if (!GameDefinition.IsSelected(pm?.GameName))
-                replayStatus.Text += "\n" + T("Bass shakers stay silent: choose {0} on SimHub's Home page, Change active game.", GamePacket.GameTitle);
-            banner.Text = T("RECORDED FLIGHT, NOT LIVE GAME DATA");
-            banner.Visibility = Visibility.Visible;
-            meters[0].Value = feed.Number("vehicle.state.flight.instruments.speed");
-            meters[1].Value = feed.Number("vehicle.state.flight.instruments.g_meter.current");
-            meters[2].Value = feed.Number("derived.shield_level");
-            meters[3].Value = feed.Number("derived.hull_ratio");
+            SayReplay(GameDefinition.IsSelected(pm?.GameName) ? "" : T("Bass shakers stay silent: choose {0} on SimHub's Home page, Change active game.", GamePacket.GameTitle));
+            replayBanner.Visibility = Visibility.Visible;
+            if (flight == null) return;
+            flight.Show(Replay.Position, true);
+            // Out of the ship, the game sends none of these.
+            flight.ShowValues(feed.Text("vehicle.state.name").Length == 0 ? "" : string.Join("     ",
+                feed.Text("vehicle.state.name"),
+                T("Speed") + " " + Show(feed.Number("vehicle.state.flight.instruments.speed"), "0") + " m/s",
+                T("G-load") + " " + Show(feed.Number("vehicle.state.flight.instruments.g_meter.current"), "0.0"),
+                T("Shield") + " " + Percent(feed.Number("derived.shield_level")),
+                T("Hull") + " " + Percent(feed.Number("derived.hull_ratio"))));
         }
 
         /// Seconds as minutes and seconds: 75 gives 1:15.
-        static string Minutes(double seconds)
+        internal static string Minutes(double seconds)
         {
             return ((int)seconds / 60) + ":" + ((int)seconds % 60).ToString("00", CultureInfo.InvariantCulture);
         }

@@ -37,7 +37,9 @@ SimHub plugin (GameFeed)  --UDP, SimHub's external-game format, 127.0.0.1:61711-
 - **Replay** (`plugin/Replay.cs`): sends each frame of a recording to the plugin's own port, byte for byte and at its own time, so everything after
   the port behaves as in the flight. The `derived` block is the one of the day: a value the bridge learned later reads 0. A pause over
   3 s is cut to 3 s. It waits 1.2 s for a quiet port before the first frame, then stops when more frames arrive than it sent.
-  A shared file is not trusted: it is read one line at a time, a line longer than a packet is dropped, and a cut or broken file never throws.
+  The file is first read to its end, for its length and for the effects it plays (`plugin/Timeline.cs`, through a `Feed` of its own).
+  From a chosen moment (`PlayFrom`), it is silent for 0.6 s, longer than `Effects.SeenGap`, so the jump makes no effect of its own, and starts 0.5 s early.
+  An effect of a moment, such as an explosion, that began before that does not play, though its bar is lit. A shared file is not trusted: it is read one line at a time, a line longer than a packet is dropped, and a cut or broken file never throws.
 - **Bridge report**: once a second, and at once on a change, the bridge sends the plugin what its window knows: passphrase state, game state,
   whether anything answers on the game's port, whether the connection was lost. Never the passphrase. It uses the frames' port, with
   `SCTELEMETRY-BRIDGE ` in front (`MARK` in `bridge_session.py`, `Mark` in `BridgeReport.cs`): the feed never sees it, and an older plugin

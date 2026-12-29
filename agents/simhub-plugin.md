@@ -27,6 +27,11 @@
 | `TelemetryPage.cs` | The page in SimHub: one builder per tab, in the order players see them (`StartTab`, `DemoTab`, `LiveTab`, `BuildYourOwnTab`), then the refresh |
 | `Demo.cs` | The demo: the scenario (`DemoStages`, one record per stage), one frame and its JSON (`DemoFrame`), the 20 Hz clock and stage (`DemoSender`). No SimHub: tested in `plugin.Tests` |
 | `Replay.cs` | A recorded flight: the file, one frame at a time (`Recording`), and its clock (`ReplaySender`). No SimHub: tested in `plugin.Tests` |
+| `Timeline.cs` | What a recorded flight plays, and when: one `Track` per effect of the shaker, motor and light profiles, worked out before the replay starts. Its rules repeat the profiles' formulas: change both. No SimHub: tested in `plugin.Tests` |
+| `Switches.cs` | Reads, never writes, the profile SimHub has loaded for the shakers, the motors and the lights, and which effects are on. SimHub's own classes, not a promise to plugins: what cannot be read gives null and the page says nothing. A light effect is known by the first line of its script: keep `// SC Telemetry - <name>` |
+| `TrackBar.cs` | The bar of one effect on the Recorded flight page, and the cursor; `CurveBar`, the value behind an effect with its limits |
+| `Curve.cs` | One value over a whole flight, in 1000 slices at most: the lowest and the highest of each. No SimHub: tested |
+| `FlightView.cs` | The Recorded flight page once a flight is read: the time and loop for the player strip, the effects that play, and under them the panel that says why the chosen one is silent. The panel stays under the list: choose first, then read the result |
 | `Fields.g.cs` | Generated property list |
 
 ## Build
