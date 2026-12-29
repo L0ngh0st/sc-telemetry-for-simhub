@@ -178,20 +178,20 @@ namespace StarCitizenTelemetry
                 T("Six warnings on 8 by 8 lights, such as a flag box: missile, low air, hit on the hull, hull low, hit on the shield, and shield down, which starts off. " +
                 "New: nobody has tried it on a real matrix yet."));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, Light strip and light matrix"), "light-strip-and-light-matrix"));
-            AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - default (all effects off)"),
-                T("Eighteen effects in four groups: Movements, Fights feedback, Ship alerts, Quantum travel. Every effect starts off and at low gain. " +
-                "Switch on one at a time. The levels are not yet checked against live flight data. " +
+            AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - default"),
+                T("Eighteen effects in four groups: Movements, Fights feedback, Ship alerts, Quantum travel. " +
+                "Nine start on: the two hits, the missile warning, the G-force, the landing gear, the three of the quantum jump, and the end of the ship. All are at low gain. The levels are not yet checked against live flight data. " +
                 "They play only while {0} is the game chosen in SimHub.", GamePacket.GameTitle) + " " +
                 T("Gunfire, Stick shaker and Manoeuvre resistance play in the demo only, for now: in our test flights, the game did " +
                 "not send the data they need."));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
-            AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - speaker preview (all effects off)"),
+            AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - speaker preview"),
                 T("No shakers? The same effects at a higher pitch, for ordinary speakers or headphones. Turn your volume down first."));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
-            AddFeatureRow(profileRows, T("ShakeIt Motors: SC Telemetry - motor shakers (all effects off)"),
+            AddFeatureRow(profileRows, T("ShakeIt Motors: SC Telemetry - motor shakers"),
                 T("For motor shakers, the small vibration motors you fix to your rig or controls: three slow signals that rise and fall. " +
                 "One hums as the quantum drive charges, and silence means ready. One fades out as the drive cools down. One grows with the G-force. " +
-                "Every effect starts off: switch it on, then choose its motor."));
+                "All three start on, at low gain: choose the motor each one drives."));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
             AddFeatureRow(profileRows, T("Dashboard: SC Telemetry"),
                 T("One HUD that follows your flight: flight, landing, quantum, combat. It draws the ship you fly (88 models) in its maker's colour, " +
@@ -702,7 +702,7 @@ namespace StarCitizenTelemetry
             stack.Children.Add(ReadyLine(T("HUD"), T("start it in Dash Studio and place it beside SimHub."), T("Tutorial, 3"), "3-hud-dash-studio"));
             stack.Children.Add(ReadyLine(T("Lights"), T("on the Ambient lights page, click Force enable. Without a game, SimHub keeps them off."),
                 T("Tutorial, 4"), "4-ambient-lights"));
-            stack.Children.Add(ReadyLine(T("Shakers"), T("switch on at least one effect, they all start off, and choose {0} as SimHub's game.", GamePacket.GameTitle), T("Tutorial, 5"), "5-bass-shakers-shakeit"));
+            stack.Children.Add(ReadyLine(T("Shakers"), T("turn your amplifier down, load our profile, and choose {0} as SimHub's game.", GamePacket.GameTitle), T("Tutorial, 5"), "5-bass-shakers-shakeit"));
             var card = Card(stack);
             card.Margin = new Thickness(0, 2, 0, 10);
             return card;

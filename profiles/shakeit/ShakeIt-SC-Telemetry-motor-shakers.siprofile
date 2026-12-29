@@ -7,7 +7,7 @@
   "GlobalGain": 50.0,
   "UseProfileGain": false,
   "LastLoaded": "0001-01-01T00:00:00",
-  "Name": "SC Telemetry - motor shakers (all effects off)",
+  "Name": "SC Telemetry - motor shakers",
   "ProfileId": "97e0d89e-a4ac-512c-a525-255e92e96044",
   "GameCode": "External_5c7e1e5a-9d3b-4f2a-8c61-3a7d2b5e9f10",
   "CarChoice": null,
@@ -20,7 +20,7 @@
       "EffectsContainers": [
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 40.0,
           "Description": "G-load, motor",
           "FrontLeftFormula": {
@@ -75,7 +75,7 @@
       "EffectsContainers": [
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 40.0,
           "Description": "Quantum charging, motor",
           "FrontLeftFormula": {
@@ -119,7 +119,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 40.0,
           "Description": "Quantum cooldown, motor",
           "FrontLeftFormula": {

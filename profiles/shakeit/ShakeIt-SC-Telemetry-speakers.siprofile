@@ -7,7 +7,7 @@
   "GlobalGain": 50.0,
   "UseProfileGain": false,
   "LastLoaded": "0001-01-01T00:00:00",
-  "Name": "SC Telemetry - speaker preview (all effects off)",
+  "Name": "SC Telemetry - speaker preview",
   "ProfileId": "04e6f9f3-7b23-59f9-9a40-8cc4cc2dff39",
   "GameCode": "External_5c7e1e5a-9d3b-4f2a-8c61-3a7d2b5e9f10",
   "CarChoice": null,
@@ -71,7 +71,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "G-load, speakers",
           "FrontLeftFormula": {
@@ -224,7 +224,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Landing gear, speakers",
           "FrontLeftFormula": {
@@ -388,7 +388,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Hull hit, speakers",
           "FrontLeftFormula": {
@@ -439,7 +439,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Shield hit, speakers",
           "FrontLeftFormula": {
@@ -654,7 +654,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Missile warning, speakers",
           "FrontLeftFormula": {
@@ -756,7 +756,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Dead, speakers",
           "FrontLeftFormula": {
@@ -818,7 +818,7 @@
       "EffectsContainers": [
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Quantum charging, speakers",
           "FrontLeftFormula": {
@@ -869,7 +869,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Quantum launch, speakers",
           "FrontLeftFormula": {
@@ -920,7 +920,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Quantum arrival, speakers",
           "FrontLeftFormula": {

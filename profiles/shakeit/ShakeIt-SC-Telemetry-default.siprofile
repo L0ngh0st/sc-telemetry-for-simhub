@@ -7,7 +7,7 @@
   "GlobalGain": 50.0,
   "UseProfileGain": false,
   "LastLoaded": "0001-01-01T00:00:00",
-  "Name": "SC Telemetry - default (all effects off)",
+  "Name": "SC Telemetry - default",
   "ProfileId": "03962990-e806-5cd1-9cec-2d56c761a3cb",
   "GameCode": "External_5c7e1e5a-9d3b-4f2a-8c61-3a7d2b5e9f10",
   "CarChoice": null,
@@ -71,7 +71,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "G-load, centre",
           "FrontLeftFormula": {
@@ -224,7 +224,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Landing gear, centre",
           "FrontLeftFormula": {
@@ -388,7 +388,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Hull hit, centre",
           "FrontLeftFormula": {
@@ -439,7 +439,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Shield hit, centre",
           "FrontLeftFormula": {
@@ -654,7 +654,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Missile warning, centre",
           "FrontLeftFormula": {
@@ -756,7 +756,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Dead, centre",
           "FrontLeftFormula": {
@@ -818,7 +818,7 @@
       "EffectsContainers": [
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Quantum charging, centre",
           "FrontLeftFormula": {
@@ -869,7 +869,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Quantum launch, centre",
           "FrontLeftFormula": {
@@ -920,7 +920,7 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Quantum arrival, centre",
           "FrontLeftFormula": {

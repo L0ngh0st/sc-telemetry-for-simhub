@@ -67,5 +67,27 @@ namespace StarCitizenTelemetry.Tests
             Assert.Equal(effects, codes.Length);
             Assert.DoesNotContain(codes, OldProfiles.IsOldEffect);
         }
+
+        /// The author's choice: one good feedback for each case, the rest off, all at low gain. The ids are those of 0.7.0, so SimHub replaces the old copy.
+        [Theory]
+        [InlineData("shakeit.siprofile", "03962990-e806-5cd1-9cec-2d56c761a3cb", 20)]
+        [InlineData("speakers.siprofile", "04e6f9f3-7b23-59f9-9a40-8cc4cc2dff39", 20)]
+        [InlineData("motors.siprofile", "97e0d89e-a4ac-512c-a525-255e92e96044", 40)]
+        public void The_best_effects_ship_on_at_low_gain(string resource, string id, double gain)
+        {
+            string[] best = resource == "motors.siprofile" ? new[] { "G-load", "Quantum charging", "Quantum cooldown" } : new[]
+            {
+                "Dead", "G-load", "Hull hit", "Landing gear", "Missile warning", "Quantum arrival", "Quantum charging", "Quantum launch", "Shield hit"
+            };
+            using (var stream = typeof(OldProfilesTests).Assembly.GetManifestResourceStream(resource))
+            using (var reader = new StreamReader(stream))
+            {
+                JObject profile = JObject.Parse(reader.ReadToEnd());
+                JToken[] effects = profile["EffectsContainers"].SelectMany(group => group["EffectsContainers"]).ToArray();
+                Assert.Equal(best, effects.Where(e => (bool)e["IsEnabled"]).Select(e => ((string)e["Description"]).Split(',')[0]).OrderBy(n => n, System.StringComparer.Ordinal));
+                Assert.All(effects, e => Assert.Equal(gain, (double)e["Gain"]));
+                Assert.Equal(id, (string)profile["ProfileId"]);
+            }
+        }
     }
 }

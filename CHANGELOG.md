@@ -37,6 +37,9 @@ import that profile again from the new zip.
 
 ### Changed
 
+- **The shaker profiles are ready to feel: the best effects start on.** They all started off. On the bass shakers and the speaker preview: Hull hit, Shield hit, Missile warning, G-load,
+  Landing gear, the three Quantum effects and Dead. On the motor shakers: all three. Still at low gain, and nothing plays before you set up an output.
+  **If yours is already set up, turn the amplifier down before you load the profile.** The names no longer say "(all effects off)".
 - **The bass shakers follow a first report from a real rig,** with two recorded flights. Thank you, JaensnX!
   - **Landing gear:** the rumble plays at 40 Hz, it was 25, too low for many shakers, and it is half as strong again. The kicks are shorter.
     The plugin learns how long your ship's gear takes: from the second time, the last kick comes 0.4 seconds earlier, as the gear stops.
