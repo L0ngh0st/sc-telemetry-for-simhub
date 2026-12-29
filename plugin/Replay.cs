@@ -149,6 +149,7 @@ namespace StarCitizenTelemetry
         readonly Queue<double> sent = new Queue<double>();   // when each frame of the last second left
         volatile Recording recording;
         volatile bool disposed;
+        volatile Track[] tracks;
         // Only the timer's thread uses these.
         double startedAt, due;
         string frame;
@@ -172,6 +173,9 @@ namespace StarCitizenTelemetry
         /// Where the replay is, and how long it lasts, in seconds.
         public double Position { get { return Interlocked.Read(ref positionMs) / 1000.0; } }
         public double Length { get { return Interlocked.Read(ref lengthMs) / 1000.0; } }
+
+        /// What this flight plays, and when. Null until the file is read.
+        public Track[] Tracks { get { return tracks; } }
 
         /// Its frames are leaving: the file is read, and the port was quiet.
         public bool Playing { get { return Interlocked.Read(ref playingSinceMs) >= 0; } }
@@ -224,7 +228,7 @@ namespace StarCitizenTelemetry
             return packet;
         }
 
-        /// Reads the file once for its length, then opens it again on its first frame. Null when it can play, or why not.
+        /// Reads the file once for its length and for what it plays, then opens it again on its first frame. Null when it can play, or why not.
         string Open()
         {
             try
@@ -234,8 +238,14 @@ namespace StarCitizenTelemetry
                     // Dispose may have come just before the line above, and found nothing to cancel.
                     if (disposed) return null;
                     double last = 0.0;
-                    while (recording.Next(out due, out frame)) last = due;
+                    var timeline = new Timeline();
+                    while (recording.Next(out due, out frame))
+                    {
+                        timeline.Add(Encoding.UTF8.GetBytes(frame), due);
+                        last = due;
+                    }
                     Interlocked.Exchange(ref lengthMs, (long)(last * 1000));
+                    tracks = timeline.Finish();
                 }
                 recording = new Recording(path);
                 if (disposed) return null;

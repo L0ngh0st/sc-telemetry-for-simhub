@@ -25,6 +25,8 @@
 | `TelemetryPage.cs` | The page in SimHub: one builder per tab, in the order players see them (`StartTab`, `DemoTab`, `LiveTab`, `BuildYourOwnTab`), then the refresh |
 | `Demo.cs` | The demo: the scenario (`DemoStages`, one record per stage), one frame and its JSON (`DemoFrame`), the 20 Hz clock and stage (`DemoSender`). No SimHub: tested in `plugin.Tests` |
 | `Replay.cs` | A recorded flight: the file, one frame at a time (`Recording`), and its clock (`ReplaySender`). No SimHub: tested in `plugin.Tests` |
+| `Timeline.cs` | What a recorded flight plays, and when: one `Track` per effect of the shaker, motor and light profiles, worked out before the replay starts. Its rules repeat the profiles' formulas: change both. No SimHub: tested in `plugin.Tests` |
+| `TrackBar.cs` | The bar of one effect on the Recorded flight page, and the cursor |
 | `Fields.g.cs` | Generated property list |
 
 ## Build

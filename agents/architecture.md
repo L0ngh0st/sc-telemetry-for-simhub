@@ -37,6 +37,7 @@ SimHub plugin (GameFeed)  --UDP, SimHub's external-game format, 127.0.0.1:61711-
 - **Replay** (`plugin/Replay.cs`): sends each frame of a recording to the plugin's own port, byte for byte and at its own time, so everything after
   the port behaves as in the flight. The `derived` block is the one of the day: a value the bridge learned later reads 0. A pause over
   3 s is cut to 3 s. It waits 1.2 s for a quiet port before the first frame, then stops when more frames arrive than it sent.
+  The file is first read to its end, for its length and for the effects it plays (`plugin/Timeline.cs`, through a `Feed` of its own).
   A shared file is not trusted: it is read one line at a time, a line longer than a packet is dropped, and a cut or broken file never throws.
 - **Bridge launcher** (`plugin/BridgeLauncher.cs`): the plugin starts `SC-Telemetry-Bridge.exe --tray` on `Init`
   (next to SimHub, or the path chosen on the Live status tab) and, on `End`, stops only a bridge it started: the

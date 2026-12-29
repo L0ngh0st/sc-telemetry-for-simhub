@@ -65,7 +65,7 @@ Each output needs one step before the demo can move it: start the HUD ([section 
 **Force enable** for the lights ([section 4](#4-ambient-lights)), and switch on one shaker effect, with Star Citizen as
 SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them under **Before you watch**.
 
-**Run the demo** — context: SC Telemetry page, Demo section.
+**Run the demo** — context: SC Telemetry page, Demo section, **Sample flight**.
 
 1. Click **Start demo**. The button changes to **Stop demo**.
 2. Read the line under the button:
@@ -83,11 +83,12 @@ SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them un
 The demo keeps running when you go to another SimHub page, so you can tune a light or a shaker effect while it plays.
 It stops by itself after 10 minutes, or when live game data arrives.
 
-**Replay a recorded flight** — context: SC Telemetry page, Demo section.
+**Replay a recorded flight** — context: SC Telemetry page, Demo section, **Recorded flight**.
 
 1. Click **Choose a flight...** and pick a `flight-<date>-<time>.jsonl.gz` file: one you saved with **Record** ([section 6](#6-connect-the-game-live-data)), or one that somebody shared with you.
-2. Watch the HUD, the lights and the shakers: they react as they did in the game. The line under the buttons says where the flight is.
-3. The flight plays once. Click **Play again** to repeat it, or **Stop replay** to end it.
+2. Watch the HUD, the lights and the shakers: they react as they did in the game.
+3. Follow the cursor on the page. Each effect of the profiles has its own line, with a bar where it plays in this flight, and its dot fills while it plays. Effects that this flight does not hold are named under the lines.
+4. The flight plays once. Click **Play again** to repeat it, or **Stop replay** to end it.
 
 A replay shows no contract and no quantum destination, because a recording leaves them out. A pause longer than three seconds is shortened. Like the demo, a replay stops when live game data arrives.
 
