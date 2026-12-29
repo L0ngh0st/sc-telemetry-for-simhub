@@ -28,6 +28,7 @@ import that profile again from the new zip.
   the shield, low air, and shield down, which starts off. One switch each; when two come together, the most urgent shows. The first lines of each effect set its speed and its brightness. **Nobody has tried it on a real matrix yet.**
 - **The light strip and the light matrix are on the Demo tab too:** the stage cards say what they should show, and a recorded flight has a line for each of their effects.
 - **The Hit taken stage of the demo names its side when you repeat it alone.** Before, the first hit seemed to come from nowhere.
+- **The Low shield stage of the demo goes down to zero,** so that the light matrix can show its shield tearing apart. Shield down starts off: switch it on first.
 
 ### Changed
 

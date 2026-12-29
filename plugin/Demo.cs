@@ -59,7 +59,9 @@ namespace StarCitizenTelemetry
         /// This frame alone turns the ready-made lights on. The explosion and the G-force fade last longer: the page adds them.
         public bool LightsOn { get { return HitActive || Missile || TooMuchG || LowAir || QState == "ALIGNING" || QState == "TRAVELING" || QState == "COOLDOWN"; } }
         /// This frame alone puts a warning on the light matrix. A hit lasts longer than its frame: the page adds it.
-        public bool MatrixOn { get { return Missile || LowAir || (Aboard && HullLow); } }
+        public bool MatrixOn { get { return Missile || LowAir || (Aboard && (HullLow || ShieldDown)); } }
+        /// No shield left, but not because navigation mode switched it off: the rule of the light matrix (1-shield-down.js).
+        public bool ShieldDown { get { return Shield <= 0.01 && !Navigation; } }
         /// Enough G, either way, to dim or redden the pilot's sight.
         public bool TooMuchG { get { return GForce > Effects.DarkFrom || GForce < Effects.RedFrom; } }
         public bool HullLow { get { return Hull < DemoStages.HullLow; } }
@@ -361,16 +363,17 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 Name = "Low shield",
-                Hud = "the shield falls to 15 percent.",
+                Hud = "the shield falls to zero.",
+                Matrix = "switch Shield down on first, it starts off. Once the shield is gone, lightning tears a blue shield in two.",
                 ShakerEffects = new[] { "Shield drop" },
                 ShakerNote = "grows as the shield falls",
-                Expected = "shield 0.5 down to 0.15 in 5 s",
+                Expected = "shield 0.5 down to 0 in 4 s, then gone for 4 s",
                 Seconds = 8.0,   // with Hit given, long enough for the Combat view to let go before Low hull
                 Fill = (f, before) =>
                 {
                     f.Speed = 250; f.Hull = 0.8;
-                    f.Shield = 0.5 - 0.35 * Math.Min(1.0, f.U / 5.0);
-                    f.ShieldLight = DemoFrame.Minor;
+                    f.Shield = 0.5 * Math.Max(0.0, 1.0 - f.U / 4.0);
+                    f.ShieldLight = f.ShieldDown ? DemoFrame.Major : DemoFrame.Minor;
                 }
             },
             new DemoStage

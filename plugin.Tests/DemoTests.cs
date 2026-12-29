@@ -77,6 +77,17 @@ namespace StarCitizenTelemetry.Tests
             }
         }
 
+        [Fact]
+        public void Low_shield_ends_with_the_shield_down_as_the_matrix_reads_it()
+        {
+            var timeline = new Timeline();
+            for (int i = 0; i < 160; i++)
+                timeline.Add(Encoding.UTF8.GetBytes(DemoStages.At(7, i * 0.05, i * 0.05, i * 0.05 - 0.05).ToJson(i)), i * 0.05);
+            Stretch down = timeline.Finish().Single(t => t.Output == Timeline.Matrix && t.Name == "Shield down").Stretches.Single();
+            Assert.InRange(down.From, 3.8, 4.0);
+            Assert.InRange(down.To, 7.9, 8.0);
+        }
+
         /// Repeated alone, the stage found the front shield as low as it had left it: the hit came from nowhere, and the light matrix lit all four sides.
         [Fact]
         public void Both_hits_name_their_side_even_when_the_stage_repeats()
