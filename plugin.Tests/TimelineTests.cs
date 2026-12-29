@@ -92,6 +92,22 @@ namespace StarCitizenTelemetry.Tests
             Assert.Equal(new[] { 0.5, 3.0 }, stretches.Select(s => s.To));
         }
 
+        /// The page finds each effect's switch in SimHub by these names, in the speaker preview too.
+        [Theory]
+        [InlineData("shakeit.siprofile", Timeline.Shakers, "Description\": \"")]
+        [InlineData("speakers.siprofile", Timeline.Shakers, "Description\": \"")]
+        [InlineData("motors.siprofile", Timeline.Motors, "Description\": \"")]
+        [InlineData("lights.ledsprofile", Timeline.Lights, "Expression\": \"")]
+        public void Each_effect_is_found_once_in_its_profile(string resource, string output, string before)
+        {
+            string text;
+            using (var stream = typeof(TimelineTests).Assembly.GetManifestResourceStream(resource))
+            using (var reader = new System.IO.StreamReader(stream)) text = reader.ReadToEnd().Replace("\":\"", "\": \"");
+            string[] named = text.Split(new[] { before }, System.StringSplitOptions.None).Skip(1).Select(part => part.Split('"', '\\')[0]).ToArray();
+            foreach (Track track in new Timeline().Finish().Where(t => t.Output == output))
+                Assert.True(named.Count(track.IsNamed) == 1, track.Name + " in " + resource);
+        }
+
         [Fact]
         public void A_short_kick_is_found_even_between_two_looks()
         {

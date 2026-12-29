@@ -88,6 +88,7 @@ It stops by itself after 10 minutes, or when live game data arrives.
 1. Click **Choose a flight...** and pick a `flight-<date>-<time>.jsonl.gz` file: one you saved with **Record** ([section 6](#6-connect-the-game-live-data)), or one that somebody shared with you.
 2. Watch the HUD, the lights and the shakers: they react as they did in the game.
 3. Follow the cursor on the page. Each effect of the profiles has its own line, with a bar where it plays in this flight, and its dot fills while it plays. Effects that this flight does not hold are named under the lines.
+   A pale bar, with **off** beside the name, is an effect that is switched off in SimHub. The page also names the profile that SimHub has loaded for each output, for example the speaker preview.
 4. The flight plays once. Click **Play again** to repeat it, or **Stop replay** to end it.
 
 A replay shows no contract and no quantum destination, because a recording leaves them out. A pause longer than three seconds is shortened. Like the demo, a replay stops when live game data arrives.

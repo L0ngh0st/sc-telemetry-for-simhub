@@ -29,6 +29,8 @@
     <EmbeddedResource Include="../plugin/StarCitizen.simdef" LogicalName="StarCitizen.simdef" />
     <EmbeddedResource Include="../profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile" LogicalName="shakeit.siprofile" />
     <EmbeddedResource Include="../profiles/shakeit/ShakeIt-SC-Telemetry-motor-shakers.siprofile" LogicalName="motors.siprofile" />
+    <EmbeddedResource Include="../profiles/shakeit/ShakeIt-SC-Telemetry-speakers.siprofile" LogicalName="speakers.siprofile" />
+    <EmbeddedResource Include="../profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile" LogicalName="lights.ledsprofile" />
   </ItemGroup>
 
   <ItemGroup>

@@ -25,6 +25,18 @@ namespace StarCitizenTelemetry
         public string Name;
         public Stretch[] Stretches;
 
+        /// The first words of a light script, before the name of its effect.
+        const string Script = "// SC Telemetry - ";
+
+        /// 'text' is how a profile names an effect: "Landing gear, centre" or "Landing gear, speakers" for a shaker,
+        /// "// SC Telemetry - hit warning (one effect...)" for a light.
+        public bool IsNamed(string text)
+        {
+            if (Output == Timeline.Lights) return text.StartsWith(Script + Name, StringComparison.OrdinalIgnoreCase);
+            int comma = text.LastIndexOf(", ", StringComparison.Ordinal);
+            return string.Equals(comma < 0 ? text : text.Substring(0, comma), Name, StringComparison.OrdinalIgnoreCase);
+        }
+
         /// It plays at some moment between the two. Both in seconds.
         public bool Plays(double from, double to)
         {

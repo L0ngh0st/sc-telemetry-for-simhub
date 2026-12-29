@@ -490,8 +490,13 @@ namespace StarCitizenTelemetry
             readonly double length;
             readonly TextBlock time, values;
             readonly TrackBar progress;
-            readonly System.Collections.Generic.List<(Track Track, TrackBar Bar, TextBlock Dot, TextBlock Name)> rows =
-                new System.Collections.Generic.List<(Track, TrackBar, TextBlock, TextBlock)>();
+            readonly System.Collections.Generic.List<(Track Track, TrackBar Bar, TextBlock Dot, TextBlock Name, TextBlock Switch)> rows =
+                new System.Collections.Generic.List<(Track, TrackBar, TextBlock, TextBlock, TextBlock)>();
+            /// For each output, the line that names the profile SimHub has loaded.
+            readonly System.Collections.Generic.Dictionary<string, TextBlock> profiles = new System.Collections.Generic.Dictionary<string, TextBlock>();
+            /// The effects that are switched off in SimHub, or not in its loaded profile.
+            readonly System.Collections.Generic.HashSet<Track> off = new System.Collections.Generic.HashSet<Track>();
+            readonly TextBlock note;
 
             public FlightView(Track[] tracks, double length)
             {
@@ -506,13 +511,10 @@ namespace StarCitizenTelemetry
                 AddOutput(stack, T("Bass shakers"), Timeline.Shakers);
                 AddOutput(stack, T("Motor shakers"), Timeline.Motors);
                 AddOutput(stack, T("Lights"), Timeline.Lights);
-                // "Should": the plugin knows what it sends, not whether a lamp is set up or a shaker effect is on.
-                stack.Children.Add(new TextBlock
-                {
-                    Text = T("Each bar shows when an effect should play. You feel or see it only if that effect is switched on in SimHub."),
-                    FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Muted, Margin = new Thickness(0, 16, 0, 0)
-                });
+                note = new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Muted, Margin = new Thickness(0, 16, 0, 0) };
+                stack.Children.Add(note);
                 View = Card(stack);
+                ShowSwitches(output => null);
                 Show(0, false);
             }
 
@@ -520,7 +522,7 @@ namespace StarCitizenTelemetry
             static DockPanel Row(FrameworkElement label, TrackBar bar)
             {
                 var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
-                label.Width = 200;
+                label.Width = 290;
                 label.VerticalAlignment = bar.VerticalAlignment = VerticalAlignment.Center;
                 DockPanel.SetDock(label, Dock.Left);
                 row.Children.Add(label);
@@ -532,6 +534,9 @@ namespace StarCitizenTelemetry
             void AddOutput(StackPanel into, string title, string output)
             {
                 into.Children.Add(new TextBlock { Text = title, FontSize = 14, FontWeight = FontWeights.Bold, Foreground = Brushes.White, Margin = new Thickness(0, 14, 0, 2) });
+                var profile = new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Muted, Margin = new Thickness(0, 0, 0, 2) };
+                profiles[output] = profile;
+                into.Children.Add(profile);
                 Track[] all = Tracks.Where(track => track.Output == output).ToArray();
                 foreach (Track track in all.Where(track => track.Stretches.Length > 0))
                 {
@@ -541,9 +546,11 @@ namespace StarCitizenTelemetry
                     var label = new StackPanel { Orientation = Orientation.Horizontal };
                     label.Children.Add(dot);
                     label.Children.Add(name);
+                    var state = new TextBlock { FontSize = 13, Foreground = PageStyle.Amber, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+                    label.Children.Add(state);
                     var bar = new TrackBar(track.Stretches, length, 12);
                     into.Children.Add(Row(label, bar));
-                    rows.Add((track, bar, dot, name));
+                    rows.Add((track, bar, dot, name, state));
                 }
                 string[] silent = all.Where(track => track.Stretches.Length == 0).Select(track => track.Name).ToArray();
                 if (silent.Length > 0)
@@ -561,12 +568,38 @@ namespace StarCitizenTelemetry
                 progress.Show(position, playing);
                 foreach (var row in rows)
                 {
-                    bool on = playing && row.Track.Plays(position - Hold, position);
-                    row.Bar.Show(position, playing);
+                    bool on = playing && !off.Contains(row.Track) && row.Track.Plays(position - Hold, position);
+                    row.Bar.Show(position, playing && !off.Contains(row.Track));
                     row.Dot.Text = on ? "\u25CF" : "\u25CB";
                     row.Dot.Foreground = on ? PageStyle.AccentLight : PageStyle.Muted;
                     row.Name.Foreground = on ? Brushes.White : PageStyle.Soft;
                 }
+            }
+
+            /// Marks the effects that SimHub will not play. 'read' gives the switches of one output, or null when they are not known.
+            public void ShowSwitches(Func<string, Switches> read)
+            {
+                bool known = false;
+                off.Clear();
+                foreach (var output in profiles)
+                {
+                    Switches switches = read(output.Key);
+                    known |= switches != null;
+                    output.Value.Text = switches == null ? "" : switches.Muted ? T("Profile in SimHub: {0} (muted)", switches.Profile) : T("Profile in SimHub: {0}", switches.Profile);
+                    output.Value.Visibility = switches == null ? Visibility.Collapsed : Visibility.Visible;
+                    foreach (var row in rows.Where(row => row.Track.Output == output.Key))
+                    {
+                        bool? on = switches?.IsOn(row.Track);
+                        bool silent = switches != null && (switches.Muted || on != true);
+                        if (silent) off.Add(row.Track);
+                        row.Switch.Text = switches == null || on == true ? "" : on == false ? T("off") : T("not in this profile");
+                        row.Bar.Opacity = silent ? 0.35 : 1;
+                    }
+                }
+                // "Should": the plugin knows what SimHub is set to play, not whether a lamp or a shaker is connected.
+                note.Text = known
+                    ? T("Each bar shows when an effect should play. A pale bar is an effect that SimHub does not play: switch it on in its profile.")
+                    : T("Each bar shows when an effect should play. You feel or see it only if that effect is switched on in SimHub.");
             }
 
             /// The ship's values where the cursor is. They stay once the flight stopped, as the cursor does.
@@ -622,6 +655,7 @@ namespace StarCitizenTelemetry
             flight = new FlightView(Replay.Tracks, Replay.Length);
             flightPlace.Children.Clear();
             flightPlace.Children.Add(flight.View);
+            flight.ShowSwitches(output => Switches.Read(pm, output));
         }
 
         void ShowReplayButton()
@@ -1296,6 +1330,8 @@ namespace StarCitizenTelemetry
 
         void ShowReplay(Feed feed)
         {
+            // Also once the flight stopped: the player switches an effect on in SimHub, comes back and sees it.
+            if (flight != null && flight.View.IsVisible) flight.ShowSwitches(output => Switches.Read(pm, output));
             if (Replay == null || feed == null) return;
             // It stopped by itself: at its end, for live game data, or for a file it cannot play.
             if (Replay.StoppedBecause != null)
