@@ -35,6 +35,7 @@ import that profile again from the new zip.
 - **How to record a flight and replay it,** step by step, in the tutorial and from Build your own: tune an effect, or test a dashboard of your own, on a real flight and without the game.
 - **The tutorial has a section for the light strip and the light matrix:** how to import each one, what to set, and what each warning looks like. Start here lists both profiles.
 - **The Low shield stage of the demo goes down to zero,** so that the light matrix can show its shield tearing apart. Shield down starts off: switch it on first.
+- **Tested features says more, on Build your own:** 22 rows, now with the light strip, the light matrix, replay and Live status, and what a tester felt on real bass shakers in the game.
 
 ### Changed
 
