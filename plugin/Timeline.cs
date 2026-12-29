@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using static StarCitizenTelemetry.Words;
 
 namespace StarCitizenTelemetry
 {
@@ -24,6 +25,20 @@ namespace StarCitizenTelemetry
         /// As in the profile, so the player finds its switch in SimHub.
         public string Name;
         public Stretch[] Stretches;
+
+        /// The value that sets it off: its name, its unit (m/s, G, % or empty for on and off), and its course over the flight.
+        public string Value, Unit;
+        public Curve Curve;
+        /// It plays past these limits, in that unit. Null when it has none: an event sets it off.
+        public double? Above, Below;
+        /// When it plays, in a sentence.
+        public string When;
+
+        /// A value in its unit: 303 m/s, 2.2 G, 40 %.
+        public string Show(double value)
+        {
+            return value.ToString(Unit == "G" ? "0.0" : "0", System.Globalization.CultureInfo.InvariantCulture) + " " + Unit;
+        }
 
         /// The first words of a light script, before the name of its effect.
         const string Script = "// SC Telemetry - ";
@@ -65,8 +80,24 @@ namespace StarCitizenTelemetry
             public string Output, Name;
             /// How strong the effect is now, from 0 to 1.
             public Func<Feed, double> Strength;
+            public Signal Signal;
+            public double? Over, Under;
+            public Func<string> Sentence;
             public readonly List<Stretch> Stretches = new List<Stretch>();
             public bool On;
+
+            public Rule Above(double limit) { Over = limit; return this; }
+            public Rule Below(double limit) { Under = limit; return this; }
+            public Rule When(Func<string> sentence) { Sentence = sentence; return this; }
+
+            public Track Track()
+            {
+                var track = new Track { Output = Output, Name = Name, Stretches = Stretches.ToArray(), Value = Signal.Name(), Unit = Signal.Unit, Curve = Signal.Curve, Above = Over, Below = Under };
+                track.When = Sentence != null ? Sentence()
+                    : Over != null && Under != null ? T("Plays above {0}, or under {1}.", track.Show(Over.Value), track.Show(Under.Value))
+                    : Over != null ? T("Plays above {0}.", track.Show(Over.Value)) : T("Plays under {0}.", track.Show(Under.Value));
+                return track;
+            }
         }
 
         static double If(bool on) { return on ? 1.0 : 0.0; }
@@ -95,48 +126,101 @@ namespace StarCitizenTelemetry
                 && f.Number("vehicle.state.quantum_travel.spool_ratio") > Felt;
         }
 
-        static Rule Shaker(string name, Func<Feed, double> strength) { return new Rule { Output = Shakers, Name = name, Strength = strength }; }
-        static Rule Motor(string name, Func<Feed, double> strength) { return new Rule { Output = Motors, Name = name, Strength = strength }; }
-        /// Every light but the explosion's own steps aside while the explosion plays.
-        static Rule Light(string name, Func<Feed, bool> on) { return new Rule { Output = Lights, Name = name, Strength = f => If(f.Explosion <= 0 && on(f)) }; }
-
-        readonly Rule[] rules =
+        /// The value that sets an effect off, as the player knows it. Several effects can follow the same one.
+        sealed class Signal
         {
-            Shaker("Speed rumble", f => f.Number(Instruments + "speed") / 300.0),
-            Shaker("G-load", GLoad),
-            Shaker("Boost push", f => f.Number(Instruments + "boost.output")),
-            Shaker("Manoeuvre resistance", f => f.Number("force_feedback.angular.x.resistance")),
-            Shaker("Landing gear", f => If(f.GearKick > 0 || f.GearMoving)),
-            Shaker("Gunfire", f => f.Number("force_feedback.gunfire")),
-            Shaker("Stick shaker", f => f.Number("force_feedback.stick_shaker")),
-            Shaker("Hull hit", f => If(f.Hit > 0 && f.Hit < 0.83 && f.HitHull)),
-            Shaker("Shield hit", f => If(f.Hit > 0 && f.Hit < 0.2 && !f.HitHull)),
-            Shaker("Hull low pulse", f => f.Number("derived.hull_low")),
-            Shaker("Shield drop", f => f.Number("derived.has_shields") * (1.0 - f.Number("derived.shield_level"))),
-            Shaker("Hit warning", f => If(Hit(f))),
-            Shaker("Missile warning", f => If(Missile(f))),
-            Shaker("Downed", f => f.Number("derived.downed")),
-            Shaker("Dead", f => If(f.Explosion > 0)),
-            Shaker("Quantum charging", f => f.JumpCharge),
-            Shaker("Quantum launch", f => If(f.Jump > 0)),
-            Shaker("Quantum arrival", f => If(f.JumpArrival > 0)),
-            Motor("G-load", GLoad),
-            Motor("Quantum charging", f => f.JumpCharge),
-            Motor("Quantum cooldown", f => f.JumpCooldown),
-            Light("Hit", Hit),
-            Light("Missile", Missile),
-            Light("Quantum", Quantum),
-            new Rule { Output = Lights, Name = "Explosion", Strength = f => If(f.Explosion > 0) },
-            Light("G-force", f => !Hit(f) && !Missile(f) && f.GStrain != 0),
-            Light("Low air", LowAir),
-        };
+            public Func<string> Name;
+            /// m/s, G, %, or empty for a value that is only on or off.
+            public string Unit, Path;
+            public Func<Feed, double> Value;
+            public readonly Curve Curve = new Curve();
+        }
 
+        static Signal Measure(Func<string> name, string unit, string path, double scale = 1.0)
+        {
+            return new Signal { Name = name, Unit = unit, Path = path, Value = f => f.Number(path) * scale };
+        }
+
+        static Signal State(Func<string> name, string path, params string[] ends)
+        {
+            return new Signal { Name = name, Unit = "", Path = path, Value = f => If(ends.Any(end => f.Text(path).EndsWith(end, StringComparison.Ordinal))) };
+        }
+
+        static readonly Func<string> InTravel = () => T("Quantum travel");
+
+        readonly Signal speed = Measure(() => T("Speed"), "m/s", Instruments + "speed"),
+            g = Measure(() => T("G-load"), "G", Instruments + "g_meter.current"),
+            boost = Measure(() => T("Boost"), "%", Instruments + "boost.output", 100),
+            resistance = Measure(() => T("Resistance"), "%", "force_feedback.angular.x.resistance", 100),
+            gunfire = Measure(() => T("Gunfire"), "%", "force_feedback.gunfire", 100),
+            stick = Measure(() => T("Stick shaker"), "%", "force_feedback.stick_shaker", 100),
+            hull = Measure(() => T("Hull"), "%", "derived.hull_ratio", 100),
+            shield = Measure(() => T("Shield"), "%", "derived.shield_level", 100),
+            hitLight = Measure(() => T("Hit warning"), "", "derived.hit_annunciator_active"),
+            missileLight = Measure(() => T("Missile warning"), "", "derived.missile_warning_active"),
+            downed = Measure(() => T("Downed"), "", "derived.downed"),
+            gear = State(() => T("Landing gear moving"), "vehicle.state.flight.state.gear", "_DEPLOYING", "_RETRACTING"),
+            travel = State(InTravel, "vehicle.state.quantum_travel.state", "_TRAVELING"),
+            spool = Measure(() => T("Quantum drive charge"), "%", "vehicle.state.quantum_travel.spool_ratio", 100),
+            oxygen = new Signal
+            {
+                Name = () => T("Oxygen"), Unit = "%", Path = "actor.vitals.oxygen.current",
+                Value = f => f.Number("actor.vitals.oxygen.max") > 0 ? f.Number("actor.vitals.oxygen.current") / f.Number("actor.vitals.oxygen.max") * 100 : double.NaN
+            };
+
+        static Rule Shaker(string name, Signal signal, Func<Feed, double> strength) { return new Rule { Output = Shakers, Name = name, Signal = signal, Strength = strength }; }
+        static Rule Motor(string name, Signal signal, Func<Feed, double> strength) { return new Rule { Output = Motors, Name = name, Signal = signal, Strength = strength }; }
+        /// Every light but the explosion's own steps aside while the explosion plays.
+        static Rule Light(string name, Signal signal, Func<Feed, bool> on) { return new Rule { Output = Lights, Name = name, Signal = signal, Strength = f => If(f.Explosion <= 0 && on(f)) }; }
+
+        Rule[] Rules()
+        {
+            Func<string> dies = () => T("Plays when you die, or when the hull falls to zero."),
+                charges = () => T("Plays while the quantum drive charges, and stops when it is ready.");
+            // The limits are where the effect is first felt (Felt), so a little past the profile's own.
+            const double pull = 2.0 + Felt * 6.0, push = -0.5 - Felt * 3.5;
+            return new[]
+            {
+                Shaker("Speed rumble", speed, f => f.Number(Instruments + "speed") / 300.0).Above(Felt * 300),
+                Shaker("G-load", g, GLoad).Above(pull).Below(push),
+                Shaker("Boost push", boost, f => f.Number(Instruments + "boost.output")).Above(Felt * 100),
+                Shaker("Manoeuvre resistance", resistance, f => f.Number("force_feedback.angular.x.resistance")).Above(Felt * 100),
+                Shaker("Landing gear", gear, f => If(f.GearKick > 0 || f.GearMoving)).When(() => T("Plays when the landing gear starts to move, while it moves, and when it locks.")),
+                Shaker("Gunfire", gunfire, f => f.Number("force_feedback.gunfire")).Above(Felt * 100),
+                Shaker("Stick shaker", stick, f => f.Number("force_feedback.stick_shaker")).Above(Felt * 100),
+                Shaker("Hull hit", hull, f => If(f.Hit > 0 && f.Hit < 0.83 && f.HitHull)).When(() => T("Plays when the hull is hit.")),
+                Shaker("Shield hit", shield, f => If(f.Hit > 0 && f.Hit < 0.2 && !f.HitHull)).When(() => T("Plays when a hit is held by the shield.")),
+                Shaker("Hull low pulse", hull, f => f.Number("derived.hull_low")).Below(DemoStages.HullLow * 100),
+                Shaker("Shield drop", shield, f => f.Number("derived.has_shields") * (1.0 - f.Number("derived.shield_level"))).Below(100 - Felt * 100),
+                Shaker("Hit warning", hitLight, f => If(Hit(f))).When(() => T("Plays while the ship's hit warning is on.")),
+                Shaker("Missile warning", missileLight, f => If(Missile(f))).When(() => T("Plays while the ship's missile warning is on.")),
+                Shaker("Downed", downed, f => f.Number("derived.downed")).When(() => T("Plays when you are downed.")),
+                Shaker("Dead", hull, f => If(f.Explosion > 0)).When(dies),
+                Shaker("Quantum charging", spool, f => f.JumpCharge).When(charges),
+                Shaker("Quantum launch", travel, f => If(f.Jump > 0)).When(() => T("Plays as the quantum travel starts.")),
+                Shaker("Quantum arrival", travel, f => If(f.JumpArrival > 0)).When(() => T("Plays as the quantum travel ends.")),
+                Motor("G-load", g, GLoad).Above(pull).Below(push),
+                Motor("Quantum charging", spool, f => f.JumpCharge).When(charges),
+                Motor("Quantum cooldown", spool, f => f.JumpCooldown).When(() => T("Plays while the quantum drive cools down, right after a travel.")),
+                Light("Hit", hitLight, Hit).When(() => T("Plays while the ship's hit warning is on.")),
+                Light("Missile", missileLight, Missile).When(() => T("Plays while the ship's missile warning is on.")),
+                Light("Quantum", spool, Quantum).When(() => T("Plays while the quantum drive charges, travels or cools down.")),
+                new Rule { Output = Lights, Name = "Explosion", Signal = hull, Strength = f => If(f.Explosion > 0) }.When(dies),
+                Light("G-force", g, f => !Hit(f) && !Missile(f) && f.GStrain != 0).Above(Effects.DarkFrom).Below(Effects.RedFrom),
+                Light("Low air", oxygen, LowAir).Below(50).When(() => T("Plays out of the ship, without air to breathe, when the oxygen is under 50 %.")),
+            };
+        }
+
+        readonly Rule[] rules;
+        readonly Signal[] signals;
         readonly Feed feed;
         double now, before;
 
         public Timeline()
         {
             feed = new Feed(() => now);
+            rules = Rules();
+            signals = rules.Select(rule => rule.Signal).Distinct().ToArray();
         }
 
         /// The next frame of the flight, as the bridge sent it, and when it plays.
@@ -146,6 +230,8 @@ namespace StarCitizenTelemetry
             if (at - before > Quiet) StopAll(before + Quiet);
             now = before = at;
             feed.Accept(frame);
+            foreach (Signal signal in signals)
+                if (feed.Has(signal.Path)) signal.Curve.Add(at, signal.Value(feed));
             foreach (Rule rule in rules)
             {
                 bool on = rule.Strength(feed) > Felt;
@@ -186,7 +272,7 @@ namespace StarCitizenTelemetry
         public Track[] Finish()
         {
             StopAll(before);
-            return rules.Select(rule => new Track { Output = rule.Output, Name = rule.Name, Stretches = rule.Stretches.ToArray() }).ToArray();
+            return rules.Select(rule => rule.Track()).ToArray();
         }
     }
 }

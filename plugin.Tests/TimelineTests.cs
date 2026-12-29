@@ -92,6 +92,73 @@ namespace StarCitizenTelemetry.Tests
             Assert.Equal(new[] { 0.5, 3.0 }, stretches.Select(s => s.To));
         }
 
+        [Fact]
+        public void Each_effect_says_when_it_plays_and_what_sets_it_off()
+        {
+            Assert.All(new Timeline().Finish(), track =>
+            {
+                Assert.NotEmpty(track.When);
+                Assert.NotEmpty(track.Value);
+                Assert.False(track.Curve.Sent);
+            });
+        }
+
+        [Fact]
+        public void A_value_the_game_leaves_out_is_not_one_that_stays_at_zero()
+        {
+            var timeline = new Timeline();
+            for (int i = 0; i < 40; i++) timeline.Add(Frame(speed: 0), i * 0.05);
+            Track[] tracks = timeline.Finish();
+            Assert.False(Of(tracks, Timeline.Shakers, "Gunfire").Curve.Sent);
+            Curve speed = Of(tracks, Timeline.Shakers, "Speed rumble").Curve;
+            Assert.True(speed.Sent);
+            Assert.Equal(0.0, speed.Highest);
+        }
+
+        /// The limit on the page is where the bar starts: a little under it, nothing; a little over it, a play.
+        [Theory]
+        [InlineData("Speed rumble")]
+        [InlineData("G-load")]
+        public void The_limit_shown_is_the_one_that_counts(string name)
+        {
+            foreach (bool above in new[] { true, false })
+                foreach (double past in new[] { 0.05, -0.05 })
+                {
+                    double? limit = above ? Of(new Timeline().Finish(), Timeline.Shakers, name).Above : Of(new Timeline().Finish(), Timeline.Shakers, name).Below;
+                    if (limit == null) continue;
+                    double value = limit.Value + (above ? past : -past);
+                    var timeline = new Timeline();
+                    for (int i = 0; i < 20; i++) timeline.Add(name == "G-load" ? Frame(g: value) : Frame(speed: value), i * 0.05);
+                    Assert.Equal(past > 0 ? 1 : 0, Of(timeline.Finish(), Timeline.Shakers, name).Stretches.Length);
+                }
+        }
+
+        [Fact]
+        public void A_curve_keeps_every_spike_however_long_the_flight()
+        {
+            var curve = new Curve();
+            for (int i = 0; i < 72000; i++) curve.Add(i * 0.05, i == 50001 ? 9 : 1);
+            Assert.True(curve.Count <= 1000);
+            Assert.Equal(9.0, curve.Highest);
+            Assert.True(curve.At(50001 * 0.05, out double low, out double high));
+            Assert.Equal(1.0, low);
+            Assert.Equal(9.0, high);
+            Assert.True(curve.At(100, out low, out high));
+            Assert.Equal(1.0, high);
+        }
+
+        [Fact]
+        public void A_curve_has_no_value_where_nothing_came()
+        {
+            var curve = new Curve();
+            curve.Add(0, 5);
+            curve.Add(10, 7);
+            Assert.True(curve.At(0.4, out double low, out double high));
+            Assert.False(curve.At(5, out low, out high));
+            Assert.True(curve.At(10, out low, out high));
+            Assert.Equal(7.0, high);
+        }
+
         /// The page finds each effect's switch in SimHub by these names, in the speaker preview too.
         [Theory]
         [InlineData("shakeit.siprofile", Timeline.Shakers, "Description\": \"")]

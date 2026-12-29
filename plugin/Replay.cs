@@ -128,6 +128,15 @@ namespace StarCitizenTelemetry
         }
     }
 
+    /// A part of a flight that plays again and again. Both in seconds.
+    sealed class Loop
+    {
+        /// Shorter, it would be more silence than flight.
+        public const double Shortest = 1.0;
+        public readonly double From, To;
+        public Loop(double from, double to) { From = Math.Max(0.0, from); To = Math.Max(From + Shortest, to); }
+    }
+
     /// Plays a recording once, from its start or from a chosen moment to its end, to our own UDP port. Stops by itself at the end, or when live
     /// game data arrives.
     sealed class ReplaySender : IDisposable
@@ -156,6 +165,7 @@ namespace StarCitizenTelemetry
         volatile Recording recording;
         volatile bool disposed;
         volatile Track[] tracks;
+        volatile Loop loop;
         // Only the timer's thread uses these.
         double startedAt, due;
         string frame;
@@ -203,6 +213,9 @@ namespace StarCitizenTelemetry
             Interlocked.Exchange(ref wantedMs, (long)(Math.Max(0.0, seconds) * 1000));
         }
 
+        /// The part that repeats, or null for none. It starts exactly at its start.
+        public Loop Loop { set { loop = value; } }
+
         public void Dispose()
         {
             disposed = true;
@@ -246,7 +259,11 @@ namespace StarCitizenTelemetry
             byte[] packet = Encoding.UTF8.GetBytes(frame);
             sent.Enqueue(now);
             Interlocked.Exchange(ref positionMs, (long)(due * 1000));
-            if (!recording.Next(out due, out frame)) StoppedBecause = T("Replay finished: the whole flight was played.");
+            bool more = recording.Next(out due, out frame);
+            Loop part = loop;
+            // A moment the player has just chosen comes first.
+            if (part != null && (!more || due > part.To)) Interlocked.CompareExchange(ref wantedMs, (long)((part.From + Before) * 1000), -1);
+            else if (!more) StoppedBecause = T("Replay finished: the whole flight was played.");
             return packet;
         }
 
@@ -283,7 +300,7 @@ namespace StarCitizenTelemetry
         /// going back starts it again.
         string MoveTo(double seconds)
         {
-            string problem = seconds < due ? Rewind() : null;
+            string problem = seconds < due || frame == null ? Rewind() : null;
             while (problem == null && !disposed && due < seconds)
                 if (!recording.Next(out due, out frame)) problem = T("Replay finished: the whole flight was played.");
             return problem;

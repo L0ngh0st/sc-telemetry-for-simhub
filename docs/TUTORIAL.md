@@ -90,6 +90,8 @@ It stops by itself after 10 minutes, or when live game data arrives.
 3. Follow the cursor on the page. Each effect of the profiles has its own line, with a bar where it plays in this flight, and its dot fills while it plays. Effects that this flight does not hold are named under the lines.
    A pale bar, with **off** beside the name, is an effect that is switched off in SimHub. The page also names the profile that SimHub has loaded for each output, for example the speaker preview.
 4. The flight plays once. Click **Play again** to repeat it, or **Stop replay** to end it. To play from another moment, click on a bar, or drag along it: the flight goes on from half a second before, also after it stopped.
+5. To know why an effect stays silent, click on its name, also when it is named under the lines. The page says when it plays, what the flight and SimHub each do about it, and draws the value behind it with its limit.
+6. To feel a moment again while you tune it, click **Loop this effect**, or set your own part with **Loop from here** and **Loop to here**. **Stop looping** ends it.
 
 A replay shows no contract and no quantum destination, because a recording leaves them out. A pause longer than three seconds is shortened. Like the demo, a replay stops when live game data arrives.
 

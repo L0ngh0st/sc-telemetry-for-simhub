@@ -463,7 +463,10 @@ namespace StarCitizenTelemetry
             replayButton = SmallButton("", PageStyle.Idle);
             replayButton.Click += (s, e) =>
             {
-                if (Replay != null) StopReplay(); else StartReplay(plugin.Flight);
+                if (Replay != null) StopReplay();
+                // The same flight: the loop and the open effect stay.
+                else if (flight != null) PlayFrom(flight.Loop == null ? 0 : flight.Loop.From);
+                else StartReplay(plugin.Flight);
             };
             buttons.Children.Add(replayButton);
             page.Children.Add(buttons);
@@ -476,161 +479,6 @@ namespace StarCitizenTelemetry
             flight = null;
             ShowReplayButton();
             return page;
-        }
-
-        /// What a recorded flight plays: its line of time, then one line per effect with the moments it plays. One cursor runs
-        /// through them all.
-        sealed class FlightView
-        {
-            /// A play this short, in seconds, still lights its line long enough to be seen.
-            const double Hold = 0.5;
-
-            public readonly Border View;
-            public readonly Track[] Tracks;
-            readonly double length;
-            readonly TextBlock time, values;
-            readonly TrackBar progress;
-            readonly System.Collections.Generic.List<(Track Track, TrackBar Bar, TextBlock Dot, TextBlock Name, TextBlock Switch)> rows =
-                new System.Collections.Generic.List<(Track, TrackBar, TextBlock, TextBlock, TextBlock)>();
-            /// For each output, the line that names the profile SimHub has loaded.
-            readonly System.Collections.Generic.Dictionary<string, TextBlock> profiles = new System.Collections.Generic.Dictionary<string, TextBlock>();
-            /// The effects that are switched off in SimHub, or not in its loaded profile.
-            readonly System.Collections.Generic.HashSet<Track> off = new System.Collections.Generic.HashSet<Track>();
-            readonly TextBlock note;
-
-            public FlightView(Track[] tracks, double length)
-            {
-                Tracks = tracks;
-                this.length = length;
-                var stack = new StackPanel();
-                time = new TextBlock { FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brushes.White };
-                progress = new TrackBar(null, length, 14);
-                Pickable(progress);
-                stack.Children.Add(Row(time, progress));
-                stack.Children.Add(new TextBlock { Text = T("Click on a bar, or drag along it, to play from that moment."), FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Muted, Margin = new Thickness(0, 6, 0, 0) });
-                values = new TextBlock { FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Soft, Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
-                stack.Children.Add(values);
-                AddOutput(stack, T("Bass shakers"), Timeline.Shakers);
-                AddOutput(stack, T("Motor shakers"), Timeline.Motors);
-                AddOutput(stack, T("Lights"), Timeline.Lights);
-                note = new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Muted, Margin = new Thickness(0, 16, 0, 0) };
-                stack.Children.Add(note);
-                View = Card(stack);
-                ShowSwitches(output => null);
-                Show(0, false);
-            }
-
-            /// A label and its bar. The labels are all as wide, so the bars and the cursor line up.
-            static DockPanel Row(FrameworkElement label, TrackBar bar)
-            {
-                var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
-                label.Width = 290;
-                label.VerticalAlignment = bar.VerticalAlignment = VerticalAlignment.Center;
-                DockPanel.SetDock(label, Dock.Left);
-                row.Children.Add(label);
-                row.Children.Add(bar);
-                return row;
-            }
-
-            /// The effects of one output that play in this flight, then the names of those that do not.
-            void AddOutput(StackPanel into, string title, string output)
-            {
-                into.Children.Add(new TextBlock { Text = title, FontSize = 14, FontWeight = FontWeights.Bold, Foreground = Brushes.White, Margin = new Thickness(0, 14, 0, 2) });
-                var profile = new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Muted, Margin = new Thickness(0, 0, 0, 2) };
-                profiles[output] = profile;
-                into.Children.Add(profile);
-                Track[] all = Tracks.Where(track => track.Output == output).ToArray();
-                foreach (Track track in all.Where(track => track.Stretches.Length > 0))
-                {
-                    // The same dots as on the stage cards: full while it plays.
-                    var dot = new TextBlock { FontFamily = new FontFamily("Segoe UI Symbol"), FontSize = 13, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-                    var name = new TextBlock { Text = track.Name, FontSize = 14, VerticalAlignment = VerticalAlignment.Center };
-                    var label = new StackPanel { Orientation = Orientation.Horizontal };
-                    label.Children.Add(dot);
-                    label.Children.Add(name);
-                    var state = new TextBlock { FontSize = 13, Foreground = PageStyle.Amber, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-                    label.Children.Add(state);
-                    var bar = new TrackBar(track.Stretches, length, 12);
-                    Pickable(bar);
-                    into.Children.Add(Row(label, bar));
-                    rows.Add((track, bar, dot, name, state));
-                }
-                string[] silent = all.Where(track => track.Stretches.Length == 0).Select(track => track.Name).ToArray();
-                if (silent.Length > 0)
-                    into.Children.Add(new TextBlock
-                    {
-                        Text = T("Not in this flight: {0}", string.Join(", ", silent)),
-                        FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Muted, Margin = new Thickness(0, 6, 0, 0)
-                    });
-            }
-
-            /// The player chose a moment, in seconds.
-            public event Action<double> Picked;
-            /// While the player holds the cursor, the flight does not move it.
-            bool held;
-            double position;
-
-            void Pickable(TrackBar bar)
-            {
-                bar.Picking += seconds => { held = true; Place(seconds, false); };
-                bar.Picked += seconds => { Show(seconds, false); Picked?.Invoke(seconds); };
-                // Also comes just before Picked: the cursor goes back where the flight is, then to the chosen moment.
-                bar.PickLost += () => { held = false; Place(position, false); };
-            }
-
-            /// Moves the cursor. 'playing' is false once the flight stopped: nothing plays then, wherever the cursor is.
-            public void Show(double position, bool playing)
-            {
-                this.position = position;
-                if (!held) Place(position, playing);
-            }
-
-            void Place(double position, bool playing)
-            {
-                time.Text = Minutes(position) + " / " + Minutes(length);
-                progress.Show(position, playing);
-                foreach (var row in rows)
-                {
-                    bool on = playing && !off.Contains(row.Track) && row.Track.Plays(position - Hold, position);
-                    row.Bar.Show(position, playing && !off.Contains(row.Track));
-                    row.Dot.Text = on ? "\u25CF" : "\u25CB";
-                    row.Dot.Foreground = on ? PageStyle.AccentLight : PageStyle.Muted;
-                    row.Name.Foreground = on ? Brushes.White : PageStyle.Soft;
-                }
-            }
-
-            /// Marks the effects that SimHub will not play. 'read' gives the switches of one output, or null when they are not known.
-            public void ShowSwitches(Func<string, Switches> read)
-            {
-                bool known = false;
-                off.Clear();
-                foreach (var output in profiles)
-                {
-                    Switches switches = read(output.Key);
-                    known |= switches != null;
-                    output.Value.Text = switches == null ? "" : switches.Muted ? T("Profile in SimHub: {0} (muted)", switches.Profile) : T("Profile in SimHub: {0}", switches.Profile);
-                    output.Value.Visibility = switches == null ? Visibility.Collapsed : Visibility.Visible;
-                    foreach (var row in rows.Where(row => row.Track.Output == output.Key))
-                    {
-                        bool? on = switches?.IsOn(row.Track);
-                        bool silent = switches != null && (switches.Muted || on != true);
-                        if (silent) off.Add(row.Track);
-                        row.Switch.Text = switches == null || on == true ? "" : on == false ? T("off") : T("not in this profile");
-                        row.Bar.Opacity = silent ? 0.35 : 1;
-                    }
-                }
-                // "Should": the plugin knows what SimHub is set to play, not whether a lamp or a shaker is connected.
-                note.Text = known
-                    ? T("Each bar shows when an effect should play. A pale bar is an effect that SimHub does not play: switch it on in its profile.")
-                    : T("Each bar shows when an effect should play. You feel or see it only if that effect is switched on in SimHub.");
-            }
-
-            /// The ship's values where the cursor is. They stay once the flight stopped, as the cursor does.
-            public void ShowValues(string text)
-            {
-                values.Text = text;
-                values.Visibility = text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-            }
         }
 
         /// Asks for the file, in the folder where the bridge saves recordings, and plays it.
@@ -668,6 +516,7 @@ namespace StarCitizenTelemetry
             // The same flight: its effects stay on the page while the file is read again.
             if (Demo != null) StopDemo();
             plugin.StartReplay(plugin.Flight, seconds);
+            Replay.Loop = flight?.Loop;
             replayStatus.Text = T("Reading the flight...");
             ShowReplayButton();
         }
@@ -692,6 +541,7 @@ namespace StarCitizenTelemetry
             if (flight != null || Replay == null || Replay.Tracks == null || Replay.Length <= 0) return;
             flight = new FlightView(Replay.Tracks, Replay.Length);
             flight.Picked += PlayFrom;
+            flight.LoopChanged += () => { if (Replay != null) Replay.Loop = flight.Loop; };
             flightPlace.Children.Clear();
             flightPlace.Children.Add(flight.View);
             flight.ShowSwitches(output => Switches.Read(pm, output));
@@ -1125,7 +975,7 @@ namespace StarCitizenTelemetry
             return link;
         }
 
-        static Button SmallButton(string text, Brush background)
+        internal static Button SmallButton(string text, Brush background)
         {
             var button = new Button
             {
@@ -1154,7 +1004,7 @@ namespace StarCitizenTelemetry
         }
 
         /// A dark rounded panel around a block of content, the same look as the sub-tab pills.
-        static Border Card(UIElement content)
+        internal static Border Card(UIElement content)
         {
             return new Border
             {
@@ -1403,7 +1253,7 @@ namespace StarCitizenTelemetry
         }
 
         /// Seconds as minutes and seconds: 75 gives 1:15.
-        static string Minutes(double seconds)
+        internal static string Minutes(double seconds)
         {
             return ((int)seconds / 60) + ":" + ((int)seconds % 60).ToString("00", CultureInfo.InvariantCulture);
         }

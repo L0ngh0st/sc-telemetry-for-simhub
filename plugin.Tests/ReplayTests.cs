@@ -184,6 +184,32 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
+        public void A_part_repeats_until_it_is_removed_even_at_the_very_end()
+        {
+            WriteFlight(3);
+            using (UdpClient listener = Listener())
+            using (var replay = new ReplaySender(PortOf(listener), path, () => 0, 2.4) { Loop = new Loop(1.9, 99) })
+            {
+                for (int round = 0; round < 2; round++)
+                    for (int n = 19; n <= 29; n++) Assert.Equal(n.ToString(), Receive(listener));
+                Assert.Null(replay.StoppedBecause);
+                replay.Loop = null;
+                WaitForStop(replay);
+                Assert.StartsWith("Replay finished", replay.StoppedBecause);
+            }
+        }
+
+        [Fact]
+        public void A_part_in_the_middle_starts_and_ends_where_it_was_set()
+        {
+            WriteFlight(20);
+            using (UdpClient listener = Listener())
+            using (var replay = new ReplaySender(PortOf(listener), path, () => 0, 5.5) { Loop = new Loop(5, 6) })
+                for (int round = 0; round < 2; round++)
+                    for (int n = 50; n <= 60; n++) Assert.Equal(n.ToString(), Receive(listener));
+        }
+
+        [Fact]
         public void The_very_end_can_be_chosen_and_the_replay_then_finishes()
         {
             WriteFlight(3);

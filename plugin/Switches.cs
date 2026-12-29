@@ -22,14 +22,28 @@ namespace StarCitizenTelemetry
         public string Profile;
         /// The whole output is muted.
         public bool Muted;
-        /// Each effect as its profile names it (see Track.IsNamed), and whether it is on.
-        public readonly List<KeyValuePair<string, bool>> Effects = new List<KeyValuePair<string, bool>>();
+        /// One effect as its profile names it (see Track.IsNamed), whether it is on, and its strength from 0 to 100: its own gain with
+        /// its groups' and the profile's. Null for a light, which has none.
+        sealed class Effect
+        {
+            public string Name;
+            public bool On;
+            public double? Gain;
+        }
+
+        readonly List<Effect> effects = new List<Effect>();
 
         /// On, off, or null when the loaded profile does not hold this effect.
         public bool? IsOn(Track track)
         {
-            bool[] found = Effects.Where(effect => track.IsNamed(effect.Key)).Select(effect => effect.Value).ToArray();
-            return found.Length == 0 ? (bool?)null : found.Any(on => on);
+            Effect[] found = effects.Where(effect => track.IsNamed(effect.Name)).ToArray();
+            return found.Length == 0 ? (bool?)null : found.Any(effect => effect.On);
+        }
+
+        /// Its strength from 0 to 100, the highest when the profile holds it more than once. Null when it is not on, or has none.
+        public double? Gain(Track track)
+        {
+            return effects.Where(effect => effect.On && track.IsNamed(effect.Name)).Max(effect => effect.Gain);
         }
 
         /// The switches of one output of the timeline, or null when this SimHub does not let them be read.
@@ -47,7 +61,7 @@ namespace StarCitizenTelemetry
             var settings = pm.GetPlugin<ShakeITBSV3Plugin>()?.Settings;
             if (settings?.CurrentProfile == null) return null;
             var read = new Switches { Profile = settings.CurrentProfile.Name, Muted = settings.IsMuted };
-            read.AddShakers(settings.CurrentProfile.EffectsContainers, true);
+            read.AddShakers(settings.CurrentProfile.EffectsContainers, true, settings.CurrentProfile.EffectiveGlobalGain);
             return read;
         }
 
@@ -57,19 +71,20 @@ namespace StarCitizenTelemetry
             var settings = pm.GetPlugin<ShakeITMotorsV3Plugin>()?.Settings;
             if (settings?.CurrentProfile == null) return null;
             var read = new Switches { Profile = settings.CurrentProfile.Name, Muted = settings.IsMuted };
-            read.AddShakers(settings.CurrentProfile.EffectsContainers, true);
+            read.AddShakers(settings.CurrentProfile.EffectsContainers, true, settings.CurrentProfile.EffectiveGlobalGain);
             return read;
         }
 
         /// An effect plays only when its group is on too.
         [MethodImpl(MethodImplOptions.NoInlining)]
-        void AddShakers(IEnumerable<EffectsContainerBase> containers, bool groupOn)
+        void AddShakers(IEnumerable<EffectsContainerBase> containers, bool groupOn, double groupGain)
         {
             foreach (EffectsContainerBase container in containers)
             {
                 bool on = groupOn && container.IsEnabled && !container.IsMuted;
-                if (container is SimHub.Plugins.DataPlugins.ShakeItV3.EffectsContainers.GroupContainer group) AddShakers(group.EffectsContainers, on);
-                else Effects.Add(new KeyValuePair<string, bool>(container.Description ?? "", on));
+                double gain = groupGain * container.Gain / 100;
+                if (container is SimHub.Plugins.DataPlugins.ShakeItV3.EffectsContainers.GroupContainer group) AddShakers(group.EffectsContainers, on, gain);
+                else effects.Add(new Effect { Name = container.Description ?? "", On = on, Gain = gain });
             }
         }
 
@@ -100,7 +115,7 @@ namespace StarCitizenTelemetry
                 if (container is GroupContainerBase group) AddLights(group.LedContainers, on);
                 // SimHub saves no name for a script: the first line of the script says which effect it is.
                 else if (container is ScriptedContentContainer script)
-                    Effects.Add(new KeyValuePair<string, bool>((script.ContentFormula?.Expression ?? "").Split('\n')[0].Trim(), on));
+                    effects.Add(new Effect { Name = (script.ContentFormula?.Expression ?? "").Split('\n')[0].Trim(), On = on });
             }
         }
     }
