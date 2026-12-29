@@ -254,7 +254,7 @@
  "Star Citizen in SimHub's list of games, so the bass shakers can play.": "Star Citizen en la lista de juegos de SimHub, para que funcionen los shakers.",
  "The bridge as one program with its own window, started and stopped by SimHub. No more Python.": "El puente como un solo programa con su propia ventana, que SimHub inicia y detiene. Ya no hace falta Python.",
  "The passphrase is asked once, and kept in Windows Credential Manager.": "La frase de acceso se pide una vez y se guarda en el Administrador de credenciales de Windows.",
- "Record: saves a flight, to attach to a report.": "Record (grabar): guarda un vuelo para adjuntarlo a un informe.",
+ "Record: saves a flight on your computer.": "Record (grabar): guarda un vuelo en tu ordenador.",
  "First version: the plugin with its demo and tutorial, the HUD with 88 ships, the light warnings and fourteen shaker effects.": "Primera versión: el plugin con su demo y su tutorial, el HUD con 88 naves, los avisos de luz y catorce efectos de shaker.",
  "Show the earlier releases": "Mostrar las versiones anteriores",
  "Hide the earlier releases": "Ocultar las versiones anteriores",
@@ -421,7 +421,7 @@
  "muted": "silenciado",
  "RECORDED, NOT LIVE": "GRABADO, NO EN VIVO",
  "SAMPLE, NOT LIVE": "EJEMPLO, NO EN VIVO",
- "Tune your effects on the sample flight, which is the demo with one line per effect, or on a flight saved with Record, in the bridge window: yours, or one that somebody shared.": "Ajusta tus efectos con el vuelo de ejemplo, que es la demo con una línea por efecto, o con un vuelo guardado con Record, en la ventana del bridge: tuyo, o uno que alguien compartió.",
+ "Tune your effects on the sample flight, which is the demo with one line per effect, or on a flight you saved with Record, in the bridge window.": "Ajusta tus efectos con el vuelo de ejemplo, que es la demo con una línea por efecto, o con un vuelo que guardaste con Record, en la ventana del bridge.",
  "Nothing moves or lights up? Set up:": "¿Nada se mueve ni se enciende? Configura:",
  "Stop": "Detener",
  "Play": "Reproducir",
@@ -478,5 +478,8 @@
  "Six warnings on 8 by 8 lights, such as a flag box: missile, low air, hit on the hull, hull low, hit on the shield, and shield down, which starts off. New: nobody has tried it on a real matrix yet.": "Seis avisos en 8 por 8 luces, como una caja de banderas: misil, poco aire, impacto en el casco, casco bajo, impacto en el escudo y escudo caído, que empieza apagado. Nuevo: nadie lo ha probado aún en una matriz real.",
  "Import these profiles again": "Vuelve a importar estos perfiles",
  "SimHub still has them from an earlier version: updating the plugin does not update them. Import the new files from the download. They come with their own switches and sliders, so note yours first.": "SimHub aún los tiene de una versión anterior: actualizar el plugin no los actualiza. Importa los archivos nuevos de la descarga. Traen sus propios interruptores y controles, así que anota antes los tuyos.",
- "Plays as the shield goes down, but not in navigation mode, where the ship switches it off.": "Se activa mientras baja el escudo, pero no en modo de navegación, donde la nave lo apaga."
+ "Plays as the shield goes down, but not in navigation mode, where the ship switches it off.": "Se activa mientras baja el escudo, pero no en modo de navegación, donde la nave lo apaga.",
+ "Test with a real flight": "Probar con un vuelo real",
+ "Click Record in the bridge window and fly. Then play the flight back, in Demo, Recorded flight: every value moves again as it did in the game. Loop start and Loop end repeat one part of it while you work on your dashboard or your effect.": "Haz clic en Grabar en la ventana del puente y vuela. Luego reproduce el vuelo en Demo, Vuelo grabado: cada valor se mueve de nuevo como en el juego. Inicio de repetición y Fin de repetición repiten una parte mientras trabajas en tu panel o en tu efecto.",
+ "Step by step: Tutorial, Record a flight and replay it": "Paso a paso: Tutorial, Grabar un vuelo y reproducirlo"
 }

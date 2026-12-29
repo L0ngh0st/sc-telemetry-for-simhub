@@ -2,7 +2,7 @@
 // port again, each at its own time. For the HUD, the lights and the shakers nothing differs from the live flight.
 //   Recording     reads the file, one frame at a time, so a long flight never fills SimHub's memory. In place of a file, it can read the demo
 //   ReplaySender  the clock: which frame is due, and when to stop
-// A recording can come from somebody else (testers share them), so nothing in the file is trusted: whatever it holds,
+// A recording can come from somebody else, so nothing in the file is trusted: whatever it holds,
 // SimHub must go on running.
 // Uses nothing from SimHub, so plugin.Tests compiles this file on its own.
 using Newtonsoft.Json;

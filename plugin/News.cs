@@ -80,7 +80,7 @@ namespace StarCitizenTelemetry
                 {
                     T("The bridge as one program with its own window, started and stopped by SimHub. No more Python."),
                     T("The passphrase is asked once, and kept in Windows Credential Manager."),
-                    T("Record: saves a flight, to attach to a report."),
+                    T("Record: saves a flight on your computer."),
                 }),
                 ("0.1.0", new[] { T("First version: the plugin with its demo and tutorial, the HUD with 88 ships, the light warnings and fourteen shaker effects.") }),
             };

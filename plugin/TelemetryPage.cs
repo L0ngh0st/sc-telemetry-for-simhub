@@ -574,7 +574,7 @@ namespace StarCitizenTelemetry
             System.Windows.Input.KeyboardNavigation.SetTabIndex(buttons, 1);
             System.Windows.Input.KeyboardNavigation.SetTabIndex(loopPlace, 2);
             player.Children.Add(top);
-            flightIntro = Body(T("Tune your effects on the sample flight, which is the demo with one line per effect, or on a flight saved with Record, in the bridge window: yours, or one that somebody shared."));
+            flightIntro = Body(T("Tune your effects on the sample flight, which is the demo with one line per effect, or on a flight you saved with Record, in the bridge window."));
             flightIntro.Margin = new Thickness(0, 10, 0, 0);
             player.Children.Add(flightIntro);
             player.Children.Add(timePlace = new ContentControl { Focusable = false });
@@ -1041,6 +1041,10 @@ namespace StarCitizenTelemetry
                 "Yes or no values read 1 or 0; names, such as a quantum drive state, are text. A list gives .count and its first items .0 to .7."));
             AddFeatureRow(featureRows, T("Connection"),
                 T("SCTelemetry.Connected is 1 while data arrives. Use it to dim a dashboard when the game is not sending."));
+            AddFeatureRow(featureRows, T("Test with a real flight"),
+                T("Click Record in the bridge window and fly. Then play the flight back, in Demo, Recorded flight: every value moves again as it did in the game. " +
+                "Loop start and Loop end repeat one part of it while you work on your dashboard or your effect."));
+            featureRows.Children.Add(TutorialLink(T("Step by step: Tutorial, Record a flight and replay it"), "record-a-flight-and-replay-it"));
             page.Children.Add(Card(featureRows));
             page.Children.Add(Body(
                 T("Test without the game: the Demo tab moves all of these values. Every name, with its type and its values, is under All the properties, above.")));

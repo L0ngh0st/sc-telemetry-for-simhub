@@ -32,7 +32,7 @@ SimHub plugin (GameFeed)  --UDP, SimHub's external-game format, 127.0.0.1:61711-
   test copy its own mutex and events.
 - **Recording** (`bridge/recording.py`): the window's **Record** button hands `Control.recorder` every frame sent,
   written as gzip JSON Lines, `{"t": seconds, "frame": ...}`. `recording.LEFT_OUT` drops the player's name, server,
-  aUEC balance, crime stat, location, quantum destination, tracked contract and `header.game_time_unix_ms`, so testers can share the file;
+  aUEC balance, crime stat, location, quantum destination, tracked contract and `header.game_time_unix_ms`, in case the file leaves the computer (we do not [ask for it](release-and-licences.md#two-licences-kept-apart));
   a replay shows no contract and no destination on the HUD. `SC_RECORDINGS_DIR` moves the folder (tests). The plugin plays the file back (`plugin/Replay.cs`).
 - **Replay** (`plugin/Replay.cs`): sends each frame of a recording to the plugin's own port, byte for byte and at its own time, so everything after
   the port behaves as in the flight. The `derived` block is the one of the day: a value the bridge learned later reads 0. A pause over

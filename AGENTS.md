@@ -55,7 +55,7 @@ The repo is public: no personal details or preferences in these pages.
 | Bass shakers and motors | Each effect tells one thing, briefly. The best ones ship on, all at low gain. Nothing on foot | [profiles](agents/simhub-profiles.md#shakeit) |
 | Colours and contrast | Teal informs, amber warns, red is critical, never colour alone | [profiles](agents/simhub-profiles.md#colours) |
 | Drawings | Our own, by hand. Never trace a game ship, armour or logo | [profiles](agents/simhub-profiles.md#dashboard) |
-| Making a release | Version, news, checks, package, status, changelog. The owner decides to publish | [release](agents/release-and-licences.md#make-a-release) |
+| Making a release | Read the game's SDK again first. Then version, news, checks, package, status, changelog. The owner decides to publish | [release](agents/release-and-licences.md#make-a-release) |
 | Licences | Our code and CIG's files kept apart. No GPL code copied in. Free only | [release](agents/release-and-licences.md#two-licences-kept-apart) |
 | Screenshots | In English, retaken when the screen changes, no light names or bridge id | [release](agents/release-and-licences.md#screenshots) |
 | Claims | Say what was tested, with what, and what was not. Players read it too: `plugin/Tested.cs` | [status](agents/status.md) |

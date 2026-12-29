@@ -2,7 +2,8 @@
 
 One file per recording, in Documents/SC Telemetry recordings, named flight-<date>-<time>.jsonl.gz.
 Each line is one frame: {"t": seconds since the recording started, "frame": the JSON sent to SimHub}.
-Recordings are made to be shared by testers, so what says who the player is, where, and how rich is left out.
+What says who the player is, where, and how rich is left out, in case a file leaves the computer. We do not ask for the files: see
+agents/release-and-licences.md.
 """
 import copy
 import ctypes
@@ -13,7 +14,7 @@ import os
 import threading
 import time
 
-# Left out of every recording, because testers attach it to public issues: the player's in-game name, the server
+# Left out of every recording, because some testers attached it to public issues: the player's in-game name, the server
 # they played on, their money, crime stat, location, quantum destination, tracked contract, and the game's clock (each line has its own
 # time in "t"). A replay therefore shows no contract and no destination on the HUD.
 LEFT_OUT = (

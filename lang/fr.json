@@ -254,7 +254,7 @@
  "Star Citizen in SimHub's list of games, so the bass shakers can play.": "Star Citizen dans la liste des jeux de SimHub, pour que les bass shakers fonctionnent.",
  "The bridge as one program with its own window, started and stopped by SimHub. No more Python.": "La passerelle en un seul programme avec sa fenêtre, démarrée et arrêtée par SimHub. Plus besoin de Python.",
  "The passphrase is asked once, and kept in Windows Credential Manager.": "La phrase secrète est demandée une seule fois, et gardée dans le Gestionnaire d'identification de Windows.",
- "Record: saves a flight, to attach to a report.": "Record (enregistrer) : sauvegarde un vol, à joindre à un rapport.",
+ "Record: saves a flight on your computer.": "Record (enregistrer) : sauvegarde un vol sur votre ordinateur.",
  "First version: the plugin with its demo and tutorial, the HUD with 88 ships, the light warnings and fourteen shaker effects.": "Première version : le plugin avec sa démo et son tutoriel, le HUD avec 88 vaisseaux, les alertes lumineuses et quatorze effets de shaker.",
  "Show the earlier releases": "Afficher les versions précédentes",
  "Hide the earlier releases": "Masquer les versions précédentes",
@@ -421,7 +421,7 @@
  "muted": "muet",
  "RECORDED, NOT LIVE": "ENREGISTRÉ, PAS EN DIRECT",
  "SAMPLE, NOT LIVE": "EXEMPLE, PAS EN DIRECT",
- "Tune your effects on the sample flight, which is the demo with one line per effect, or on a flight saved with Record, in the bridge window: yours, or one that somebody shared.": "Réglez vos effets sur le vol d'exemple, c'est-à-dire la démo avec une ligne par effet, ou sur un vol enregistré avec Record, dans la fenêtre du bridge : le vôtre, ou un vol partagé par quelqu'un.",
+ "Tune your effects on the sample flight, which is the demo with one line per effect, or on a flight you saved with Record, in the bridge window.": "Réglez vos effets sur le vol d'exemple, c'est-à-dire la démo avec une ligne par effet, ou sur un vol que vous avez enregistré avec Record, dans la fenêtre du bridge.",
  "Nothing moves or lights up? Set up:": "Rien ne bouge ni ne s'allume ? À régler :",
  "Stop": "Arrêter",
  "Play": "Lire",
@@ -478,5 +478,8 @@
  "Six warnings on 8 by 8 lights, such as a flag box: missile, low air, hit on the hull, hull low, hit on the shield, and shield down, which starts off. New: nobody has tried it on a real matrix yet.": "Six alertes sur 8 par 8 lumières, comme un boîtier de drapeaux : missile, air faible, impact sur la coque, coque faible, impact sur le bouclier, et bouclier à zéro, qui est coupé au départ. Nouveau : personne ne l'a encore essayé sur une vraie matrice.",
  "Import these profiles again": "Importez à nouveau ces profils",
  "SimHub still has them from an earlier version: updating the plugin does not update them. Import the new files from the download. They come with their own switches and sliders, so note yours first.": "SimHub les a encore d'une version précédente : mettre à jour le plugin ne les met pas à jour. Importez les nouveaux fichiers du téléchargement. Ils ont leurs propres interrupteurs et curseurs, alors notez d'abord les vôtres.",
- "Plays as the shield goes down, but not in navigation mode, where the ship switches it off.": "Se joue quand le bouclier baisse, mais pas en mode navigation, où le vaisseau le coupe."
+ "Plays as the shield goes down, but not in navigation mode, where the ship switches it off.": "Se joue quand le bouclier baisse, mais pas en mode navigation, où le vaisseau le coupe.",
+ "Test with a real flight": "Tester avec un vrai vol",
+ "Click Record in the bridge window and fly. Then play the flight back, in Demo, Recorded flight: every value moves again as it did in the game. Loop start and Loop end repeat one part of it while you work on your dashboard or your effect.": "Cliquez sur Enregistrer un vol dans la fenêtre de la passerelle, et volez. Rejouez ensuite le vol dans Démo, Vol enregistré : chaque valeur bouge de nouveau comme dans le jeu. Début de boucle et Fin de boucle en répètent une partie pendant que vous travaillez sur votre tableau de bord ou votre effet.",
+ "Step by step: Tutorial, Record a flight and replay it": "Pas à pas : Tutoriel, Enregistrer un vol et le rejouer"
 }

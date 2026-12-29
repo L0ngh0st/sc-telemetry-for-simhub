@@ -254,7 +254,7 @@
  "Star Citizen in SimHub's list of games, so the bass shakers can play.": "Star Citizen in der Spieleliste von SimHub, damit die Bass-Shaker laufen können.",
  "The bridge as one program with its own window, started and stopped by SimHub. No more Python.": "Die Bridge als ein Programm mit eigenem Fenster, von SimHub gestartet und gestoppt. Kein Python mehr.",
  "The passphrase is asked once, and kept in Windows Credential Manager.": "Die Passphrase wird einmal abgefragt und in der Windows-Anmeldeinformationsverwaltung gespeichert.",
- "Record: saves a flight, to attach to a report.": "Record (Aufnehmen): speichert einen Flug, um ihn an einen Bericht anzuhängen.",
+ "Record: saves a flight on your computer.": "Record (Aufnehmen): speichert einen Flug auf deinem Computer.",
  "First version: the plugin with its demo and tutorial, the HUD with 88 ships, the light warnings and fourteen shaker effects.": "Erste Version: das Plugin mit Demo und Anleitung, das HUD mit 88 Schiffen, die Lichtwarnungen und vierzehn Shaker-Effekte.",
  "Show the earlier releases": "Frühere Versionen anzeigen",
  "Hide the earlier releases": "Frühere Versionen ausblenden",
@@ -421,7 +421,7 @@
  "muted": "stumm",
  "RECORDED, NOT LIVE": "AUFGENOMMEN, NICHT LIVE",
  "SAMPLE, NOT LIVE": "BEISPIEL, NICHT LIVE",
- "Tune your effects on the sample flight, which is the demo with one line per effect, or on a flight saved with Record, in the bridge window: yours, or one that somebody shared.": "Stimme deine Effekte am Beispielflug ab, das ist die Demo mit einer Zeile pro Effekt, oder an einem Flug, der mit Record im Bridge-Fenster gespeichert wurde: deinem eigenen oder einem, den jemand geteilt hat.",
+ "Tune your effects on the sample flight, which is the demo with one line per effect, or on a flight you saved with Record, in the bridge window.": "Stimme deine Effekte am Beispielflug ab, das ist die Demo mit einer Zeile pro Effekt, oder an einem Flug, den du mit Record im Bridge-Fenster gespeichert hast.",
  "Nothing moves or lights up? Set up:": "Nichts bewegt sich oder leuchtet? Einrichten:",
  "Stop": "Stopp",
  "Play": "Abspielen",
@@ -478,5 +478,8 @@
  "Six warnings on 8 by 8 lights, such as a flag box: missile, low air, hit on the hull, hull low, hit on the shield, and shield down, which starts off. New: nobody has tried it on a real matrix yet.": "Sechs Warnungen auf 8 mal 8 Lichtern, etwa einer Flaggenbox: Rakete, wenig Luft, Treffer auf die Hülle, Hülle schwach, Treffer auf den Schild und Schild weg, das am Anfang aus ist. Neu: Noch niemand hat es an einer echten Matrix ausprobiert.",
  "Import these profiles again": "Importiere diese Profile neu",
  "SimHub still has them from an earlier version: updating the plugin does not update them. Import the new files from the download. They come with their own switches and sliders, so note yours first.": "SimHub hat sie noch aus einer früheren Version: Ein Update des Plugins aktualisiert sie nicht. Importiere die neuen Dateien aus dem Download. Sie bringen eigene Schalter und Regler mit, also notiere dir deine zuerst.",
- "Plays as the shield goes down, but not in navigation mode, where the ship switches it off.": "Spielt, während der Schild sinkt, aber nicht im Navigationsmodus, in dem das Schiff ihn abschaltet."
+ "Plays as the shield goes down, but not in navigation mode, where the ship switches it off.": "Spielt, während der Schild sinkt, aber nicht im Navigationsmodus, in dem das Schiff ihn abschaltet.",
+ "Test with a real flight": "Mit einem echten Flug testen",
+ "Click Record in the bridge window and fly. Then play the flight back, in Demo, Recorded flight: every value moves again as it did in the game. Loop start and Loop end repeat one part of it while you work on your dashboard or your effect.": "Klicke im Bridge-Fenster auf Aufnehmen und fliege. Spiele den Flug dann unter Demo, Aufgenommener Flug ab: Jeder Wert bewegt sich wieder wie im Spiel. Schleifenanfang und Schleifenende wiederholen einen Teil davon, während du an deinem Dashboard oder deinem Effekt arbeitest.",
+ "Step by step: Tutorial, Record a flight and replay it": "Schritt für Schritt: Anleitung, Einen Flug aufnehmen und wieder abspielen"
 }

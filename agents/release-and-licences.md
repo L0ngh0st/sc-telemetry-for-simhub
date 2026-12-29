@@ -4,6 +4,15 @@
 
 Which number: [versions-and-schema.md](versions-and-schema.md).
 
+Before anything else, **read the game's SDK again**. The daily check compares the schema only: the rest needs a person.
+
+- `python tools/check_sdk.py`: is the schema still ours? If not, [take it in](versions-and-schema.md#take-in-a-new-schema) first, or say why not.
+- The [release notes](https://github.com/cig-oss/starcitizen-sdk/releases) since the last read: a fix in their client can be one our bridge needs.
+- Their `LICENSE` against `bridge/RSI-LICENSE.txt`.
+- The [issues](https://github.com/cig-oss/starcitizen-sdk/issues) about values we show: what the game sends wrongly, or not at all, goes in
+  [the game's gaps](versions-and-schema.md#gaps-in-what-the-game-sends).
+- Write the date and the SDK version there.
+
 1. Set the version in `plugin/SCTelemetry.cs` (`Version`) and `plugin/SCTelemetry.csproj`. They must match. Also put
    it in the banner of `README.md` and in the version list of `.github/ISSUE_TEMPLATE/tester-report.yml`:
    `package.ps1` stops if either lacks it.
@@ -41,7 +50,10 @@ What the RSI terms ask of this repo (read the file itself before relying on this
 - Ship the licence and notice with every copy, and identify changes.
 - Say clearly that the project is independent and not endorsed.
 - No game artwork or logos. This includes images in the README. The ship drawings are our own, made by hand.
-- Telemetry stays on the player's own computer.
+- Telemetry stays on the player's own computer, or its connected devices, "unless the documentation expressly permits a specific transfer" (section 5).
+  **So we do not ask players for recordings,** in any text, issue or message (the author, 2026-12-29). Developers asked CIG about sharing by choice
+  ([issue 12](https://github.com/cig-oss/starcitizen-sdk/issues/12)), without an answer yet: read it again before each release. Until then, ask a tester
+  what they saw and felt, and test with our own flights.
 
 ## Do not copy GPL code into this repo
 
