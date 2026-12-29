@@ -197,7 +197,7 @@ namespace StarCitizenTelemetry
                 Number("JumpCharge", T("0 to 1 while the quantum drive aligns; 0 once it is ready")),
                 Number("JumpArrival", T("0 to 1 in 1.2 s when a quantum travel ends; 0 otherwise")),
                 Number("JumpCooldown", T("1 down to 0 over the quantum drive's cooldown; 0 otherwise")),
-                Number("GearKick", T("0 to 1 in 0.25 s when the landing gear starts to move, and again when it locks; 0 otherwise")),
+                Number("GearKick", T("0 to 1 in 0.18 s when the landing gear starts to move, and again when it locks; 0 otherwise")),
                 Number("GearMoving", T("1 while the landing gear moves, for 2.5 s at most; 0 otherwise")),
                 Number("Heartbeat", T("0 to 1 through each beat of your heart; 0 without a heart rate")),
                 Text("Stance", T("seated, foot, eva (a spacewalk), or empty when the game does not say")),
