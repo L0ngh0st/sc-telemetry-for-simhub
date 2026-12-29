@@ -1,4 +1,4 @@
-// "What's new" on the Start here tab: what each major release (0.6.0, 0.7.0) added, newest first. No fix releases (0.3.1). The latest one
+// "What's new" on the Start here tab: what each major release (0.7.0, 0.8.0) added, newest first. No fix releases (0.3.1). The latest one
 // also says what changed and what is fixed, so players know what to test. Its predecessors keep their additions only: the
 // rest is in their notes on GitHub, one click away.
 // Add an entry for every major release: tools/check_words.py fails while 'For' is not the one the plugin belongs to.
@@ -14,14 +14,14 @@ namespace StarCitizenTelemetry
 
     static class News
     {
-        public const string For = "0.7.0";
+        public const string For = "0.8.0";
 
         public static string PatchNotes(string version) { return "https://github.com/L0ngh0st/sc-telemetry-for-simhub/releases/tag/v" + version; }
 
         /// What an update asks of the player.
         public static string ToDo()
         {
-            return T("If you updated from 0.6.0: import the dashboard again, from the new zip. The bridge, the lights and the shakers are the same. From an older version, take everything from the new zip.");
+            return T("Replace the bridge as well as the plugin, and import every profile again, from the new zip. Turn your amplifier down first: the best shaker effects now start on.");
         }
 
         /// What works differently in the latest major release: testers look at these too.
@@ -29,9 +29,10 @@ namespace StarCitizenTelemetry
         {
             return new[]
             {
-                T("The HUD asks less of your computer. It looks and moves the same."),
-                T("The landing gear is a little quicker on the bass shakers."),
-                T("The quantum cooldown on the motor shakers lasts as long as the real one, and fades to nothing."),
+                T("The best shaker effects start on, at low gain. Before, all of them started off."),
+                T("On the shakers, after a first report from a real rig: a stronger landing gear, a single kick at quantum arrival, and a G-load that starts earlier."),
+                T("The \"pedal motors\" profile is now called \"motor shakers\". Import it, choose your motors again, then delete the old one."),
+                T("The demo has ten stages: low hull and destruction are now one."),
             };
         }
 
@@ -39,7 +40,9 @@ namespace StarCitizenTelemetry
         {
             return new[]
             {
-                T("In Build your own, the length of ViewChange is right: 1.2 s."),
+                T("The quantum cooldown plays in the game. Before, it only worked in the demo."),
+                T("During the quantum cooldown, the light and the HUD's tunnel fade out. In the game they grew instead."),
+                T("Shield drop is silent during a quantum jump."),
             };
         }
 
@@ -48,6 +51,14 @@ namespace StarCitizenTelemetry
             return new[]
             {
                 (For, new[]
+                {
+                    T("Replay a recorded flight, on the Demo tab: the HUD, the lights and the shakers react as they did in the game. Loop one effect while you tune it."),
+                    T("Live status says what is wrong and what to do, for example when the game is not running or the passphrase was refused."),
+                    T("A first effect for light strips: the G-force gauge. Not yet tried on a real strip."),
+                    T("Warnings for a light matrix of 8 by 8 lights, such as a flag box. Not yet tried on a real matrix."),
+                    T("Start here says which profiles to import again."),
+                }),
+                ("0.7.0", new[]
                 {
                     T("In Build your own, Tested features: what is proven with the demo, with real data and by a person, and what still needs a tester."),
                     T("Two properties for your own dashboards: Accent and AccentBright, the HUD's colour now. They follow your ship's maker and turn red as the hull fails."),

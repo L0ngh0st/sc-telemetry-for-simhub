@@ -24,7 +24,7 @@ namespace StarCitizenTelemetry
     [PluginName("SC Telemetry (unofficial)")]
     public class SCTelemetry : IPlugin, IDataPlugin, IWPFSettingsV2
     {
-        public const string Version = "0.7.0";
+        public const string Version = "0.8.0";
         public const int FeedPort = 61710;
 
         public PluginManager PluginManager { get; set; }

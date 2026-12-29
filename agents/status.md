@@ -1,6 +1,6 @@
 # Status
 
-What is proven, and how. Update the row when you test something. As of 2026-12-29, the version after 0.7.0.
+What is proven, and how. Update the row when you test something. As of 2026-12-29, version 0.8.0.
 
 ## Tested features
 

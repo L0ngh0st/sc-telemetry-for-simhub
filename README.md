@@ -6,7 +6,7 @@ See and feel your Star Citizen ship on your own hardware: a HUD on a second scre
 
 > **Unofficial community project.** Independent, and not made, endorsed or supported by RSI or Cloud Imperium Games.
 >
-> **Version 0.7.0, for testers.** Everything below works with the built-in demo, and SimHub runs the bridge for live data.
+> **Version 0.8.0, for testers.** Everything below works with the built-in demo, and SimHub runs the bridge for live data.
 > Live-game testing is under way: [status](agents/status.md). Found something? [Report it](../../issues/new/choose).
 
 ![The HUD during a quantum jump](docs/images/hud-quantum.jpg)
@@ -32,6 +32,7 @@ You need none of this hardware to start: the HUD runs in a window on your own sc
 |---|---|---|
 | A second screen, a tablet or a phone | The HUD: hull, shields, quantum, warnings, the ship you fly | [HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash) |
 | Philips Hue, Govee or other lights SimHub supports | Ambient lights: red on a hit, amber on a missile, teal through a jump | [Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile) |
+| An LED strip or a light matrix, such as a flag box, that SimHub drives | A G-force gauge on the strip; missile, hit, hull, air and shield warnings on the matrix. New: nobody has tried them on real hardware yet | [Light strip](profiles/light-strip/SC-Telemetry-light-strip.ledsprofile), [light matrix 8x8](profiles/light-matrix/SC-Telemetry-light-matrix-8x8.ledsprofile) |
 | Bass shakers on your seat or desk, with an amplifier | 18 effects: movement, combat, ship alerts and quantum travel. [Choose Star Citizen as SimHub's game](docs/TUTORIAL.md#5-bass-shakers-shakeit) to feel them | [Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile) |
 | No shakers, but speakers or headphones | A preview: the same 18 effects at a pitch you can hear | [Speaker preview](profiles/shakeit/ShakeIt-SC-Telemetry-speakers.siprofile) |
 | Motor shakers, the small vibration motors you fix to your rig or controls | Three slow effects: G-force, quantum charging, quantum cooldown | [Motor shakers](profiles/shakeit/ShakeIt-SC-Telemetry-motor-shakers.siprofile) |
