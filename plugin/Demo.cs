@@ -4,6 +4,7 @@
 //   DemoSender  the clock and the stage it is in, 20 frames a second (LoopbackSender sends them)
 // Uses nothing from SimHub, so plugin.Tests compiles this file on its own.
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
@@ -388,12 +389,12 @@ namespace StarCitizenTelemetry
                 ShakerNote = "Hull low pulse is steady, Downed is a short jolt at 12 s, Dead fades with the explosion",
                 ShakersOn = u => u < LowHullSeconds + ExplodesAt + 0.5,   // the page adds Dead from the explosion itself
                 Expected = "Low hull 0 to 8 s: hull 0.3, hull-low on, warning lights on power and shields. Destruction 8 to 12 s: hull 0.3 down to 0, hull hit on every frame of it, hit warning on, stick shaker 1.0. Downed and dead at 12 s, one frame each: one explosion, 0 to 1 in 4 s",
-                Seconds = LowHullSeconds + 9.0,
+                Seconds = LowHullSeconds + ExplodesAt + 4.0,   // it ends with the explosion: past it, the warnings would come back over a lost ship
                 Fill = (f, before) =>
                 {
                     f.Shield = 0;
                     f.Hull = 0.3;
-                    if (f.U < LowHullSeconds)
+                    if (f.U <= LowHullSeconds)   // the first of the last hits must cost some hull, or it reads as a shield hit
                     {
                         f.Phase = "Low hull";
                         f.Speed = 200;
@@ -471,6 +472,24 @@ namespace StarCitizenTelemetry
             if (stage > AlertStage) { f.Decoys = DecoysLeft; f.Noise = NoiseLeft; }
             Stages[stage].Fill(f, before);
             return f;
+        }
+
+        /// The whole sequence as a recording: one line per frame, in the bridge's file format. The Recorded flight page plays it as
+        /// a flight that is always there. Each line is made when it is read, so nothing is kept in memory.
+        public static IEnumerable<string> Lines()
+        {
+            const int Rate = 20;   // frames a second, as from the bridge
+            int sent = 0;
+            for (int stage = 0; stage < StageCount; stage++)
+            {
+                int frames = (int)Math.Round(Length(stage) * Rate);
+                for (int i = 0; i < frames; i++, sent++)
+                {
+                    double now = sent / (double)Rate;
+                    string frame = At(stage, i / (double)Rate, now, i == 0 ? -1.0 : (i - 1) / (double)Rate).ToJson(sent + 1);
+                    yield return "{\"t\":" + now.ToString("0.00", CultureInfo.InvariantCulture) + ",\"frame\":" + frame + "}";
+                }
+            }
         }
 
         /// The G-load of a ship that dodges: pulls and small pushes, never enough to dim the lights.

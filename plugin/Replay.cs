@@ -1,6 +1,6 @@
 // A recorded flight, played back: the bridge's Record button makes the file, and its frames go to the plugin's own UDP
 // port again, each at its own time. For the HUD, the lights and the shakers nothing differs from the live flight.
-//   Recording     reads the file, one frame at a time, so a long flight never fills SimHub's memory
+//   Recording     reads the file, one frame at a time, so a long flight never fills SimHub's memory. In place of a file, it can read the demo
 //   ReplaySender  the clock: which frame is due, and when to stop
 // A recording can come from somebody else (testers share them), so nothing in the file is trusted: whatever it holds,
 // SimHub must go on running.
@@ -23,10 +23,12 @@ namespace StarCitizenTelemetry
     {
         /// One packet cannot hold more, so a longer line is no frame.
         const int LongestLine = 65000;
+        /// In place of a file's path: the demo's sample flight. No file can have this name.
+        public const string Sample = "<sample>";
         /// A pause longer than this, in seconds, is played as this: the HUD has the time to say NO SIGNAL, nobody waits for minutes.
         public const double LongestPause = 3.0;
 
-        readonly StreamReader text;
+        readonly TextReader text;
         /// The time written on the last frame read, and that frame's place in the replay, both in seconds.
         double written, at;
         bool first = true;
@@ -35,6 +37,7 @@ namespace StarCitizenTelemetry
         /// Opens the file, compressed as the bridge writes it, or already unpacked. Throws when it cannot be opened.
         public Recording(string path)
         {
+            if (path == Sample) { text = new LinesReader(DemoStages.Lines()); return; }
             Stream file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             try
             {
@@ -128,6 +131,36 @@ namespace StarCitizenTelemetry
         }
     }
 
+    /// Lines made one after the other, read as a file is. Only what Recording needs: one character at a time.
+    sealed class LinesReader : TextReader
+    {
+        readonly IEnumerator<string> lines;
+        string line = "";
+        int next;
+
+        public LinesReader(IEnumerable<string> lines) { this.lines = lines.GetEnumerator(); }
+
+        public override int Read()
+        {
+            if (next > line.Length || line.Length == 0)
+            {
+                if (!lines.MoveNext()) return -1;
+                line = lines.Current;
+                next = 0;
+            }
+            // The end of the line comes after its last character.
+            return next < line.Length ? line[next++] : End();
+        }
+
+        int End() { next++; return '\n'; }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) lines.Dispose();
+            base.Dispose(disposing);
+        }
+    }
+
     /// A part of a flight that plays again and again. Both in seconds.
     sealed class Loop
     {
@@ -183,9 +216,6 @@ namespace StarCitizenTelemetry
             this.framesPerSec = framesPerSec;
             sender = new LoopbackSender(port, PeriodMs, Next);
         }
-
-        /// The file's name, for the page.
-        public string Name { get { return Path.GetFileName(path); } }
 
         /// Where the replay is, and how long it lasts, in seconds.
         public double Position { get { return Interlocked.Read(ref positionMs) / 1000.0; } }

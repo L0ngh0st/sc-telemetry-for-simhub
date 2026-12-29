@@ -57,8 +57,10 @@
 
 ## The demo
 
-Ten stages, 119 s in all, sent at 20 Hz. The flying stages come before the fight: a hit or a missile holds the Combat view for 15 s, and that view has no G curve and no warning panel (a test checks both). Each stage is one record in `DemoStages.Stages`: its name, what should
+Ten stages, 118 s in all, sent at 20 Hz. The flying stages come before the fight: a hit or a missile holds the Combat view for 15 s, and that view has no G curve and no warning panel (a test checks both). Each stage is one record in `DemoStages.Stages`: its name, what should
 react (HUD, lights, shaker effects by their profile names), the values sent, its length and the frames it makes, warning panel and shield faces included. In code, adding or changing a stage touches that record only; then update the table below and the stage names in `docs/TUTORIAL.md`.
+
+The demo is also a flight of the Recorded flight page, for tuning (`Recording.Sample`, made by `DemoStages.Lines`). A test checks that every effect of the five profiles plays in it: **a new effect needs a moment in the demo.** The page and Live status call it a sample, never a recorded flight.
 
 | Stage | Drives |
 |---|---|

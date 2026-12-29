@@ -72,7 +72,7 @@ SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them un
    - `Demo running: sample data is reaching SimHub` means the plugin works.
    - `Demo failed: no sample data arrived` means another program may use port 61710. Stop the demo, close that
      program, then start the demo again, or check the SimHub log.
-3. Watch the cards. The sequence has ten stages and lasts 119 seconds: flying first, then a fight, then a walk outside. The running stage is outlined and
+3. Watch the cards. The sequence has ten stages and lasts 118 seconds: flying first, then a fight, then a walk outside. The running stage is outlined and
    marked NOW. Each card says what the HUD, the lights and the bass shakers should do, or *nothing here*. A line lights up
    while the demo drives it. To repeat one stage, click **Try this stage**, at the bottom right of its card.
 4. Use the demo with the game closed. Live game data arrives on the same port, so the demo stops by itself when it
@@ -85,7 +85,7 @@ It stops by itself after 10 minutes, or when live game data arrives.
 
 **Replay a recorded flight** — context: SC Telemetry page, Demo section, **Recorded flight**.
 
-1. Click **Choose a flight...** and pick a `flight-<date>-<time>.jsonl.gz` file: one you saved with **Record** ([section 6](#6-connect-the-game-live-data)), or one that somebody shared with you.
+1. Click **Choose a flight...** and pick a `flight-<date>-<time>.jsonl.gz` file: one you saved with **Record** ([section 6](#6-connect-the-game-live-data)), or one that somebody shared with you. To tune without a recording, click **Sample flight**: the demo, with one line per effect.
 2. Watch the HUD, the lights and the shakers: they react as they did in the game.
 3. Follow the cursor on the page. Each effect that plays in this flight has its own line, with a bar where it plays. The others are folded under the lines.
    A pale bar, with **off** beside the name, is an effect that is switched off in SimHub.
