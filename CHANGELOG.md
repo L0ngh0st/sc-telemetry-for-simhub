@@ -22,6 +22,8 @@ import that profile again from the new zip.
   refused, another program holds the port, the game restarted, the bridge is missing. The top of the page shows the same words instead of
   "No data". **Replace the bridge as well as the plugin:** an older bridge cannot tell. ([#8](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/8))
   When nothing arrives any more, hull, shield and quantum drive show no value, instead of the last one of a demo or a flight.
+- **A first effect for light strips: the G-force gauge,** `profiles/light-strip/SC-Telemetry-light-strip.ledsprofile`. It is the G curve of the HUD on a row of
+  lights: zero in the middle, G+ one way, G- the other. Teal, then amber, then red. Set your number of lights in the effect. **Nobody has tried it on a real strip yet.**
 
 ### Changed
 
