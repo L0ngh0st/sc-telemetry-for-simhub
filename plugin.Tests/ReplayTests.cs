@@ -70,6 +70,49 @@ namespace StarCitizenTelemetry.Tests
             }
         }
 
+        /// What the page promises: the demo as a flight, whole, at its own pace, for tuning.
+        [Fact]
+        public void The_sample_flight_is_the_whole_demo_at_its_own_pace()
+        {
+            var timeline = new Timeline();
+            int frames = 0;
+            double last = 0;
+            using (var recording = new Recording(Recording.Sample))
+                while (recording.Next(out double due, out string frame))
+                {
+                    Assert.Equal(frames * 0.05, due, 3);
+                    Assert.NotNull(Frame.Read(Encoding.UTF8.GetBytes(frame)));
+                    timeline.Add(Encoding.UTF8.GetBytes(frame), due);
+                    frames++;
+                    last = due;
+                }
+            Assert.Equal(DemoStages.SequenceSeconds * 20, frames);
+            Assert.Equal(DemoStages.SequenceSeconds - 0.05, last, 3);
+            Track[] tracks = timeline.Finish();
+            // The ship is lost once: no warning comes back after its explosion.
+            double end = tracks.Single(t => t.Name == "Explosion").Stretches.Single().From;
+            foreach (Track track in tracks.Where(t => t.Output == Timeline.Matrix && t.Name != "Low air"))
+                Assert.All(track.Stretches, s => Assert.True(s.To <= end + 0.06, track.Name + " at " + s.To));
+            // Every effect of the five profiles can be tuned on it.
+            Assert.Equal(new string[0], tracks.Where(t => t.Stretches.Length == 0).Select(t => t.Output + " " + t.Name));
+        }
+
+        [Fact]
+        public void The_sample_flight_can_start_anywhere_and_go_back()
+        {
+            var listener = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+            using (listener)
+            using (var replay = new ReplaySender(PortOf(listener), Recording.Sample, () => 0, 100.0))
+            {
+                Assert.True(SpinWait.SpinUntil(() => replay.Playing, 8000));
+                Assert.InRange(replay.Position, 99.4, 100.5);
+                replay.PlayFrom(20.0);
+                Assert.True(SpinWait.SpinUntil(() => replay.Position < 21, 5000));
+                Assert.InRange(replay.Position, 19.4, 20.5);
+                Assert.Null(replay.StoppedBecause);
+            }
+        }
+
         [Fact]
         public void An_unpacked_file_plays_too()
         {

@@ -31,7 +31,7 @@
 | `Switches.cs` | Reads, never writes, the profile SimHub has loaded for the shakers, the motors and the lights, and which effects are on. SimHub's own classes, not a promise to plugins: what cannot be read gives null and the page says nothing. A light effect is known by the first line of its script: keep `// SC Telemetry - <name>` |
 | `TrackBar.cs` | The bar of one effect on the Recorded flight page, and the cursor; `CurveBar`, the value behind an effect with its limits |
 | `Curve.cs` | One value over a whole flight, in 1000 slices at most: the lowest and the highest of each. No SimHub: tested |
-| `FlightView.cs` | The Recorded flight page once a flight is read: the time and loop for the player strip, the effects that play, and under them the panel that says why the chosen one is silent. The panel stays under the list: choose first, then read the result |
+| `FlightView.cs` | The Recorded flight page once a flight is read: the time and loop for the player strip, the effects, one tab per output, and under them the panel that says why the chosen one is silent. The panel stays under the list, and in sight: choose first, then read the result. A list of all outputs pushed it off the screen |
 | `Fields.g.cs` | Generated property list |
 
 ## Build
@@ -57,8 +57,10 @@
 
 ## The demo
 
-Ten stages, 119 s in all, sent at 20 Hz. The flying stages come before the fight: a hit or a missile holds the Combat view for 15 s, and that view has no G curve and no warning panel (a test checks both). Each stage is one record in `DemoStages.Stages`: its name, what should
+Ten stages, 118 s in all, sent at 20 Hz. The flying stages come before the fight: a hit or a missile holds the Combat view for 15 s, and that view has no G curve and no warning panel (a test checks both). Each stage is one record in `DemoStages.Stages`: its name, what should
 react (HUD, lights, shaker effects by their profile names), the values sent, its length and the frames it makes, warning panel and shield faces included. In code, adding or changing a stage touches that record only; then update the table below and the stage names in `docs/TUTORIAL.md`.
+
+The demo is also a flight of the Recorded flight page, for tuning (`Recording.Sample`, made by `DemoStages.Lines`). A test checks that every effect of the five profiles plays in it: **a new effect needs a moment in the demo.** The page and Live status call it a sample, never a recorded flight.
 
 | Stage | Drives |
 |---|---|

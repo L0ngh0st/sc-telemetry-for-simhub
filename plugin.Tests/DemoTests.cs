@@ -234,13 +234,14 @@ namespace StarCitizenTelemetry.Tests
         {
             var effects = new Effects();
             double before = -1.0;
-            for (double u = 0.01; u < DemoStages.Length(8); u += 0.05)
+            for (int i = 0; i < DemoStages.Length(8) * 20; i++)
             {
+                double u = i / 20.0;
                 var frame = DemoStages.At(8, u, u, before);
                 effects.Update(Frame.Read(Encoding.UTF8.GetBytes(frame.ToJson(1))), u);
                 if (effects.Hit(u) > 0) Assert.True(effects.HitHull, "a shield hit at " + u + " s");
-                if (u < 8.0 || before >= 12.0) Assert.Equal(0.0, frame.HitHull);   // not shot at yet, or nothing left to lose
-                Assert.Equal(u < 8.0 ? "Low hull" : "Destruction", frame.Phase);
+                if (u <= 8.0 || before >= 12.0) Assert.Equal(0.0, frame.HitHull);   // not shot at yet, or nothing left to lose
+                Assert.Equal(u <= 8.0 ? "Low hull" : "Destruction", frame.Phase);
                 before = u;
             }
         }

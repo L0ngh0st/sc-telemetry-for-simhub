@@ -34,7 +34,7 @@ namespace StarCitizenTelemetry
         /// Each card's three output lines: HUD, lights, bass shakers. Null where nothing reacts.
         Reaction[][] stageReactions;
         ProgressBar[] meters;
-        TextBlock banner, replayBanner;
+        TextBlock banner, replayBanner, sampleBanner;
         TextBlock headerStatus;
         /// The first card of Live status: what is wrong, and what to do.
         TextBlock stateMark, stateTitle, stateAdvice;
@@ -45,7 +45,7 @@ namespace StarCitizenTelemetry
         TextBlock replayStatus;
         Button replayButton;
         TextBlock flightName, flightIntro;
-        Button flightChoose;
+        Button flightChoose, flightSample;
         /// In the player strip: the loop's buttons and the line of time. Under it: the effects. All empty until a flight is read.
         ContentControl loopPlace, timePlace, flightPlace;
         FlightView flight;
@@ -337,39 +337,61 @@ namespace StarCitizenTelemetry
         /// Demo: two pages of its own, the sample flight and a recorded one. Only one of the two plays at a time.
         StackPanel DemoTab()
         {
+            // SimHub can build this page again while a flight plays: open where it is.
+            return Tabs(new[] { T("Sample flight"), T("Recorded flight") }, new UIElement[] { SampleFlight(), RecordedFlight() }, Replay != null ? 1 : 0, new Thickness(16, 12, 16, 0));
+        }
+
+        /// Pages under a row of titles, one shown at a time. Underlined, not pills: the pills above are the page's own tabs.
+        /// 'chosen' is told each choice, the first one included. 'marks', when given, receives a mark for each title, to light by its opacity.
+        internal static StackPanel Tabs(string[] names, UIElement[] pages, int first, Thickness margin, Action<int> chosen = null, System.Collections.Generic.List<UIElement> marks = null)
+        {
             var tab = new StackPanel();
-            StackPanel[] pages = { SampleFlight(), RecordedFlight() };
-            string[] names = { T("Sample flight"), T("Recorded flight") };
-            var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(16, 12, 16, 0) };
+            var bar = new WrapPanel { Margin = margin };
             var titles = new Border[pages.Length];
+            var texts = new TextBlock[pages.Length];
             Action<int> select = i =>
             {
                 for (int k = 0; k < pages.Length; k++)
                 {
                     pages[k].Visibility = k == i ? Visibility.Visible : Visibility.Collapsed;
                     titles[k].BorderBrush = k == i ? PageStyle.Accent : PageStyle.Line;
-                    ((TextBlock)titles[k].Child).Foreground = k == i ? Brushes.White : PageStyle.Soft;
+                    texts[k].Foreground = k == i ? Brushes.White : PageStyle.Soft;
                 }
+                chosen?.Invoke(i);
             };
             tab.Children.Add(bar);
             for (int i = 0; i < pages.Length; i++)
             {
                 int index = i;
-                // Underlined, not a pill: the pills above are the page's own tabs.
+                var title = new StackPanel { Orientation = Orientation.Horizontal };
+                title.Children.Add(texts[i] = new TextBlock { Text = names[i], FontSize = 15, FontWeight = FontWeights.SemiBold });
+                if (marks != null)
+                {
+                    var mark = new Border { Width = 7, Height = 7, CornerRadius = new CornerRadius(4), Background = PageStyle.AccentLight, Margin = new Thickness(7, 2, 0, 0), VerticalAlignment = VerticalAlignment.Center, Opacity = 0 };
+                    title.Children.Add(mark);
+                    marks.Add(mark);
+                }
                 titles[i] = new Border
                 {
                     BorderThickness = new Thickness(0, 0, 0, 3),
                     Background = Brushes.Transparent,   // without a background, only the letters take the click
                     Padding = new Thickness(14, 6, 14, 6),
                     Cursor = System.Windows.Input.Cursors.Hand,
-                    Child = new TextBlock { Text = names[i], FontSize = 15, FontWeight = FontWeights.SemiBold }
+                    Focusable = true,
+                    Child = title
                 };
+                System.Windows.Automation.AutomationProperties.SetName(titles[i], names[i]);
                 titles[i].MouseLeftButtonUp += (s, e) => select(index);
+                titles[i].KeyDown += (s, e) =>
+                {
+                    if (e.Key != System.Windows.Input.Key.Enter && e.Key != System.Windows.Input.Key.Space) return;
+                    e.Handled = true;
+                    select(index);
+                };
                 bar.Children.Add(titles[i]);
                 tab.Children.Add(pages[i]);
             }
-            // SimHub can build this page again while a flight plays: open where it is.
-            select(Replay != null ? 1 : 0);
+            select(first);
             return tab;
         }
 
@@ -478,6 +500,15 @@ namespace StarCitizenTelemetry
             flightChoose = SmallButton("", PageStyle.Accent);
             flightChoose.Click += (s, e) => ChooseFlight();
             buttons.Children.Add(flightChoose);
+            // The demo, always there: it holds what few players have recorded, such as a missile or a failing hull.
+            flightSample = SmallButton(T("Sample flight"), PageStyle.Idle);
+            flightSample.Click += (s, e) => StartReplay(Recording.Sample);
+            buttons.Children.Add(flightSample);
+            // Never taken for a real flight.
+            sampleBanner = Banner(T("SAMPLE, NOT LIVE"));
+            sampleBanner.VerticalAlignment = VerticalAlignment.Center;
+            sampleBanner.Margin = new Thickness(4, 0, 8, 0);
+            buttons.Children.Add(sampleBanner);
             replayBanner = Banner(T("RECORDED, NOT LIVE"));
             replayBanner.VerticalAlignment = VerticalAlignment.Center;
             replayBanner.Margin = new Thickness(4, 0, 8, 0);
@@ -489,7 +520,7 @@ namespace StarCitizenTelemetry
             System.Windows.Input.KeyboardNavigation.SetTabIndex(buttons, 1);
             System.Windows.Input.KeyboardNavigation.SetTabIndex(loopPlace, 2);
             player.Children.Add(top);
-            flightIntro = Body(T("Plays a flight saved with Record, in the bridge window: yours, or one that somebody shared."));
+            flightIntro = Body(T("Tune your effects on the sample flight, which is the demo with one line per effect, or on a flight saved with Record, in the bridge window: yours, or one that somebody shared."));
             flightIntro.Margin = new Thickness(0, 10, 0, 0);
             player.Children.Add(flightIntro);
             player.Children.Add(timePlace = new ContentControl { Focusable = false });
@@ -579,7 +610,7 @@ namespace StarCitizenTelemetry
             // The effects stay on the page, so they can be read once the flight is over.
             flight?.Show(reached, false);
             SayReplay(why ?? "");
-            replayBanner.Visibility = Visibility.Collapsed;
+            replayBanner.Visibility = sampleBanner.Visibility = Visibility.Collapsed;
             ShowReplayButton();
         }
 
@@ -595,11 +626,13 @@ namespace StarCitizenTelemetry
 
         void ShowReplayButton()
         {
-            bool any = plugin.Flight != null;
+            bool any = plugin.Flight != null, sample = plugin.Flight == Recording.Sample;
             replayButton.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
             replayButton.Content = Replay != null ? T("Stop") : T("Play");
             flightName.Visibility = replayButton.Visibility;
-            flightName.Text = any ? Path.GetFileName(plugin.Flight).Replace(".jsonl", "").Replace(".gz", "") : "";
+            flightName.Text = sample ? T("Sample flight") : any ? Path.GetFileName(plugin.Flight).Replace(".jsonl", "").Replace(".gz", "") : "";
+            // While a flight plays, its banner takes this place.
+            flightSample.Visibility = Replay != null || sample ? Visibility.Collapsed : Visibility.Visible;
             flightChoose.Content = any ? T("Change...") : T("Choose a flight...");
             flightChoose.Background = any ? PageStyle.Idle : PageStyle.Accent;
             flightChoose.Foreground = any ? Brushes.White : Brushes.Black;
@@ -806,7 +839,7 @@ namespace StarCitizenTelemetry
 
         Diagnosis ShowState(Feed feed)
         {
-            Diagnosis now = plugin.Diagnose(DemoArrives(feed) ? "demo" : ReplayArrives(feed) ? "replay" : "");
+            Diagnosis now = plugin.Diagnose(DemoArrives(feed) || (ReplayArrives(feed) && plugin.Flight == Recording.Sample) ? "demo" : ReplayArrives(feed) ? "replay" : "");
             // A sign as well as a colour: teal works, grey waits, amber needs the player.
             Brush colour = now.Level == Level.Works ? PageStyle.Accent : now.Level == Level.Act ? PageStyle.Amber : PageStyle.Muted;
             stateMark.Text = now.Level == Level.Works ? "\u2713" : now.Level == Level.Act ? "!" : "\u2026";
@@ -1333,7 +1366,7 @@ namespace StarCitizenTelemetry
                 return;
             }
             SayReplay(GameDefinition.IsSelected(pm?.GameName) ? "" : T("Bass shakers stay silent: choose {0} on SimHub's Home page, Change active game.", GamePacket.GameTitle));
-            replayBanner.Visibility = Visibility.Visible;
+            (plugin.Flight == Recording.Sample ? sampleBanner : replayBanner).Visibility = Visibility.Visible;
             if (flight == null) return;
             flight.Show(Replay.Position, true);
             // Out of the ship, the game sends none of these.

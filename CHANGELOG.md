@@ -13,7 +13,7 @@ import that profile again from the new zip.
 
 - **Replay a recorded flight, on the Demo tab:** choose a flight saved with **Record**, yours or one that somebody shared, and the HUD, the lights
   and the shakers react to it as they did in the game, without the game. It plays once, and stops when live data arrives.
-  The Demo tab now has two pages, **Sample flight** and **Recorded flight**. The second one is a small player, with one line per effect
+  The Demo tab now has two pages, **Sample flight** and **Recorded flight**. The second one is a small player, with one tab per output and one line per effect
   that plays in the flight; the others are folded. It also says which effects are switched off in SimHub.
   Click on a bar, or drag along it, to play from that moment. Click on an effect to see, under the list, why it plays or stays silent, with the value
   behind it and its limit. **Loop this effect** repeats its moment while you tune it.
@@ -28,6 +28,7 @@ import that profile again from the new zip.
   the shield, low air, and shield down, which starts off. One switch each; when two come together, the most urgent shows. The first lines of each effect set its speed and its brightness. **Nobody has tried it on a real matrix yet.**
 - **The light strip and the light matrix are on the Demo tab too:** the stage cards say what they should show, and a recorded flight has a line for each of their effects.
 - **The Hit taken stage of the demo names its side when you repeat it alone.** Before, the first hit seemed to come from nowhere.
+- **Tune every effect without a recording:** the Recorded flight page can play the sample flight, which is the demo with one line per effect, the cursor and the loop. A yellow label says that it is a sample.
 - **The demo tells the end of the ship as one story, in ten stages:** Low hull and Ship destruction are one stage. Its card names the moment, Low hull or Destruction. Out of the ship is now stage 10.
 - **The Low shield stage of the demo goes down to zero,** so that the light matrix can show its shield tearing apart. Shield down starts off: switch it on first.
 
