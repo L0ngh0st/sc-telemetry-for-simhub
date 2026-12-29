@@ -141,6 +141,8 @@ namespace StarCitizenTelemetry
         StackPanel StartTab()
         {
             var page = new StackPanel { Margin = new Thickness(16) };
+            page.Children.Add(importAgain = new ContentControl { Focusable = false });
+            importAgainNames = null;
             page.Children.Add(WhatsNew());
             var steps = new StackPanel();
             steps.Children.Add(new TextBlock { Text = T("Get started"), FontWeight = FontWeights.Bold, FontSize = 15, Foreground = Brushes.White });
@@ -169,6 +171,13 @@ namespace StarCitizenTelemetry
                 "or the hull reaches zero. G-force: the lights darken in a hard pull and turn deep red in a hard push, an estimate, " +
                 "since the game does not send blackout or redout. Low air: a slow amber wave, then red, when your oxygen runs low out of the ship. Your lights keep their ambient colour the rest of the time."));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 4. Ambient lights"), "4-ambient-lights"));
+            AddFeatureRow(profileRows, T("Light strip: SC Telemetry - light strip"),
+                T("The G-force on a row of lights: zero in the middle, G+ one way, G- the other. Teal, then amber, then red. New: nobody has tried it on a real strip yet."));
+            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, Light strip and light matrix"), "light-strip-and-light-matrix"));
+            AddFeatureRow(profileRows, T("Light matrix: SC Telemetry - light matrix 8x8"),
+                T("Six warnings on 8 by 8 lights, such as a flag box: missile, low air, hit on the hull, hull low, hit on the shield, and shield down, which starts off. " +
+                "New: nobody has tried it on a real matrix yet."));
+            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, Light strip and light matrix"), "light-strip-and-light-matrix"));
             AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - default (all effects off)"),
                 T("Eighteen effects in four groups: Movements, Fights feedback, Ship alerts, Quantum travel. Every effect starts off and at low gain. " +
                 "Switch on one at a time. The levels are not yet checked against live flight data. " +
@@ -217,6 +226,51 @@ namespace StarCitizenTelemetry
             page.Children.Add(Body(
                 T("Not supported yet. The plugin drives no motion output, and no motion platform profile is included.")));
             return page;
+        }
+
+        /// On Start here: the profiles that SimHub has from an earlier release. Empty when there are none.
+        ContentControl importAgain;
+        /// What it shows now, so that it is built only when it changes.
+        string importAgainNames;
+        DateTime importAgainRead;
+
+        /// Looks every three seconds while Start here is open: the player imports a profile, comes back and sees its line go.
+        void ShowImportAgain()
+        {
+            if (!importAgain.IsVisible && importAgainNames != null) return;
+            if (importAgainNames != null && (DateTime.UtcNow - importAgainRead).TotalSeconds < 3) return;
+            importAgainRead = DateTime.UtcNow;
+            var found = new System.Collections.Generic.List<(string Name, string Anchor)>();
+            if (OldProfiles.HasOldDashboard(AppDomain.CurrentDomain.BaseDirectory)) found.Add((T("HUD"), "3-hud-dash-studio"));
+            string[] outputs = { Timeline.Lights, Timeline.Strip, Timeline.Matrix, Timeline.Shakers, Timeline.Motors };
+            string[] names = { T("Lights"), T("Light strip"), T("Light matrix"), T("Bass shakers"), T("Motor shakers") };
+            string[] anchors = { "4-ambient-lights", "light-strip-and-light-matrix", "light-strip-and-light-matrix", "5-bass-shakers-shakeit", "5-bass-shakers-shakeit" };
+            for (int i = 0; i < outputs.Length; i++)
+                if (Switches.Read(pm, outputs[i])?.Old == true) found.Add((names[i], anchors[i]));
+            string now = string.Join(",", found.Select(one => one.Name));
+            if (now == importAgainNames) return;
+            importAgainNames = now;
+            importAgain.Content = found.Count == 0 ? null : ImportAgain(found);
+        }
+
+        FrameworkElement ImportAgain(System.Collections.Generic.List<(string Name, string Anchor)> found)
+        {
+            var card = new StackPanel();
+            card.Children.Add(new TextBlock { Text = T("Import these profiles again"), FontWeight = FontWeights.Bold, FontSize = 15, Foreground = PageStyle.Amber });
+            card.Children.Add(new TextBlock
+            {
+                Text = T("SimHub still has them from an earlier version: updating the plugin does not update them. Import the new files from the download. " +
+                    "They come with their own switches and sliders, so note yours first."),
+                FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, Margin = new Thickness(0, 4, 0, 4)
+            });
+            var links = new TextBlock { FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap };
+            foreach ((string Name, string Anchor) one in found)
+            {
+                if (links.Inlines.Count > 0) links.Inlines.Add(new Run("     "));
+                links.Inlines.Add(ToTutorial(one.Name, one.Anchor));
+            }
+            card.Children.Add(links);
+            return Card(card);
         }
 
         /// The news of this version, or a link to it once the player put it away.
@@ -1293,6 +1347,7 @@ namespace StarCitizenTelemetry
                 bridgeStatus.Text = plugin.Bridge == null ? T("The plugin is stopped") : plugin.Bridge.Status();
                 ShowTiles(feed, ShowState(feed));
                 ShowDetails(feed);
+                ShowImportAgain();
                 properties.Refresh();
             }
             catch (Exception problem)

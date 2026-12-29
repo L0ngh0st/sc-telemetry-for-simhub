@@ -86,7 +86,7 @@ Learned by testing:
 - The plugin sends 0 for a number the game left out. To know if there is a ship, test `vehicle.state.name`.
 - The web view keeps the old dashboard when only the part after `#` changes: open another page first.
 - `Explosion` (0 to 1 in four seconds) drives the explosion on the dashboard and the lights. One flash, never a strobe.
-- `plugin/Timeline.cs` repeats when each effect plays, for the Recorded flight page, and finds each effect's switch by its name: `<name>, <place>` for a shaker, the script's first line for a light. A formula, a light script or a limit changed here changes there too.
+- `plugin/Timeline.cs` repeats when each effect plays, for the Recorded flight page, and finds each effect's switch by its name: `<name>, <place>` for a shaker, the script's first line for a light. A formula, a light script or a limit changed here changes there too. Then run `tools/gen_old_profiles.py`.
 - `GStrain` (-1 to 1) drives the G-force light: an estimate, limits in `plugin/Effects.cs`. It takes a second at least to come and two
   to go, never a flash.
 - `Stance` (`seated`, `foot`, `eva`, or empty) says where the player is, and `StanceChange` (0 to 1 in 1.5 seconds) plays when it changes.

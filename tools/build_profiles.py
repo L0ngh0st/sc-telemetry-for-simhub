@@ -54,7 +54,9 @@ EFFECTS = [
     ("Fights feedback", "Hull hit", HULL_HIT),
     ("Fights feedback", "Shield hit", SHIELD_HIT),
     ("Ship alerts", "Hull low pulse", "[SCTelemetry.derived.hull_low] * 100"),
-    ("Ship alerts", "Shield drop", "[SCTelemetry.derived.has_shields] * (1 - [SCTelemetry.derived.shield_level]) * 100"),
+    # In navigation mode, for quantum travel, the ship switches its shields off itself: without the first test, this shook for the whole jump.
+    ("Ship alerts", "Shield drop", "if([SCTelemetry.vehicle.state.master_mode.mode] = 'VEHICLE_MASTER_MODE_NAVIGATION', 0, "
+                                   "[SCTelemetry.derived.has_shields] * (1 - [SCTelemetry.derived.shield_level]) * 100)"),
     ("Ship alerts", "Hit warning", "[SCTelemetry.derived.hit_annunciator_active] * 100"),
     ("Ship alerts", "Missile warning", "[SCTelemetry.derived.missile_warning_active] * 100"),
     ("Ship alerts", "Downed", "[SCTelemetry.derived.downed] * 100"),

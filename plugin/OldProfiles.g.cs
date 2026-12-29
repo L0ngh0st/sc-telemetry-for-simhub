@@ -1,0 +1,34 @@
+// Written by tools/gen_old_profiles.py from the release tags. Do not edit.
+namespace StarCitizenTelemetry
+{
+    static partial class OldProfiles
+    {
+        static readonly string[] Effects =
+        {
+            "2bc13e0b54e9bae4",
+            "6e7c277781cd15de",
+            "74039dc601cd7d5f",
+            "86c9cd23b172fbcc",
+            "8cff8a21da032a49",
+            "915b904e3c748f5b",
+            "aeef756fcc757132",
+            "b4dfaae6c454dc21",
+            "bb25277bc077cf5a",
+            "c8917c93e0b6f7a6",
+            "d029f87a9f24ce8b",
+            "de51d30c70538e46",
+            "e467db3692bb8620",
+            "f327c16f02effd7b",
+            "fdb1c6d527e3979e",
+        };
+        static readonly string[] Dashboards =
+        {
+            "4d284528a7f52c0e",
+            "5a8424886f2c292f",
+            "858980ceb589069d",
+            "b46ca78d4725704e",
+            "b682ad5d4296d6bc",
+            "f5b253e70fe285e1",
+        };
+    }
+}

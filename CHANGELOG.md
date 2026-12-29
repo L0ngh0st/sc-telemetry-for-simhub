@@ -30,6 +30,9 @@ import that profile again from the new zip.
 - **The Hit taken stage of the demo names its side when you repeat it alone.** Before, the first hit seemed to come from nowhere.
 - **Tune every effect without a recording:** the Recorded flight page can play the sample flight, which is the demo with one line per effect, the cursor and the loop. A yellow label says that it is a sample.
 - **The demo tells the end of the ship as one story, in ten stages:** Low hull and Ship destruction are one stage. Its card names the moment, Low hull or Destruction. Out of the ship is now stage 10.
+- **Start here says which profiles to import again.** Updating the plugin does not update them, and nothing in SimHub says so. The page now compares what SimHub has
+  loaded with the earlier releases, and links to the steps. An effect whose formula or script you changed yourself is never called old.
+- **The tutorial has a section for the light strip and the light matrix:** how to import each one, what to set, and what each warning looks like. Start here lists both profiles.
 - **The Low shield stage of the demo goes down to zero,** so that the light matrix can show its shield tearing apart. Shield down starts off: switch it on first.
 
 ### Changed
@@ -48,6 +51,9 @@ import that profile again from the new zip.
 - **The quantum cooldown plays in the game.** It only worked in the demo: after a jump the game says "ready" for a moment before it says
   "cooling down", and the plugin missed it. It now follows the drive as the game fills it again, so it no longer guesses the length.
 - **The ambient light and the HUD's tunnel fade out during the cooldown.** In the game they grew instead. The demo now does what the game does.
+
+- **"Shield drop" is silent during a quantum jump,** on the bass shakers and the speaker preview. The ship switches its shields off itself for the travel,
+  and the effect, once switched on, shook for the whole jump.
 
 ## 0.7.0 (2026-12-28, pre-release)
 

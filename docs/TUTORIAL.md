@@ -12,7 +12,7 @@ New to SimHub? The README explains [how the parts fit together](https://github.c
 [which profile suits your hardware](https://github.com/L0ngh0st/sc-telemetry-for-simhub#what-do-you-own).
 
 **On this page:** [Install](#install-the-plugin) · [1. Open the plugin](#1-open-the-plugins-page) · [2. Demo](#2-try-it-with-the-demo-no-game-needed) ·
-[3. HUD](#3-hud-dash-studio) · [4. Ambient lights](#4-ambient-lights) · [5. Bass shakers](#5-bass-shakers-shakeit) ·
+[3. HUD](#3-hud-dash-studio) · [4. Ambient lights](#4-ambient-lights) · [Light strip and matrix](#light-strip-and-light-matrix) · [5. Bass shakers](#5-bass-shakers-shakeit) ·
 [6. Connect the game](#6-connect-the-game-live-data) · [7. Your own dashboard](#7-use-a-value-in-your-own-dashboard) ·
 [Troubleshooting](#troubleshooting)
 
@@ -212,6 +212,41 @@ From top to bottom: hit, missile, quantum, explosion, G-force, low air.
 3. Click **Stop demo**.
 
 The scripts are in `profiles/ambient-lights/src`, one commented file per effect.
+
+## Light strip and light matrix
+
+Two profiles for lights on an Arduino board, or on a device that SimHub supports. **Nobody has tried them on a real strip or matrix yet:** tell us how they look on yours.
+
+- **Light strip**: the G-force, as a gauge. Zero is in the middle, G+ grows to one end and G- to the other. Teal, then amber, then red.
+- **Light matrix**, 8 by 8 lights, such as a flag box: six warnings. When two come together, the most urgent shows.
+
+**Import the light strip profile** — context: SimHub main window, **Arduino**, tab **RGB Leds**. For another device, the page where SimHub edits its lights.
+
+1. Click **Profiles manager**, then **Import profile**.
+2. Choose `SC-Telemetry-light-strip.ledsprofile`, select **SC Telemetry - light strip** and click **Load**.
+3. Click **Edit profile**, open the effect and set your number of lights in two places: **LED count**, and `var lights` in the first lines of the script.
+4. If G+ goes the wrong way on your strip, change `var flip = false` to `true`, on the next lines.
+
+**Import the light matrix profile** — context: SimHub main window, **Arduino**, tab **RGB Matrix**.
+
+1. Click **Profiles manager**, then **Import profile**.
+2. Choose `SC-Telemetry-light-matrix-8x8.ledsprofile`, select **SC Telemetry - light matrix 8x8** and click **Load**.
+3. Turn each warning on or off with its green switch. **Shield down** starts off.
+4. To change the speed or the brightness, open an effect: both are in the first lines of its script.
+
+| Warning | What you see | Demo stage |
+|---|---|---|
+| Missile warning | Amber arrowheads close in on your ship, the white point in the middle | 5. Enemy alert |
+| Low air | O2 drains in its white tank, amber, then red | 10. Out of the ship |
+| Hit on the hull | A red spike goes in to your ship, from the side that was hit | 6. Hit taken |
+| Hull low | A white H on red, torn in two | 9. Ship destruction |
+| Hit on the shield | The shield lights up in blue around your ship, on the side that was hit | 6. Hit taken |
+| Shield down | A blue shield with its lightning, torn in two | 8. Low shield |
+
+**Test them without the game** — context: the SC Telemetry page, **Demo**.
+
+1. For the strip, click **Try this stage** on **3. High G**. For the matrix, use the stages of the table.
+2. SimHub draws both on the page where you imported them, so you can see them before you own the lights.
 
 ## 5. Bass shakers (ShakeIt)
 

@@ -73,6 +73,7 @@ python tools/check_paths.py                         # every bridge value has a S
 python tools/build_light_profile.py                 # after editing a src folder of ambient-lights, light-strip or light-matrix
 python tools/build_profiles.py                      # ShakeIt profiles, shakers and motors
 python tools/build_dashboard.py                     # dashboard
+python tools/gen_old_profiles.py                    # after changing any profile: which effects of earlier releases are old
 python tools/gen_fields.py                          # after a new game schema
 python tools/check_sdk.py                           # has the game's SDK changed the schema? needs grpcio-tools
 python tools/check_words.py                         # the translations against the English
@@ -86,7 +87,7 @@ On every pull request, `.github/workflows/checks.yml` runs `test_bridge.py`, `ch
 
 ## Rules that hold everywhere
 
-1. **Never edit generated files.** `plugin/Fields.g.cs`, `docs/PROPERTIES.md`, `bridge/gen/` and the
+1. **Never edit generated files.** `plugin/Fields.g.cs`, `plugin/OldProfiles.g.cs`, `docs/PROPERTIES.md`, `bridge/gen/` and the
    importable profile files come from the scripts above. Edit the source, then rerun.
 2. **Never rename a published property** (`SCTelemetry.*`). Users' own dashboards bind to these names.
 3. **Every ShakeIt effect ships off, at low gain.** It drives physical hardware.

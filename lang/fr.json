@@ -470,5 +470,13 @@
  "amber arrowheads close in on a white point, your ship.": "des pointes de flèche ambre se referment sur un point blanc, votre vaisseau.",
  "a red spike comes in from the front, then a blue arc lights up on the left.": "une pointe rouge arrive de l'avant, puis un arc bleu s'allume à gauche.",
  "a white H on red is torn in two. Then red spikes reach the ship from all sides, and all goes dark as it explodes.": "un H blanc sur fond rouge se déchire en deux. Puis des pointes rouges touchent le vaisseau de tous les côtés, et tout s'éteint quand il explose.",
- "O2 drains in a white tank, amber, then red.": "l'O2 se vide dans un réservoir blanc, ambre, puis rouge."
+ "O2 drains in a white tank, amber, then red.": "l'O2 se vide dans un réservoir blanc, ambre, puis rouge.",
+ "Light strip: SC Telemetry - light strip": "Bande LED : SC Telemetry - light strip",
+ "The G-force on a row of lights: zero in the middle, G+ one way, G- the other. Teal, then amber, then red. New: nobody has tried it on a real strip yet.": "La force G sur une rangée de lumières : le zéro au milieu, G+ d'un côté, G- de l'autre. Bleu canard, puis ambre, puis rouge. Nouveau : personne ne l'a encore essayé sur une vraie bande.",
+ "How to import it: Tutorial, Light strip and light matrix": "Comment l'importer : Tutoriel, Bande LED et matrice LED",
+ "Light matrix: SC Telemetry - light matrix 8x8": "Matrice LED : SC Telemetry - light matrix 8x8",
+ "Six warnings on 8 by 8 lights, such as a flag box: missile, low air, hit on the hull, hull low, hit on the shield, and shield down, which starts off. New: nobody has tried it on a real matrix yet.": "Six alertes sur 8 par 8 lumières, comme un boîtier de drapeaux : missile, air faible, impact sur la coque, coque faible, impact sur le bouclier, et bouclier à zéro, qui est coupé au départ. Nouveau : personne ne l'a encore essayé sur une vraie matrice.",
+ "Import these profiles again": "Importez à nouveau ces profils",
+ "SimHub still has them from an earlier version: updating the plugin does not update them. Import the new files from the download. They come with their own switches and sliders, so note yours first.": "SimHub les a encore d'une version précédente : mettre à jour le plugin ne les met pas à jour. Importez les nouveaux fichiers du téléchargement. Ils ont leurs propres interrupteurs et curseurs, alors notez d'abord les vôtres.",
+ "Plays as the shield goes down, but not in navigation mode, where the ship switches it off.": "Se joue quand le bouclier baisse, mais pas en mode navigation, où le vaisseau le coupe."
 }

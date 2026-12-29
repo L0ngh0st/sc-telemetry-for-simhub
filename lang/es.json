@@ -470,5 +470,13 @@
  "amber arrowheads close in on a white point, your ship.": "puntas de flecha ámbar se cierran sobre un punto blanco, tu nave.",
  "a red spike comes in from the front, then a blue arc lights up on the left.": "una púa roja entra por delante y luego se enciende un arco azul a la izquierda.",
  "a white H on red is torn in two. Then red spikes reach the ship from all sides, and all goes dark as it explodes.": "una H blanca sobre rojo se parte en dos. Luego púas rojas alcanzan la nave por todos los lados, y todo se apaga cuando explota.",
- "O2 drains in a white tank, amber, then red.": "el O2 se vacía en un tanque blanco, ámbar y luego rojo."
+ "O2 drains in a white tank, amber, then red.": "el O2 se vacía en un tanque blanco, ámbar y luego rojo.",
+ "Light strip: SC Telemetry - light strip": "Tira LED: SC Telemetry - light strip",
+ "The G-force on a row of lights: zero in the middle, G+ one way, G- the other. Teal, then amber, then red. New: nobody has tried it on a real strip yet.": "La fuerza G en una fila de luces: el cero en el centro, G+ hacia un lado, G- hacia el otro. Verde azulado, luego ámbar, luego rojo. Nuevo: nadie lo ha probado aún en una tira real.",
+ "How to import it: Tutorial, Light strip and light matrix": "Cómo importarlo: Tutorial, Tira LED y matriz LED",
+ "Light matrix: SC Telemetry - light matrix 8x8": "Matriz LED: SC Telemetry - light matrix 8x8",
+ "Six warnings on 8 by 8 lights, such as a flag box: missile, low air, hit on the hull, hull low, hit on the shield, and shield down, which starts off. New: nobody has tried it on a real matrix yet.": "Seis avisos en 8 por 8 luces, como una caja de banderas: misil, poco aire, impacto en el casco, casco bajo, impacto en el escudo y escudo caído, que empieza apagado. Nuevo: nadie lo ha probado aún en una matriz real.",
+ "Import these profiles again": "Vuelve a importar estos perfiles",
+ "SimHub still has them from an earlier version: updating the plugin does not update them. Import the new files from the download. They come with their own switches and sliders, so note yours first.": "SimHub aún los tiene de una versión anterior: actualizar el plugin no los actualiza. Importa los archivos nuevos de la descarga. Traen sus propios interruptores y controles, así que anota antes los tuyos.",
+ "Plays as the shield goes down, but not in navigation mode, where the ship switches it off.": "Se activa mientras baja el escudo, pero no en modo de navegación, donde la nave lo apaga."
 }
