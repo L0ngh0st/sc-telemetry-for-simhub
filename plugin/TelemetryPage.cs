@@ -41,8 +41,10 @@ namespace StarCitizenTelemetry
         ComboBox demoPick;
         TextBlock replayStatus;
         Button replayButton;
-        /// Under the replay's buttons: the line of time and the effects. Empty until a flight is read.
-        StackPanel flightPlace;
+        TextBlock flightName, flightIntro;
+        Button flightChoose;
+        /// In the player strip: the loop's buttons and the line of time. Under it: the effects. All empty until a flight is read.
+        ContentControl loopPlace, timePlace, flightPlace;
         FlightView flight;
         /// The least width of a stage card. Below it a line gets too short to read well.
         const double NarrowestCard = 400;
@@ -448,37 +450,75 @@ namespace StarCitizenTelemetry
             };
         }
 
-        /// A recorded flight: what it is, the file to choose, where it is while it plays, and what it plays.
+        /// A recorded flight: a player first (play, file, time, loop), then what the flight plays.
         StackPanel RecordedFlight()
         {
             var page = new StackPanel { Margin = new Thickness(16, 6, 16, 16) };
-            page.Children.Add(Body(T("Plays a flight you saved with Record, in the bridge window, or one that somebody shared with you. The HUD, the lights and " +
-                "the shakers react as they did in the game. It plays once, and stops when live game data arrives.")));
-            page.Children.Add(BeforeYouWatch());
+            var player = new StackPanel();
+            var top = new DockPanel();
+            loopPlace = new ContentControl { Focusable = false };
+            DockPanel.SetDock(loopPlace, Dock.Right);
+            top.Children.Add(loopPlace);
             var buttons = new WrapPanel();
-            Button choose = SmallButton(T("Choose a flight..."), PageStyle.Accent);
-            choose.Click += (s, e) => ChooseFlight();
-            buttons.Children.Add(choose);
-            // Stop while it plays, Play again after.
-            replayButton = SmallButton("", PageStyle.Idle);
+            replayButton = SmallButton("", PageStyle.Accent);
+            replayButton.MinWidth = 90;
             replayButton.Click += (s, e) =>
             {
                 if (Replay != null) StopReplay();
-                // The same flight: the loop and the open effect stay.
-                else if (flight != null) PlayFrom(flight.Loop == null ? 0 : flight.Loop.From);
-                else StartReplay(plugin.Flight);
+                else if (flight == null) StartReplay(plugin.Flight);
+                // On from the cursor. At the end: again from the start, or from the start of the loop.
+                else if (flight.Loop != null) PlayFrom(flight.Loop.From);
+                else PlayFrom(flight.Position >= flight.Length - 1 ? 0 : flight.Position);
             };
             buttons.Children.Add(replayButton);
-            page.Children.Add(buttons);
+            buttons.Children.Add(flightName = new TextBlock { FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 12, 0) });
+            flightChoose = SmallButton("", PageStyle.Accent);
+            flightChoose.Click += (s, e) => ChooseFlight();
+            buttons.Children.Add(flightChoose);
+            replayBanner = Banner(T("RECORDED, NOT LIVE"));
+            replayBanner.VerticalAlignment = VerticalAlignment.Center;
+            replayBanner.Margin = new Thickness(4, 0, 8, 0);
+            buttons.Children.Add(replayBanner);
+            top.Children.Add(buttons);
+            player.Children.Add(top);
+            flightIntro = Body(T("Plays a flight saved with Record, in the bridge window: yours, or one that somebody shared."));
+            flightIntro.Margin = new Thickness(0, 10, 0, 0);
+            player.Children.Add(flightIntro);
+            // Only what the player must know: that the file is being read, or why nothing plays.
             replayStatus = Body("");
-            replayStatus.Margin = new Thickness(0, 8, 0, 0);
-            page.Children.Add(replayStatus);
-            page.Children.Add(replayBanner = Banner(T("RECORDED FLIGHT, NOT LIVE GAME DATA")));
-            flightPlace = new StackPanel();
-            page.Children.Add(flightPlace);
+            replayStatus.Margin = new Thickness(0, 10, 0, 0);
+            player.Children.Add(replayStatus);
+            player.Children.Add(timePlace = new ContentControl { Focusable = false });
+            page.Children.Add(Card(player));
+            page.Children.Add(flightPlace = new ContentControl { Focusable = false });
+
+            var setUp = new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Muted, Margin = new Thickness(2, 2, 0, 0) };
+            setUp.Inlines.Add(new Run(T("Nothing moves or lights up? Set up:") + "  "));
+            setUp.Inlines.Add(ToTutorial(T("HUD"), "3-hud-dash-studio"));
+            setUp.Inlines.Add(new Run("   "));
+            setUp.Inlines.Add(ToTutorial(T("Lights"), "4-ambient-lights"));
+            setUp.Inlines.Add(new Run("   "));
+            setUp.Inlines.Add(ToTutorial(T("Shakers"), "5-bass-shakers-shakeit"));
+            page.Children.Add(setUp);
             flight = null;
+            SayReplay("");
             ShowReplayButton();
             return page;
+        }
+
+        /// The line under the player's buttons. Empty, it takes no room.
+        void SayReplay(string text)
+        {
+            replayStatus.Text = text;
+            replayStatus.Visibility = text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        void PlaceFlight(FlightView view)
+        {
+            flight = view;
+            loopPlace.Content = view?.Loops;
+            timePlace.Content = view?.Timeline;
+            flightPlace.Content = view?.View;
         }
 
         /// Asks for the file, in the folder where the bridge saves recordings, and plays it.
@@ -499,9 +539,8 @@ namespace StarCitizenTelemetry
         {
             if (Demo != null) StopDemo();
             plugin.StartReplay(path);
-            flightPlace.Children.Clear();
-            flight = null;
-            replayStatus.Text = T("Reading the flight...");
+            PlaceFlight(null);
+            SayReplay(T("Reading the flight..."));
             ShowReplayButton();
         }
 
@@ -517,7 +556,7 @@ namespace StarCitizenTelemetry
             if (Demo != null) StopDemo();
             plugin.StartReplay(plugin.Flight, seconds);
             Replay.Loop = flight?.Loop;
-            replayStatus.Text = T("Reading the flight...");
+            SayReplay(T("Reading the flight..."));
             ShowReplayButton();
         }
 
@@ -530,7 +569,7 @@ namespace StarCitizenTelemetry
             plugin.StopReplay();
             // The effects stay on the page, so they can be read once the flight is over.
             flight?.Show(reached, false);
-            replayStatus.Text = why ?? T("Replay stopped.");
+            SayReplay(why ?? "");
             replayBanner.Visibility = Visibility.Collapsed;
             ShowReplayButton();
         }
@@ -539,18 +578,23 @@ namespace StarCitizenTelemetry
         void ShowFlight()
         {
             if (flight != null || Replay == null || Replay.Tracks == null || Replay.Length <= 0) return;
-            flight = new FlightView(Replay.Tracks, Replay.Length);
+            PlaceFlight(new FlightView(Replay.Tracks, Replay.Length));
             flight.Picked += PlayFrom;
             flight.LoopChanged += () => { if (Replay != null) Replay.Loop = flight.Loop; };
-            flightPlace.Children.Clear();
-            flightPlace.Children.Add(flight.View);
             flight.ShowSwitches(output => Switches.Read(pm, output));
         }
 
         void ShowReplayButton()
         {
-            replayButton.Visibility = plugin.Flight == null ? Visibility.Collapsed : Visibility.Visible;
-            replayButton.Content = Replay != null ? T("Stop replay") : T("Play again");
+            bool any = plugin.Flight != null;
+            replayButton.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+            replayButton.Content = Replay != null ? T("Stop") : T("Play");
+            flightName.Visibility = replayButton.Visibility;
+            flightName.Text = any ? Path.GetFileName(plugin.Flight).Replace(".jsonl", "").Replace(".gz", "") : "";
+            flightChoose.Content = any ? T("Change...") : T("Choose a flight...");
+            flightChoose.Background = any ? PageStyle.Idle : PageStyle.Accent;
+            flightChoose.Foreground = any ? Brushes.White : Brushes.Black;
+            flightIntro.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
         }
 
         /// Before you watch: the one step each output needs before the demo can move it. Without them a newcomer
@@ -1234,12 +1278,10 @@ namespace StarCitizenTelemetry
             // Nothing at all came through the port since SimHub started.
             if (feed.PacketsTotal == 0 && Replay.SecondsPlaying > 3)
             {
-                replayStatus.Text = T("Replay failed: no data arrived on 127.0.0.1:{0}. Another program may use that port.", SCTelemetry.FeedPort);
+                SayReplay(T("Replay failed: no data arrived on 127.0.0.1:{0}. Another program may use that port.", SCTelemetry.FeedPort));
                 return;
             }
-            replayStatus.Text = T("Playing {0}", Replay.Name);
-            if (!GameDefinition.IsSelected(pm?.GameName))
-                replayStatus.Text += "\n" + T("Bass shakers stay silent: choose {0} on SimHub's Home page, Change active game.", GamePacket.GameTitle);
+            SayReplay(GameDefinition.IsSelected(pm?.GameName) ? "" : T("Bass shakers stay silent: choose {0} on SimHub's Home page, Change active game.", GamePacket.GameTitle));
             replayBanner.Visibility = Visibility.Visible;
             if (flight == null) return;
             flight.Show(Replay.Position, true);

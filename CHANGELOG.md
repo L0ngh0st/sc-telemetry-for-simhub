@@ -11,10 +11,10 @@ import that profile again from the new zip.
 
 - **Replay a recorded flight, on the Demo tab:** choose a flight saved with **Record**, yours or one that somebody shared, and the HUD, the lights
   and the shakers react to it as they did in the game, without the game. It plays once, and stops when live data arrives.
-  The Demo tab now has two pages, **Sample flight** and **Recorded flight**. The second one shows where the flight is, and one line per effect with the
-  moments it plays. It also says which effects are switched off in SimHub, and which profile SimHub has loaded.
-  Click on a bar, or drag along it, to play from that moment. Click on the name of an effect to see why it plays or stays silent, with the value behind it
-  and its limit. **Loop this effect** repeats its moment while you tune it.
+  The Demo tab now has two pages, **Sample flight** and **Recorded flight**. The second one is a small player, with one line per effect
+  that plays in the flight; the others are folded. It also says which effects are switched off in SimHub.
+  Click on a bar, or drag along it, to play from that moment. Click on an effect to see, under the list, why it plays or stays silent, with the value
+  behind it and its limit. **Loop this effect** repeats its moment while you tune it.
   ([#21](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/21))
 
 ### Changed
