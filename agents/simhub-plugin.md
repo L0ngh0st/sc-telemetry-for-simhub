@@ -51,6 +51,8 @@
 - Found under **Additional plugins**, tab **SC Telemetry (unofficial)**. Refreshes 4 times a second.
 - The plugin holds the demo, not the page, so it keeps running on other SimHub pages while effects are tuned. It stops
   by itself when more than 30 frames a second reach the port (live data too) or after 10 minutes (`DemoSender.StopReason`).
+- Live status shows a value only while data arrives (`Connected`). The feed keeps the last one, which is right for the properties, but on the page it
+  read as the ship of now: 100 % hull under "Star Citizen is not running".
 - Status text above the cards stays on **one line**. Detail goes on the stage card, after `NOW:`.
 
 ## The demo

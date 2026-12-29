@@ -1356,8 +1356,9 @@ namespace StarCitizenTelemetry
             // While the demo runs, the values here are its samples, not the game's: say so.
             tileConn.Text = feed == null ? T("Off") : demoArrives ? T("Demo") : replayArrives ? T("Replay") : connected ? T("Connected") : T("Waiting");
             tilePps.Text = rate;
-            // Before the first frame, or out of the ship, every ship value reads 0: a dash, not a ship at 0 %.
-            bool levels = feed != null && feed.HasFrame && feed.Text("vehicle.state.name").Length > 0;
+            // Out of the ship, every ship value reads 0: a dash, not a ship at 0 %. Also a dash when nothing arrives: the feed keeps the
+            // last values, and those of a demo, a replay or a closed game would read as the ship of now.
+            bool levels = connected && feed.Text("vehicle.state.name").Length > 0;
             tileHull.Text = levels ? Percent(feed.Number("derived.hull_ratio")) : "-";
             tileShield.Text = levels ? Percent(feed.Number("derived.shield_level")) : "-";
             headerStatus.Text = demoArrives ? T("Demo running, stage {0} of {1}", Demo.Stage + 1, DemoStages.StageCount)
@@ -1385,7 +1386,7 @@ namespace StarCitizenTelemetry
                 T("Bass shakers"), ShakersText(),
                 T("Frames received"), Show(feed.PacketsTotal, "0"),
                 T("Frames it could not read"), Show(feed.ParseErrors, "0"));
-            if (!feed.HasFrame)
+            if (!feed.Connected)
             {
                 liveSections[1].Text = liveSections[2].Text = T("No data yet.");
                 return;
