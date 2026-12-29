@@ -5,9 +5,17 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
-## Next version (unreleased)
+## 0.8.0 (2026-12-29, pre-release)
 
-**Import again from the new zip:** the bass shakers (and the speaker preview), the motor shakers, the ambient lights and the dashboard.
+**Replay your flights, and feel more of them.** Record a flight, then play it back in SimHub to tune your HUD, lights and shakers without the game.
+
+**To update:** exit SimHub from the tray, and replace both `SCTelemetryUnofficial.dll` and `SC-Telemetry-Bridge.exe`. Then import every profile
+again from the new zip: the dashboard, the ambient lights, the bass shakers (or the speaker preview) and the motor shakers. **Turn your amplifier down first:** the
+best shaker effects now start on.
+
+**Worth trying again:** in the game, Live status with Game Telemetry off, or before the game starts. A landing and a quantum jump on shakers: the gear, the charge and
+the arrival have changed. A fight: hits and missile warnings have only been seen with the demo. **A report from a real light strip, a real light matrix or
+real motor shakers** would help most.
 
 ### Added
 

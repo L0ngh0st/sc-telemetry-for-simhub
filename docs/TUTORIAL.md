@@ -284,7 +284,7 @@ SimHub remembers one profile per game: choose the game first, then load the prof
 2. Run the demo on the SC Telemetry page, then adjust the slider of each effect.
 3. The green switch turns an effect on or off.
 
-![The effects, shown here all switched on](images/shakeit-effects.jpg)
+![The effects as they come: the best ones on, the others off](images/shakeit-effects.jpg)
 
 **Gunfire**, **Stick shaker** and **Manoeuvre resistance** play in the demo only, for now: in our test flights, the game did
 not send the data they need.

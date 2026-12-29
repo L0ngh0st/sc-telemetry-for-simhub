@@ -25,12 +25,16 @@ body:
         shakers: does each of the three effects reach the motor you chose, where did you fix it, and how strong did you set it?
         **New in 0.7.0:** does the HUD look and move as before, and more smoothly on a tablet or a phone? After a quantum jump, does the
         hum on the motor shakers last until the drive is ready? Does the rumble of the landing gear feel too short?
+        **New in 0.8.0:** does Live status say what is wrong when the game is closed, or when Game Telemetry is off? On shakers: do you
+        feel the landing gear, the quantum charge and the arrival, and is any effect that starts on too strong? On a light strip or a light
+        matrix: which device is it, how many lights has it, and does each warning read at a glance?
   - type: dropdown
     id: version
     attributes:
       label: Plugin version
       description: Shown at the top of the plugin's page in SimHub. For another version, say which in "Anything else".
       options:
+        - "0.8.0"
         - "0.7.0"
         - "0.6.0"
         - "0.5.0"
@@ -73,7 +77,10 @@ body:
       options:
         - label: HUD (second screen, tablet or phone)
         - label: Ambient lights
+        - label: Light strip
+        - label: Light matrix
         - label: Bass shakers
+        - label: Motor shakers
   - type: checkboxes
     id: profiles
     attributes:

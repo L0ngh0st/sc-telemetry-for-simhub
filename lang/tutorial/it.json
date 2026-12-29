@@ -166,7 +166,7 @@
  "Click the arrow on the left of a group to see its effects. SimHub titles them all *Custom Effect*; the real name follows.": "Fai clic sulla freccia a sinistra di un gruppo per vedere i suoi effetti. SimHub li intitola tutti *Effetto personalizzato (Custom Effect)*; segue il vero nome.",
  "The green switch turns an effect on or off.": "L'interruttore verde attiva o disattiva un effetto.",
  "Run the demo on the SC Telemetry page, then adjust the slider of each effect.": "Avvia la demo nella pagina SC Telemetry, poi regola il cursore di ogni effetto.",
- "The effects, shown here all switched on": "Gli effetti, qui attivati",
+ "The effects as they come: the best ones on, the others off": "Gli effetti così come arrivano: i migliori attivi, gli altri spenti",
  "**Gunfire**, **Stick shaker** and **Manoeuvre resistance** play in the demo only, for now: in our test flights, the game did not send the data they need.": "**Gunfire**, **Stick shaker** e **Manoeuvre resistance** per ora funzionano solo nella demo: nei nostri voli di prova il gioco non ha inviato i dati necessari.",
  "**No shakers? Listen on your speakers** — context: SimHub main window, **ShakeIt Bass Shakers**.": "**Niente shaker? Ascolta dalle casse** — contesto: finestra principale di SimHub, **ShakeIt Bass Shaker**.",
  "A second profile plays the same effects at a higher pitch, for ordinary speakers or headphones. It is a preview of the rhythm and the strength: a real shaker is much deeper.": "Un secondo profilo riproduce gli stessi effetti a un tono più alto, per normali casse o cuffie. È un'anteprima del ritmo e della forza: uno shaker vero è molto più grave.",
