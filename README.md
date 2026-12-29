@@ -151,3 +151,4 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - The ship drawings are this project's own, simplified and drawn by hand. They contain no game files. Star Citizen, its ships and their makers' names belong to Cloud Imperium Games and RSI.
 - Thanks to [SC-Motion-Haptic-Bridge](https://github.com/DMUSER15/SC-Motion-Haptic-Bridge), an open Star Citizen project that helped this one start.
 - Bugs and questions: [Issues](../../issues).
+- Made your own shaker effects? [Share your effects](../../issues/new?template=share-your-effects.yml): the ones we keep can join the plugin, with your name.
