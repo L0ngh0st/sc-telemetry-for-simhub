@@ -77,6 +77,26 @@ namespace StarCitizenTelemetry.Tests
             }
         }
 
+        /// Repeated alone, the stage found the front shield as low as it had left it: the hit came from nowhere, and the light matrix lit all four sides.
+        [Fact]
+        public void Both_hits_name_their_side_even_when_the_stage_repeats()
+        {
+            var effects = new Effects();
+            double before = -1.0;
+            for (int i = 0; i < 3 * 160; i++)
+            {
+                double now = i * 0.05, u = now % 8.0;
+                if (u < before) before = -1.0;
+                effects.Update(Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(5, u, now, before).ToJson(i))), now);
+                if (effects.Hit(now) > 0)
+                {
+                    Assert.Equal(u < 3.6 ? "front" : "left", effects.HitSide);
+                    Assert.Equal(u < 3.6, effects.HitHull);
+                }
+                before = u;
+            }
+        }
+
         [Fact]
         public void The_low_air_alarm_plays_on_the_spacewalk_only_amber_then_red()
         {
@@ -93,9 +113,9 @@ namespace StarCitizenTelemetry.Tests
         [Fact]
         public void A_hit_is_sent_on_one_frame_only()
         {
-            Assert.True(DemoStages.At(5, 0.0, 0, -1.0).Hit);      // the first frame of the stage
-            Assert.False(DemoStages.At(5, 0.05, 0, 0.0).Hit);     // the next one
-            Assert.True(DemoStages.At(5, 3.52, 0, 3.47).Hit);     // the frame that reaches 3.5 s
+            Assert.True(DemoStages.At(5, 0.2, 0, 0.15).Hit);     // the frame that reaches 0.2 s
+            Assert.False(DemoStages.At(5, 0.25, 0, 0.2).Hit);     // the next one
+            Assert.True(DemoStages.At(5, 3.72, 0, 3.67).Hit);     // the frame that reaches 3.7 s
         }
 
         [Fact]

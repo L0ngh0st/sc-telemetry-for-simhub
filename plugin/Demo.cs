@@ -316,28 +316,30 @@ namespace StarCitizenTelemetry
             },
             new DemoStage
             {
-                // Twice: from the front through to the hull, then on the left shield at 3.5 s.
+                // Twice: from the front through to the hull, then on the left shield 3.5 s later. The side is known by the shield that drops,
+                // so the stage opens with whole shields: without them, a stage repeated alone would show a hit from nowhere.
                 Name = "Hit taken",
                 Hud = "the front lights up, then the left.",
                 Lights = "solid red while the hit warning lasts, 7 s.",
                 Matrix = "a red spike comes in from the front, then a blue arc lights up on the left.",
                 ShakerEffects = new[] { "Hull hit", "Shield hit", "Hit warning" },
                 ShakerNote = "the hull: a knock dying into a low rumble; the shield, 3.5 s later: one dry knock",
-                ShakersOn = u => u < 7.0,
-                Expected = "two one-frame hits: front and hull at 0 s (shield 0.5, hull 0.8), left shield at 3.5 s (shield 0.4). Hit warning on for 7 s",
+                ShakersOn = u => u >= 0.2 && u < 7.2,
+                Expected = "two one-frame hits: front and hull at 0.2 s (shield 0.5, hull 0.8), left shield at 3.7 s (shield 0.4). Hit warning on for 7 s",
                 Seconds = 8.0,
                 Fill = (f, before) =>
                 {
                     f.Speed = 250; f.GForce = 1.2;
-                    f.Shield = f.U < 3.5 ? 0.5 : 0.4; f.Hull = 0.8;
+                    if (f.U < 0.2) return;
+                    f.Shield = f.U < 3.7 ? 0.5 : 0.4; f.Hull = 0.8;
                     // Each hit lasts one frame, as from the bridge; the plugin makes it last.
-                    bool first = Reached(f.U, before, 0.0), second = Reached(f.U, before, 3.5);
+                    bool first = Reached(f.U, before, 0.2), second = Reached(f.U, before, 3.7);
                     f.Hit = first || second;
                     f.HitShield = first ? 0.5 : second ? 0.1 : 0;
                     f.HitHull = first ? 0.2 : 0;
-                    if (f.U < 7.0) f.Annunciator = DemoFrame.Flashing;
+                    if (f.U < 7.2) f.Annunciator = DemoFrame.Flashing;
                     f.Front = f.Shield * 0.4;
-                    if (f.U >= 3.5) f.Left = 0.1;
+                    if (f.U >= 3.7) f.Left = 0.1;
                     f.ShieldLight = DemoFrame.Minor;
                 }
             },

@@ -351,7 +351,7 @@
  "amber brackets pulse, the decoys go down and the G-load swings.": "Bernsteinfarbene Klammern pulsieren, die Täuschkörper werden weniger und die G-Last schwankt.",
  "missile warning on, speed 250, decoys 48 to 38, noise 5 to 3, G-load -0.9 to 3.9": "Raketenwarnung an, Tempo 250, Täuschkörper 48 bis 38, Störsender 5 bis 3, G-Last -0,9 bis 3,9",
  "solid red while the hit warning lasts, 7 s.": "Durchgehend rot, solange die Trefferwarnung an ist, 7 s.",
- "two one-frame hits: front and hull at 0 s (shield 0.5, hull 0.8), left shield at 3.5 s (shield 0.4). Hit warning on for 7 s": "zwei Treffer von je einem Frame: vorn und Hülle bei 0 s (Schild 0,5, Hülle 0,8), linker Schild bei 3,5 s (Schild 0,4). Trefferwarnung 7 s an",
+ "two one-frame hits: front and hull at 0.2 s (shield 0.5, hull 0.8), left shield at 3.7 s (shield 0.4). Hit warning on for 7 s": "zwei Treffer von je einem Frame: vorn und Hülle bei 0,2 s (Schild 0,5, Hülle 0,8), linker Schild bei 3,7 s (Schild 0,4). Trefferwarnung 7 s an",
  "the G-load swings.": "Die G-Last schwankt.",
  "the gunfire comes in short bursts": "das Geschützfeuer kommt in kurzen Salven",
  "gunfire bursts at 0.6, G-load -0.9 to 3.9": "Salven mit 0,6, G-Last -0,9 bis 3,9",
