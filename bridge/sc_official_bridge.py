@@ -176,7 +176,7 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
     """Stream frames and forward them. max_frames stops after that many frames (for tests).
 
     status(name, value) reports what a window shows: ("game", "waiting" | "connected"),
-    ("passphrase", "accepted" | "refused"), ("frame", ship name) on every frame and
+    ("unanswered", None) when nothing listens on the game's port, ("passphrase", "accepted" | "refused"), ("frame", ship name) on every frame and
     ("simhub", True | False) about once a second. control.cancel() stops it from another thread.
     """
     status = status or (lambda name, value: None)
@@ -246,6 +246,8 @@ def run(passphrase, grpc_port, udp_port, hull_low_threshold, log=print, max_fram
                     return 2
                 if control.stop.is_set():
                     break
+                if code == grpc.StatusCode.UNAVAILABLE:
+                    status("unanswered", None)
                 log("bridge: stream ended (%s), retrying in %.0f s" % (code.name, backoff))
             finally:
                 control.stream = None

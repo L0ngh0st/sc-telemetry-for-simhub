@@ -187,7 +187,7 @@ namespace StarCitizenTelemetry
         const int DecoysLeft = 38, NoiseLeft = 3;
         const int AlertStage = 4;   // Enemy alert, in Stages
         const double FootSeconds = 8.0, EvaSeconds = 8.0, BackSeconds = 4.0;
-        const double AlignSeconds = 6.0, TravelSeconds = 8.0, CoolSeconds = 6.0;
+        const double AlignSeconds = 6.0, TravelSeconds = 8.0, CoolSeconds = 6.0, ReadySeconds = 0.3;
 
         static readonly DemoStage[] Stages =
         {
@@ -233,7 +233,7 @@ namespace StarCitizenTelemetry
                 Lights = "they darken in the hard pull, then a deep red comes up in the hard push.",
                 ShakerEffects = new[] { "G-load" },
                 ShakerNote = "silent in level flight, at full in the pull and in the push",
-                ShakersOn = u => (u > 0.4 && u < 7.3) || (u > 9.6 && u < 14.3),
+                ShakersOn = u => (u > 0.2 && u < 7.4) || (u > 9.6 && u < 14.3),
                 Expected = "G-load 1.0 up to 8.5 in 3 s, held 3 s, back to 1.0. From 9 s down to -4.5, held to 14 s, and back to 1.0",
                 Seconds = 17.0,
                 Fill = (f, before) =>
@@ -257,8 +257,8 @@ namespace StarCitizenTelemetry
                 Hud = "the ring fills (Align, 6 s), one white flash, then the centre counts down (Travel, 8 s).",
                 Lights = "teal fades in, a slow teal wave while travelling, then teal fades out (Cool down, 6 s).",
                 ShakerEffects = new[] { "Quantum charging", "Quantum launch", "Quantum arrival", "Boost push", "Stick shaker" },
-                ShakerNote = "the charge grows, half a second of silence, a kick at the launch, a push at the arrival",
-                Expected = "Align 0 to 6 s: spool 0 to 1, boost 0.5. Travel 6 to 14 s: boost 1.0, eta counting down from 8. Cool down 14 to 20 s: spool 1 to 0.",
+                ShakerNote = "the charge grows, half a second of silence, a kick at the launch, a kick at the arrival",
+                Expected = "Align 0 to 6 s: spool 0 to 1, boost 0.5. Travel 6 to 14 s: boost 1.0, eta counting down from 8. Cool down 14 to 20 s: spool 0 to 1.",
                 Seconds = AlignSeconds + TravelSeconds + CoolSeconds,
                 Fill = (f, before) =>
                 {
@@ -277,10 +277,16 @@ namespace StarCitizenTelemetry
                         f.Spool = 1.0; f.Calib = 1.0; f.BoostOut = 1.0;
                         f.Eta = AlignSeconds + TravelSeconds - f.U; f.Remain = f.Eta * 20000.0;
                     }
+                    else if (f.U < AlignSeconds + TravelSeconds + ReadySeconds)
+                    {
+                        // The game does this: ready for a moment, and only then cooling down.
+                        f.QState = "IDLE"; f.Phase = "Cool down";
+                        f.Spool = 1.0; f.Calib = 1.0; f.BoostOut = 0.2;
+                    }
                     else
                     {
                         f.QState = "COOLDOWN"; f.Phase = "Cool down";
-                        f.Spool = Math.Max(0.0, 1.0 - (f.U - AlignSeconds - TravelSeconds) / CoolSeconds); f.BoostOut = 0.2;
+                        f.Spool = Math.Min(1.0, (f.U - AlignSeconds - TravelSeconds - ReadySeconds) / (CoolSeconds - ReadySeconds)); f.BoostOut = 0.2;
                     }
                     f.Shaker = f.Spool > 0.8 ? 0.3 : 0;
                 }

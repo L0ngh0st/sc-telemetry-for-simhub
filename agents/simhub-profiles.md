@@ -85,6 +85,7 @@ Learned by testing:
 - The plugin sends 0 for a number the game left out. To know if there is a ship, test `vehicle.state.name`.
 - The web view keeps the old dashboard when only the part after `#` changes: open another page first.
 - `Explosion` (0 to 1 in four seconds) drives the explosion on the dashboard and the lights. One flash, never a strobe.
+- `plugin/Timeline.cs` repeats when each effect plays, for the Recorded flight page, and finds each effect's switch by its name: `<name>, <place>` for a shaker, the script's first line for a light. A formula, a light script or a limit changed here changes there too.
 - `GStrain` (-1 to 1) drives the G-force light: an estimate, limits in `plugin/Effects.cs`. It takes a second at least to come and two
   to go, never a flash.
 - `Stance` (`seated`, `foot`, `eva`, or empty) says where the player is, and `StanceChange` (0 to 1 in 1.5 seconds) plays when it changes.
@@ -125,11 +126,13 @@ Each has at least 4.5:1 contrast on the dark background, and a warning always ha
 What deserves an effect, and on which device: [haptics](haptics.md).
 
 - **Feedback, not noise.** An effect earns its place when it tells the player one thing they can name: how close to ready, gone,
-  slowing down, locked. The rest stays silent: G-load says nothing at 1 G, starts at 2 and is full at 8. Silence is a signal too: a full quantum charge goes quiet to say "ready".
-- **The quantum cooldown fades over the whole of the real one** (the author's choice). The game tells when it starts and ends, not how long it
-  lasts: the plugin times each one for the next, and keeps a trace of the hum if it lasts longer. Not checked with live data.
+  slowing down, locked. The rest stays silent: G-load says nothing at 1 G, starts at 1.5 and is full at 8. Silence is a signal too: a full quantum charge goes quiet to say "ready".
+- **The quantum cooldown fades over the whole of the real one** (the author's choice). In the game the drive says
+  IDLE for 0.3 s between the travel and the cooldown, and `spool_ratio` goes from 0 to 1 while it cools down (recorded on 2026-12-29): the effects show 1 - spool.
+  The demo once did the opposite, and hid that nothing played in the game. The demo must copy a recording, never an idea of the game.
 - **Short, so effects do not cover each other.** The landing gear kicks, rumbles for 2.5 seconds at most, and kicks as it locks, however
-  slow the gear is. The last kick follows the game's state, not a clock.
+  slow the gear is. The last kick follows the game's state the first time; then the plugin knows the ship's gear time, and kicks 0.4 s before.
+- **No pitch under 40 Hz for what must be felt:** a tester's shakers stop there. Still lower: the launch (30), the start of the charge and the end of a hull hit (25).
 - Timing lives in `plugin/Effects.cs`, where tests reach it. The formula in the profile stays one line.
 - Formulas are NCalc: `[SCTelemetry.path] * 100`. The result is a percentage.
 - Motors and shakers share the file format. `OutputMode` is 0 for motors and 1 for shakers; a motor's output is `VibrationOutput`, with
