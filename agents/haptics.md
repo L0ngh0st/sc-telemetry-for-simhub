@@ -15,6 +15,9 @@ which device says it best.
 | Bass shakers, seat or desk | The body of the ship | Launch, landing gear, impacts, heavy G |
 | Motor shakers, small vibration motors on the rig or the controls | Slow signals that rise and fall | Quantum charging and cooldown, G-force |
 
+**Every effect stays available, and the device ranks them.** Keep the meaning racing gave a device: a light matrix is a flag, so it warns; a light strip is a gauge; a button light
+shows a state. The first drafts put information on the matrix, and the author corrected it. None of these is built yet: see the study, [device effects](../docs/design/DEVICE_EFFECTS.md).
+
 A wheel or a stick with real force feedback pushes in a direction. Shakers and motors cannot: they have strength and rhythm, and
 shakers have pitch. Take the idea from the wheel, not the force.
 
