@@ -40,6 +40,7 @@ namespace StarCitizenTelemetry
         BridgeLauncher bridge;
         GameFeed gameFeed;
         DemoSender demo;
+        ReplaySender replay;
 
         /// Starts and stops SC-Telemetry-Bridge.exe with SimHub. Read by the left-menu page.
         internal BridgeLauncher Bridge { get { return bridge; } }
@@ -80,13 +81,41 @@ namespace StarCitizenTelemetry
         internal void StartDemo(int hold)
         {
             StopDemo();
-            demo = new DemoSender(FeedPort, hold, () => { Feed f = feed; return f == null ? 0 : f.PacketsPerSec; });
+            StopReplay();
+            demo = new DemoSender(FeedPort, hold, FramesPerSec);
+        }
+
+        double FramesPerSec()
+        {
+            Feed f = feed;
+            return f == null ? 0 : f.PacketsPerSec;
         }
 
         internal void StopDemo()
         {
             demo?.Dispose();
             demo = null;
+        }
+
+        /// The recorded flight being played, or null. Held here for the same reason as the demo.
+        internal ReplaySender Replay { get { return replay; } }
+
+        /// The last flight chosen since SimHub started, to play it again. Null before the first.
+        internal string Flight { get; private set; }
+
+        /// Plays a recorded flight from its start. The demo uses the same port, so it stops.
+        internal void StartReplay(string path, double from = 0.0)
+        {
+            StopDemo();
+            StopReplay();
+            Flight = path;
+            replay = new ReplaySender(FeedPort, path, FramesPerSec, from);
+        }
+
+        internal void StopReplay()
+        {
+            replay?.Dispose();
+            replay = null;
         }
 
         /// What the receiver is doing, in one line. Read by the left-menu page.
@@ -208,6 +237,7 @@ namespace StarCitizenTelemetry
         public void End(PluginManager pluginManager)
         {
             StopDemo();
+            StopReplay();
             bridge?.StopIfOurs();
             gameFeed?.Dispose();
             gameFeed = null;
