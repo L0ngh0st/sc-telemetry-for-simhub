@@ -140,7 +140,8 @@ namespace StarCitizenTelemetry
                 BridgeRuns = BridgeLauncher.Running,
                 BridgeFound = () => bridge != null && bridge.Find() != null,
                 Report = bridgeNews?.Latest,
-                GameRuns = GameDefinition.Running
+                GameRuns = GameDefinition.Running,
+                GameChosen = GameDefinition.IsSelected(PluginManager?.GameName)
             });
         }
 

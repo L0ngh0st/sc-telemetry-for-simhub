@@ -7,12 +7,18 @@ import that profile again from the new zip.
 
 ## Next version (unreleased)
 
+### Fixed
+
+- **Live status says when SimHub is set to another game.** Before, it said "Everything works" although our shaker and light profiles were not loaded.
+
 ### Changed
 
 - **Simpler words about recordings,** in the README and the tutorial: where the file is saved, what it leaves out, and where to replay it in SimHub.
   ([#74](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/74))
 - **Another Star Citizen plugin next to this one:** the tutorial's Troubleshooting says which entry to choose in SimHub.
   ([#73](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/73))
+- **A test flight,** written step by step, for whoever wants to help prove the effects in the real game: [docs/TEST_FLIGHT.md](docs/TEST_FLIGHT.md).
+  ([#2](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/2))
 
 ## 0.8.0 (2026-12-29, pre-release)
 

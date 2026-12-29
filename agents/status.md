@@ -96,6 +96,7 @@ The four recorded flights: a Pisces in flight, a Hull B firing, and a Zeus Mk II
 | The best shaker effects ship on | Tests: exactly the chosen ones are on, in the three profiles, all at low gain, and the ids are those of 0.7.0. In SimHub: it offers to overwrite the older copy under the new name, for both bass shaker profiles, and the motor shakers import beside the player's own profile. The author heard the new speaker preview play. Not checked: on real shakers or motors | 2026-12-29, tests; SimHub 9.13.15 |
 | Shield drop silent in navigation mode | Tests of the page's rule, and the new formula run in SimHub's own NCalc: 0 in navigation mode, as before elsewhere | 2026-12-29. Not felt in a real jump |
 | Live status names the problem and what to do | Every message checked by tests. The bridge's own code reconnects to a stand-in game that restarts. In SimHub, with the bridge built as an `.exe`: game not running, demo, recorded flight, bridge stopped, bridge started again from the page, and values that clear when a flight stops | 2026-12-28, tests; 2026-12-29, SimHub 9.13.15. Not checked: against the real game: what it answers in its menus, while it loads, or with Game Telemetry off |
+| Live status when SimHub is set to another game | A test of the message: it comes with live data only, after the demo's and the recording's own | 2026-12-29. Not seen in SimHub or in the game |
 | The daily look at the game's SDK | Finds sc-5.0.5 equal to our copy, and reports invented changes | 2026-12-28, run by hand. Not checked: the daily run and its issue on GitHub |
 
 ## Known issues
@@ -106,12 +107,22 @@ The four recorded flights: a Pisces in flight, a Hull B firing, and a Zeus Mk II
 - **`downed` lasts one frame**, in the demo as from the bridge: the Downed shaker is a short jolt. Hull hit, Shield hit and
   Dead ride the plugin's timed `Hit` and `Explosion` instead; Dead also plays when the hull reaches zero. Not felt yet.
 
+## What 1.0 promises
+
+1.0 says "this works in the game", not "this has every feature". It ships when each row of the first group is confirmed in the real game, by a person who saw or felt it.
+A recorded flight helps to set limits and to tune; the demo proves nothing here.
+
+| Group | What is in it | In 1.0 |
+|---|---|---|
+| **Proven** | The HUD: flight, landing, quantum jump, combat, on foot, spacewalk, low air, blackout. Ambient lights: all six effects. Bass shakers: the nine effects that ship on. Live status | Every row must say "In the game" |
+| **Shipped, marked "not proven yet"** | Light strip, light matrix, motor shakers, the shaker effects that ship off, the HUD on a tablet or a phone, the contract line | Does not hold 1.0 back: it needs a device or a moment that nobody has reported yet |
+| **Waits for the game** | Gunfire, Stick shaker, Manoeuvre resistance | The game does not send their data. The page says so |
+| **After 1.0** | Motion platforms ([#10](../../../issues/10)), field candidates in `docs/design/MOTION_SOURCES.md` | 1.1 |
+
+Version 0.9.0 is the one that gets proven. After it, fixes only until 1.0.
+
 ## Next
 
-What to try first, from the table: the cells that say Not yet.
-
-1. In the game, look at Live status in the menus, while loading, and with Game Telemetry off.
-2. Fly a fight, a spacewalk with low oxygen, and a hard push with G-safe off.
-3. Feel the new settings: the landing gear, the quantum arrival and the charge on bass shakers, and all three effects on real motors.
-4. Set the hull-low limit from a recorded flight ([#3](../../../issues/3)), and mark what works live ([#2](../../../issues/2)).
-5. Motion platforms: field candidates are in `docs/design/MOTION_SOURCES.md`.
+1. Fly the [test flight](../docs/TEST_FLIGHT.md): it goes through the rows of the first group that still say Not yet.
+2. Set the guessed limits from it: low hull ([#3](../../../issues/3)), blackout and redout.
+3. Fill the table above, then close [#2](../../../issues/2).

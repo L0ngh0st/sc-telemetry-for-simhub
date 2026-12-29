@@ -458,6 +458,8 @@
  "The values below are samples, not your game.": "I valori qui sotto sono esempi, non il tuo gioco.",
  "A recorded flight is playing": "È in riproduzione un volo registrato",
  "The values below come from the recording, not from your game.": "I valori qui sotto vengono dalla registrazione, non dal tuo gioco.",
+ "SimHub is set to another game": "SimHub è impostato su un altro gioco",
+ "Your game's data arrives. SimHub loads the shaker and light profiles of the game it is set to: for ours, choose {0} on its Home page.": "I dati del tuo gioco arrivano. SimHub carica i profili di shaker e luci del gioco su cui è impostato: per i nostri, scegli {0} nella sua pagina Home.",
  "Everything works": "Tutto funziona",
  "Your game's data arrives, {0} times a second.": "I dati del tuo gioco arrivano, {0} volte al secondo.",
  "The bridge is starting": "Il bridge si sta avviando",
