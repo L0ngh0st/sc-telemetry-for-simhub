@@ -94,8 +94,8 @@ namespace StarCitizenTelemetry
             TextBlock choose = Title(T("Select reviewed effect"));
             choose.Margin = new Thickness(0, 0, 0, 6);
             list.Children.Add(choose);
-            string[] outputs = { StarCitizenTelemetry.Timeline.Shakers, StarCitizenTelemetry.Timeline.Motors, StarCitizenTelemetry.Timeline.Lights };
-            string[] names = { T("Bass shakers"), T("Motor shakers"), T("Lights") };
+            string[] outputs = StarCitizenTelemetry.Timeline.Outputs;
+            string[] names = { T("Bass shakers"), T("Motor shakers"), T("Lights"), T("Light strip"), T("Light matrix") };
             for (int i = 0; i < outputs.Length; i++) AddOutput(list, names[i], tracks, outputs[i]);
             AddSilent(list, names, outputs.Select(output => tracks.Where(track => track.Output == output && track.Stretches.Length == 0).ToArray()).ToArray());
             View = new StackPanel();
@@ -319,7 +319,13 @@ namespace StarCitizenTelemetry
             switches.TryGetValue(track.Output, out read);
             bool? on = read?.IsOn(track);
             double? gain = read?.Gain(track);
-            if (read == null) Say(simHubLine, false, T("SimHub: its switch cannot be read"));
+            if (read == null)
+            {
+                // Not a fault: a strip or a matrix works on many devices, and only an Arduino's profile can be read.
+                bool device = track.Output == StarCitizenTelemetry.Timeline.Strip || track.Output == StarCitizenTelemetry.Timeline.Matrix;
+                simHubLine.Text = device ? T("SimHub: not found on an Arduino. This page cannot see other devices.") : T("SimHub: its switch cannot be read");
+                simHubLine.Foreground = PageStyle.Muted;
+            }
             else if (on == null) Say(simHubLine, false, T("SimHub: not in the loaded profile, {0}", read.Profile));
             else if (on == false) Say(simHubLine, false, T("SimHub: switched off or muted, or its group is"));
             else if (read.Muted) Say(simHubLine, false, T("SimHub: on, but the whole output is muted"));
@@ -365,7 +371,7 @@ namespace StarCitizenTelemetry
         public void ShowSwitches(Func<string, Switches> read)
         {
             off.Clear();
-            foreach (string output in new[] { StarCitizenTelemetry.Timeline.Shakers, StarCitizenTelemetry.Timeline.Motors, StarCitizenTelemetry.Timeline.Lights })
+            foreach (string output in StarCitizenTelemetry.Timeline.Outputs)
             {
                 Switches found = switches[output] = read(output);
                 foreach (Row row in rows.Where(row => row.Track.Output == output))
@@ -373,7 +379,7 @@ namespace StarCitizenTelemetry
                     bool? on = found?.IsOn(row.Track);
                     bool silent = found != null && (found.Muted || on != true);
                     if (silent) off.Add(row.Track);
-                    row.Switch.Text = !silent ? "" : on == null ? T("not in this profile") : on == false ? T("off") : T("muted");
+                    row.Switch.Text = !silent ? "" : on == null ? T("not loaded") : on == false ? T("off") : T("muted");
                     row.Bar.Opacity = silent ? 0.35 : 1;
                 }
             }

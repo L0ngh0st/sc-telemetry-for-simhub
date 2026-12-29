@@ -3,8 +3,8 @@
 A study, 2026-12-28. The question: SimHub players own flag boxes, light strips, wheels and button boxes made for racing. Which effects can we
 hand them, ready to bind, **whatever the device**? We design no panel and no hardware.
 
-Read from SimHub 9.13.15 as installed: its device files, its effect types and its list of game fields. **One effect is built, the G-force gauge
-(`profiles/light-strip`), and none was tried on a device.** Rows marked *not checked* are guesses from names.
+Read from SimHub 9.13.15 as installed: its device files, its effect types and its list of game fields. **Built so far: the G-force gauge
+(`profiles/light-strip`) and the matrix warnings (`profiles/light-matrix`). None was tried on a device.** Rows marked *not checked* are guesses from names.
 
 ## The answer in short
 
@@ -59,6 +59,9 @@ is ready, from which side*. A pilot has the same four.
 - Both editors have **Copy effect** and **Paste**: one effect can go from our file into the player's own profile. Copying between two *devices* is not checked.
 - **An effect that is one colour fits any number of lights.** Only a bar needs to know how many. So most of the shelf is single colours; G-force, shield, boost, fuel and quantum charge are bars.
 - SimHub's matrix sizes are 8x8, 5x7, 5x4 and 4x4. Flag boxes are 8x8 as a rule: start there. Pictures do not shrink to 4x4; plain colours do.
+- **Bigger than 8x8 is not a matrix for SimHub.** Its matrix effects stop at 8x8, and up to four separate 8x8 contents can go to four boards. Larger panels are another device, the *pixel display*, whose maker declares the rows and columns
+  (the only one shipped is 25x6), with its own file, `.pixelprofile`. Our file does not load there. Its blocks can hold a drawing and a show rule, so the pictures could be redrawn for it: *not checked*. We found no source saying that SimHub drives a common
+  32x32 or 64x64 panel (HUB75) by itself. The drawings would grow cleanly: one light becomes 4x4 on a 32x32 panel, 8x8 on a 64x64.
 - Each effect is a group with our condition on it, and a name the player reads. Same names, same order as on the ambient lights and the shakers.
 
 ### B. What SimHub's own fields could carry
@@ -123,17 +126,18 @@ SimHub's own flags are strong because they fill the matrix, use one colour and o
   White is often the brightest on real lights, so keep it dimmer than the alarm.
 - **Blue is the shield**, as in most games: a blue shield with an amber lightning, whole then torn in two, and a hit in blue when the shield takes it, in red when it reaches the hull (`HitHull`). So the colour says what was struck: blue is holding, red is damage.
   It is a deep blue (`#2F6BFF`), so that nobody takes it for our teal.
-- **Hull low is a white H on a full red field**, with two moments only:
-  whole, then torn in two, with ragged edges. A longer tear, with a crack and sliding halves, was too complex to read at a glance.
+- **Hull low is a white H on a full red field**: whole, then torn in two, with ragged edges. A thin crack opens between the two without a stop, only to make the change soft; shield down does the same.
+  A longer tear, with stops and sliding halves, was too complex to read at a glance.
 - **A sign to name it, a movement to say what happens.** The H names the hull, the lightning names the shield, O2 names the air. Then the thing tears, or drains. A draft without the lightning lost the name: only the tearing was left.
 - **A white point of 2x2 lights is the ship**, for the missile and for the hits. What happens is drawn around it, at its scale.
 - **A hit has the shape of what stops it, or not.** On the shield, its arc lights up on the struck side and pushes outwards, like the ring of the HUD. On the hull there is no arc any more: a red spike, its tip as wide as the ship, goes in and reaches it.
+  Each takes three steps, and the missile too: with two, one sees a start and an end, not the way between them.
   One curve goes out, one point comes in, so they can be told apart without the colours. A first draft only lit the struck edge: it had a colour and a side, but no shape.
 - **The missile is the HUD's own warning:** four amber arrowheads come from the corners and close in on the ship, because the game does not say where the missile is. Rings came first: another language, and too close to a hit with no known side.
 - **Amber is danger coming, red is damage or no time left, teal informs.** An amber missile can still be avoided; the red spike says that it hit. The HUD and the ambient lights already show it in amber. Aviation law is stricter: it would make
   a missile red, since the pilot must act at once. We chose one language across our devices. The law also asks that amber and red stay rare elsewhere, and puts the more urgent first
   ([14 CFR 25.1322](https://www.law.cornell.edu/cfr/text/14/25.1322)).
-- **The most urgent wins:** missile, air at critical, hit on the hull, hull low, hit on the shield, air at low, then whatever else the player switched on. A hit lasts about a second, then gives the place back.
+- **The most urgent wins:** missile, low air, hit on the hull, hull low, hit on the shield, shield down. Low air never meets the ship's own warnings: it is for a player out of the ship. So each keeps one place, whatever its level. A hit lasts about a second, then gives the place back.
 - **Dark when all is well.** A light that is always on is not a warning.
 - **A blinking warning stays readable when its light is off**, as on the warning panel of an aircraft, where the word can be read on an unlit lamp. So a sign goes from bright to dim, never to nothing.
   An animated sign can be read at every step too.
@@ -191,7 +195,8 @@ The same steps as G-force, but a tank empties, so the picture empties too. Plent
 | Under an eighth | The tank stays, and the whole **O2** blinks in red. Between two blinks only its last line is bright; the rest is dim, never gone | What is left blinks, in red |
 
 The first two limits are those of our ambient lights and HUD, and they fall where G turns amber and red: half way, and three quarters of the way to the limit. The eighth is new: the first level that leaves room for the letters.
-All are guesses. The blink is one soft wave a second, like our other warnings.
+All are guesses. The blink is a soft wave of 0.8 seconds, a little faster than our other warnings: at one second, the matrix felt slow to the author.
+Taste differs, so each matrix effect has its own `speed`.
 
 Two drafts were wrong. One lit the whole matrix as the air went: more light for less air, so it said the opposite of what happened. The other kept emptying the tank again and again, which hid how much was left.
 
@@ -220,7 +225,7 @@ Shield, boost and fuel are gauges as well, for a player with more lights: each n
 
 1. **Test SimHub's own fields with three of them**: `FlagRed`, `FlagYellow`, `DrsEnabled`. With the demo running, see whether a stock flag profile reacts in SimHub's own preview, with no device plugged in.
    Changing the definition changes its signatures (`tools/simdef_signatures.ps1`), and may add the game a second time in SimHub's list: look for that.
-2. **Build the matrix file with its first four**, and look at them in the preview.
+2. **The matrix file is built.** Next, import it in SimHub and look at it there.
 3. **Finish the strip file**: G-force is built. Then the quantum jump, after adding the travel value to the plugin.
 4. **Ask players with a flag box or a light strip** to try them, before adding the rest. Colours and brightness can only be judged on real lights.
 5. Record a missile, a hit and a short spacewalk ([#1](../../../../issues/1)): the first four of the matrix rest on data we have only simulated, and the limits for low air and hull low are guesses.

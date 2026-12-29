@@ -27,7 +27,7 @@
 | `TelemetryPage.cs` | The page in SimHub: one builder per tab, in the order players see them (`StartTab`, `DemoTab`, `LiveTab`, `BuildYourOwnTab`), then the refresh |
 | `Demo.cs` | The demo: the scenario (`DemoStages`, one record per stage), one frame and its JSON (`DemoFrame`), the 20 Hz clock and stage (`DemoSender`). No SimHub: tested in `plugin.Tests` |
 | `Replay.cs` | A recorded flight: the file, one frame at a time (`Recording`), and its clock (`ReplaySender`). No SimHub: tested in `plugin.Tests` |
-| `Timeline.cs` | What a recorded flight plays, and when: one `Track` per effect of the shaker, motor and light profiles, worked out before the replay starts. Its rules repeat the profiles' formulas: change both. No SimHub: tested in `plugin.Tests` |
+| `Timeline.cs` | What a recorded flight plays, and when: one `Track` per effect of the shaker, motor, light, strip and matrix profiles, worked out before the replay starts. Its rules repeat the profiles' formulas: change both. No SimHub: tested in `plugin.Tests` |
 | `Switches.cs` | Reads, never writes, the profile SimHub has loaded for the shakers, the motors and the lights, and which effects are on. SimHub's own classes, not a promise to plugins: what cannot be read gives null and the page says nothing. A light effect is known by the first line of its script: keep `// SC Telemetry - <name>` |
 | `TrackBar.cs` | The bar of one effect on the Recorded flight page, and the cursor; `CurveBar`, the value behind an effect with its limits |
 | `Curve.cs` | One value over a whole flight, in 1000 slices at most: the lowest and the highest of each. No SimHub: tested |
@@ -57,7 +57,7 @@
 
 ## The demo
 
-Eleven stages, 119 s in all, sent at 20 Hz. The flying stages come before the fight: a hit or a missile holds the Combat view for 15 s, and that view has no G curve and no warning panel (a test checks both). Each stage is one record in `DemoStages.Stages`: its name, what should
+Ten stages, 119 s in all, sent at 20 Hz. The flying stages come before the fight: a hit or a missile holds the Combat view for 15 s, and that view has no G curve and no warning panel (a test checks both). Each stage is one record in `DemoStages.Stages`: its name, what should
 react (HUD, lights, shaker effects by their profile names), the values sent, its length and the frames it makes, warning panel and shield faces included. In code, adding or changing a stage touches that record only; then update the table below and the stage names in `docs/TUTORIAL.md`.
 
 | Stage | Drives |
@@ -65,6 +65,7 @@ react (HUD, lights, shaker effects by their profile names), the values sent, its
 | 4 Quantum jump | Align 0 to 6 s, Travel 6 to 14 s, Cool down 14 to 20 s |
 | 5 Enemy alert | `missile_warning_active` on |
 | 3 High G | G-load to 8.5 for 3 s, then to -4.5 for 3 s: `GStrain` runs to 1, then to -1, and is back at 0 |
-| 6 Hit taken | hit flags for one frame each (0 s and 3.5 s), `hit_annunciator_active` for 7 s |
-| 10 Ship destruction | hull to 0 in 4 s, then `downed` and `dead` on one frame: one explosion. A test checks that the whole demo explodes once |
-| 11 Out of the ship | on foot 0 to 8 s, spacewalk 8 to 16 s, back in the seat: `Stance` and `StanceChange`. No `vehicle` block while out, as the schema says |
+| 6 Hit taken | whole shields for 0.2 s, or a stage repeated alone names no side. Then hit flags for one frame each (0.2 s and 3.7 s), `hit_annunciator_active` for 7 s |
+| 8 Low shield | shield to 0 in 4 s, then gone for 4 s |
+| 9 Ship destruction | Low hull 0 to 8 s: hull at 0.3. Destruction from 8 s: hull to 0 in 4 s, then `downed` and `dead` on one frame: one explosion. A test checks that the whole demo explodes once |
+| 10 Out of the ship | on foot 0 to 8 s, spacewalk 8 to 16 s, back in the seat: `Stance` and `StanceChange`. No `vehicle` block while out, as the schema says |

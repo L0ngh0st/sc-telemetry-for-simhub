@@ -72,7 +72,7 @@ SimHub's game ([section 5](#5-bass-shakers-shakeit)). The Demo tab lists them un
    - `Demo running: sample data is reaching SimHub` means the plugin works.
    - `Demo failed: no sample data arrived` means another program may use port 61710. Stop the demo, close that
      program, then start the demo again, or check the SimHub log.
-3. Watch the cards. The sequence has eleven stages and lasts 119 seconds: flying first, then a fight, then a walk outside. The running stage is outlined and
+3. Watch the cards. The sequence has ten stages and lasts 119 seconds: flying first, then a fight, then a walk outside. The running stage is outlined and
    marked NOW. Each card says what the HUD, the lights and the bass shakers should do, or *nothing here*. A line lights up
    while the demo drives it. To repeat one stage, click **Try this stage**, at the bottom right of its card.
 4. Use the demo with the game closed. Live game data arrives on the same port, so the demo stops by itself when it
@@ -112,7 +112,7 @@ A ship HUD for a second screen, a tablet or a phone.
 **Try it** — context: the SC Telemetry page, tab **Demo**.
 
 1. Place the HUD window beside SimHub.
-2. Click **Try this stage** on **3. High G**, **4. Quantum jump**, **5. Enemy alert**, **6. Hit taken** and **10. Ship destruction**.
+2. Click **Try this stage** on **3. High G**, **4. Quantum jump**, **5. Enemy alert**, **6. Hit taken** and **9. Ship destruction**.
 
 **One HUD, five keys.** Your ship, its hull and its shield always stay in the centre. The two columns beside them follow your
 flight by themselves: flight, landing, quantum jump, and combat for 15 seconds after a hit or a missile.
@@ -130,7 +130,7 @@ confirmed in the live game.
 
 **The spaceman and the ship.** The HUD shows a spaceman, and your ship when you sit in one. The outer ring is your oxygen, the
 inner ring your health, with water and food below them and your heartbeat on the right. On a spacewalk the title reads **EVA** and
-the spaceman glides among stars: only a picture, since the game sends no direction. Try it with stage **11. Out of the ship**. When the oxygen runs low where you
+the spaceman glides among stars: only a picture, since the game sends no direction. Try it with stage **10. Out of the ship**. When the oxygen runs low where you
 cannot breathe, a banner says **LOW AIR**. The spaceman is confirmed in the live game, on foot and on a spacewalk; the banner is not yet.
 
 ![On foot, on a spacewalk, low air, air very low](images/hud-on-foot.jpg)
@@ -207,8 +207,8 @@ From top to bottom: hit, missile, quantum, explosion, G-force, low air.
    - **5. Enemy alert**: the amber wave.
    - **3. High G**: the light darkens, comes back, then turns deep red.
    - **6. Hit taken**: red for 7 seconds of every 8.
-   - **10. Ship destruction**: the explosion.
-   - **11. Out of the ship**: the amber wave, then red, near the end of the spacewalk.
+   - **9. Ship destruction**: the explosion.
+   - **10. Out of the ship**: the amber wave, then red, near the end of the spacewalk.
 3. Click **Stop demo**.
 
 The scripts are in `profiles/ambient-lights/src`, one commented file per effect.

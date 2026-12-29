@@ -6,6 +6,7 @@ Checked in SimHub 9.13.13.
 |---|---|---|---|
 | Ambient lights | `profiles/ambient-lights/src/*.js` | `build_light_profile.py` | `.ledsprofile` |
 | Light strips | `profiles/light-strip/src/*.js` | `build_light_profile.py` | `.ledsprofile`, the same shape |
+| Light matrices, 8x8 | `profiles/light-matrix/src/*.js`, plus the shared drawing tools | `build_light_profile.py` | `.ledsprofile`, but its effects have another type |
 | ShakeIt Bass Shakers | `EFFECTS` in the script | `build_profiles.py` | `.siprofile` |
 | ShakeIt speaker preview | nothing: made from `EFFECTS`, `SPEAKER_PITCH` times higher | `build_profiles.py` | `.siprofile` |
 | ShakeIt Motors (motor shakers) | `MOTORS` in the script | `build_profiles.py` | `.siprofile`, the same shape |
@@ -32,9 +33,23 @@ Ids are fixed (uuid5, or the template), so a rebuild updates the same profile in
 The rules above hold here too. What is different:
 
 - **A script cannot know how many lights the player has.** So the number is the first line to change, `var lights`, and must equal **LED count** beside the script.
-- Return one colour for each light, in the order of the strip. A matrix effect works the same way, row by row: rows times columns.
+- Return one colour for each light, in the order of the strip.
 - Dim the light at the tip by what is left of the value. The bar then glides, and does not flicker between two lights.
 - A strip is a gauge. The G-force one is the HUD's curve, from the middle: the first drawing lit from both ends, and nobody could read it.
+
+## Light matrix scripts
+
+The rules for lights hold here too. What is different, read from SimHub 9.13.15 itself:
+
+- **A matrix effect is another type**, `ScriptedContentContainer`, with `Rows`, `Columns`, a start position, a name (`Description`) and a switch (`IsEnabled`). The profile says `DeviceKind` 2, for 8x8. A strip's effect does not fit in it.
+- **SimHub draws the list from first to last, so the last effect wins.** The file names go from the least urgent to the most urgent. If the player switches one off, the next shows through.
+- So an active warning paints its unlit lights **opaque black**, to hide what is under it, and an idle one is transparent.
+- **In navigation mode the ship switches its shields off itself:** they read 0 for a whole quantum jump (recorded on 2026-12-29). Zero is not always a fault: check why a value is low before you warn.
+- Return 64 colours, row by row. Draw as eight rows of letters: they can be read and changed in SimHub's editor. A small letter is the same colour, dimmed.
+- `shared.js` and `shared-hit.js` are added at the end of each script by the build, so each effect still works alone.
+- `speed` is the first number a player can change, kept between 0.25 and 2 by the script. At 2 no light flashes more than three times a second, the usual safety limit for flashing lights. Keep that limit.
+- The pictures and their rules are in the study, [device effects](../docs/design/DEVICE_EFFECTS.md#led-matrix-a-flag-is-a-warning).
+- SimHub's effect classes load outside SimHub, to check that it knows every field. They do not run the scripts there: use Node for that.
 
 ## Ambient lights page
 

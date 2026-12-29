@@ -38,7 +38,7 @@ def english():
             texts[text_of(call[1])] = None
         if path.name == "Demo.cs":
             # The stage cards are records: the page translates their fields.
-            for field in re.finditer(r"\b(?:Name|Hud|Lights|ShakerNote|Expected) = (" + RUN + ")", code):
+            for field in re.finditer(r"\b(?:Name|Hud|Lights|Strip|Matrix|ShakerNote|Expected) = (" + RUN + ")", code):
                 texts[text_of(field[1])] = None
             for phases in re.finditer(r"f\.Phase = ([^;]+);", code):
                 for run in re.finditer(RUN, phases[1]):

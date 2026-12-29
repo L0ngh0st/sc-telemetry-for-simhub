@@ -709,7 +709,10 @@ namespace StarCitizenTelemetry
             {
                 AddReaction(stack, T("HUD"), T(stage.Hud)),
                 AddReaction(stack, T("Lights"), T(stage.Lights)),
-                AddReaction(stack, T("Bass shakers"), stage.Shakers)
+                AddReaction(stack, T("Bass shakers"), stage.Shakers),
+                // Few players have these two: a line only where they react.
+                stage.Strip == null ? null : AddReaction(stack, T("Light strip"), T(stage.Strip)),
+                stage.Matrix == null ? null : AddReaction(stack, T("Light matrix"), T(stage.Matrix))
             };
             // The exact values are for profile makers: hidden behind a small link. SimHub's own Expander style is a
             // full-width teal bar, too loud to repeat on every card.
@@ -1187,7 +1190,7 @@ namespace StarCitizenTelemetry
                 bool on = i == current;
                 stageBorders[i].BorderBrush = on ? PageStyle.Accent : null;
                 stageBorders[i].BorderThickness = on ? new Thickness(2) : new Thickness(0);
-                // On the quantum card, the NOW line also names the sub-phase (Align, Travel, Cool down) of the frame it sent.
+                // On a card with several moments, the NOW line also names the one of the frame it sent: Align, Travel, Low hull...
                 DemoFrame last = Demo != null ? Demo.Last : null;
                 string phaseTag = on && last != null && last.Stage == i && last.Phase.Length > 0 ? ": " + T(last.Phase) : "";
                 stageTitles[i].Text = (i + 1) + ". " + T(DemoStages.StageName(i)) + (on && Demo != null ? "   -  " + T("NOW") + phaseTag : "");
@@ -1196,6 +1199,8 @@ namespace StarCitizenTelemetry
                 outputs[0]?.Show(drives);
                 outputs[1]?.Show(drives && (last.LightsOn || exploding || strained));
                 outputs[2]?.Show(drives && (DemoStages.Stage(i).ShakersOn(last.U) || exploding));
+                outputs[3]?.Show(drives);
+                outputs[4]?.Show(drives && !exploding && (last.MatrixOn || feed.Hit > 0));
             }
             banner.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
             DemoFrame sent = Demo != null ? Demo.Last : null;

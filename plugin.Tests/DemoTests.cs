@@ -61,6 +61,54 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
+        public void A_card_says_the_matrix_reacts_only_where_it_does()
+        {
+            for (int stage = 0; stage < DemoStages.StageCount; stage++)
+            {
+                bool lit = false;
+                double before = -1.0;
+                for (double u = 0.0; u < DemoStages.Length(stage); u += 0.05)
+                {
+                    var frame = DemoStages.At(stage, u, u, before);
+                    lit |= frame.MatrixOn || frame.Hit || frame.HitHull > 0;
+                    before = u;
+                }
+                Assert.True(lit == (DemoStages.Stage(stage).Matrix != null), "stage " + (stage + 1));
+            }
+        }
+
+        [Fact]
+        public void Low_shield_ends_with_the_shield_down_as_the_matrix_reads_it()
+        {
+            var timeline = new Timeline();
+            for (int i = 0; i < 160; i++)
+                timeline.Add(Encoding.UTF8.GetBytes(DemoStages.At(7, i * 0.05, i * 0.05, i * 0.05 - 0.05).ToJson(i)), i * 0.05);
+            Stretch down = timeline.Finish().Single(t => t.Output == Timeline.Matrix && t.Name == "Shield down").Stretches.Single();
+            Assert.InRange(down.From, 3.8, 4.0);
+            Assert.InRange(down.To, 7.9, 8.0);
+        }
+
+        /// Repeated alone, the stage found the front shield as low as it had left it: the hit came from nowhere, and the light matrix lit all four sides.
+        [Fact]
+        public void Both_hits_name_their_side_even_when_the_stage_repeats()
+        {
+            var effects = new Effects();
+            double before = -1.0;
+            for (int i = 0; i < 3 * 160; i++)
+            {
+                double now = i * 0.05, u = now % 8.0;
+                if (u < before) before = -1.0;
+                effects.Update(Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(5, u, now, before).ToJson(i))), now);
+                if (effects.Hit(now) > 0)
+                {
+                    Assert.Equal(u < 3.6 ? "front" : "left", effects.HitSide);
+                    Assert.Equal(u < 3.6, effects.HitHull);
+                }
+                before = u;
+            }
+        }
+
+        [Fact]
         public void The_low_air_alarm_plays_on_the_spacewalk_only_amber_then_red()
         {
             int last = DemoStages.StageCount - 1;
@@ -76,9 +124,9 @@ namespace StarCitizenTelemetry.Tests
         [Fact]
         public void A_hit_is_sent_on_one_frame_only()
         {
-            Assert.True(DemoStages.At(5, 0.0, 0, -1.0).Hit);      // the first frame of the stage
-            Assert.False(DemoStages.At(5, 0.05, 0, 0.0).Hit);     // the next one
-            Assert.True(DemoStages.At(5, 3.52, 0, 3.47).Hit);     // the frame that reaches 3.5 s
+            Assert.True(DemoStages.At(5, 0.2, 0, 0.15).Hit);     // the frame that reaches 0.2 s
+            Assert.False(DemoStages.At(5, 0.25, 0, 0.2).Hit);     // the next one
+            Assert.True(DemoStages.At(5, 3.72, 0, 3.67).Hit);     // the frame that reaches 3.7 s
         }
 
         [Fact]
@@ -104,9 +152,9 @@ namespace StarCitizenTelemetry.Tests
             var effects = new Effects();
             var seen = new List<string>();
             double before = -1.0;
-            for (double u = 0.0; u < DemoStages.Length(10); u += 0.05)
+            for (double u = 0.0; u < DemoStages.Length(9); u += 0.05)
             {
-                var frame = Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(10, u, u, before).ToJson(1)));
+                var frame = Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(9, u, u, before).ToJson(1)));
                 effects.Update(frame, u);
                 if (seen.Count == 0 || seen[seen.Count - 1] != effects.Stance) seen.Add(effects.Stance);
                 Assert.Equal(u >= 16.0, frame.ContainsKey("vehicle.state.name"));
@@ -121,7 +169,8 @@ namespace StarCitizenTelemetry.Tests
         [Fact]
         public void Ship_destruction_turns_the_hit_warning_on_like_the_bridge()
         {
-            var f = DemoStages.At(9, 1.0, 0, 0.95);
+            Assert.False(DemoStages.At(8, 7.9, 0, 7.85).HitActive);   // the hull is low, nobody shoots yet
+            var f = DemoStages.At(8, 9.0, 0, 8.95);
             Assert.Contains("_MAJOR_", f.Annunciator);
             Assert.True(f.HitActive);
         }
@@ -161,7 +210,7 @@ namespace StarCitizenTelemetry.Tests
                     effects.Update(Frame.Read(Encoding.UTF8.GetBytes(DemoStages.At(stage, u, now, before).ToJson(1))), now);
                     before = u;
                     // Both are on the flight view only.
-                    if (name == "Flight moves" || name == "High G" || name == "Low hull")
+                    if (name == "Flight moves" || name == "High G" || (name == "Ship destruction" && u < 8.0))
                         Assert.True(effects.View == "ship", name + " shows " + effects.View + " at " + u + " s");
                 }
             }
@@ -185,12 +234,13 @@ namespace StarCitizenTelemetry.Tests
         {
             var effects = new Effects();
             double before = -1.0;
-            for (double u = 0.01; u < DemoStages.StageSeconds; u += 0.05)
+            for (double u = 0.01; u < DemoStages.Length(8); u += 0.05)
             {
-                var frame = DemoStages.At(9, u, u, before);
+                var frame = DemoStages.At(8, u, u, before);
                 effects.Update(Frame.Read(Encoding.UTF8.GetBytes(frame.ToJson(1))), u);
                 if (effects.Hit(u) > 0) Assert.True(effects.HitHull, "a shield hit at " + u + " s");
-                if (before >= 4.0) Assert.Equal(0.0, frame.HitHull);   // nothing left to lose
+                if (u < 8.0 || before >= 12.0) Assert.Equal(0.0, frame.HitHull);   // not shot at yet, or nothing left to lose
+                Assert.Equal(u < 8.0 ? "Low hull" : "Destruction", frame.Phase);
                 before = u;
             }
         }

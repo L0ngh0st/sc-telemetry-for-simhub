@@ -42,7 +42,7 @@ You need none of this hardware to start: the HUD runs in a window on your own sc
 No game, no passphrase and no extra hardware needed.
 
 1. [Install the plugin](#1-install-the-plugin).
-2. [Start the demo](#2-try-the-demo): eleven situations in under two minutes, in the ship and out of it.
+2. [Start the demo](#2-try-the-demo): ten situations in under two minutes, in the ship and out of it.
 3. [Import the HUD](#3-pick-a-profile) and open it on your phone or a second window. Watch it react to the demo.
 
 Then connect the game when you are ready.
@@ -82,6 +82,7 @@ Open a profile's file below, then click **Download raw file** (the arrow at the 
 | **[HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash)** | Dash Studio › Dashboards › **Import dashboard** | [Tutorial 3](docs/TUTORIAL.md#3-hud-dash-studio) |
 | **[Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile)** | Ambient lights › Color effects › **Import profile** | [Tutorial 4](docs/TUTORIAL.md#4-ambient-lights) |
 | **[Light strip](profiles/light-strip/SC-Telemetry-light-strip.ledsprofile)**, new, not tried on a real strip yet | Where SimHub edits the effects of your strip › **Import profile** | Set your number of lights in the effect's first lines |
+| **[Light matrix, 8x8](profiles/light-matrix/SC-Telemetry-light-matrix-8x8.ledsprofile)**, new, not tried on a real matrix yet | Arduino › RGB Matrix › Profiles manager › **Import profile** | One switch for each warning. **Shield down** starts off. Speed and brightness are in each effect's first lines |
 | **[Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile)** | ShakeIt Bass Shakers › Profiles manager › **Import profile** | [Tutorial 5](docs/TUTORIAL.md#5-bass-shakers-shakeit) |
 | **[Speaker preview](profiles/shakeit/ShakeIt-SC-Telemetry-speakers.siprofile)** | ShakeIt Bass Shakers › Profiles manager › **Import profile** | [Tutorial 5](docs/TUTORIAL.md#5-bass-shakers-shakeit) |
 | **[Motor shakers](profiles/shakeit/ShakeIt-SC-Telemetry-motor-shakers.siprofile)** | ShakeIt Motors › Profiles manager › **Import profile** | [Tutorial 5](docs/TUTORIAL.md#5-bass-shakers-shakeit) |
@@ -93,7 +94,7 @@ Lights stay off without a game until you click **Force enable** on SimHub's Ambi
 
 ![Missile warning, hit, hull failing and ship destroyed](docs/images/hud-warnings.jpg)
 
-Leave the seat, and a spaceman takes the ship's place (demo stage 11; confirmed in the live game, the low air warning is not yet):
+Leave the seat, and a spaceman takes the ship's place (demo stage 10; confirmed in the live game, the low air warning is not yet):
 
 ![On foot, on a spacewalk, low air, air very low](docs/images/hud-on-foot.jpg)
 

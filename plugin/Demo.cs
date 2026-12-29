@@ -1,4 +1,4 @@
-// The demo: a sample flight in eleven stages, sent to the plugin's own UDP port in the bridge's JSON shape.
+// The demo: a sample flight in ten stages, sent to the plugin's own UDP port in the bridge's JSON shape.
 //   DemoStages  the scenario: one record per stage, with its name, what should react, what is sent and its frames
 //   DemoFrame   the values of one frame, and the bridge-shaped JSON they make
 //   DemoSender  the clock and the stage it is in, 20 frames a second (LoopbackSender sends them)
@@ -58,6 +58,10 @@ namespace StarCitizenTelemetry
         public bool LowAir { get { return !Aboard && Pressure <= 0.5 && Oxygen < 50; } }
         /// This frame alone turns the ready-made lights on. The explosion and the G-force fade last longer: the page adds them.
         public bool LightsOn { get { return HitActive || Missile || TooMuchG || LowAir || QState == "ALIGNING" || QState == "TRAVELING" || QState == "COOLDOWN"; } }
+        /// This frame alone puts a warning on the light matrix. A hit lasts longer than its frame: the page adds it.
+        public bool MatrixOn { get { return Missile || LowAir || (Aboard && (HullLow || ShieldDown)); } }
+        /// No shield left, but not because navigation mode switched it off: the rule of the light matrix (1-shield-down.js).
+        public bool ShieldDown { get { return Shield <= 0.01 && !Navigation; } }
         /// Enough G, either way, to dim or redden the pilot's sight.
         public bool TooMuchG { get { return GForce > Effects.DarkFrom || GForce < Effects.RedFrom; } }
         public bool HullLow { get { return Hull < DemoStages.HullLow; } }
@@ -151,6 +155,8 @@ namespace StarCitizenTelemetry
         public string Name;
         /// What should react with the ready-made profiles, one line per output. Null: nothing does in this stage.
         public string Hud, Lights;
+        /// The same for a light strip and a light matrix. Few players have them: no line on the card when nothing is worth watching.
+        public string Strip, Matrix;
         /// The shaker effects to feel, named exactly as in the ShakeIt profile (DemoTests checks it). All start off there.
         public string[] ShakerEffects = new string[0];
         /// How those effects behave, or null when the names say enough.
@@ -175,14 +181,15 @@ namespace StarCitizenTelemetry
         public Action<DemoFrame, double> Fill;
     }
 
-    /// The scenario: eleven stages. Flying comes before fighting: a fight holds the Combat view for 15 s, which has no G-force curve. Each stage is one record in Stages.
+    /// The scenario: ten stages. Flying comes before fighting: a fight holds the Combat view for 15 s, which has no G-force curve. Each stage is one record in Stages.
     static class DemoStages
     {
         public const double StageSeconds = 5.0;
         /// The bridge's default hull-low limit (sc_official_bridge.HULL_LOW). check_paths.py compares the two.
         public const double HullLow = 0.40;
-        /// When the ship explodes, and the pilot with it: one event, as in the game, so one explosion.
-        const double ExplodesAt = 4.0;
+        /// How long the hull only fails, before the last hits. Then, from there, when the ship explodes, and the pilot with it:
+        /// one event, as in the game, so one explosion.
+        const double LowHullSeconds = 8.0, ExplodesAt = 4.0;
         /// The charges left once the Enemy alert is over.
         const int DecoysLeft = 38, NoiseLeft = 3;
         const int AlertStage = 4;   // Enemy alert, in Stages
@@ -212,6 +219,7 @@ namespace StarCitizenTelemetry
             {
                 Name = "Flight moves",
                 Hud = "the G-force curve rises above the zero line, then falls below it.",
+                Strip = "a teal bar grows from the middle, one way, then the other.",
                 ShakerEffects = new[] { "Manoeuvre resistance", "G-load" },
                 ShakerNote = "both swing back and forth",
                 Expected = "stick resistance 0.1 to 0.9, G-load -1.7 to 3.7",
@@ -231,6 +239,7 @@ namespace StarCitizenTelemetry
                 Name = "High G",
                 Hud = "the edges darken and a banner says BLACKOUT RISK, then they turn red and it says REDOUT RISK.",
                 Lights = "they darken in the hard pull, then a deep red comes up in the hard push.",
+                Strip = "the bar runs from teal to amber to red, to one end in the pull, to the other in the push.",
                 ShakerEffects = new[] { "G-load" },
                 ShakerNote = "silent in level flight, at full in the pull and in the push",
                 ShakersOn = u => (u > 0.2 && u < 7.4) || (u > 9.6 && u < 14.3),
@@ -296,6 +305,7 @@ namespace StarCitizenTelemetry
                 Name = "Enemy alert",
                 Hud = "amber brackets pulse, the decoys go down and the G-load swings.",
                 Lights = "an amber wave, one per second.",
+                Matrix = "amber arrowheads close in on a white point, your ship.",
                 ShakerEffects = new[] { "Missile warning", "G-load" },
                 Expected = "missile warning on, speed 250, decoys 48 to 38, noise 5 to 3, G-load -0.9 to 3.9",
                 Seconds = 8.0,
@@ -309,27 +319,30 @@ namespace StarCitizenTelemetry
             },
             new DemoStage
             {
-                // Twice: from the front through to the hull, then on the left shield at 3.5 s.
+                // Twice: from the front through to the hull, then on the left shield 3.5 s later. The side is known by the shield that drops,
+                // so the stage opens with whole shields: without them, a stage repeated alone would show a hit from nowhere.
                 Name = "Hit taken",
                 Hud = "the front lights up, then the left.",
                 Lights = "solid red while the hit warning lasts, 7 s.",
+                Matrix = "a red spike comes in from the front, then a blue arc lights up on the left.",
                 ShakerEffects = new[] { "Hull hit", "Shield hit", "Hit warning" },
                 ShakerNote = "the hull: a knock dying into a low rumble; the shield, 3.5 s later: one dry knock",
-                ShakersOn = u => u < 7.0,
-                Expected = "two one-frame hits: front and hull at 0 s (shield 0.5, hull 0.8), left shield at 3.5 s (shield 0.4). Hit warning on for 7 s",
+                ShakersOn = u => u >= 0.2 && u < 7.2,
+                Expected = "two one-frame hits: front and hull at 0.2 s (shield 0.5, hull 0.8), left shield at 3.7 s (shield 0.4). Hit warning on for 7 s",
                 Seconds = 8.0,
                 Fill = (f, before) =>
                 {
                     f.Speed = 250; f.GForce = 1.2;
-                    f.Shield = f.U < 3.5 ? 0.5 : 0.4; f.Hull = 0.8;
+                    if (f.U < 0.2) return;
+                    f.Shield = f.U < 3.7 ? 0.5 : 0.4; f.Hull = 0.8;
                     // Each hit lasts one frame, as from the bridge; the plugin makes it last.
-                    bool first = Reached(f.U, before, 0.0), second = Reached(f.U, before, 3.5);
+                    bool first = Reached(f.U, before, 0.2), second = Reached(f.U, before, 3.7);
                     f.Hit = first || second;
                     f.HitShield = first ? 0.5 : second ? 0.1 : 0;
                     f.HitHull = first ? 0.2 : 0;
-                    if (f.U < 7.0) f.Annunciator = DemoFrame.Flashing;
+                    if (f.U < 7.2) f.Annunciator = DemoFrame.Flashing;
                     f.Front = f.Shield * 0.4;
-                    if (f.U >= 3.5) f.Left = 0.1;
+                    if (f.U >= 3.7) f.Left = 0.1;
                     f.ShieldLight = DemoFrame.Minor;
                 }
             },
@@ -351,55 +364,53 @@ namespace StarCitizenTelemetry
             new DemoStage
             {
                 Name = "Low shield",
-                Hud = "the shield falls to 15 percent.",
+                Hud = "the shield falls to zero.",
+                Matrix = "switch Shield down on first, it starts off. Once the shield is gone, lightning tears a blue shield in two.",
                 ShakerEffects = new[] { "Shield drop" },
                 ShakerNote = "grows as the shield falls",
-                Expected = "shield 0.5 down to 0.15 in 5 s",
-                Seconds = 8.0,   // with Hit given, long enough for the Combat view to let go before Low hull
+                Expected = "shield 0.5 down to 0 in 4 s, then gone for 4 s",
+                Seconds = 8.0,   // with Hit given, long enough for the Combat view to let go before the hull fails
                 Fill = (f, before) =>
                 {
                     f.Speed = 250; f.Hull = 0.8;
-                    f.Shield = 0.5 - 0.35 * Math.Min(1.0, f.U / 5.0);
-                    f.ShieldLight = DemoFrame.Minor;
+                    f.Shield = 0.5 * Math.Max(0.0, 1.0 - f.U / 4.0);
+                    f.ShieldLight = f.ShieldDown ? DemoFrame.Major : DemoFrame.Minor;
                 }
             },
             new DemoStage
             {
-                Name = "Low hull",
-                Hud = "hull at 30 percent, the whole HUD turns red, and two warning lights come on.",
-                ShakerEffects = new[] { "Hull low pulse" },
-                ShakerNote = "steady",
-                Expected = "hull 0.3, hull-low on, warning lights on power and shields",
-                Seconds = 8.0,
-                Fill = (f, before) =>
-                {
-                    f.Speed = 200; f.Shield = 0.15;
-                    f.Hull = 0.3;
-                    f.PowerLight = DemoFrame.Minor; f.ShieldLight = DemoFrame.Major;
-                }
-            },
-            new DemoStage
-            {
+                // One story: the hull is failing, then the ship is lost. The shield is gone since the stage before, so no hit has a side.
                 Name = "Ship destruction",
-                Hud = "the hit warning flashes, the hull runs to 0, then the ship explodes at 4 s.",
-                Lights = "red for the hit warning, then one white flash, a fireball, then dark.",
-                ShakerEffects = new[] { "Stick shaker", "Hull hit", "Hit warning", "Downed", "Dead" },
-                ShakerNote = "Downed is a short jolt at 4 s, Dead fades with the explosion",
-                ShakersOn = u => u < ExplodesAt + 0.5,   // the page adds Dead from the explosion itself
-                Expected = "hull 0.3 down to 0 in 4 s, hull hit on every frame of it, hit warning on, stick shaker 1.0. Downed and dead at 4 s, one frame each: one explosion, 0 to 1 in 4 s",
-                Seconds = 9.0,
+                Hud = "at 30 percent of hull, the whole HUD turns red and two warning lights come on. Then the hit warning flashes, the hull runs to 0, and the ship explodes at 12 s.",
+                Lights = "nothing at first. Then red for the hit warning, one white flash, a fireball, then dark.",
+                Matrix = "a white H on red is torn in two. Then red spikes reach the ship from all sides, and all goes dark as it explodes.",
+                ShakerEffects = new[] { "Hull low pulse", "Stick shaker", "Hull hit", "Hit warning", "Downed", "Dead" },
+                ShakerNote = "Hull low pulse is steady, Downed is a short jolt at 12 s, Dead fades with the explosion",
+                ShakersOn = u => u < LowHullSeconds + ExplodesAt + 0.5,   // the page adds Dead from the explosion itself
+                Expected = "Low hull 0 to 8 s: hull 0.3, hull-low on, warning lights on power and shields. Destruction 8 to 12 s: hull 0.3 down to 0, hull hit on every frame of it, hit warning on, stick shaker 1.0. Downed and dead at 12 s, one frame each: one explosion, 0 to 1 in 4 s",
+                Seconds = LowHullSeconds + 9.0,
                 Fill = (f, before) =>
                 {
-                    bool gone = f.U >= ExplodesAt;
-                    f.Speed = Math.Max(0, 200 * (1 - f.U / StageSeconds));
-                    f.GForce = gone ? 0 : Dodge(f.W);
                     f.Shield = 0;
-                    f.Hull = Math.Max(0, 0.3 * (1 - f.U / ExplodesAt));   // at zero the explosion starts
+                    f.Hull = 0.3;
+                    if (f.U < LowHullSeconds)
+                    {
+                        f.Phase = "Low hull";
+                        f.Speed = 200;
+                        f.PowerLight = DemoFrame.Minor; f.ShieldLight = DemoFrame.Major;
+                        return;
+                    }
+                    f.Phase = "Destruction";
+                    double u = f.U - LowHullSeconds, last = Math.Max(0, before - LowHullSeconds);
+                    bool gone = u >= ExplodesAt;
+                    f.Speed = Math.Max(0, 200 * (1 - u / StageSeconds));
+                    f.GForce = gone ? 0 : Dodge(f.W);
+                    f.Hull = Math.Max(0, 0.3 * (1 - u / ExplodesAt));   // at zero the explosion starts
                     // The hull lost since the frame before, as the bridge works it out: a hull hit, not a shield hit.
-                    f.HitHull = Math.Max(0, 0.3 * (1 - Math.Max(0, before) / ExplodesAt)) - f.Hull;
+                    f.HitHull = Math.Max(0, 0.3 * (1 - last / ExplodesAt)) - f.Hull;
                     if (!gone) { f.Shaker = 1.0; f.Annunciator = DemoFrame.Flashing; }
                     // One frame each, as from the bridge.
-                    f.Downed = f.Dead = Reached(f.U, before, ExplodesAt);
+                    f.Downed = f.Dead = Reached(f.U, before, LowHullSeconds + ExplodesAt);
                     if (gone) f.ActorHealth = 0;
                     f.Lost = true;
                 }
@@ -410,6 +421,7 @@ namespace StarCitizenTelemetry
                 Name = "Out of the ship",
                 Hud = "a spaceman takes the ship's place, with rings for oxygen and health, and your heartbeat. Then a low air warning.",
                 Lights = "a slow amber wave when the oxygen runs low on the spacewalk, then red.",
+                Matrix = "O2 drains in a white tank, amber, then red.",
                 ShakersOn = u => false,
                 Expected = "On foot 0 to 8 s: heart rate 75 to 110. Spacewalk 8 to 16 s: no gravity, no air, -120 degrees outside, oxygen 100 to 10, heart rate to 140. Then back in the seat",
                 Seconds = FootSeconds + EvaSeconds + BackSeconds,
@@ -492,7 +504,7 @@ namespace StarCitizenTelemetry
         double prevU;
 
         public volatile int Stage;
-        /// -1 = run the whole sequence; 0 to 10 = hold one stage on repeat.
+        /// -1 = run the whole sequence; 0 to 9 = hold one stage on repeat.
         public volatile int Hold = -1;
         /// The last frame sent, so the page can show the meters move. Null before the first.
         public volatile DemoFrame Last;
