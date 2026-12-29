@@ -17,7 +17,7 @@ namespace StarCitizenTelemetry.Tests
                     .Select(effect => ((string)effect["Description"]).Split(',')[0]).OrderBy(name => name).ToArray();
         }
 
-        static byte[] Frame(string drive = "IDLE", string gear = "RETRACTED", double g = 1, double speed = 0)
+        static byte[] Frame(string drive = "IDLE", string gear = "RETRACTED", double g = 1, double speed = 0, double spool = 0.5)
         {
             var frame = new JObject
             {
@@ -26,7 +26,7 @@ namespace StarCitizenTelemetry.Tests
                     ["state"] = new JObject
                     {
                         ["name"] = "Ship",
-                        ["quantum_travel"] = new JObject { ["state"] = "QUANTUM_TRAVEL_STATE_" + drive, ["spool_ratio"] = 0.5 },
+                        ["quantum_travel"] = new JObject { ["state"] = "QUANTUM_TRAVEL_STATE_" + drive, ["spool_ratio"] = spool },
                         ["flight"] = new JObject
                         {
                             ["state"] = new JObject { ["gear"] = "VEHICLE_COMPONENT_DEPLOYMENT_STATE_" + gear },
@@ -59,10 +59,28 @@ namespace StarCitizenTelemetry.Tests
             Assert.Equal(2.0, launch.From, 2);
             Assert.InRange(launch.To, 2.9, 3.1);
             Assert.Equal(10.0, arrival.From, 2);
-            Assert.InRange(arrival.To, 11.1, 11.3);
+            Assert.InRange(arrival.To, 10.9, 11.1);
             Stretch light = Of(tracks, Timeline.Lights, "Quantum").Stretches.Single();
             Assert.Equal(2.0, light.From, 2);
             Assert.Equal(10.0, light.To, 2);
+        }
+
+        /// As the game does it: ready for a moment after the travel, then the spool fills from 0 to 1 while the drive cools down.
+        [Fact]
+        public void The_cooldown_plays_from_its_start_until_the_drive_is_ready()
+        {
+            var timeline = new Timeline();
+            for (int i = 0; i <= 400; i++)
+            {
+                double at = i * 0.05;
+                timeline.Add(at < 5 ? Frame("TRAVELING", spool: 1) : at < 5.3 ? Frame("IDLE", spool: 1)
+                    : at < 15.3 ? Frame("COOLDOWN", spool: System.Math.Min(1, (at - 5.3) / 9)) : Frame("IDLE", spool: 1), at);
+            }
+            Track[] tracks = timeline.Finish();
+            Stretch motor = Of(tracks, Timeline.Motors, "Quantum cooldown").Stretches.Single();
+            Assert.InRange(motor.From, 5.29, 5.36);
+            Assert.InRange(motor.To, 15.29, 15.36);
+            Assert.InRange(Of(tracks, Timeline.Lights, "Quantum").Stretches.Last().To, 13.9, 14.2);
         }
 
         [Fact]
@@ -77,7 +95,7 @@ namespace StarCitizenTelemetry.Tests
         public void G_that_hovers_at_the_limit_is_one_play()
         {
             var timeline = new Timeline();
-            for (int i = 0; i < 100; i++) timeline.Add(Frame(g: i % 3 == 0 ? 1.9 : 4), i * 0.05);
+            for (int i = 0; i < 100; i++) timeline.Add(Frame(g: i % 3 == 0 ? 1.4 : 4), i * 0.05);
             Assert.Single(Of(timeline.Finish(), Timeline.Shakers, "G-load").Stretches);
         }
 

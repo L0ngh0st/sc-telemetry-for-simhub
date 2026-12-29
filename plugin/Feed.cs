@@ -104,8 +104,8 @@ namespace StarCitizenTelemetry
         /// 0 to 1 over 1.2 seconds when a quantum travel ends. 0 the rest of the time.
         public double JumpArrival { get { lock (gate) return effects.JumpArrival(Now); } }
         /// 1 falling to 0 over the whole cooldown of the quantum drive after a travel. 0 without data.
-        public double JumpCooldown { get { lock (gate) return Live ? effects.JumpCooldown(Now) : 0.0; } }
-        /// 0 to 1 over a quarter of a second as the landing gear starts to move, and again as it locks.
+        public double JumpCooldown { get { lock (gate) return Live ? effects.JumpCooldown : 0.0; } }
+        /// 0 to 1 over 0.18 seconds as the landing gear starts to move, and again as it locks.
         public double GearKick { get { lock (gate) return effects.GearKick(Now); } }
         /// The landing gear is moving, for two and a half seconds at most. False without data.
         public bool GearMoving { get { lock (gate) return Live && effects.GearMoving(Now); } }

@@ -270,7 +270,7 @@ Motor shakers are small vibration motors you fix to your rig or controls, driven
 
 - **Quantum charging**: a hum that grows with the charge. Silence means the drive is ready.
 - **Quantum cooldown**: a hum that fades out after the travel.
-- **G-load**: silent in normal flight, from 2 G it grows with the force, up to 8 G.
+- **G-load**: silent in normal flight, from 1.5 G it grows with the force, up to 8 G.
 
 **Where to fix them?** We suggest the two quantum effects on the throttle, and **G-load** on the stick or the seat. A single motor can play all three, and the motors of racing pedals work too.
 
@@ -375,9 +375,9 @@ red, 0 in normal flight. `SCTelemetry.Stance` says where you are: `seated`, `foo
 not say; `SCTelemetry.StanceChange` goes from 0 to 1 in 1.5 seconds when it changes. `SCTelemetry.Heartbeat` goes from 0 to 1 through each beat of your heart. `SCTelemetry.Theme` names the maker of your
 ship (`origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc`) or `default`, unless you lock one on the Start here tab.
 
-Two more follow a quantum travel: `SCTelemetry.JumpCharge` goes from 0 to 1 while the drive aligns, and back to 0 once it is ready. `SCTelemetry.JumpArrival` runs once from 0 to 1 in 1.2 seconds when the travel ends. After the travel, `SCTelemetry.JumpCooldown` falls from 1 to 0 over the drive's cooldown. The game does not tell how long that lasts, so the plugin goes by the cooldown before; for the first one it takes 6 seconds.
+Two more follow a quantum travel: `SCTelemetry.JumpCharge` goes from 0 to 1 while the drive aligns, and back to 0 once it is ready. `SCTelemetry.JumpArrival` runs once from 0 to 1 in 1.2 seconds when the travel ends. After the travel, `SCTelemetry.JumpCooldown` falls from 1 to 0 over the drive's cooldown. It follows the drive as the game fills it again.
 
-The landing gear has two: `SCTelemetry.GearKick` runs from 0 to 1 in a quarter of a second when the gear starts to move, and again when it locks. `SCTelemetry.GearMoving` is 1 in between, for 2.5 seconds at most.
+The landing gear has two: `SCTelemetry.GearKick` runs from 0 to 1 in 0.18 seconds when the gear starts to move, and again when it locks. The plugin learns how long your ship's gear takes, so from the second time the last kick comes as the gear stops, a little before the game says so. `SCTelemetry.GearMoving` is 1 in between, for 2.5 seconds at most.
 
 Groups, for orientation:
 

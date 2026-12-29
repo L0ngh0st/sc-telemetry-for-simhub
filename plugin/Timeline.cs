@@ -105,7 +105,7 @@ namespace StarCitizenTelemetry
         static double GLoad(Feed f)
         {
             double g = f.Number(Instruments + "g_meter.current");
-            return g > 2.0 ? (g - 2.0) / 6.0 : g < -0.5 ? (-0.5 - g) / 3.5 : 0.0;
+            return g > 1.5 ? (g - 1.5) / 6.5 : g < -0.5 ? (-0.5 - g) / 3.5 : 0.0;
         }
 
         static bool Hit(Feed f) { return f.Number("derived.hit_annunciator_active") > 0; }
@@ -122,8 +122,10 @@ namespace StarCitizenTelemetry
         {
             string state = f.Text("vehicle.state.quantum_travel.state");
             if (state.EndsWith("_TRAVELING", StringComparison.Ordinal)) return true;
-            return (state.EndsWith("_ALIGNING", StringComparison.Ordinal) || state.EndsWith("_COOLDOWN", StringComparison.Ordinal))
-                && f.Number("vehicle.state.quantum_travel.spool_ratio") > Felt;
+            // The spool goes from 0 to 1 in both: the light grows with the charge, and fades with the cooldown.
+            double spool = f.Number("vehicle.state.quantum_travel.spool_ratio");
+            return (state.EndsWith("_ALIGNING", StringComparison.Ordinal) && spool > Felt)
+                || (state.EndsWith("_COOLDOWN", StringComparison.Ordinal) && 1.0 - spool > Felt);
         }
 
         /// The value that sets an effect off, as the player knows it. Several effects can follow the same one.
@@ -178,7 +180,7 @@ namespace StarCitizenTelemetry
             Func<string> dies = () => T("Plays when you die, or when the hull falls to zero."),
                 charges = () => T("Plays while the quantum drive charges, and stops when it is ready.");
             // The limits are where the effect is first felt (Felt), so a little past the profile's own.
-            const double pull = 2.0 + Felt * 6.0, push = -0.5 - Felt * 3.5;
+            const double pull = 1.5 + Felt * 6.5, push = -0.5 - Felt * 3.5;
             return new[]
             {
                 Shaker("Speed rumble", speed, f => f.Number(Instruments + "speed") / 300.0).Above(Felt * 300),
@@ -198,7 +200,7 @@ namespace StarCitizenTelemetry
                 Shaker("Dead", hull, f => If(f.Explosion > 0)).When(dies),
                 Shaker("Quantum charging", spool, f => f.JumpCharge).When(charges),
                 Shaker("Quantum launch", travel, f => If(f.Jump > 0)).When(() => T("Plays as the quantum travel starts.")),
-                Shaker("Quantum arrival", travel, f => If(f.JumpArrival > 0)).When(() => T("Plays as the quantum travel ends.")),
+                Shaker("Quantum arrival", travel, f => If(f.JumpArrival > 0 && f.JumpArrival < 0.83)).When(() => T("Plays as the quantum travel ends.")),
                 Motor("G-load", g, GLoad).Above(pull).Below(push),
                 Motor("Quantum charging", spool, f => f.JumpCharge).When(charges),
                 Motor("Quantum cooldown", spool, f => f.JumpCooldown).When(() => T("Plays while the quantum drive cools down, right after a travel.")),

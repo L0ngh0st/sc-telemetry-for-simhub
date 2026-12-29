@@ -75,7 +75,7 @@
           "Gain": 20.0,
           "Description": "G-load, centre",
           "FrontLeftFormula": {
-            "Expression": "if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 8 || [SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -4, 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 2, ([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] - 2) / 6 * 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -0.5, (-0.5 - [SCTelemetry.vehicle.state.flight.instruments.g_meter.current]) / 3.5 * 100, 0))) * [SCTelemetry.Connected]"
+            "Expression": "if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 8 || [SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -4, 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 1.5, ([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] - 1.5) / 6.5 * 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -0.5, (-0.5 - [SCTelemetry.vehicle.state.flight.instruments.g_meter.current]) / 3.5 * 100, 0))) * [SCTelemetry.Connected]"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -228,7 +228,7 @@
           "Gain": 20.0,
           "Description": "Landing gear, centre",
           "FrontLeftFormula": {
-            "Expression": "if([SCTelemetry.GearKick] > 0, 100, [SCTelemetry.GearMoving] * 25)"
+            "Expression": "if([SCTelemetry.GearKick] > 0, 100, [SCTelemetry.GearMoving] * 38)"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -239,9 +239,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": true,
+          "ForceFrequencies": false,
           "FrontLeftFrequencyFormula": {
-            "Expression": "if([SCTelemetry.GearKick] > 0, 40, 25)"
+            "Expression": ""
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -269,7 +269,7 @@
             "UseWhiteNoise": false,
             "FrequencyBasedOnPreFilter": false,
             "UsePrehemptiveMode": false,
-            "Frequency": 44,
+            "Frequency": 40,
             "OutputType": "ToneOutput"
           }
         }
@@ -924,7 +924,7 @@
           "Gain": 20.0,
           "Description": "Quantum arrival, centre",
           "FrontLeftFormula": {
-            "Expression": "[SCTelemetry.JumpArrival] * 100"
+            "Expression": "if([SCTelemetry.JumpArrival] > 0 && [SCTelemetry.JumpArrival] < 0.83, (1 - [SCTelemetry.JumpArrival] / 0.83) * 100, 0)"
           },
           "FrontRightFormula": {
             "Expression": ""

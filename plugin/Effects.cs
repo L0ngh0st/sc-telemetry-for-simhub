@@ -10,14 +10,15 @@ namespace StarCitizenTelemetry
     {
         const double JumpSeconds = 1.0;       // length of the flash when a quantum jump starts
         const double ArrivalSeconds = 1.2;    // length of the braking effect when the travel ends
-        const double FirstCooldown = 6.0;     // the drive's cooldown, in seconds, until one was seen from start to end: the demo's
-        const double CooldownLeast = 0.1;     // a cooldown longer than expected stays at this until the drive is ready
+        const double CooldownLeast = 0.1;     // the spool is full a second before the cooldown ends: it stays at this until the drive is ready
         const double ChargeReady = 0.995;     // spool and calibration this full: ready to jump, so the charge falls silent
         public const double SeenGap = 0.5;           // after this long without a frame, a change was not seen as it happened: no effect, and the stance
                                               // and the view are taken as found
         const double LongestStep = 0.25;      // the strain and the heart never move further than this at once, in seconds: a gap is not a jump
-        const double GearKickSeconds = 0.25;  // the short kick as the gear starts to move, and as it locks
+        const double GearKickSeconds = 0.18;  // the short kick as the gear starts to move, and as it locks
         const double GearMoveSeconds = 2.5;   // the rumble between the two stops after this, however slow the gear, to leave room for the other effects
+        const double GearEarly = 0.4;         // the game says "locked" this long after the gear is felt to stop: one tester, on a Zeus Mk II
+        const double GearLeast = 1.0;         // a gear quicker than this gets no early kick: it would run into the first one
         const double ExplosionSeconds = 4.0;  // length of the explosion effect
         const double HitSeconds = 1.2;        // length of the impact effect
         const double HitGap = 0.5;            // steady fire restarts the effect twice a second at most, never a strobe
@@ -51,11 +52,15 @@ namespace StarCitizenTelemetry
         double strain;
         double jumpAt = -1.0;
         double arrivedAt = -1.0;
-        double cooldownAt = -1.0, cooldownLength = FirstCooldown;
-        double jumpCharge;
+        double jumpCharge, jumpCooldown;
         double gearKickAt = -1.0, gearMovedAt = -1.0;
         string lastGear = "";
         bool gearMoves;
+        // How long each ship's gear takes, down and up, once seen from start to end. The game does not send it.
+        readonly Dictionary<string, double> gearTimes = new Dictionary<string, double>();
+        string gearRun = "";                  // the ship and the way its gear goes. Empty: this move teaches nothing
+        double gearRunAt;
+        bool gearKicked;                      // the last kick already came, ahead of the game's word
         string lastQuantum = "";
         double explodedAt = -1.0;
         bool wasDead;
@@ -93,10 +98,9 @@ namespace StarCitizenTelemetry
         public double JumpCharge { get { return jumpCharge; } }
         /// 0 to 1 over 1.2 seconds when a quantum travel ends. 0 the rest of the time.
         public double JumpArrival(double now) { return Progress(arrivedAt, ArrivalSeconds, now); }
-        /// 1 falling to 0 over the whole cooldown of the drive after a travel. 0 as soon as the drive is ready, and the rest of the time.
-        /// The game does not tell how long a cooldown lasts, so it is taken to last as long as the one before.
-        public double JumpCooldown(double now) { return cooldownAt < 0 ? 0.0 : Math.Max(CooldownLeast, 1.0 - (now - cooldownAt) / cooldownLength); }
-        /// 0 to 1 over a quarter of a second as the landing gear starts to move, and again as it locks. 0 the rest of the time.
+        /// 1 falling to 0 over the cooldown of the drive, as the game fills its spool again. 0 as soon as the drive is ready, and the rest of the time.
+        public double JumpCooldown { get { return jumpCooldown; } }
+        /// 0 to 1 over 0.18 seconds as the landing gear starts to move, and again as it locks. 0 the rest of the time.
         public double GearKick(double now) { return Progress(gearKickAt, GearKickSeconds, now); }
         /// The landing gear is moving, for two and a half seconds at most.
         public bool GearMoving(double now) { return gearMovedAt >= 0 && now - gearMovedAt < GearMoveSeconds; }
@@ -251,27 +255,49 @@ namespace StarCitizenTelemetry
             bool arrived = (cooling || state.EndsWith("_IDLE", StringComparison.Ordinal))
                 && lastQuantum.EndsWith("TRAVELING", StringComparison.Ordinal) && Followed(now);
             if (arrived) arrivedAt = now;
-            // From start to end, with the drive ready after it: this is how long the next one should last.
-            if (cooldownAt >= 0 && state.EndsWith("_IDLE", StringComparison.Ordinal) && Followed(now)) cooldownLength = now - cooldownAt;
-            if (!cooling || !Followed(now)) cooldownAt = -1.0;
-            if (cooling && arrived) cooldownAt = now;
             double spool = Frame.Number(flat, "vehicle.state.quantum_travel.spool_ratio");
             double calibration = Frame.Number(flat, "vehicle.state.quantum_travel.calibration_ratio");
             bool charging = state.EndsWith("_ALIGNING", StringComparison.Ordinal) && Math.Min(spool, calibration) < ChargeReady;
             jumpCharge = charging ? Math.Max(0.0, Math.Min(1.0, (spool + calibration) / 2.0)) : 0.0;
+            // In the game the drive says IDLE for a third of a second between the two, and the spool goes from 0 to 1 (recorded 2026-12-29).
+            jumpCooldown = cooling ? Math.Max(CooldownLeast, Math.Min(1.0, 1.0 - spool)) : 0.0;
             lastQuantum = state;
         }
 
         /// Follows the landing gear: a kick when it starts to move, a kick when it locks, up or down. A gear found moving when
-        /// the feed begins, or when the player takes the seat, gives no first kick.
+        /// the feed begins, or when the player takes the seat, gives no first kick. The first time, the last kick follows the game's word.
+        /// From then on the ship's gear time is known, and the kick comes a little before it, when the gear is felt to stop.
         void WatchGear(Dictionary<string, object> flat, double now)
         {
             string gear = Frame.Text(flat, "vehicle.state.flight.state.gear");
             bool moving = gear.EndsWith("_DEPLOYING", StringComparison.Ordinal) || gear.EndsWith("_RETRACTING", StringComparison.Ordinal);
             bool locked = gear.EndsWith("_DEPLOYED", StringComparison.Ordinal) || gear.EndsWith("_RETRACTED", StringComparison.Ordinal);
             bool followed = lastGear.Length > 0 && Followed(now);
-            if (moving && gear != lastGear && followed) { gearKickAt = now; gearMovedAt = now; }
-            if (locked && followed && gearMoves) gearKickAt = now;
+            if (!followed) gearRun = "";
+            if (moving && gear != lastGear && followed)
+            {
+                string ship = Frame.Text(flat, "vehicle.state.class_name");
+                // Turned back halfway, it takes less time than the whole way.
+                gearRun = gearMoves || ship.Length == 0 ? "" : ship + gear;
+                gearRunAt = now;
+                gearKicked = false;
+                gearKickAt = now;
+                gearMovedAt = now;
+            }
+            double whole;
+            if (moving && !gearKicked && gearRun.Length > 0 && gearTimes.TryGetValue(gearRun, out whole)
+                && whole >= GearLeast && now - gearRunAt >= whole - GearEarly)
+            {
+                gearKicked = true;
+                gearKickAt = now;
+                gearMovedAt = -1.0;
+            }
+            if (locked && followed && gearMoves)
+            {
+                if (gearRun.Length > 0) gearTimes[gearRun] = now - gearRunAt;
+                if (!gearKicked) gearKickAt = now;
+            }
+            if (!moving) { gearRun = ""; gearKicked = false; }
             if (!moving) gearMovedAt = -1.0;
             gearMoves = moving;
             lastGear = gear;
