@@ -28,11 +28,11 @@ MOTOR_GAIN = 40.0  # still low, but a motor given too little does not turn at al
 # (group, name, NCalc expression over SCTelemetry.* properties, spec row)
 # The flight instruments keep their last value when the feed stops, so the movement effects
 # that read them are multiplied by SCTelemetry.Connected (1 while frames arrive, else 0).
-# The ship's G-force. Silent in normal flight, 1 G and the small moves around it. It starts at 2 G and is full at 8, where sight
+# The ship's G-force. Silent in normal flight, 1 G and the small moves around it. It starts at 1.5 G and is full at 8, where sight
 # is gone; in a push it starts at -0.5 and is full at -4: the limits of plugin/Effects.cs (DarkFull, RedFull). Full any sooner, it goes
 # flat and hides the rest: half the ships can push harder than 8 G, see agents/haptics.md.
 G = "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current]"
-G_FELT = f"if({G} > 8 || {G} < -4, 100, if({G} > 2, ({G} - 2) / 6 * 100, if({G} < -0.5, (-0.5 - {G}) / 3.5 * 100, 0)))"
+G_FELT = f"if({G} > 8 || {G} < -4, 100, if({G} > 1.5, ({G} - 1.5) / 6.5 * 100, if({G} < -0.5, (-0.5 - {G}) / 3.5 * 100, 0)))"
 
 # An impact, from the plugin's Hit (0 to 1 in 1.2 s). The shield holds: one dry knock, a quarter of a second. The hull is torn: the
 # same knock, dying into a low rumble that is gone within one second, as scrap leaves the ship.
@@ -60,19 +60,19 @@ EFFECTS = [
     ("Ship alerts", "Downed", "[SCTelemetry.derived.downed] * 100"),
     ("Ship alerts", "Dead", "if([SCTelemetry.Explosion] > 0, (1 - [SCTelemetry.Explosion]) * 100, 0)"),
     # Unlocked, moving, locked: a kick, a low rumble, a kick.
-    ("Movements", "Landing gear", "if([SCTelemetry.GearKick] > 0, 100, [SCTelemetry.GearMoving] * 25)"),
+    ("Movements", "Landing gear", "if([SCTelemetry.GearKick] > 0, 100, [SCTelemetry.GearMoving] * 38)"),
     # How close to ready, gone, slowing down. The silence between charging and launch says "ready".
     ("Quantum travel", "Quantum charging", "[SCTelemetry.JumpCharge] * 100"),
     ("Quantum travel", "Quantum launch", "if([SCTelemetry.Jump] > 0, (1 - [SCTelemetry.Jump]) * 100, 0)"),
-    # A reversed kick: it rises, then stops dead.
-    ("Quantum travel", "Quantum arrival", "[SCTelemetry.JumpArrival] * 100"),
+    # The launch again, one second, at a higher pitch: the travel ends abruptly, so a slow push came after it (a tester, 2026-12-29).
+    ("Quantum travel", "Quantum arrival", "if([SCTelemetry.JumpArrival] > 0 && [SCTelemetry.JumpArrival] < 0.83, (1 - [SCTelemetry.JumpArrival] / 0.83) * 100, 0)"),
 ]
 
 GROUPS = ["Movements", "Fights feedback", "Ship alerts", "Quantum travel"]
 
 # The pitch of an effect in hertz: a number, or a formula when it moves. The others keep SimHub's 44.
 PITCH = {"Quantum charging": "25 + 30 * [SCTelemetry.JumpCharge]", "Quantum launch": 30,
-         "Landing gear": "if([SCTelemetry.GearKick] > 0, 40, 25)",
+         "Landing gear": 40,   # some shakers stay silent below 40 Hz
          "Hull hit": f"if({KNOCK}, 45, 25)", "Shield hit": 50}
 
 # The speaker preview plays the same effects this many times higher: 25 to 55 Hz becomes 125 to 275, which small speakers can play.

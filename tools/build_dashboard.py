@@ -444,7 +444,7 @@ def tunnel():
     It follows the spool, and gives way to any alert."""
     def loop(name, file, rule):
         return item("VideoItem", name, 0, 0, 1280, 720,
-                    js("Opacity", f"var p = {PHASE}; return (!{ALERT} && {rule}) ? Math.min(60, {SPOOL} * 60) : 0;"),
+                    js("Opacity", f"var p = {PHASE}; return (!{ALERT} && {rule}) ? Math.min(60, (p == 'COOLDOWN' ? 1 - {SPOOL} : {SPOOL}) * 60) : 0;"),
                     Opacity=0.0, WebMVideo=file + ".webm", MP4VideoFallback=file + ".mp4", LoopVideo=True)
     return [loop("TunnelSlow", "tunnel_slow", "(p == 'ALIGNING' || p == 'COOLDOWN')"),
             loop("TunnelFast", "tunnel_fast", "p == 'TRAVELING'")]

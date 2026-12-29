@@ -7,11 +7,38 @@ import that profile again from the new zip.
 
 ## Next version (unreleased)
 
+**Import again from the new zip:** the bass shakers (and the speaker preview), the motor shakers, the ambient lights and the dashboard.
+
+### Added
+
+- **Replay a recorded flight, on the Demo tab:** choose a flight saved with **Record**, yours or one that somebody shared, and the HUD, the lights
+  and the shakers react to it as they did in the game, without the game. It plays once, and stops when live data arrives.
+  The Demo tab now has two pages, **Sample flight** and **Recorded flight**. The second one is a small player, with one line per effect
+  that plays in the flight; the others are folded. It also says which effects are switched off in SimHub.
+  Click on a bar, or drag along it, to play from that moment. Click on an effect to see, under the list, why it plays or stays silent, with the value
+  behind it and its limit. **Loop this effect** repeats its moment while you tune it.
+  ([#21](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/21))
+- **Live status says what is wrong, and what to do.** Its first card names the problem in one sentence: the game is not running, the passphrase was
+  refused, another program holds the port, the game restarted, the bridge is missing. The top of the page shows the same words instead of
+  "No data". **Replace the bridge as well as the plugin:** an older bridge cannot tell. ([#8](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/8))
+  When nothing arrives any more, hull, shield and quantum drive show no value, instead of the last one of a demo or a flight.
+
 ### Changed
 
+- **The bass shakers follow a first report from a real rig,** with two recorded flights. Thank you, JaensnX!
+  - **Landing gear:** the rumble plays at 40 Hz, it was 25, too low for many shakers, and it is half as strong again. The kicks are shorter.
+    The plugin learns how long your ship's gear takes: from the second time, the last kick comes 0.4 seconds earlier, as the gear stops.
+  - **Quantum arrival:** one kick, like the launch. It was a push that grew for 1.2 seconds, after the ship had stopped.
+  - **G-load,** on the motor shakers too: it starts at 1.5 G, it was 2. Still silent in level flight, and full at 8 G.
 - **The profile for vibration motors is now called "motor shakers",** `ShakeIt-SC-Telemetry-motor-shakers.siprofile`. It was "pedal motors", with effects named after the
   brake and the throttle: right for sim racing, not for a flight rig. The three effects feel the same, and now say only what they tell
   you. The tutorial suggests where to fix the motors. **If you use the old profile, keep it:** there is nothing to import again.
+
+### Fixed
+
+- **The quantum cooldown plays in the game.** It only worked in the demo: after a jump the game says "ready" for a moment before it says
+  "cooling down", and the plugin missed it. It now follows the drive as the game fills it again, so it no longer guesses the length.
+- **The ambient light and the HUD's tunnel fade out during the cooldown.** In the game they grew instead. The demo now does what the game does.
 
 ## 0.7.0 (2026-12-28, pre-release)
 
