@@ -5,6 +5,13 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
+## Next version (unreleased)
+
+### Changed
+
+- **Simpler words about recordings,** in the README and the tutorial: where the file is saved, what it leaves out, and where to replay it in SimHub.
+  ([#74](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/74))
+
 ## 0.8.0 (2026-12-29, pre-release)
 
 **Replay your flights, and feel more of them.** Record a flight, then play it back in SimHub to tune your HUD, lights and shakers without the game.
