@@ -505,7 +505,9 @@ namespace StarCitizenTelemetry
                 var stack = new StackPanel();
                 time = new TextBlock { FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brushes.White };
                 progress = new TrackBar(null, length, 14);
+                Pickable(progress);
                 stack.Children.Add(Row(time, progress));
+                stack.Children.Add(new TextBlock { Text = T("Click on a bar, or drag along it, to play from that moment."), FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Muted, Margin = new Thickness(0, 6, 0, 0) });
                 values = new TextBlock { FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Soft, Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
                 stack.Children.Add(values);
                 AddOutput(stack, T("Bass shakers"), Timeline.Shakers);
@@ -549,6 +551,7 @@ namespace StarCitizenTelemetry
                     var state = new TextBlock { FontSize = 13, Foreground = PageStyle.Amber, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
                     label.Children.Add(state);
                     var bar = new TrackBar(track.Stretches, length, 12);
+                    Pickable(bar);
                     into.Children.Add(Row(label, bar));
                     rows.Add((track, bar, dot, name, state));
                 }
@@ -561,8 +564,28 @@ namespace StarCitizenTelemetry
                     });
             }
 
+            /// The player chose a moment, in seconds.
+            public event Action<double> Picked;
+            /// While the player holds the cursor, the flight does not move it.
+            bool held;
+            double position;
+
+            void Pickable(TrackBar bar)
+            {
+                bar.Picking += seconds => { held = true; Place(seconds, false); };
+                bar.Picked += seconds => { Show(seconds, false); Picked?.Invoke(seconds); };
+                // Also comes just before Picked: the cursor goes back where the flight is, then to the chosen moment.
+                bar.PickLost += () => { held = false; Place(position, false); };
+            }
+
             /// Moves the cursor. 'playing' is false once the flight stopped: nothing plays then, wherever the cursor is.
             public void Show(double position, bool playing)
+            {
+                this.position = position;
+                if (!held) Place(position, playing);
+            }
+
+            void Place(double position, bool playing)
             {
                 time.Text = Minutes(position) + " / " + Minutes(length);
                 progress.Show(position, playing);
@@ -634,6 +657,21 @@ namespace StarCitizenTelemetry
             ShowReplayButton();
         }
 
+        /// Goes on from this moment of the flight on the page, in seconds, or starts it again from there once it stopped.
+        void PlayFrom(double seconds)
+        {
+            if (Replay != null && Replay.StoppedBecause == null)
+            {
+                Replay.PlayFrom(seconds);
+                return;
+            }
+            // The same flight: its effects stay on the page while the file is read again.
+            if (Demo != null) StopDemo();
+            plugin.StartReplay(plugin.Flight, seconds);
+            replayStatus.Text = T("Reading the flight...");
+            ShowReplayButton();
+        }
+
         /// Stops the replay. 'why' is the line shown under the buttons.
         void StopReplay(string why = null)
         {
@@ -653,6 +691,7 @@ namespace StarCitizenTelemetry
         {
             if (flight != null || Replay == null || Replay.Tracks == null || Replay.Length <= 0) return;
             flight = new FlightView(Replay.Tracks, Replay.Length);
+            flight.Picked += PlayFrom;
             flightPlace.Children.Clear();
             flightPlace.Children.Add(flight.View);
             flight.ShowSwitches(output => Switches.Read(pm, output));

@@ -1,6 +1,8 @@
 // The line of time of the Recorded flight page: a track, the moments that count on it, and a cursor where the flight is.
+// Click on it, or drag along it, to choose a moment.
 using System;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace StarCitizenTelemetry
@@ -22,7 +24,38 @@ namespace StarCitizenTelemetry
             this.length = Math.Max(0.001, length);
             Height = height;
             SnapsToDevicePixels = true;
+            Cursor = Cursors.Hand;
         }
+
+        /// The moment under the pointer while the button is down, in seconds; then the one it was let go on.
+        public event Action<double> Picking, Picked;
+        /// The pointer was taken away before the button was let go: nothing is chosen.
+        public event Action PickLost;
+
+        double Seconds(MouseEventArgs e) { return Math.Max(0.0, Math.Min(1.0, e.GetPosition(this).X / Math.Max(1.0, ActualWidth))) * length; }
+
+        protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+        {
+            if (!CaptureMouse()) return;
+            e.Handled = true;
+            Picking?.Invoke(Seconds(e));
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            if (IsMouseCaptured) Picking?.Invoke(Seconds(e));
+        }
+
+        protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+        {
+            if (!IsMouseCaptured) return;
+            e.Handled = true;
+            double seconds = Seconds(e);
+            ReleaseMouseCapture();
+            Picked?.Invoke(seconds);
+        }
+
+        protected override void OnLostMouseCapture(MouseEventArgs e) { PickLost?.Invoke(); }
 
         /// Where the flight is, in seconds, and whether it plays: once it stopped, no moment lights up.
         public void Show(double position, bool playing)

@@ -137,6 +137,65 @@ namespace StarCitizenTelemetry.Tests
             }
         }
 
+        /// A flight of 'seconds', ten frames each. Frame 57 is due at 5.7 s.
+        void WriteFlight(int seconds)
+        {
+            Write(string.Concat(Enumerable.Range(0, seconds * 10).Select(n => Line(n / 10 + "." + n % 10, n))));
+        }
+
+        [Fact]
+        public void It_starts_half_a_second_before_the_chosen_moment()
+        {
+            WriteFlight(20);
+            using (UdpClient listener = Listener())
+            using (var replay = new ReplaySender(PortOf(listener), path, () => 0, 12.0))
+            {
+                Assert.Equal("115", Receive(listener));
+                Assert.Equal("116", Receive(listener));
+                Assert.InRange(replay.Position, 11.4, 11.8);
+                Assert.Equal(19.9, replay.Length, 2);
+            }
+        }
+
+        [Fact]
+        public void It_goes_forward_and_back_after_a_silence_and_keeps_its_pace()
+        {
+            WriteFlight(60);
+            using (UdpClient listener = Listener())
+            using (var replay = new ReplaySender(PortOf(listener), path, () => 0))
+            {
+                Assert.Equal("0", Receive(listener));
+                foreach (int moment in new[] { 40, 5 })
+                {
+                    replay.PlayFrom(moment);
+                    var watch = System.Diagnostics.Stopwatch.StartNew();
+                    int first = moment * 10 - 5;
+                    string got;
+                    // A frame may have been on its way as the moment was chosen.
+                    do got = Receive(listener); while (got != null && got != first.ToString());
+                    Assert.Equal(first.ToString(), got);
+                    Assert.True(watch.Elapsed.TotalSeconds > Effects.SeenGap, "a silence of " + watch.Elapsed.TotalSeconds);
+                    watch.Restart();
+                    for (int n = 1; n <= 5; n++) Assert.Equal((first + n).ToString(), Receive(listener));
+                    Assert.InRange(watch.Elapsed.TotalSeconds, 0.35, 0.9);
+                }
+                Assert.Null(replay.StoppedBecause);
+            }
+        }
+
+        [Fact]
+        public void The_very_end_can_be_chosen_and_the_replay_then_finishes()
+        {
+            WriteFlight(3);
+            using (UdpClient listener = Listener())
+            using (var replay = new ReplaySender(PortOf(listener), path, () => 0, 99))
+            {
+                Assert.Equal("24", Receive(listener));
+                WaitForStop(replay);
+                Assert.StartsWith("Replay finished", replay.StoppedBecause);
+            }
+        }
+
         [Fact]
         public void It_sends_nothing_when_live_data_is_already_there()
         {

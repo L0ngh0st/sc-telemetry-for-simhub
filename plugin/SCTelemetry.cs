@@ -104,12 +104,12 @@ namespace StarCitizenTelemetry
         internal string Flight { get; private set; }
 
         /// Plays a recorded flight from its start. The demo uses the same port, so it stops.
-        internal void StartReplay(string path)
+        internal void StartReplay(string path, double from = 0.0)
         {
             StopDemo();
             StopReplay();
             Flight = path;
-            replay = new ReplaySender(FeedPort, path, FramesPerSec);
+            replay = new ReplaySender(FeedPort, path, FramesPerSec, from);
         }
 
         internal void StopReplay()

@@ -27,6 +27,7 @@
  "Playing {0}": "Lecture de {0}",
  "Motor shakers": "Motor shakers",
  "Not in this flight: {0}": "Pas dans ce vol : {0}",
+ "Click on a bar, or drag along it, to play from that moment.": "Cliquez sur une barre, ou faites glisser le curseur, pour reprendre à ce moment.",
  "Each bar shows when an effect should play. You feel or see it only if that effect is switched on in SimHub.": "Chaque barre montre quand un effet doit jouer. Vous ne le sentez ou ne le voyez que si cet effet est activé dans SimHub.",
  "Each bar shows when an effect should play. A pale bar is an effect that SimHub does not play: switch it on in its profile.": "Chaque barre montre quand un effet doit jouer. Une barre pâle est un effet que SimHub ne joue pas : activez-le dans son profil.",
  "Profile in SimHub: {0}": "Profil dans SimHub : {0}",
