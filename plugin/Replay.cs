@@ -244,7 +244,7 @@ namespace StarCitizenTelemetry
         }
 
         /// The part that repeats, or null for none. It starts exactly at its start.
-        public Loop Loop { set { loop = value; } }
+        public Loop Loop { get { return loop; } set { loop = value; } }
 
         public void Dispose()
         {

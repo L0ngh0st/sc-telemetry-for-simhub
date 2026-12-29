@@ -1,29 +1,37 @@
 # Status
 
-What is proven, and how. Update the row when you test something. As of 2026-12-28, the coming version 0.7.0.
+What is proven, and how. Update the row when you test something. As of 2026-12-29, the version after 0.7.0.
 
 ## Tested features
 
 What players read on the Build your own tab. It comes from `plugin/Tested.cs`: change both, `tools/check_agents.py` compares them.
 Real data means that a recorded flight holds the values and they read right. A person's word is not a recording.
+The four recorded flights: a Pisces in flight, a Hull B firing, and a Zeus Mk II twice, its landing gear and a quantum jump that begins with the drive ready.
 
 | Feature | Demo | Real data from the bridge | Confirmed by a person |
 |---|---|---|---|
 | HUD: normal flight, with speed, G-force and boost | Yes | Yes | In the game |
-| HUD: the drawing and colour of your ship | Yes | On 2 ships | Not yet |
-| HUD: landing | Yes | Not yet | In the game |
-| HUD: quantum jump | Yes | Not yet | In the game |
-| HUD: combat, with hits and missile warnings | Yes | Not yet | Not yet |
+| HUD: the drawing and colour of your ship | Yes | On 3 ships | Not yet |
+| HUD: landing | Yes | The landing gear only | In the game |
+| HUD: quantum jump | Yes | All but the charge | In the game |
+| HUD: combat, with hits and missile warnings | Yes | Not yet | With the demo |
 | HUD: on foot | Yes | Not yet | In the game |
 | HUD: spacewalk (EVA) | Yes | Not yet | In the game |
 | HUD: low air warning | Yes | Not yet | Not yet |
 | HUD: blackout and redout warnings | Yes | Not yet | Not yet |
 | HUD: the contract you track | Yes | Not yet | Not yet |
 | HUD on a tablet or a phone | Not yet | Not yet | Not yet |
-| Ambient lights: all six effects | Yes | Not yet | With the demo |
-| Bass shakers: fifteen of the eighteen effects | Yes | Not yet | With the demo, on speakers |
+| Ambient lights: all six effects | Yes | The quantum light only | With the demo and a recorded flight |
+| Light strip: the G-force gauge | Yes | Yes | With the demo, in SimHub's preview |
+| Light matrix: all six warnings | Yes | Not yet | With the demo, in SimHub's preview |
+| Bass shakers: G-load and Boost push | Yes | Yes | In the game, on real shakers |
+| Bass shakers: Landing gear, Quantum launch, Quantum arrival | Yes | Yes | In the game, on real shakers, with the earlier settings |
+| Bass shakers: Quantum charging | Yes | Not yet | On speakers. Not felt in the game |
+| Bass shakers: the nine other effects | Yes | Speed rumble only | With the demo, on speakers |
 | Bass shakers: Gunfire, Stick shaker, Manoeuvre resistance | Yes | Not sent by the game yet | With the demo, on speakers |
-| Motor shakers: all three effects | Yes | Not yet | Not yet |
+| Motor shakers: all three effects | Yes | All but the charge | Not yet |
+| Replay of a recorded flight | Yes | Yes | In SimHub |
+| Live status: what is wrong, and what to do | Yes | Not yet | Not yet |
 
 ## The evidence
 
@@ -34,7 +42,7 @@ Real data means that a recorded flight holds the values and they read right. A p
 | Ambient lights: explosion | Works on real lights | Author's confirmation with the demo, 2026-12-20 |
 | Ambient lights: G-force | Seen on real Hue lamps with the demo, and in SimHub's preview | Not checked with live game data. Its limits (5 to 8 G, -2 to -4 G) are guesses, and whether the game's G-force goes below zero is not known: both need a recorded flight |
 | G-force gauge for light strips | The built file's own script run outside SimHub: 11 strip lengths from 1 to 60, from -12 to 12 G, no data, stopped data, and the 1159 frames of a real flight (amber in 359 of them, never red) In SimHub: the file imports, and its preview follows the demo, teal, amber and red | 2026-12-28; 2026-12-29, SimHub 9.13.15. Not checked: any real strip, and G below zero from the game. The limits are guesses |
-| Warnings for an 8x8 light matrix | The built file's own scripts run outside SimHub: every picture against the approved drawings, all four sides and none, missing data, stopped data, explosion, no hard blink, and never more than three flashes a second at any speed setting. SimHub's own classes know every field of the file, and its code draws the last effect on top In SimHub: the file imports, and its preview shows all six warnings with the demo | 2026-12-29, SimHub 9.13.15. Not checked: any real matrix. Only made-up values: no missile, hit or low air was recorded yet. Whether a parked ship reads as shield down is not known, so that effect starts off. On a recorded jump it would have stayed lit, as navigation mode switches the shields off: it now stays dark there |
+| Warnings for an 8x8 light matrix | The built file's own scripts run outside SimHub: every picture against the approved drawings, all four sides and none, missing data, stopped data, explosion, no hard blink, and never more than three flashes a second at any speed setting. SimHub's own classes know every field of the file, and its code draws the last effect on top In SimHub: the file imports, and its preview shows all six warnings with the demo. The author sees the strip and the matrix there | 2026-12-29, SimHub 9.13.15. Not checked: any real matrix. Only made-up values: no missile, hit or low air was recorded yet. Whether a parked ship reads as shield down is not known, so that effect starts off. On a recorded jump it would have stayed lit, as navigation mode switches the shields off: it now stays dark there |
 | Low air alarm, lights and HUD | Works in SimHub with the demo's frames: amber, then red, then off back in the seat. The light is confirmed on the author's real lamps | SimHub 9.13.14, 2026-12-24. HUD seen in the web view only. Its limits are guesses, and whether the game sends the oxygen and `breathable_atmosphere` out of the ship needs a recorded spacewalk |
 | `Stance`, `StanceChange` and `Heartbeat` | Work in SimHub with the demo's frames, and checked by tests | SimHub 9.13.14, 2026-12-24. The author sees the change on foot and on a spacewalk in the live game (2026-12-28). How fast it comes needs a recording |
 | HUD, spaceman out of the ship | Seen in SimHub's web view with the demo's frames: on foot, spacewalk, low oxygen, the sweep, back in the ship, an even heartbeat. No formula error in the log | 2026-12-24. Low health, another theme and an older plugin were drawn outside SimHub only. The author saw it on foot and on a spacewalk in the live game (2026-12-28). Not checked: SimHub's own window, a phone, low oxygen in the game. The amber heartbeat is seen in SimHub's web view too. On a screen that draws only about 12 frames a second, the heartbeat line loses some peaks; at 60 it is even. The limits for low oxygen, low health and a high heart rate are guesses |
@@ -46,13 +54,13 @@ Real data means that a recorded flight holds the values and they read right. A p
 | Built-in demo with the HUD | Works in SimHub. It keeps running on other SimHub pages: left for the ShakeIt page, it had moved on to the next stage on return. The self-stop after 10 minutes or on live data is checked by tests only | SimHub 9.13.14, 2026-12-23 |
 | ShakeIt profile | All 14 effects play with the demo; Speed rumble, Hull hit, Shield hit and Shield drop also with the real bridge code against a stand-in game. They stop with the data | SimHub 9.13.14, 2026-12-22: Live effects graphs, and each effect's exported output. Sound output was off: not felt on real shakers |
 | Star Citizen as SimHub's game | Added on the first start without a restart. Running within 0.2 s of the first frame; speed back to 0 within 0.5 s of the last | SimHub 9.13.14, 2026-12-22, through SimHub's web API |
-| Bridge | Passes against a fake game server: frames, derived values, passphrase refused, recording | `bridge/test_bridge.py`, 20 tests |
+| Bridge | Passes against a fake game server: frames, derived values, passphrase refused, recording | `bridge/test_bridge.py`, 41 tests |
 | Bridge as `.exe` | Starts, connects, sends; one copy at a time; a second start opens the running one's window | Against a stand-in game, 2026-12-21 |
 | Bridge window and tray | Status lines, passphrase box, log, close choice, tray | Stand-in game; owner tried the window and tray, 2026-12-21 |
 | Passphrase in Credential Manager | Saved, read, replaced, removed | Real Credential Manager, 2026-12-21 |
 | SimHub starts and stops the bridge | Starts in the tray with SimHub; the Live status card shows it; its button opens the window; SimHub's Exit stops it cleanly | Inside SimHub 9.13.13; Exit checked by the owner, 2026-12-21 |
 | Record | Saves frames in time order, without the player's name or server | One real flight, 2026-12-26: 60 s, 1159 frames, no gap over 0.06 s, none of the left-out fields |
-| **Live data from the game** | Partly: the author sees the HUD work in flight, for a landing, a quantum jump, on foot and on a spacewalk | 2026-12-26 and 2026-12-28, the author's word, for the HUD only. Not yet: low oxygen, hits, missiles; shakers, motors and lights with live data |
+| **Live data from the game** | Partly: the author sees the HUD work in flight, for a landing, a quantum jump, on foot and on a spacewalk | 2026-12-26 and 2026-12-28, the author's word, for the HUD. 2026-12-28 and 2026-12-29, a tester with bass shakers ([#53](../../../issues/53)): G-load and Boost push work, the launch, the arrival and the gear are felt, the charge is not. Not yet: low oxygen, hits, missiles; motors and lights with live data |
 | Negative G | Unknown | 2026-12-26: 1159 recorded frames show 0.12 to 6.0, never below zero. If the game sends only the strength, the lower half of the G curve and the redout light never react. Needs a recorded hard push with G-safe off |
 | One HUD with changing columns, in two sizes | Rules and keys checked by tests; every view of both sizes drawn outside SimHub. The author runs it in SimHub with the demo and says it works | 2026-12-26. The limits (150 m, 150 m/s, 15 s of combat) are guesses. The author saw a landing and a quantum jump in the live game (2026-12-28). Not yet: the actions on a real stick button, a phone, a live fight |
 | Blackout and redout on the HUD, slower demo (119 s, one explosion) | Checked by tests, and drawn outside SimHub | 2026-12-26. Installed; the author has not reported on it yet. The G limits are guesses |
@@ -73,33 +81,36 @@ Real data means that a recorded flight holds the values and they read right. A p
 | Speaker preview of the shakers | Imported in SimHub and heard on ordinary speakers with the demo: the author says it sounds right | 2026-12-28. Not checked: small laptop speakers, live game data |
 | 0.6.0 in SimHub | Loads with no error in the log; the What's new card reads right in English; the shaker profile imports over the older one, 18 effects in four groups | 2026-12-28, SimHub 9.13.15. Not checked: the card in the other languages, the motor shaker profile |
 | A quicker landing gear, and the quantum cooldown lasting to its end (0.7.0) | Unit tests: 2.5 s of rumble at most; the length of the cooldown before, 6 s for the first, a trace until the drive is ready. In SimHub with the demo, the author finds the cooldown good | 2026-12-28, SimHub 9.13.15; the device was not noted. Not checked: a real landing or a real jump, and how long a real cooldown lasts |
-| Shakers retuned from a tester's report, and the quantum cooldown in the game (next version) | A tester's two recorded flights (Zeus Mk II) through the plugin's own effect code: cooldown for the whole 9.8 s, one arrival, the last gear kick 0.36 s earlier the second time. The version before gave no cooldown at all on the same flight. In SimHub, both flights replayed with the new speaker preview and light profiles: the author says the sounds and the lights work | 2026-12-29, outside SimHub, unit tests, and SimHub 9.13.15. Not checked: the new settings on any shaker or motor, another ship, and the quantum charge, which the tester did not feel: the recording begins with the drive ready |
+| Shakers retuned from a tester's report, and the quantum cooldown in the game (next version) | A tester's two recorded flights (Zeus Mk II) through the plugin's own effect code: cooldown for the whole 9.8 s, one arrival, the last gear kick 0.36 s earlier the second time. The version before gave no cooldown at all on the same flight. The tester felt the settings of 0.6.0 on real shakers. In SimHub, both flights replayed with the new speaker preview and light profiles: the author says the sounds and the lights work | 2026-12-29, outside SimHub, unit tests, and SimHub 9.13.15. Not checked: the new settings on any shaker or motor, another ship, and the quantum charge, which the tester did not feel: the recording begins with the drive ready |
 | The HUD's early stops, and its colour from the plugin (0.7.0) | Old and new formulas run side by side over the whole demo, in the 8 themes: same values on every item shown. In SimHub: no error in the log, and the author says the HUD looks the same | 2026-12-28, SimHub 9.13.15. Not checked: a tablet or phone, live game data, or how much lighter SimHub itself gets |
 | Replay of a recorded flight, on the Demo tab | A real flight of 60 s played through the plugin's own sender: 1159 frames of 1159 arrive, the same to the byte, never more than 20 ms off their time. Cut, broken and huge files are refused or played up to the cut. In SimHub, two real flights: the window that chooses the file, the time, Stop, Play again and the end work, and the HUD shows the flight's own values. The author heard the shaker effects of a quantum jump at the launch and at the arrival, and saw the lights work | 2026-12-28, tests; 2026-12-29, SimHub 9.13.15, the quantum light only |
 | The Recorded flight page: cursor and one line per effect | Two real flights: a jump at 3.7 s and its arrival at 66.0 s are where the author heard them. In SimHub: the two pages, the cursor, the bars and the end. A test finds each effect in all four profiles | 2026-12-29, SimHub 9.13.15 |
 | Play a recorded flight from a chosen moment | Click or drag on a bar. Tests: it starts 0.5 s before, forward and back, after a silence, at its own pace, and the end can be chosen | 2026-12-29, tests of the sender; the click and the drag, in SimHub 9.13.15 |
-| Why an effect is silent, its value and limit, and a part that repeats | Tests: a value never sent differs from one at zero, the limit shown is where the bar starts (speed, G-load), a curve of an hour keeps its spikes, a part repeats, also at the very end | 2026-12-29, tests; in SimHub 9.13.15 on a real flight: both reasons, the curve, Loop this effect, Gunfire never sent, a loop with a chosen start and end. Not checked: the strength of an effect that is on |
+| Why an effect is silent, its value and limit, and a part that repeats | Tests: a value never sent differs from one at zero, the limit shown is where the bar starts (speed, G-load), a curve of an hour keeps its spikes, a part repeats, also at the very end, and a shield that navigation mode switches off is not called a limit never reached. The page built again keeps the part that repeats, checked outside SimHub | 2026-12-29, tests; in SimHub 9.13.15 on a real flight: both reasons, the curve, Loop this effect, Gunfire never sent, a loop with a chosen start and end. Not checked: the strength of an effect that is on |
 | On or off beside each effect of a recorded flight | Reads the profile SimHub has loaded. The names are tested against the four profiles. In SimHub, with the speaker preview and the lights loaded: Shield drop off, both quantum shaker effects and the quantum light on, as in the saved settings | 2026-12-29, SimHub 9.13.15. Not checked: the motor shakers profile, a mute, or another SimHub version |
 | The lighter Recorded flight page: player strip, only the effects that play, the panel under the list | Asked for by the author, who found the first page heavy and wordy, and chose the layout on a drawing. In SimHub, on a real flight: the player, the titles, the folded effects, the panel, a drag along the time, Stop then Play from the cursor, Loop start and Loop end, Loop this effect. The end of the flight no longer moves the list: its message comes under the effects. The author judged the look right | 2026-12-29, SimHub 9.13.15; the loop buttons by keyboard, not by mouse |
 | Light strip and light matrix in the demo and on the Recorded flight page | Tests: every effect of both files has its line, the hull and shield hits are told apart, and the demo names the matrix only where it reacts. The pages drawn outside SimHub, with two real flights The stage cards seen in SimHub | 2026-12-29, SimHub 9.13.15. The lines and the switches of an Arduino's profiles seen on the Recorded flight page. Not checked: a real strip or matrix. One on another device cannot be read, and the page says so |
 | The sample flight on the Recorded flight page | Tests: the whole demo at its own pace, from any moment, and all the effects of the five profiles play in it. In SimHub: it plays to its end, its label says SAMPLE, NOT LIVE, a click on a bar moves it, and a looped effect plays while another SimHub page is open. A loop repeats, and each output has its tab: the longest list and its result fit a full-screen window | 2026-12-29, SimHub 9.13.15 |
-| Start here says which profiles to import again | Tests: the shipped effect of 0.7.0 is old, none of this version is, and a changed one never is. In SimHub 9.13.15: it named the HUD and the bass shakers, both old, and not the lights, which were current. Not checked: the card going away after an import | 2026-12-29 |
-| The best shaker effects ship on | Tests: exactly the chosen ones are on, in the three profiles, all at low gain, and the ids are those of 0.7.0. Not checked: SimHub replacing an older copy under the new name | 2026-12-29, tests |
+| Start here says which profiles to import again | Tests: the shipped effect of 0.7.0 is old, none of this version is, and a changed one never is. In SimHub 9.13.15: it named the HUD and the bass shakers, both old, and not the lights, which were current. After the import of the bass shakers, it named only the HUD | 2026-12-29 |
+| The best shaker effects ship on | Tests: exactly the chosen ones are on, in the three profiles, all at low gain, and the ids are those of 0.7.0. In SimHub: it offers to overwrite the older copy under the new name, for both bass shaker profiles, and the motor shakers import beside the player's own profile. The author heard the new speaker preview play. Not checked: on real shakers or motors | 2026-12-29, tests; SimHub 9.13.15 |
 | Shield drop silent in navigation mode | Tests of the page's rule, and the new formula run in SimHub's own NCalc: 0 in navigation mode, as before elsewhere | 2026-12-29. Not felt in a real jump |
 | Live status names the problem and what to do | Every message checked by tests. The bridge's own code reconnects to a stand-in game that restarts. In SimHub, with the bridge built as an `.exe`: game not running, demo, recorded flight, bridge stopped, bridge started again from the page, and values that clear when a flight stops | 2026-12-28, tests; 2026-12-29, SimHub 9.13.15. Not checked: against the real game: what it answers in its menus, while it loads, or with Game Telemetry off |
 | The daily look at the game's SDK | Finds sc-5.0.5 equal to our copy, and reports invented changes | 2026-12-28, run by hand. Not checked: the daily run and its issue on GitHub |
 
 ## Known issues
 
-- **Gunfire, Stick shaker and Manoeuvre resistance play in the demo only.** `force_feedback` never came in two recorded flights,
-  1610 frames, one of them with guns firing. It is in the schema; the page and the tutorial say so ([#53](../../../issues/53)).
+- **Gunfire, Stick shaker and Manoeuvre resistance play in the demo only.** `force_feedback` never came in four recorded flights,
+  3498 frames, one of them with guns firing. It is in the schema; the page and the tutorial say so ([#53](../../../issues/53)).
 - **The hull-low limit (0.40) is a guess**, set by `SC_HULL_LOW` in the bridge.
 - **`downed` lasts one frame**, in the demo as from the bridge: the Downed shaker is a short jolt. Hull hit, Shield hit and
   Dead ride the plugin's timed `Hit` and `Explosion` instead; Dead also plays when the hull reaches zero. Not felt yet.
 
 ## Next
 
-1. Record one real flight with **Record** ([#1](../../../issues/1)).
-2. Set the hull-low limit from that recording ([#3](../../../issues/3)), and mark what works live ([#2](../../../issues/2)).
-3. Play a real flight back in SimHub, with the HUD, the lights and the shakers ([#21](../../../issues/21)).
-4. Motion platforms: field candidates are in `docs/design/MOTION_SOURCES.md`.
+What to try first, from the table: the cells that say Not yet.
+
+1. In the game, look at Live status in the menus, while loading, and with Game Telemetry off.
+2. Fly a fight, a spacewalk with low oxygen, and a hard push with G-safe off.
+3. Feel the new settings: the landing gear, the quantum arrival and the charge on bass shakers, and all three effects on real motors.
+4. Set the hull-low limit from a recorded flight ([#3](../../../issues/3)), and mark what works live ([#2](../../../issues/2)).
+5. Motion platforms: field candidates are in `docs/design/MOTION_SOURCES.md`.

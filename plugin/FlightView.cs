@@ -213,6 +213,9 @@ namespace StarCitizenTelemetry
             return bar;
         }
 
+        /// Shows a part that already repeats.
+        public void Repeat(Loop part) { SetLoop(part.From, part.To); }
+
         void SetLoop(double? from, double? to)
         {
             if (from != null && to != null)
@@ -310,7 +313,7 @@ namespace StarCitizenTelemetry
             if (!sent) Say(flightLine, false, T("The game never sent this value in this flight."));
             else if (plays) Say(flightLine, true, T("Flight: it plays now") + value);
             else if (track.Stretches.Length > 0) Say(flightLine, false, T("Flight: nothing sets it off now") + value);
-            else if (track.Unit.Length > 0 && (track.Above != null || track.Below != null))
+            else if (track.Unit.Length > 0 && track.StaysInLimits)
                 Say(flightLine, false, T("Flight: from {0} to {1}, it never reaches its limit", track.Show(track.Curve.Lowest), track.Show(track.Curve.Highest)));
             else Say(flightLine, false, T("Flight: nothing ever sets it off"));
 

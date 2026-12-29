@@ -5,7 +5,8 @@ when it is, to the letter, one that a release shipped and that is different now.
 never called old.
 
 Run it after changing a profile, and after each release: it reads the profiles of every release from its git tag.
-The first motor profile ("pedal motors") is left out on purpose: it still does its job, see CHANGELOG.md.
+The first motor profile ("pedal motors") had another file name, so it is not read here. It is still found: its G-load had the same formula
+as the one of the bass shakers, which changed, and the page then says to import the motor shakers again.
 
 Run:  python tools/gen_old_profiles.py
 """
