@@ -31,6 +31,12 @@ namespace StarCitizenTelemetry
         public Curve Curve;
         /// It plays past these limits, in that unit. Null when it has none: an event sets it off.
         public double? Above, Below;
+        /// It has a limit, and its value never passed it in this flight. When this is false and the effect is still silent, something else
+        /// holds it back: the shields that navigation mode switches off, or an air that can be breathed.
+        public bool StaysInLimits
+        {
+            get { return (Above != null || Below != null) && !(Above != null && Curve.Highest > Above) && !(Below != null && Curve.Lowest < Below); }
+        }
         /// When it plays, in a sentence.
         public string When;
 

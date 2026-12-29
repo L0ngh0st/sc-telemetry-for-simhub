@@ -49,8 +49,9 @@ import that profile again from the new zip.
   - **Quantum arrival:** one kick, like the launch. It was a push that grew for 1.2 seconds, after the ship had stopped.
   - **G-load,** on the motor shakers too: it starts at 1.5 G, it was 2. Still silent in level flight, and full at 8 G.
 - **The profile for vibration motors is now called "motor shakers",** `ShakeIt-SC-Telemetry-motor-shakers.siprofile`. It was "pedal motors", with effects named after the
-  brake and the throttle: right for sim racing, not for a flight rig. The three effects feel the same, and now say only what they tell
-  you. The tutorial suggests where to fix the motors. **If you use the old profile, keep it:** there is nothing to import again.
+  brake and the throttle: right for sim racing, not for a flight rig. The effects now say only what they tell
+  you, and the tutorial suggests where to fix the motors. **If you use the old profile, import this one:** G-load starts earlier, at 1.5 G. It comes as a new
+  profile beside the old one: choose your motors in it again, then delete the old one.
 
 ### Fixed
 

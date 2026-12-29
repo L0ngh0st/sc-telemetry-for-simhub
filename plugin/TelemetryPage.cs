@@ -633,6 +633,8 @@ namespace StarCitizenTelemetry
         {
             if (Demo != null) StopDemo();
             plugin.StartReplay(path);
+            // Another flight may have been playing: its label goes, and the new one shows its own once it plays.
+            HideFlightLabels();
             PlaceFlight(null);
             SayReplay(T("Reading the flight..."));
             ShowReplayButton();
@@ -664,15 +666,19 @@ namespace StarCitizenTelemetry
             // The effects stay on the page, so they can be read once the flight is over.
             flight?.Show(reached, false);
             SayReplay(why ?? "");
-            replayBanner.Visibility = sampleBanner.Visibility = Visibility.Collapsed;
+            HideFlightLabels();
             ShowReplayButton();
         }
+
+        void HideFlightLabels() { replayBanner.Visibility = sampleBanner.Visibility = Visibility.Collapsed; }
 
         /// Puts the effects of the flight on the page, once its file is read.
         void ShowFlight()
         {
             if (flight != null || Replay == null || Replay.Tracks == null || Replay.Length <= 0) return;
             PlaceFlight(new FlightView(Replay.Tracks, Replay.Length));
+            // A page built again while a part repeats: the new one must show it, and offer to stop it.
+            if (Replay.Loop != null) flight.Repeat(Replay.Loop);
             flight.Picked += PlayFrom;
             flight.LoopChanged += () => { if (Replay != null) Replay.Loop = flight.Loop; };
             flight.ShowSwitches(output => Switches.Read(pm, output));

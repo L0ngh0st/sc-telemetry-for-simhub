@@ -19,6 +19,13 @@ namespace StarCitizenTelemetry.Tests
             Assert.True(OldProfiles.IsOldEffect(Shipped.Replace(" * ", "\r\n * ")));
         }
 
+        /// The G-load of 0.7.0, from 2 G: the same in the bass shakers and in the "pedal motors" profile, so both are to import again.
+        [Fact]
+        public void The_first_motor_profile_is_old_too()
+        {
+            Assert.True(OldProfiles.IsOldEffect(@"if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 8 || [SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -4, 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 2, ([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] - 2) / 6 * 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -0.5, (-0.5 - [SCTelemetry.vehicle.state.flight.instruments.g_meter.current]) / 3.5 * 100, 0))) * [SCTelemetry.Connected]"));
+        }
+
         [Theory]
         [InlineData("[SCTelemetry.derived.has_shields] * (1 - [SCTelemetry.derived.shield_level]) * 60")]
         [InlineData("[DataCorePlugin.GameData.SpeedKmh]")]

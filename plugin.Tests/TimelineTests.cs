@@ -115,7 +115,10 @@ namespace StarCitizenTelemetry.Tests
             byte[] sent = Encoding.UTF8.GetBytes(frame.ToString());
             var timeline = new Timeline();
             for (int i = 0; i < 100; i++) timeline.Add(sent, i * 0.05);
-            Assert.Equal(stretches, Of(timeline.Finish(), Timeline.Shakers, "Shield drop").Stretches.Length);
+            Track drop = Of(timeline.Finish(), Timeline.Shakers, "Shield drop");
+            Assert.Equal(stretches, drop.Stretches.Length);
+            // Silent at 0 %: the page must not say that the limit was never reached.
+            Assert.False(drop.StaysInLimits);
         }
 
         [Fact]
@@ -196,6 +199,7 @@ namespace StarCitizenTelemetry.Tests
             Curve speed = Of(tracks, Timeline.Shakers, "Speed rumble").Curve;
             Assert.True(speed.Sent);
             Assert.Equal(0.0, speed.Highest);
+            Assert.True(Of(tracks, Timeline.Shakers, "Speed rumble").StaysInLimits);
         }
 
         /// The limit on the page is where the bar starts: a little under it, nothing; a little over it, a play.
