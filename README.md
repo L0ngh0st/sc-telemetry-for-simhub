@@ -119,7 +119,7 @@ what to do when something stays amber, and ends with a [troubleshooting table](d
 
 ## Build your own
 
-The plugin publishes 216 values, named `SCTelemetry.<path>`: 196 from the game and the bridge, and 20 of its own,
+The plugin publishes 223 values, named `SCTelemetry.<path>`: 196 from the game and the bridge, and 27 of its own,
 to use in your own dashboards and effects. The
 [property list](docs/PROPERTIES.md) has them all, and the plugin's **Build your own** tab explains
 the main families, then lists every property in groups, with its type, its values and what SimHub reads now.
