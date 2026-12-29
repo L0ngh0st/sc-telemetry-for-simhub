@@ -478,5 +478,8 @@
  "Six warnings on 8 by 8 lights, such as a flag box: missile, low air, hit on the hull, hull low, hit on the shield, and shield down, which starts off. New: nobody has tried it on a real matrix yet.": "Seis avisos en 8 por 8 luces, como una caja de banderas: misil, poco aire, impacto en el casco, casco bajo, impacto en el escudo y escudo caído, que empieza apagado. Nuevo: nadie lo ha probado aún en una matriz real.",
  "Import these profiles again": "Vuelve a importar estos perfiles",
  "SimHub still has them from an earlier version: updating the plugin does not update them. Import the new files from the download. They come with their own switches and sliders, so note yours first.": "SimHub aún los tiene de una versión anterior: actualizar el plugin no los actualiza. Importa los archivos nuevos de la descarga. Traen sus propios interruptores y controles, así que anota antes los tuyos.",
- "Plays as the shield goes down, but not in navigation mode, where the ship switches it off.": "Se activa mientras baja el escudo, pero no en modo de navegación, donde la nave lo apaga."
+ "Plays as the shield goes down, but not in navigation mode, where the ship switches it off.": "Se activa mientras baja el escudo, pero no en modo de navegación, donde la nave lo apaga.",
+ "Test with a real flight": "Probar con un vuelo real",
+ "Click Record in the bridge window and fly. Then play the flight back, in Demo, Recorded flight: every value moves again as it did in the game. Loop start and Loop end repeat one part of it while you work on your dashboard or your effect.": "Haz clic en Grabar en la ventana del puente y vuela. Luego reproduce el vuelo en Demo, Vuelo grabado: cada valor se mueve de nuevo como en el juego. Inicio de repetición y Fin de repetición repiten una parte mientras trabajas en tu panel o en tu efecto.",
+ "Step by step: Tutorial, Record a flight and replay it": "Paso a paso: Tutorial, Grabar un vuelo y reproducirlo"
 }

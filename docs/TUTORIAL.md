@@ -13,7 +13,7 @@ New to SimHub? The README explains [how the parts fit together](https://github.c
 
 **On this page:** [Install](#install-the-plugin) · [1. Open the plugin](#1-open-the-plugins-page) · [2. Demo](#2-try-it-with-the-demo-no-game-needed) ·
 [3. HUD](#3-hud-dash-studio) · [4. Ambient lights](#4-ambient-lights) · [Light strip and matrix](#light-strip-and-light-matrix) · [5. Bass shakers](#5-bass-shakers-shakeit) ·
-[6. Connect the game](#6-connect-the-game-live-data) · [7. Your own dashboard](#7-use-a-value-in-your-own-dashboard) ·
+[6. Connect the game](#6-connect-the-game-live-data) · [Record and replay](#record-a-flight-and-replay-it) · [7. Your own dashboard](#7-use-a-value-in-your-own-dashboard) ·
 [Troubleshooting](#troubleshooting)
 
 Every picture was taken in SimHub 9.13 with sample data, not in the game.
@@ -378,6 +378,28 @@ replaces it at any time. To remove it, run `SC-Telemetry-Bridge.exe --forget`, o
 in Windows' **Credential Manager**, under **Windows Credentials**.
 
 Developers can run the bridge from source instead of the `.exe`: see the `bridge` folder of the repo.
+
+## Record a flight and replay it
+
+Fly once, then replay the flight as often as you like, without the game. Every value moves again as it did in the game, so you can tune an effect, or test a dashboard of your own, at your desk.
+
+**Record the flight** — context: the bridge window, while you play. To open it: SC Telemetry page, **Live status**, **Open the bridge window**.
+
+1. Click **Record** a little before the moment you want: for a quantum jump, before the drive charges.
+2. Fly, then click **Stop recording**.
+
+**Tune one of our effects** — context: SC Telemetry page, **Demo**, **Recorded flight**, with the game closed.
+
+1. Click **Choose a flight...** and pick your file.
+2. Click the line of the effect, then **Loop this effect**.
+3. Go to the effect in SimHub, for example in **ShakeIt Bass Shakers**. The flight goes on playing: move the slider, and feel the change the next time round.
+
+**Test something you built** — context: the same page.
+
+1. Your own effect or dashboard has no line on this page. Choose a part of the flight instead: move the cursor and click **Loop start**, then further on **Loop end**.
+2. Open your dashboard or your effect in SimHub. Its values repeat with that part while you work on it.
+
+No flight yet? **Sample flight** does the same with the demo. The contract and the quantum destination stay empty in a replay.
 
 ## 7. Use a value in your own dashboard
 

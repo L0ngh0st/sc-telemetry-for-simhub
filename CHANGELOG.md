@@ -32,6 +32,7 @@ import that profile again from the new zip.
 - **The demo tells the end of the ship as one story, in ten stages:** Low hull and Ship destruction are one stage. Its card names the moment, Low hull or Destruction. Out of the ship is now stage 10.
 - **Start here says which profiles to import again.** Updating the plugin does not update them, and nothing in SimHub says so. The page now compares what SimHub has
   loaded with the earlier releases, and links to the steps. An effect whose formula or script you changed yourself is never called old.
+- **How to record a flight and replay it,** step by step, in the tutorial and from Build your own: tune an effect, or test a dashboard of your own, on a real flight and without the game.
 - **The tutorial has a section for the light strip and the light matrix:** how to import each one, what to set, and what each warning looks like. Start here lists both profiles.
 - **The Low shield stage of the demo goes down to zero,** so that the light matrix can show its shield tearing apart. Shield down starts off: switch it on first.
 
