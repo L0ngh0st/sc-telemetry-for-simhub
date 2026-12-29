@@ -4,6 +4,15 @@
 
 Which number: [versions-and-schema.md](versions-and-schema.md).
 
+Before anything else, **read the game's SDK again**. The daily check compares the schema only: the rest needs a person.
+
+- `python tools/check_sdk.py`: is the schema still ours? If not, [take it in](versions-and-schema.md#take-in-a-new-schema) first, or say why not.
+- The [release notes](https://github.com/cig-oss/starcitizen-sdk/releases) since the last read: a fix in their client can be one our bridge needs.
+- Their `LICENSE` against `bridge/RSI-LICENSE.txt`.
+- The [issues](https://github.com/cig-oss/starcitizen-sdk/issues) about values we show: what the game sends wrongly, or not at all, goes in
+  [the game's gaps](versions-and-schema.md#gaps-in-what-the-game-sends).
+- Write the date and the SDK version there.
+
 1. Set the version in `plugin/SCTelemetry.cs` (`Version`) and `plugin/SCTelemetry.csproj`. They must match. Also put
    it in the banner of `README.md` and in the version list of `.github/ISSUE_TEMPLATE/tester-report.yml`:
    `package.ps1` stops if either lacks it.
