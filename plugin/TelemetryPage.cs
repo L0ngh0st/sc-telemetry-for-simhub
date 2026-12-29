@@ -1468,7 +1468,7 @@ namespace StarCitizenTelemetry
                 : DemoFailed(feed) ? T("Demo failed: no sample data")
                 : Demo != null ? T("Demo starting")
                 : replayArrives ? T("Replay running, {0} of {1}", Minutes(Replay.Position), Minutes(Replay.Length))
-                : connected ? T("Connected  {0} packets/s", rate) : now.Title;
+                : connected && now.Level != Level.Act ? T("Connected  {0} packets/s", rate) : now.Title;
         }
 
         /// Fills the panels: connection, health and quantum drive on Live status; SimHub's own reading on Build your own.

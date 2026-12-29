@@ -19,6 +19,8 @@ namespace StarCitizenTelemetry
         /// "demo" or "replay" while its values arrive, else empty.
         public string Sample = "";
         public Func<bool> BridgeRuns, BridgeFound, GameRuns;
+        /// Our Star Citizen is the game SimHub is set to. Its shaker and light profiles belong to one entry of its list of games.
+        public bool GameChosen = true;
         /// The bridge's last report, or null when it says nothing now.
         public BridgeReport Report;
     }
@@ -46,6 +48,9 @@ namespace StarCitizenTelemetry
                 return new Diagnosis(Level.Waits, T("The demo is running"), T("The values below are samples, not your game."));
             if (now.Sample == "replay")
                 return new Diagnosis(Level.Waits, T("A recorded flight is playing"), T("The values below come from the recording, not from your game."));
+            if (now.Connected && !now.GameChosen)
+                return new Diagnosis(Level.Act, T("SimHub is set to another game"),
+                    T("Your game's data arrives. SimHub loads the shaker and light profiles of the game it is set to: for ours, choose {0} on its Home page.", GamePacket.GameTitle));
             if (now.Connected)
                 return new Diagnosis(Level.Works, T("Everything works"), T("Your game's data arrives, {0} times a second.", (int)Math.Round(now.PacketsPerSec)));
             // A report proves that a bridge runs, whatever its program is called.

@@ -72,6 +72,20 @@ namespace StarCitizenTelemetry.Tests
             Says("A recorded flight is playing", Level.Waits, now);
         }
 
+        [Fact]
+        public void Arriving_data_does_not_hide_that_SimHub_is_set_to_another_game()
+        {
+            Situation now = Quiet(Waiting("accepted"), true);
+            now.GameChosen = false;
+            // Nothing arrives yet: what stops the data comes first.
+            Says("The game does not send telemetry", Level.Act, now);
+            now.Connected = true;
+            Says("SimHub is set to another game", Level.Act, now);
+            Assert.Contains(GamePacket.GameTitle, Diagnosis.Of(now).Advice);
+            now.Sample = "demo";
+            Says("The demo is running", Level.Waits, now);
+        }
+
         // As bridge_session.py writes it; test_bridge.py checks the same line.
         const string Line = "SCTELEMETRY-BRIDGE {\"passphrase\": \"accepted\", \"game\": \"waiting\", \"answers\": false, \"lost\": true}";
 
