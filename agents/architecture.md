@@ -86,5 +86,6 @@ To add a derived value: `derive()`, then `DERIVED`, then rerun `gen_fields.py`, 
   `Hit` (1.2 s, with `HitHull`) and `Explosion` (4 s) make them last: the ShakeIt profile uses those.
   `hit_annunciator_active` is the ship's own warning and stays on longer: use it for a light.
 - Quantum states: `QUANTUM_TRAVEL_STATE_` + `OFF`, `IDLE`, `ALIGNING`, `TRAVELING`, `COOLDOWN` are the ones the demo sends.
+  In the game the drive spools up while it still says `IDLE`: only `spool_ratio` goes from 0 to 1 (a tester, 2026-12-29). `JumpCharge` covers it; the demo does not show it yet.
   The full list is in `bridge/proto`.
 - The plugin holds UDP port 61710 only for its own receiver. The demo, a replay and the bridge must not run together.

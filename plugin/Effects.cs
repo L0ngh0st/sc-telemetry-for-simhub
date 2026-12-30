@@ -11,14 +11,16 @@ namespace StarCitizenTelemetry
         const double JumpSeconds = 1.0;       // length of the flash when a quantum jump starts
         const double ArrivalSeconds = 1.2;    // length of the braking effect when the travel ends
         const double CooldownLeast = 0.1;     // the spool is full a second before the cooldown ends: it stays at this until the drive is ready
+        const double SpoolGap = 0.5;          // in IDLE, the spool counts as filling this long after it last rose
         const double ChargeReady = 0.995;     // spool and calibration this full: ready to jump, so the charge falls silent
         public const double SeenGap = 0.5;           // after this long without a frame, a change was not seen as it happened: no effect, and the stance
                                               // and the view are taken as found
         const double LongestStep = 0.25;      // the strain and the heart never move further than this at once, in seconds: a gap is not a jump
         const double GearKickSeconds = 0.18;  // the short kick as the gear starts to move, and as it locks
-        const double GearMoveSeconds = 2.5;   // the rumble between the two stops after this, however slow the gear, to leave room for the other effects
-        const double GearEarly = 0.4;         // the game says "locked" this long after the gear is felt to stop: one tester, on a Zeus Mk II
-        const double GearLeast = 1.0;         // a gear quicker than this gets no early kick: it would run into the first one
+        const double GearMoveSeconds = 20.0;  // the rumble lasts until the last kick. This only ends it if the game never says "locked"
+        // The game says "locked" this long after the gear is felt to stop, up and down: one tester, on a Zeus Mk II.
+        const double GearEarlyUp = 0.4, GearEarlyDown = 1.4;
+        const double GearLeast = 0.6;         // an early kick never comes sooner than this after the start: it would run into the first one
         const double ExplosionSeconds = 4.0;  // length of the explosion effect
         const double HitSeconds = 1.2;        // length of the impact effect
         const double HitGap = 0.5;            // steady fire restarts the effect twice a second at most, never a strobe
@@ -53,6 +55,7 @@ namespace StarCitizenTelemetry
         double jumpAt = -1.0;
         double arrivedAt = -1.0;
         double jumpCharge, jumpCooldown;
+        double lastSpool, spoolRoseAt = -1.0; // spoolRoseAt under 0: the spool is not filling
         double gearKickAt = -1.0, gearMovedAt = -1.0;
         string lastGear = "";
         bool gearMoves;
@@ -94,7 +97,7 @@ namespace StarCitizenTelemetry
         public double Explosion(double now) { return Progress(explodedAt, ExplosionSeconds, now); }
         /// 0 to 1 over one second when a quantum jump starts. 0 the rest of the time.
         public double Jump(double now) { return Progress(jumpAt, JumpSeconds, now); }
-        /// 0 to 1 while the drive aligns: spool and calibration together. Back to 0 once both are full: silence means ready.
+        /// 0 to 1 while the drive spools up, then while it aligns: spool and calibration together. Back to 0 once both are full: silence means ready.
         public double JumpCharge { get { return jumpCharge; } }
         /// 0 to 1 over 1.2 seconds when a quantum travel ends. 0 the rest of the time.
         public double JumpArrival(double now) { return Progress(arrivedAt, ArrivalSeconds, now); }
@@ -102,7 +105,7 @@ namespace StarCitizenTelemetry
         public double JumpCooldown { get { return jumpCooldown; } }
         /// 0 to 1 over 0.18 seconds as the landing gear starts to move, and again as it locks. 0 the rest of the time.
         public double GearKick(double now) { return Progress(gearKickAt, GearKickSeconds, now); }
-        /// The landing gear is moving, for two and a half seconds at most.
+        /// The landing gear is moving, until its last kick.
         public bool GearMoving(double now) { return gearMovedAt >= 0 && now - gearMovedAt < GearMoveSeconds; }
         /// 0 to 1 over 1.2 seconds for each impact. 0 when there is none.
         public double Hit(double now) { return Progress(hitAt, HitSeconds, now); }
@@ -259,6 +262,12 @@ namespace StarCitizenTelemetry
             double calibration = Frame.Number(flat, "vehicle.state.quantum_travel.calibration_ratio");
             bool charging = state.EndsWith("_ALIGNING", StringComparison.Ordinal) && Math.Min(spool, calibration) < ChargeReady;
             jumpCharge = charging ? Math.Max(0.0, Math.Min(1.0, (spool + calibration) / 2.0)) : 0.0;
+            // In the game the drive spools up while it says IDLE, before any target (a tester, 2026-12-29). A spool that stands still is not a charge.
+            bool idle = state.EndsWith("_IDLE", StringComparison.Ordinal);
+            if (!idle || state != lastQuantum || !Followed(now) || spool < lastSpool) spoolRoseAt = -1.0;
+            else if (spool > lastSpool) spoolRoseAt = now;
+            if (idle && spoolRoseAt >= 0 && now - spoolRoseAt <= SpoolGap && spool < ChargeReady) jumpCharge = Math.Max(0.0, spool);
+            lastSpool = spool;
             // In the game the drive says IDLE for a third of a second between the two, and the spool goes from 0 to 1 (recorded 2026-12-29).
             jumpCooldown = cooling ? Math.Max(CooldownLeast, Math.Min(1.0, 1.0 - spool)) : 0.0;
             lastQuantum = state;
@@ -284,9 +293,9 @@ namespace StarCitizenTelemetry
                 gearKickAt = now;
                 gearMovedAt = now;
             }
-            double whole;
+            double whole, early = gear.EndsWith("_DEPLOYING", StringComparison.Ordinal) ? GearEarlyDown : GearEarlyUp;
             if (moving && !gearKicked && gearRun.Length > 0 && gearTimes.TryGetValue(gearRun, out whole)
-                && whole >= GearLeast && now - gearRunAt >= whole - GearEarly)
+                && whole - early >= GearLeast && now - gearRunAt >= whole - early)
             {
                 gearKicked = true;
                 gearKickAt = now;

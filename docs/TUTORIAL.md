@@ -166,7 +166,7 @@ your normal light shows.
 |---|---|---|
 | 1 | Hit | Solid red while the hit warning is on |
 | 2 | Missile | Amber wave, one cycle per second, while a missile warning is on |
-| 3 | Quantum | Teal fades in while aligning, a slow teal wave while travelling, teal fades out while cooling down |
+| 3 | Quantum | Teal fades in while charging, a slow teal wave while travelling, teal fades out while cooling down |
 | 4 | Explosion | One white flash, a fireball that burns down to red, then dark, when you die or the hull reaches zero |
 | 5 | G-force | The light darkens in a hard pull, and a deep red comes up in a hard push. Always a slow fade |
 | 6 | Low air | A slow amber wave when you are out of the ship, cannot breathe the air, and have under half your oxygen. Red under a quarter |
@@ -436,9 +436,9 @@ red, 0 in normal flight. `SCTelemetry.Stance` says where you are: `seated`, `foo
 not say; `SCTelemetry.StanceChange` goes from 0 to 1 in 1.5 seconds when it changes. `SCTelemetry.Heartbeat` goes from 0 to 1 through each beat of your heart. `SCTelemetry.Theme` names the maker of your
 ship (`origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc`) or `default`, unless you lock one on the Start here tab.
 
-Two more follow a quantum travel: `SCTelemetry.JumpCharge` goes from 0 to 1 while the drive aligns, and back to 0 once it is ready. `SCTelemetry.JumpArrival` runs once from 0 to 1 in 1.2 seconds when the travel ends. After the travel, `SCTelemetry.JumpCooldown` falls from 1 to 0 over the drive's cooldown. It follows the drive as the game fills it again.
+Two more follow a quantum travel: `SCTelemetry.JumpCharge` goes from 0 to 1 while the drive charges, and back to 0 once it is ready. `SCTelemetry.JumpArrival` runs once from 0 to 1 in 1.2 seconds when the travel ends. After the travel, `SCTelemetry.JumpCooldown` falls from 1 to 0 over the drive's cooldown. It follows the drive as the game fills it again.
 
-The landing gear has two: `SCTelemetry.GearKick` runs from 0 to 1 in 0.18 seconds when the gear starts to move, and again when it locks. The plugin learns how long your ship's gear takes, so from the second time the last kick comes as the gear stops, a little before the game says so. `SCTelemetry.GearMoving` is 1 in between, for 2.5 seconds at most.
+The landing gear has two: `SCTelemetry.GearKick` runs from 0 to 1 in 0.18 seconds when the gear starts to move, and again when it locks. The plugin learns how long your ship's gear takes, so from the second time the last kick comes as the gear stops, a little before the game says so. `SCTelemetry.GearMoving` is 1 in between.
 
 Groups, for orientation:
 

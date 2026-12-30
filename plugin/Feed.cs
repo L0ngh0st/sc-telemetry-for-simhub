@@ -107,7 +107,7 @@ namespace StarCitizenTelemetry
         public double JumpCooldown { get { lock (gate) return Live ? effects.JumpCooldown : 0.0; } }
         /// 0 to 1 over 0.18 seconds as the landing gear starts to move, and again as it locks.
         public double GearKick { get { lock (gate) return effects.GearKick(Now); } }
-        /// The landing gear is moving, for two and a half seconds at most. False without data.
+        /// The landing gear is moving, until its last kick. False without data.
         public bool GearMoving { get { lock (gate) return Live && effects.GearMoving(Now); } }
         /// 0 to 1 over 1.2 seconds for each impact. 0 when there is none.
         public double Hit { get { lock (gate) return effects.Hit(Now); } }
