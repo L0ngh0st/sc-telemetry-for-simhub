@@ -372,6 +372,12 @@ The **Build your own** tab of the SC Telemetry page lists every value, with what
 
 The numbers fit one ship. For another one, clone the effect and switch on the copy you need. This formula was checked in SimHub with made-up data, not yet in the game.
 
+**Go further**, with the official SimHub documentation:
+
+- [The settings of an effect](https://github.com/SHWotever/SimHub/wiki/ShakeIt-V3-Effects-configuration): strength, frequency and response filters.
+- [First steps with formulas](https://github.com/SHWotever/SimHub/wiki/NCalc-scripting---Introduction): SimHub calls their language NCalc.
+- [SimHub's own functions](https://github.com/SHWotever/SimHub/wiki/NCalc-scripting#additional-ncalc-functions), such as `changed`, used in the landing gear formula.
+
 Proud of the result? [Share your effects](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/new?template=share-your-effects.yml): the ones we keep can join the plugin, with your name.
 
 ## 6. Connect the game (live data)
