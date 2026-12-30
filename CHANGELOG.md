@@ -21,6 +21,8 @@ import that profile again from the new zip.
   ([#74](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/74))
 - **Another Star Citizen plugin next to this one:** the tutorial's Troubleshooting says which entry to choose in SimHub.
   ([#73](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/73))
+- **Make an effect your own:** a new part of the tutorial, for whoever has never changed an effect. What to change when an effect is too strong, too weak, too early
+  or too late, how to read a formula, how to build your own, and how to set the last kick of the landing gear for your ship.
 - **A test flight,** written step by step, for whoever wants to help prove the effects in the real game: [docs/TEST_FLIGHT.md](docs/TEST_FLIGHT.md).
   ([#2](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/2))
 

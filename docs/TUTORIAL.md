@@ -324,6 +324,56 @@ A motor needs time to start and to stop, so it is best at slow signals. The laun
 
 Keep to about three effects on one shaker or motor: more of them blur together.
 
+## Make an effect your own
+
+Our effects are a starting point. Your shakers, your seat and your ship are not ours, so change what does not feel right. No need to know any code for the first steps.
+
+**Work on a copy** — context: SimHub main window, **ShakeIt Bass Shakers**, tab **Effects Profile**.
+
+1. Click **Clone profile**. Our profile stays as it was, and you can go back to it at any time.
+2. Click the arrow on the left of a group, then the arrow of an effect. Its settings open below it.
+3. Change one thing at a time, and try it with the demo or a recorded flight.
+
+![The settings of an effect: its formula on the left, its pitch on the right](images/shakeit-effect-settings.jpg)
+
+| What you feel | What to change |
+|---|---|
+| Too strong, or too weak | The slider of the effect |
+| You hear it more than you feel it, or the reverse | **Base effect frequency (Hz)**: lower is deeper. Many shakers give little under 40 Hz |
+| Nothing while the value is low | **Gamma Factor**: higher lifts the weak part of the curve |
+| It comes too early | **Delay (ms)**: 1000 is one second later |
+| It comes too late | Its formula: see the landing gear below |
+
+**Understand a formula.** A formula gives SimHub a strength from 0 (silent) to 100 (full), many times a second. Names in square brackets are values from the game or from this plugin. This one is full above 5 G and silent the rest of the time:
+
+`if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 5, 100, 0)`
+
+Read it as: *if* this value is above 5, *then* 100, *else* 0.
+
+**Build your own effect** — context: the same tab, on your copy of the profile.
+
+1. Move the mouse over the title of an effect close to your idea, and click the **Clone effect** icon.
+2. Open the copy, and click **EDIT** next to the formula under **Front left**.
+3. Replace the formula by the one above. To use another value, delete the name in brackets and click **Insert property**: ours start with `SCTelemetry`.
+4. **Raw result** shows what the formula gives now. Click **Ok**.
+5. On the Demo tab of the SC Telemetry page, click **Try this stage** on **3. High G**.
+
+The **Build your own** tab of the SC Telemetry page lists every value, with what it can be. Keep an effect short and about one thing: a shaker that never rests tells you nothing.
+
+**Example: the last kick of the landing gear is out of step with your ship.** The game does not send how long a gear takes, so our timing is an estimate. This formula lets you set it yourself, for lowering and for raising:
+
+`if([SCTelemetry.vehicle.state.flight.state.gear] = 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYING', 1, 0) * (100 * if(changed(3480, [SCTelemetry.vehicle.state.flight.state.gear]), 1, 0) - 62 * if(changed(3300, [SCTelemetry.vehicle.state.flight.state.gear]), 1, 0) + 62 * if(changed(180, [SCTelemetry.vehicle.state.flight.state.gear]), 1, 0)) + if([SCTelemetry.vehicle.state.flight.state.gear] = 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTING', 1, 0) * (100 * if(changed(4480, [SCTelemetry.vehicle.state.flight.state.gear]), 1, 0) - 62 * if(changed(4300, [SCTelemetry.vehicle.state.flight.state.gear]), 1, 0) + 62 * if(changed(180, [SCTelemetry.vehicle.state.flight.state.gear]), 1, 0))`
+
+1. In the game, count the seconds from the start of the movement until the gear stops, once down and once up.
+2. Open **Landing gear**, click **EDIT** under **Front left**, and replace the formula by this one.
+3. Lowering: `3300` is when the last kick starts, in thousandths of a second. Put your own number, and the same number plus 180 in place of `3480`.
+4. Raising: do the same with `4300` and `4480`.
+5. Still late? Take 200 off both numbers of that direction. Too early? Add 200.
+
+The numbers fit one ship. For another one, clone the effect and switch on the copy you need. This formula was checked in SimHub with made-up data, not yet in the game.
+
+Proud of the result? [Share your effects](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/new?template=share-your-effects.yml): the ones we keep can join the plugin, with your name.
+
 ## 6. Connect the game (live data)
 
 **Start the bridge** — context: SimHub, with `SC-Telemetry-Bridge.exe` copied next to it (in the SimHub folder).
