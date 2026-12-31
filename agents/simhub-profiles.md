@@ -114,13 +114,24 @@ Learned by testing:
 - Ships are in `profiles/dashboard/src/ships.json`, and the same makers in `plugin/Themes.cs`. The builder checks they match. Each recalls the maker's best known ship (`recalls`), drawn by hand and simplified: never trace a game ship, extract one or use a logo.
 - One drawing per ship model is in `profiles/dashboard/src/models.json` (88 of them). The HUD looks for its `match` words in `vehicle.state.class_name`, the longest word wins. A ship that is not listed shows its maker's drawing, then the neutral one. To add a ship, add an entry and run the builder: the plugin does not change.
 - The ship is one slot per layer whose `SVGFile` is a formula. Do not go back to one hidden item per ship. It works in the web view and in SimHub's own window.
+- **Equal gaps inside the hull ring:** above the ship, between ship and number, below the number (the author's choice). So `fit_ship` in the builder brings every ship to one height, idle
+  flames included, or to one width when it is wider than long. Draw a new ship at any size. Keep each flame
+  narrower than its engine, about 80%, and centred on it.
 - The words come from known class names and are not all confirmed against the live game.
 - Check `Logs/SimHub.txt` after loading a dashboard: formula errors appear only there.
 
 ## Colours
 
 Teal `#2EC4B6` is information, amber `#E3A23B` is warning, red `#E5484D` is critical. The dashboard uses the same three.
-Each has at least 4.5:1 contrast on the dark background, and a warning always has a word or a shape too.
+Each has at least 4.5:1 contrast on the dark background, the grey of "no data" included, and a warning always has a word or a shape too.
+
+- **One sign means warning:** `sign()` in the dashboard builder draws it next to the words. `▲` and `▼` only mean up and down. Once `▲` meant both.
+  It is a drawing, because the HUD's font has no such letter and a phone would show its own picture. It is placed by the widths of the font's letters.
+- **Test the colours as a colour-blind player sees them.** The green of Drake and our amber are almost the same for red-green colour blindness: a value that only
+  turned amber said nothing. The other themes stay apart.
+- **Not a sign on everything.** A weak shield side shows its number on the ring only when it is under a quarter: being there is the sign. A sign on all four was too much (the author's choice).
+- **On the LARGE page no text is under 22,** about 11 points on a small phone. The builder stops if one is. Only the legal line is smaller.
+- **What stands on the shield ring follows its size:** `SHIELD_R` and `SHIELD_THICK` also place the missile marks and the light of a hit.
 
 ## ShakeIt
 

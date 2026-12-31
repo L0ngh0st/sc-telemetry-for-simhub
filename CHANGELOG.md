@@ -7,6 +7,11 @@ import that profile again from the new zip.
 
 ## Next version (unreleased)
 
+### Added
+
+- **The HUD shows how much is left on a weak shield side,** on the shield ring itself, once that side is under 25%. Import the dashboard again.
+  ([#9](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/9))
+
 ### Fixed
 
 - **Live status says when SimHub is set to another game.** Before, it said "Everything works" although our shaker and light profiles were not loaded.
@@ -17,6 +22,12 @@ import that profile again from the new zip.
 
 ### Changed
 
+- **One warning sign on the HUD:** a triangle with an exclamation mark, for a missile, a low hull, low air, a blackout, a weak shield and your health. The plain
+  arrows now only mean up and down. A weak shield no longer counts on its colour alone, which red-green colour-blind players could not see on a Drake.
+  ([#9](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/9))
+- **An easier HUD to read:** a wider shield ring, the ship and the hull's number centred with the same space around them, bigger small texts on the LARGE page, a lighter grey for "no data", and engine flames that fit
+  their engines and shake with the ship on a hit.
+  ([#9](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/9))
 - **Simpler words about recordings,** in the README and the tutorial: where the file is saved, what it leaves out, and where to replay it in SimHub.
   ([#74](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/74))
 - **Another Star Citizen plugin next to this one:** the tutorial's Troubleshooting says which entry to choose in SimHub.

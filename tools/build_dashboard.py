@@ -29,6 +29,7 @@ DASH_NAME = "SC Telemetry"
 MODELS = "SimHub.Plugins.OutputPlugins.GraphicalDash.Models."
 
 BG, TEXT, MUTED = "#FF05080C", "#FFE6EDF3", "#FF8B96A5"
+NO_DATA = "#FF707A88"  # fainter than MUTED, and still 4.5:1 on the background
 ACCENT, BRIGHT, WARNING, CRITICAL = "#FF2EC4B6", "#FFBFFFF5", "#FFE3A23B", "#FFE5484D"
 OFF, NONE = "#242EC4B6", "#00FFFFFF"  # OFF is the teal at 14%: an unlit block
 T, HI, W, C, TX = "#2EC4B6", "#BFFFF5", "#E3A23B", "#E5484D", "#E6EDF3"  # the same, for SVG
@@ -79,6 +80,7 @@ HAS_SHIP = f"({LIVE} && {P('vehicle.state.name')})"
 HULL_LOW = float(re.search(r"^HULL_LOW = ([0-9.]+)", (ROOT / "bridge/sc_official_bridge.py").read_text("utf-8"), re.M).group(1))
 HULL_COLOR = (f"if (!{HAS_SHIP}) return '{MUTED}'; var h = {HULL}; "
               f"return {N('derived.hull_low')} > 0 ? '{CRITICAL}' : h < 0.7 ? '{WARNING}' : '{TEXT}';")
+WEAK_SHIELD = f"({HAS_SHIP} && {SHIELD} < 0.25)"
 SHIELD_COLOR = f"if (!{HAS_SHIP}) return '{MUTED}'; return {SHIELD} < 0.25 ? '{WARNING}' : '{ACCENT}';"
 
 
@@ -160,6 +162,44 @@ def text(name, x, y, w, h, value, size, color=TEXT, align=0, weight="Normal", bi
                 FontStyle="Normal", FontSize=float(size), Text=value, TextColor=color,
                 HorizontalAlignment=align, VerticalAlignment=0 if wrap else 1,
                 TextWrapping=2 if wrap else 1, UseMonospacedText=False, **more)
+
+
+# The warning sign is a drawing: the HUD's font has none, and a phone would show its own yellow picture instead. The words
+# leave room for it with spaces that never collapse, and it is placed by the widths of Roboto Bold's letters (1 = the text size).
+SIGN = ('<path fill="{}" fill-rule="evenodd" d="M22,1 Q24.6,1 26,3.6 L42.6,33.6 Q45.4,39 39.6,39 H4.4 Q-1.4,39 1.4,33.6 L18,3.6 Q19.4,1 22,1 Z '
+        'M19.2,12.5 L20.3,25.5 H23.7 L24.8,12.5 Z M22,28.3 a3,3 0 1 0 .01,0 Z"/>')
+SPACE = "\u00a0"
+GAP = SPACE * 5
+LETTERS = dict(zip("ABCDEFGHIKLMNOPQRSTUVWXYZ%" + SPACE, (
+    .673, .638, .654, .65, .562, .548, .681, .707, .292, .635, .542, .876, .706, .69, .645, .69, .638, .615, .619, .658, .654, .875,
+    .635, .618, .606, .738, .249)), **dict.fromkeys("0123456789", .574))
+SMALLEST_LARGE = 22  # about 11 points on a phone 375 points high
+SHIELD_R, SHIELD_THICK = 179, 40       # the shield ring: wide enough for the number of a weak side
+SHIELD_EDGE = SHIELD_R + SHIELD_THICK / 2
+BANNER_Y = 100                         # between the heading's pointer and the shield ring
+
+
+def width(words, size=1):
+    return size * sum(LETTERS[c] for c in words.replace(" ", SPACE))
+
+
+def sign_place(x, y, h, size):
+    """Beside a line of text of this size, whose box starts at y and is h high."""
+    return {"Left": round(x, 1), "Top": round(y + h / 2 - size * .5, 1), "Width": float(size), "Height": round(size * 40 / 44, 1)}
+
+
+def sign(name, x, y, h, size, color, shown, **bindings):
+    """The warning sign, in the colour of its words. color: a colour, or a formula for one."""
+    draw("warning.svg", SIGN.format(TX), 44, 40)
+    fill = {} if color.startswith("#") else js("FillColor", color)
+    out = item("SVGItem", name, 0, 0, 1, 1, {**show(shown), **fill, **bindings}, SVGFile="warning.svg", SVGPath="",
+               UseFillColor=True, FillMode=0, FillColor=WARNING if fill else color)
+    return {**out, **sign_place(x, y, h, size)}
+
+
+def centred_sign(words, size):
+    """Where the sign stands when GAP and the words are centred on the rings."""
+    return round(CX - width(GAP + words, size) / 2, 1)
 
 
 def rect(name, x, y, w, h, color, bindings=None, **more):
@@ -249,6 +289,8 @@ def tile(name, x, y, w, label, state_js, size=17, h=34):
     def pick(*values):
         return f"var s = {state_js}; return [{','.join(repr(v) for v in values)}][s];"
     path, box = cut_tile(w, h), f"tile_{w}x{h}"
+    # A long name and OFF do not fit on one line: a tall tile has a second one.
+    off = [text(name + "Off", x, y + h / 2 + size * .55, w, size * 1.3, "OFF", size, MUTED, 1, bindings=show(f"{state_js} == 2"))] if h > 60 else []
     draw(f"{box}_dim.svg", f'<path d="{path}" fill="{T}" fill-opacity=".04"/>', w, h)
     return [svg(name + "Back", f"{box}.svg", f'<path d="{path}" fill="{T}" fill-opacity=".14"/>', x, y, w, h,
                 {**js("SVGFile", pick(f"{box}_dim.svg", f"{box}.svg", f"{box}_dim.svg", f"{box}.svg", f"{box}.svg")), **show(f"{state_js} < 3")}),
@@ -257,8 +299,8 @@ def tile(name, x, y, w, label, state_js, size=17, h=34):
                 {**js("FillColor", f"{state_js} == 4 ? '{CRITICAL}' : '{WARNING}'"), **show(f"{state_js} >= 3")},
                 UseFillColor=True, FillMode=0, FillColor=WARNING),
             text(name, x, y, w, h, label, size, MUTED, 1, bindings={
-                **js("Text", pick(label, label, label + " OFF", label + " !", label + " !!")),
-                **js("TextColor", pick("#FF56606E", ACCENT, MUTED, BG, BG))})]
+                **js("Text", pick(label, label, label if off else label + " OFF", label + " !", label + " !!")),
+                **js("TextColor", pick(NO_DATA, ACCENT, MUTED, BG, BG))})] + off
 
 
 def annunciator(code):
@@ -303,6 +345,53 @@ def unlit(r, thick, a0, a1):
             f'stroke="{T}" stroke-opacity="0.14" stroke-width="{thick}"/>')
 
 
+# Inside the hull ring, from top to bottom: the ship, the hull's number and its word, with the same gap above, between and
+# below. Every ship is fitted to one height, its idle flames included, or to the width when it is a wide one.
+HULL_R, HULL_THICK = 139, 12
+SHIP_W, SHIP_H, SHIP_TOP = 126, 125, 10   # SHIP_TOP: where the ship starts in its drawing of 160 by 180
+IDLE_FLAME = 14
+
+
+def hull_bounds(ship):
+    """Half the width, the top and the bottom of a ship's outline, its idle flames included."""
+    xs, ys = [], [y + (IDLE_FLAME if x else IDLE_FLAME * .75) for x, y, w in ship["engines"]]
+    for kind, d in ship["half"] + ship.get("whole", []):
+        if kind != "hull":
+            continue
+        x = y = 0
+        for command, numbers in re.findall(r"([A-Z])([^A-Z]*)", d):
+            n = [float(v) for v in re.findall(r"-?[\d.]+", numbers)]
+            if command == "H":
+                points = [(v, y) for v in n]
+            elif command == "V":
+                points = [(x, v) for v in n]
+            elif command in "ML":
+                points = list(zip(n[::2], n[1::2]))
+            elif command == "C":   # points along the curve: its two handles lie outside the ship
+                points = []
+                for i in range(0, len(n), 6):
+                    ends = [points[-1] if points else (x, y)] + list(zip(n[i:i + 6:2], n[i + 1:i + 6:2]))
+                    points += [tuple((1 - t) ** 3 * a + 3 * t * (1 - t) ** 2 * b + 3 * t * t * (1 - t) * c + t ** 3 * e
+                                     for a, b, c, e in zip(*ends)) for t in (.2, .4, .6, .8, 1)]
+            elif command == "A":   # its end is enough: no ship is longest or widest in the middle of an arc
+                points = list(zip(n[5::7], n[6::7]))
+            elif command == "Z":
+                continue
+            else:
+                raise SystemExit(f"hull_bounds() does not know the path command {command}")
+            if points:
+                x, y = points[-1]
+                xs, ys = xs + [abs(a) for a, _ in points], ys + [b for _, b in points]
+    return max(xs) + 1, min(ys) - 1, max(ys) + 1   # 1: half of the outline's stroke
+
+
+def fit_ship(ship):
+    """The scale and the place that centre a ship in its box."""
+    half, top, bottom = hull_bounds(ship)
+    k = min(SHIP_H / (bottom - top), SHIP_W / 2 / half)
+    return f'<g transform="translate(80,{SHIP_TOP + SHIP_H / 2 - k * (top + bottom) / 2:.2f}) scale({k:.4f})">'
+
+
 def ship_svg(ship, outline):
     """One ship from profiles/dashboard/src/ships.json, seen from above. Two drawings of one colour each, so
     SimHub can recolour them: the body in the theme's colour, the outline in the colour of the hull's state."""
@@ -317,7 +406,7 @@ def ship_svg(ship, outline):
     half = "".join(f'<path d="{d.rstrip("Z") if d.startswith("M0,") else d}" {style[kind]}/>'
                    for kind, d in ship["half"] if kind in style)
     whole = "".join(f'<path d="{d}" {style[kind]}/>' for kind, d in ship.get("whole", []) if kind in style)
-    return f'<g transform="translate(80,90)"><g>{half}</g><g transform="scale(-1,1)">{half}</g>{whole}</g>'
+    return f'{fit_ship(ship)}<g>{half}</g><g transform="scale(-1,1)">{half}</g>{whole}</g>'
 
 
 # Out in space nobody stands: the suit glides, tilted, one arm ahead. Degrees away from the body for the arm, the hand, the
@@ -391,10 +480,10 @@ def flames_svg(length, ship):
     out = []
     for x, y, w in ship["engines"]:
         size = length if x else length * 0.75
-        for cx in {80 + x, 80 - x}:
-            out.append(f'<path d="M{cx - w},{y + 90} Q{cx},{y + 90 + size * 2:.0f} {cx + w},{y + 90} Z" '
+        for cx in sorted({x, -x}):
+            out.append(f'<path d="M{cx - w},{y} Q{cx},{y + size * 2:.0f} {cx + w},{y} Z" '
                        f'fill="{HI}" fill-opacity="0.85"/>')
-    return "\n".join(out)
+    return fit_ship(ship) + "\n".join(out) + "</g>"
 
 
 def corners_svg(color, level):
@@ -488,7 +577,7 @@ def impact():
     for name, middle in (("front", 0), ("right", 90), ("back", 180), ("left", 270), ("", None)):
         for kind, color, rule in (("shield", HI, f"!({hull})"), ("hull", C, hull)):
             key = f"{name or 'all'}_{kind}"
-            out.append(svg(f"Impact_{key}", f"impact_{key}.svg", glow_arc(187, middle, color), 320, 25, 640, 640,
+            out.append(svg(f"Impact_{key}", f"impact_{key}.svg", glow_arc(SHIELD_EDGE - 4, middle, color), 320, 25, 640, 640,
                            centred(h, "636 + 50 * go", f"({rule} && {side} == '{name}') ? 150 * fade : 0"), Opacity=0.0))
     # A burst on the struck side, and fragments thrown off it. Without a side: no burst, fragments all around.
     h += f" var side = {{front: 0, right: 90, back: 180, left: 270}}[{side}], hull = {hull};"
@@ -500,8 +589,8 @@ def impact():
                 '<circle cx="100" cy="100" r="100" fill="url(#b)"/>')
         out.append(svg(f"Burst_{kind}", f"burst_{kind}.svg", ball, CX - 100, CY - 100, 200, 200, {
             **js("Width", spot + " return s;"), **js("Height", spot + " return s;"),
-            **js("Left", spot + f" return {CX} + 187 * Math.sin(a) - s / 2;"),
-            **js("Top", spot + f" return {CY} - 187 * Math.cos(a) - s / 2;"),
+            **js("Left", spot + f" return {CX} + {SHIELD_EDGE - 4} * Math.sin(a) - s / 2;"),
+            **js("Top", spot + f" return {CY} - {SHIELD_EDGE - 4} * Math.cos(a) - s / 2;"),
             **js("Opacity", spot + f" return (h > 0 && side != null && {rule}) ? 100 * Math.pow(1 - h, 2.4) : 0;")}, Opacity=0.0))
     for i in range(16):
         far, size, spread = 70 + i * 83 % 190, 5 + i * 5 % 9, (i * 47 % 17 - 8) * 5.5
@@ -524,13 +613,13 @@ SHAKE = (f"var h = {N('Hit')}; return {CX - 80} + (h > 0 ? ({N('HitHull')} > 0 ?
 def closing_in():
     """Missile: two sets of arrowheads close in on the ship, one second each, and the marks around it answer.
     They come from everywhere at once, because the game does not say where the missile is."""
-    heads, marks = [], []
+    heads, marks, r = [], [], SHIELD_EDGE + 13
     for a in (45, 135, 225, 315):
         (x, y), (x1, y1), (x2, y2) = polar(320, 320, 268, a), polar(320, 320, 296, a - 5), polar(320, 320, 296, a + 5)
         heads += [f'<path d="M{x1:.1f},{y1:.1f} L{x:.1f},{y:.1f} L{x2:.1f},{y2:.1f}" fill="none" stroke="{W}" '
                   f'stroke-width="{w}" stroke-opacity="{o}" stroke-linejoin="round"/>' for w, o in ((14, .25), (5, 1))]
-        (x1, y1), (x2, y2) = polar(320, 320, 203, a - 9), polar(320, 320, 203, a + 9)
-        marks += [f'<path d="M{x1:.1f},{y1:.1f} A203,203 0 0 1 {x2:.1f},{y2:.1f}" fill="none" stroke="{W}" '
+        (x1, y1), (x2, y2) = polar(320, 320, r, a - 9), polar(320, 320, r, a + 9)
+        marks += [f'<path d="M{x1:.1f},{y1:.1f} A{r},{r} 0 0 1 {x2:.1f},{y2:.1f}" fill="none" stroke="{W}" '
                   f'stroke-width="{w}" stroke-opacity="{o}"/>' for w, o in ((14, .25), (5, 1))]
     out = [svg("LockMarks", "lock_marks.svg", "\n".join(marks), 320, 25, 640, 640,
                js("Opacity", f"{CLOCK} return {MISSILE} ? 45 + 55 * wave : 0;"), Opacity=0.0)]
@@ -554,7 +643,8 @@ def low_air():
                     "Opacity", f"{CLOCK} return {condition} ? 25 + 45 * wave : 0;"), Opacity=0.0),
                 svg(f"Air{name}Banner", f"banner_{file}.svg", slab.format(color), 476, 94, 328, 40, show(condition))]
     return out + [text("AirText", 476, 94, 328, 40, "", 25, BG, 1, "Bold", {
-        **js("Text", f"{last} ? '▲  AIR VERY LOW' : '▲  LOW AIR'"), **show(alarm)})]
+        **js("Text", f"{last} ? '{GAP}AIR VERY LOW' : '{GAP}LOW AIR'"), **show(alarm)}),
+        sign("AirAlarmSign", 0, 94, 40, 25, BG, alarm, **js("Left", f"{last} ? {centred_sign('AIR VERY LOW', 25)} : {centred_sign('LOW AIR', 25)}"))]
 
 
 def sight_svg(color, clear, edge):
@@ -575,10 +665,12 @@ def g_force():
     takes its place."""
     slab = '<polygon points="0,0 328,0 312,40 16,40" fill="{}"/>'
     banner = f"return {STRAINED} ? Math.min(100, Math.abs({STRAIN}) * 400) : 0;"
-    return [svg("DarkBanner", "banner_missile.svg", slab.format(W), 476, 104, 328, 40, {**js("Opacity", banner), **show(f"{STRAINED} && {STRAIN} > 0")}, Opacity=0.0),
-            svg("RedBanner", "banner_hit.svg", slab.format(C), 476, 104, 328, 40, {**js("Opacity", banner), **show(f"{STRAINED} && {STRAIN} < 0")}, Opacity=0.0),
-            text("SightText", 476, 104, 328, 40, "", 25, BG, 1, "Bold",
-                 {**js("Text", f"{STRAIN} > 0 ? '▲  BLACKOUT RISK' : '▼  REDOUT RISK'"), **js("Opacity", banner), **show(STRAINED)})]
+    return [svg("DarkBanner", "banner_missile.svg", slab.format(W), 476, BANNER_Y, 328, 40, {**js("Opacity", banner), **show(f"{STRAINED} && {STRAIN} > 0")}, Opacity=0.0),
+            svg("RedBanner", "banner_hit.svg", slab.format(C), 476, BANNER_Y, 328, 40, {**js("Opacity", banner), **show(f"{STRAINED} && {STRAIN} < 0")}, Opacity=0.0),
+            text("SightText", 476, BANNER_Y, 328, 40, "", 25, BG, 1, "Bold",
+                 {**js("Text", f"{STRAIN} > 0 ? '{GAP}BLACKOUT RISK' : '{GAP}REDOUT RISK'"), **js("Opacity", banner), **show(STRAINED)}),
+            sign("SightSign", 0, BANNER_Y, 40, 25, BG, STRAINED, **js("Opacity", banner), **js(
+                "Left", f"{STRAIN} > 0 ? {centred_sign('BLACKOUT RISK', 25)} : {centred_sign('REDOUT RISK', 25)}"))]
 
 
 def alerts():
@@ -603,18 +695,20 @@ def alerts():
             run = f"{CLOCK} return {HIT} ? 15 + 85 * Math.pow(Math.max(0, Math.cos((t - {i * .18:.2f}) * 2 * Math.PI)), 2) : 0;"
             way = "left" if flip else "right"
             out.append(svg(f"Run_{way}{i}", f"run_{way}.svg", f'<path d="{d}" fill="none" stroke="{C}" '
-                           'stroke-width="5"/>', x, 104, 18, 40, js("Opacity", run), Opacity=0.0))
+                           'stroke-width="5"/>', x, BANNER_Y, 18, 40, js("Opacity", run), Opacity=0.0))
     # The ship's light gives no side and no target: those come from the last impact.
     words = (f"var side = ('' + {P('HitSide')}).toUpperCase(); return {HIT} ? ({N('HitHull')} > 0 ? 'HULL HIT' : 'SHIELD HIT') "
-             f"+ (side ? '  ·  ' + side : '') : '▲  MISSILE WARNING';")
+             f"+ (side ? '  ·  ' + side : '') : '{GAP}MISSILE WARNING';")
     return out + [
-        svg("HitBanner", "banner_hit.svg", slab.format(C), 476, 104, 328, 40, show(HIT)),
-        svg("MissileBanner", "banner_missile.svg", slab.format(W), 476, 104, 328, 40, show(missile)),
-        svg("BannerFlash", "banner_flash.svg", slab.format("#FFFFFF"), 476, 104, 328, 40,
+        svg("HitBanner", "banner_hit.svg", slab.format(C), 476, BANNER_Y, 328, 40, show(HIT)),
+        svg("MissileBanner", "banner_missile.svg", slab.format(W), 476, BANNER_Y, 328, 40, show(missile)),
+        svg("BannerFlash", "banner_flash.svg", slab.format("#FFFFFF"), 476, BANNER_Y, 328, 40,
             js("Opacity", f"{punch} return {HIT} ? 85 * fade : 0;"), Opacity=0.0),
-        text("AlertText", 476, 104, 328, 40, "", 25, BG, 1, "Bold", {**js("Text", words), **show(ALERT)}),
-        svg("LowBanner", "banner_low.svg", outline, 476, 104, 328, 40, show(low)),
-        text("LowText", 476, 104, 328, 40, "▲ HULL LOW", 24, CRITICAL, 1, "Bold", show(low)),
+        text("AlertText", 476, BANNER_Y, 328, 40, "", 25, BG, 1, "Bold", {**js("Text", words), **show(ALERT)}),
+        sign("MissileSign", centred_sign("MISSILE WARNING", 25), BANNER_Y, 40, 25, BG, missile),
+        svg("LowBanner", "banner_low.svg", outline, 476, BANNER_Y, 328, 40, show(low)),
+        text("LowText", 476, BANNER_Y, 328, 40, GAP + "HULL LOW", 24, CRITICAL, 1, "Bold", show(low)),
+        sign("LowSign", centred_sign("HULL LOW", 24), BANNER_Y, 40, 24, CRITICAL, low),
     ]
 
 
@@ -660,7 +754,7 @@ def explosion():
             "Opacity", t + "return t > 0 && t < 0.6 ? 100 * Math.pow(1 - t / 0.6, 2) : 0;"), Opacity=0.0),
         text("BoomText", 240, CY - 50, 800, 70, "CONTACT LOST", 58, CRITICAL, 1, "Bold", js("Opacity", t + words),
              Opacity=0.0),
-        text("BoomSub", 240, CY + 22, 800, 30, "NO SIGNAL FROM THE PILOT", 20, MUTED, 1,
+        text("BoomSub", 240, CY + 22, 800, 30, "NO SIGNAL FROM THE PILOT", 22, MUTED, 1,
              bindings=js("Opacity", t + words), Opacity=0.0)])
 
 
@@ -721,7 +815,7 @@ def key_buttons():
             for i, (_, _, action) in enumerate(KEYS)] + size_button("LARGE", 30, 636, 114, 70)
 
 
-def phases(y=604):
+def phases(y=610):
     """The three quantum phases as linked arrows; the running one lights up."""
     out = [text("PhaseTitle", 540, y - 26, 200, 22, "QUANTUM DRIVE", 15, MUTED, 1)]
     arrow = '<polygon points="0,0 128,0 142,16 128,32 0,32 14,16" fill="{}" fill-opacity="{}"/>'
@@ -847,10 +941,10 @@ def combat_view():
             ".replace('UNSPECIFIED', '').replace('null', '')")
     task, count = "actor.state.tracked_contract.details.", N("vehicle.state.shields.faces.count")
     sides = []
-    for label, i, least in (("FRONT", 0, 2), ("BACK", 1, 2), ("LEFT", 2, 4), ("RIGHT", 3, 4)):
+    for label, i, least in SHIELD_SIDES:
         v = N(f"vehicle.state.shields.faces.{i}")
         sides.append((label, f"{count} >= {least} ? Math.round({v} * 100) + '%' : '--'",
-                      f"{count} >= {least} && {v} < .25 ? '{WARNING}' : '{TEXT}'"))
+                      f"{weak_side(i, least)} ? '{WARNING}' : '{TEXT}'"))
     return (panel("combat",
                   fact("Preset", LEFT, 44, "WEAPON GROUP", f"{P('weapons.preset_name')} || '--'", 30)
                   + number("Weapons", LEFT, 152, 90, 52, N("weapons.weapons.count"), "WEAPONS", align=0)
@@ -860,6 +954,7 @@ def combat_view():
                   + tile("CHit", LEFT, 580, 121, "HIT", annunciator("hit"), 19, 58) + tile("CMissile", LEFT + 129, 580, 121, "MISSILE", annunciator("misl"), 19, 58), -1)
             + panel("combat",
                     heading("SidesHead", RIGHT, 44, SIDE, "SHIELD SIDES") + rows("Side", RIGHT, 78, sides, 38, 21)
+                    + [sign(f"SideSign{i}", RIGHT + SIDE - width(GAP + "20%", 21), 78 + i * 38, 28, 21, WARNING, weak_side(i, least)) for _, i, least in SHIELD_SIDES]
                     + fact("Task", RIGHT, 256, "CONTRACT", f"{P(task + 'title')} || '--'", 24, 66, wrap=True)
                     + fact("Goal", RIGHT, 392, "OBJECTIVE", f"{P(task + 'current_objective.text')} || '--'", 20, 104, wrap=True)
                     + fact("Done", RIGHT, 562, "PROGRESS", f"var t = {N(task + 'objectives_total')}; return t > 0 ? "
@@ -886,7 +981,24 @@ def systems_view():
 FOUR_SIDES = f"{N('vehicle.state.shields.faces.count')} >= 4"
 
 
-def shield_ring(r=178, thick=26):
+def weak_side(face, least):
+    """A shield side the ship reports, under a quarter."""
+    return f"({N('vehicle.state.shields.faces.count')} >= {least} && {N(f'vehicle.state.shields.faces.{face}')} < .25)"
+
+
+SHIELD_SIDES = (("FRONT", 0, 2), ("BACK", 1, 2), ("LEFT", 2, 4), ("RIGHT", 3, 4))
+
+
+def weak_sides(r=SHIELD_R, size=22):
+    """The number of a weak side, over the middle of its part of the ring: which side, and how much is left, without reading
+    the list. Under a quarter only the first blocks are lit, so the number always stands on dark ones.
+    It shows only then, so being there is the sign, and the warning sign stays with the shield's own number."""
+    return [text(f"Weak{label}", CX + dx - 32, CY + dy - 15, 64, 30, "", size, WARNING, 1, "Bold",
+                 {**js("Text", f"Math.round({N(f'vehicle.state.shields.faces.{i}')} * 100) + '%'"), **show(weak_side(i, least))})
+            for (label, i, least), (dx, dy) in zip(SHIELD_SIDES, ((0, -r), (0, r), (-r, 0), (r, 0)))]
+
+
+def shield_ring(r=SHIELD_R, thick=SHIELD_THICK):
     """One arc per shield side, as the ship reports them: 4 (front, back, left, right), 2 (front, back)
     or 1 bubble. With no sides sent, every arc shows the overall level."""
     out = []
@@ -904,7 +1016,7 @@ def shield_ring(r=178, thick=26):
     return out
 
 
-def shield_zones(r=178, thick=26):
+def shield_zones(r=SHIELD_R, thick=SHIELD_THICK):
     """The faint track of the shield ring and the lines that cut it into blocks. On a ship with four sides both stop
     at each side: the gaps, two blocks wide, are really empty, so the quantum tunnel shows through."""
     sides = [(a + 7.5, a + 82.5) for a in (-45, 45, 135, 225)]
@@ -964,7 +1076,7 @@ def big_views():
     names = "{" + ",".join(f"{c}:'{n}'" for c, n in WARN_CODES[:8]) + "}"
     codes = "{" + ",".join(f"{c}:'' + {P('vehicle.state.annunciators.' + c)}" for c, _ in WARN_CODES[:8]) + "}"
     faults = (f"var c = {codes}, n = {names}, bad = [], known = false, k; for (k in c) {{ if (/STATE_(?!UNSPEC)/.test(c[k])) known = true; if (/MAJOR|MINOR/.test(c[k])) bad.push(n[k]); }} "
-              "return bad.length > 1 ? '▲ ' + bad.length + ' ISSUES' : bad.length ? '▲ ' + bad[0] : known ? 'OK' : '--';")
+              f"return bad.length > 1 ? '{GAP}' + bad.length + ' ISSUES' : bad.length ? '{GAP}' + bad[0] : known ? 'OK' : '--';")
     face = "vehicle.state.shields.faces."
     distance = full["Dist"]["Text"]["Formula"]["Expression"].replace("toFixed(2)", "toFixed(1)")
     power = ("POWER PLANTS", "ENGINES", "WEAPONS", "SHIELD GEN.", "SHIELD EMIT.", "COOLERS", "LIFE SUPPORT", "SENSORS", "GRAVITY")
@@ -972,7 +1084,8 @@ def big_views():
         text(f"BigPower{i}Label", BIG_LEFT, 48 + i * 62, 270, 40, label, 26, MUTED),
         text(f"BigPower{i}", BIG_LEFT + 196, 48 + i * 62, 90, 40, "--", 30, TEXT, 2, "Bold",
              {k: v for k, v in full[f"Power{i}"].items() if k in ("Text", "TextColor")}))]
-    return (panel("ship", words("G", BIG_LEFT, 44, "G-FORCE", 76, "GForceValue") + words("Faults", BIG_LEFT, 480, "SYSTEMS", 40, text_js=faults), -1)
+    return (panel("ship", words("G", BIG_LEFT, 44, "G-FORCE", 76, "GForceValue") + words("Faults", BIG_LEFT, 480, "SYSTEMS", 40, text_js=faults)
+                    + [sign("FaultsSign", BIG_LEFT, 512, 48, 40, TEXT, " || ".join(f"/MAJOR|MINOR/.test('' + {P('vehicle.state.annunciators.' + c)})" for c, _ in WARN_CODES[:8]))], -1)
             + panel("ship landing combat", words("Speed", BIG_LEFT, 250, "SPEED  M/S", 110), -1)
             + panel("ship", bars("Fuel", 48, (("BOOST", N(FLIGHT + "boost.output")), ("RESERVE", N(FLIGHT + "boost.reserves")),
                                                ("HYDROGEN", N(FLIGHT + "hydrogen_fuel")), ("QUANTUM", N(FLIGHT + "quantum_fuel")))), 1)
@@ -983,23 +1096,24 @@ def big_views():
                     + words("Dist", BIG_LEFT, 264, "DISTANCE", 68, text_js=distance) + words("Eta", BIG_LEFT, 480, "ARRIVAL", 72), -1)
             + panel("quantum", bars("JumpFuel", 48, (("QUANTUM", N(FLIGHT + "quantum_fuel")), ("HYDROGEN", N(FLIGHT + "hydrogen_fuel")),
                                                       ("CALIBRATION", N(QUANTUM + "calibration_ratio"))), 213), 1)
-            + panel("quantum", restyle(phases(), {}, ["PhaseTitle"]))
+            + panel("quantum", restyle(phases(), {f"Phase{n}": {"FontSize": 22.0} for n in ("ALIGN", "TRAVEL", "COOL")}, ["PhaseTitle"]))
             + panel("combat", words("Preset", BIG_LEFT, 44, "WEAPON GROUP", 44, h=108, wrap=True) + words("Decoys", BIG_LEFT, 480, "DECOYS", 72, w=150) + words("Noise", BIG_LEFT + 166, 480, "NOISE", 72, w=130), -1)
             + panel("combat", bars("Side", 48, [(label, f"({N(face + 'count')} >= {least} ? {N(f'{face}{i}')} : 0)", f"Side{i}")
-                                                 for i, (label, least) in enumerate((("FRONT", 2), ("BACK", 2), ("LEFT", 4), ("RIGHT", 4)))]), 1)
+                                                 for label, i, least in SHIELD_SIDES])
+                    + [sign(f"SideSign{i}", BIG_RIGHT + 296 - width("20%", 42) - 44, 40 + i * 142, 50, 36, WARNING, weak_side(i, least)) for _, i, least in SHIELD_SIDES], 1)
             + panel("systems", systems, -1)
-            + panel("systems", [e for i, (code, label) in enumerate(WARN_CODES) for e in tile("Big_" + code, BIG_RIGHT + i % 2 * 153, 48 + i // 2 * 111, 145, label, annunciator(code), 21, 102)], 1))
+            + panel("systems", [e for i, (code, label) in enumerate(WARN_CODES) for e in tile("Big_" + code, BIG_RIGHT + i % 2 * 153, 48 + i // 2 * 111, 145, label, annunciator(code), 22, 102)], 1))
 
 
 def big_centre():
     return restyle(ship_screen(), {
         **{f"Heading{i}": {"FontSize": 26.0} for i in range(6)},
-        "HullValue": {"FontSize": 44.0, "Top": CY + 58.0, "Height": 52.0}, "HullLabel": {"FontSize": 19.0, "Top": CY + 104.0},
-        "ShieldValue": {"FontSize": 30.0, "Height": 38.0, "Left": CX - 240.0, "Width": 480.0, "Top": CY + 198.0},
-        # A little higher, so the engines of a long ship stay clear of the bigger number.
-        **{n: {"Top": CY - 130.0} for n in ("Ship", "ShipLine", "FlameIdle", "FlameBoost")},
+        "HullValue": {"FontSize": 44.0, "Top": CY + 38.0, "Height": 52.0}, "HullLabel": {"FontSize": 22.0, "Top": CY + 84.0, "Height": 26.0},
+        "ShieldValue": {"FontSize": 30.0, "Height": 38.0, "Left": CX - 240.0, "Width": 480.0, "Top": CY + 210.0},
+        # The bigger number leaves three gaps of 28 instead of 33.
+        **{n: {"Top": CY - 105.0 - SHIP_TOP} for n in ("Ship", "ShipLine", "FlameIdle", "FlameBoost")},
         "JumpValue": {"FontSize": 84.0, "Top": CY - 60.0, "Height": 96.0}, "JumpLabel": {"FontSize": 24.0, "Top": CY + 34.0, "Height": 30.0}},
-        ["SpeedMark"])
+        ["SpeedMark", "ShieldSign"]) + [shield_sign(CY + 210, 38, 30)]
 
 
 BIG_KEY = 148, 48
@@ -1016,8 +1130,8 @@ def big_navigation():
         for on in (False, True):
             out.append(svg(f"Key{name}{'On' if on else 'Off'}", f"key_big_{'on' if on else 'off'}.svg", f'<path d="{key}" fill="{T}" fill-opacity="{.22 if on else .05}" '
                            f'stroke="{T}" stroke-opacity="{1 if on else .4}" stroke-width="2"/>', x, 634, w, h, show(lit if on else f"!({lit})")))
-        out.append(text(f"Key{name}", x, 634, w, h, "AUTO", 21, ACCENT, 1, "Bold", {**rules, **js("TextColor", f"{lit} ? '{BRIGHT}' : '{ACCENT}'")}))
-    return only(ABOARD, out) + size_key("FULL", 44, 638, 96, 40, 19) + [
+        out.append(text(f"Key{name}", x, 634, w, h, "AUTO", 22, ACCENT, 1, "Bold", {**rules, **js("TextColor", f"{lit} ? '{BRIGHT}' : '{ACCENT}'")}))
+    return only(ABOARD, out) + size_key("FULL", 44, 638, 96, 40, 22) + [
         text("Footer", 154, 647, 560, 24, FOOTER, 15, MUTED),
         text("NoSignal", 44, 30, 420, 38, "NO SIGNAL", 30, WARNING, 0, "Bold", show(f"!{LIVE}"))]
 
@@ -1049,7 +1163,7 @@ def ship_screen():
                    f'<path d="M1,12 L9,1 L17,12" fill="none" stroke="{HI}" stroke-width="2"/>', CX - 9, 84, 18, 13))
     # Rings, then the dark gaps that cut them into blocks
     out += shield_ring()
-    out.append(arc("HullRing", CX, CY, 142, 14, 0, 360, HULL, TEXT, HULL_COLOR, 48))
+    out.append(arc("HullRing", CX, CY, HULL_R, HULL_THICK, 0, 360, HULL, TEXT, HULL_COLOR, 48))
     out.append(arc("SpeedArc", CX, CY, 262, 22, 230.4, 309.6, f"{speed} / {SPEED_MAX}", steps=26))
     # Boost fills upwards on the right. The gauge only runs clockwise, so its start angle moves instead.
     out.append(arc("BoostArc", CX, CY, 262, 22, 129.6, 129.6, "return 100;",
@@ -1059,8 +1173,8 @@ def ship_screen():
                    f"return {PHASE} == 'ALIGNING' ? '{WARNING}' : '{BRIGHT}';", 30, extra=show(busy)))
     out.append(svg("SpoolTrack", "spool_track.svg", unlit(118, 12, 225, 495), bindings=show(busy)))
     out.append(svg("RingTracks", "ring_tracks.svg", "\n".join([
-        unlit(142, 14, 0, 359.9), unlit(262, 22, 230.4, 309.6), unlit(262, 22, 50.4, 129.6)])))
-    gaps = "\n".join([spokes(CX, CY, 142, 14, 0, 360, 48),
+        unlit(HULL_R, HULL_THICK, 0, 359.9), unlit(262, 22, 230.4, 309.6), unlit(262, 22, 50.4, 129.6)])))
+    gaps = "\n".join([spokes(CX, CY, HULL_R, HULL_THICK, 0, 360, 48),
                       spokes(CX, CY, 262, 22, 230.4, 309.6, 26), spokes(CX, CY, 262, 22, 50.4, 129.6, 26)])
     out.append(svg("RingGaps", "ring_gaps.svg", gaps))
     out += shield_zones()
@@ -1076,31 +1190,40 @@ def ship_screen():
     # One slot per layer: the formula picks the file, so a hundred ships cost no more than one.
     for name, ship in {**SHIPS, **SHIP_MODELS}.items():
         for file, shape, h in ((f"ship_{name}", ship_svg(ship, False), 180), (f"ship_{name}_line", ship_svg(ship, True), 180),
-                               (f"flame_idle_{name}", flames_svg(14, ship), 200), (f"flame_boost_{name}", flames_svg(38, ship), 200)):
+                               (f"flame_idle_{name}", flames_svg(IDLE_FLAME, ship), 200), (f"flame_boost_{name}", flames_svg(38, ship), 200)):
             draw(file + ".svg", shape, 160, h)
     def layer(name, start, h, bindings, end="", **more):
         file = f"{start}origin{end}.svg"
-        return item("SVGItem", name, CX - 80, CY - 120, 160, h, {**js("SVGFile", ship_file(start, end)), **bindings},
+        return item("SVGItem", name, CX - 80, CY - 100 - SHIP_TOP, 160, h, {**js("SVGFile", ship_file(start, end)), **bindings},
                     SVGFile=file, SVGPath="", **more)
     out += [layer("Ship", "ship_", 180, {**show(idle), **js("Left", SHAKE)}),
             layer("ShipLine", "ship_", 180, {**show(idle), **js("FillColor", HULL_COLOR), **js("Left", SHAKE)}, "_line",
                   UseFillColor=True, FillMode=0, FillColor=TEXT),
-            layer("FlameIdle", "flame_idle_", 200, show(f"{idle} && {LIVE}")),
-            layer("FlameBoost", "flame_boost_", 200, js("Opacity", f"{idle} ? Math.min(100, {boost} * 100) : 0"))]
+            layer("FlameIdle", "flame_idle_", 200, {**show(f"{idle} && {LIVE}"), **js("Left", SHAKE)}),
+            layer("FlameBoost", "flame_boost_", 200, {**js("Opacity", f"{idle} ? Math.min(100, {boost} * 100) : 0"), **js("Left", SHAKE)})]
     travelling = f"{PHASE} == 'TRAVELING'"
     out += [
-        text("HullValue", CX - 80, CY + 70, 160, 40, "--", 32, TEXT, 1, "Bold",
+        text("HullValue", CX - 80, CY + 49, 160, 40, "--", 32, TEXT, 1, "Bold",
              {**js("Text", f"{HAS_SHIP} ? Math.round({HULL} * 100) + '%' : '--'"), **js("TextColor", HULL_COLOR), **show(idle)}),
-        text("HullLabel", CX - 80, CY + 102, 160, 20, "HULL", 14, MUTED, 1, bindings=show(idle)),
+        text("HullLabel", CX - 80, CY + 85, 160, 20, "HULL", 14, MUTED, 1, bindings=show(idle)),
         text("JumpValue", CX - 100, CY - 42, 200, 74, "", 64, BRIGHT, 1, "Bold",
              {**js("Text", f"{travelling} ? Math.ceil({N(QUANTUM + 'eta_seconds')}) + 's' : Math.round({SPOOL} * 100) + '%'"),
               **show(busy)}),
         text("JumpLabel", CX - 100, CY + 30, 200, 22, "", 16, TEXT, 1,
              bindings={**js("Text", f"{travelling} ? 'TO ARRIVAL' : 'SPOOL'"), **show(busy)}),
         # In a jump the countdown takes the place of the hull's number, so the hull joins the shield under the rings.
-        text("ShieldValue", CX - 170, CY + 200, 340, 26, "--", 19, ACCENT, 1, "Bold",
-             {**js("Text", f"({busy} && {HAS_SHIP} ? 'HULL ' + Math.round({HULL} * 100) + '%    ' : '') + 'SHIELD ' + ({HAS_SHIP} ? Math.round({SHIELD} * 100) + '%' : '--')"), **js("TextColor", SHIELD_COLOR)})]
-    return out
+        text("ShieldValue", CX - 170, CY + 211, 340, 26, "--", 19, ACCENT, 1, "Bold",
+             {**js("Text", f"({busy} && {HAS_SHIP} ? 'HULL ' + Math.round({HULL} * 100) + '%{SPACE * 4}' : '') + ({WEAK_SHIELD} ? '{GAP}' : '') + 'SHIELD ' + ({HAS_SHIP} ? Math.round({SHIELD} * 100) + '%' : '--')"), **js("TextColor", SHIELD_COLOR)}),
+        shield_sign(CY + 211, 26, 19)]
+    return out + weak_sides()
+
+
+def shield_sign(y, h, size):
+    """Beside the shield's number when it is under a quarter: its amber is close to the green of Drake for a colour-blind player."""
+    digits = f"{width('0')} * ('' + Math.round(%s * 100)).length"
+    hull = f"({PHASE} != '' ? {width('HULL ') + width('%' + SPACE * 4):.3f} + {digits % HULL} : 0)"
+    return sign("ShieldSign", 0, y, h, size, WARNING, WEAK_SHIELD, **js(
+        "Left", f"var hull = {hull}, all = hull + {width(GAP + 'SHIELD %'):.3f} + {digits % SHIELD}; return {CX} + {size} * (hull - all / 2);"))
 
 
 def only(condition, items):
@@ -1176,9 +1299,10 @@ def suit_screen(big=False):
     left = 103   # the column, LOW lines included, sits in the middle of the space between the visor and the ring
 
     def vital(name, y, label, value, known, fine, icon):
+        alarm = f"{value} < 0.25 ? '{CRITICAL}' : '{WARNING}'"
         draw(f"icon_{name.lower()}.svg", icon, 44, 44)
         if big:   # the icon stands beside the number, and the label says LOW itself
-            low = f"!{known} || {value} >= 0.5 ? '' : {value} < 0.25 ? '  ▲ VERY LOW' : '  ▲ LOW'"
+            low = f"!{known} || {value} >= 0.5 ? '' : {value} < 0.25 ? '{SPACE}{GAP}VERY LOW' : '{SPACE}{GAP}LOW'"
             word = label.split()[0]
             return [item("SVGItem", name + "Icon", BIG_LEFT, y + 22, 58, 58, js("FillColor", state(value, known, fine)),
                          SVGFile=f"icon_{name.lower()}.svg", SVGPath="", UseFillColor=True, FillMode=0, FillColor=fine),
@@ -1186,7 +1310,8 @@ def suit_screen(big=False):
                         **js("Text", f"{known} ? Math.round({value} * 100) + '%' : '--'"), **js("TextColor", state(value, known, fine))}),
                     text(name + "Label", BIG_LEFT, y + 96, 320, 36, word, 28, MUTED, bindings={
                         **js("Text", f"'{word}' + ({low})"),
-                        **js("TextColor", f"!{known} || {value} >= 0.5 ? '{MUTED}' : {value} < 0.25 ? '{CRITICAL}' : '{WARNING}'")})]
+                        **js("TextColor", f"!{known} || {value} >= 0.5 ? '{MUTED}' : {value} < 0.25 ? '{CRITICAL}' : '{WARNING}'")}),
+                    sign(name + "Sign", BIG_LEFT + width(word, 28) + 4, y + 96, 36, 28, alarm, f"{known} && {value} < 0.5")]
         return [item("SVGItem", name + "Icon", left - 2, y - 58, 54, 54, js("FillColor", state(value, known, fine)),
                      SVGFile=f"icon_{name.lower()}.svg", SVGPath="", UseFillColor=True, FillMode=0, FillColor=fine),
                 text(name, left, y, 250, 84, "--", 70, fine, 0, "Bold", {
@@ -1194,8 +1319,9 @@ def suit_screen(big=False):
                 text(name + "Label", left + 2, y + 80, 250, 22, label, 16, MUTED),
                 # Low is a word too, so the colour is never the only sign.
                 text(name + "Low", left + 2, y + 104, 250, 26, "", 20, WARNING, 0, "Bold", {
-                    **js("Text", f"!{known} || {value} >= 0.5 ? '' : {value} < 0.25 ? '▲ VERY LOW' : '▲ LOW'"),
-                    **js("TextColor", f"{value} < 0.25 ? '{CRITICAL}' : '{WARNING}'")})]
+                    **js("Text", f"!{known} || {value} >= 0.5 ? '' : {value} < 0.25 ? '{GAP}VERY LOW' : '{GAP}LOW'"),
+                    **js("TextColor", alarm)}),
+                sign(name + "Sign", left + 2, y + 104, 26, 20, alarm, f"{known} && {value} < 0.5")]
     out += vital("Oxygen", 52 if big else 128, "OXYGEN  ·  OUTER RING", oxygen, has_oxygen, ACCENT, o2)
     out += vital("Health", 254 if big else 338, "HEALTH  ·  INNER RING", health, has_health, TEXT, cross)
     # Water and food run down over hours, so they are two small lines, and warn later than oxygen and health.
@@ -1210,10 +1336,11 @@ def suit_screen(big=False):
         out += [item("SVGItem", name + "Icon", left, y + 1, 28, 28, js("FillColor", color["TextColor"]["Formula"]["Expression"]),
                      SVGFile=f"icon_{name.lower()}.svg", SVGPath="", UseFillColor=True, FillMode=0, FillColor=TEXT),
                 text(name + "Label", left + 38, y, 160, 30, label, 16, MUTED, bindings={
-                    **js("Text", f"!{known} || {value} >= 0.25 ? '{label}' : {value} < 0.1 ? '{label}  ▲ VERY LOW' : '{label}  ▲ LOW'"),
+                    **js("Text", f"!{known} || {value} >= 0.25 ? '{label}' : {value} < 0.1 ? '{label}{SPACE}{GAP}VERY LOW' : '{label}{SPACE}{GAP}LOW'"),
                     **js("TextColor", f"!{known} || {value} >= 0.25 ? '{MUTED}' : {value} < 0.1 ? '{CRITICAL}' : '{WARNING}'")}),
                 text(name, left + 145, y, 85, 30, "--", 24, TEXT, 2, "Bold", {
-                    **js("Text", f"{known} ? Math.round({value} * 100) + '%' : '--'"), **color})]
+                    **js("Text", f"{known} ? Math.round({value} * 100) + '%' : '--'"), **color}),
+                sign(name + "Sign", left + 38 + width(label, 16) + 2, y, 30, 16, f"{value} < 0.1 ? '{CRITICAL}' : '{WARNING}'", f"{known} && {value} < 0.25")]
     # The heartbeat line: the shape of one beat, drawn again at each one. Flat without a heart rate.
     # The peak is cut at 1 and wider than a real one: a chart point every 30 ms would miss a sharp peak now and then.
     wave = " + ".join(f"{a} * Math.exp(-Math.pow((q - {c}) / {w}, 2))" for c, w, a in (
@@ -1228,28 +1355,30 @@ def suit_screen(big=False):
                  UseMaximum=True, LineColor=ACCENT, LineTickness=2, PointsCount=100.0, MinimumRefreshIntervalMS=30.0),
             text("HeartValue", 940, 190, 190, 84, "--", 70, TEXT, 0, "Bold", {
                 **js("Text", f"{rate} > 0 ? Math.round({rate}) : '--'"), **js("TextColor", racing(TEXT))}),
-            text("HeartHigh", 942, 294, 190, 26, "▲ HIGH", 20, WARNING, 0, "Bold", show(f"{LIVE} && {rate} >= {HEART_HIGH}")),
+            text("HeartHigh", 942, 294, 190, 26, GAP + "HIGH", 20, WARNING, 0, "Bold", show(f"{LIVE} && {rate} >= {HEART_HIGH}")),
+            sign("HeartSign", 942, 294, 26, 20, WARNING, f"{LIVE} && {rate} >= {HEART_HIGH}"),
             text("HeartUnit", 942, 270, 190, 22, "BEATS A MINUTE", 16, MUTED)]
     out += heading("AroundHead", 940, 384, 290, "AROUND YOU")
     air = f"{N('actor.environment.breathable_atmosphere')} > 0"
-    rows = (("Air", "AIR", f"{air} ? 'BREATHABLE' : '▲ NOT BREATHABLE'", f"{LIVE} && !({air}) ? '{WARNING}' : '{TEXT}'"),
+    rows = (("Air", "AIR", f"{air} ? 'BREATHABLE' : '{GAP}NOT BREATHABLE'", f"{LIVE} && !({air}) ? '{WARNING}' : '{TEXT}'"),
             ("Pressure", "PRESSURE", f"{N('actor.vitals.pressure')}.toFixed(1) + ' atm'", None),
             ("Gravity", "GRAVITY", f"{N('actor.vitals.gravity')}.toFixed(1) + ' G'", None),
             ("Outside", "OUTSIDE", f"{N('actor.environment.external_temperature')}.toFixed(0) + ' °C'", None))
     for i, (name, label, value, color) in enumerate(rows):
         y = 424 + i * 49
         out += [text(name + "Label", 940, y, 110, 30, label, 16, MUTED),
-                text(name, 1030, y, 200, 30, "--", 21, TEXT, 2, "Bold", {**js("Text", f"{LIVE} ? {value} : '--'"), **(js("TextColor", color) if color else {})})]
+                text(name, 1010, y, 220, 30, "--", 21, TEXT, 2, "Bold", {**js("Text", f"{LIVE} ? {value} : '--'"), **(js("TextColor", color) if color else {})})]
+    out.append(sign("AirSign", 1230 - width(GAP + "NOT BREATHABLE", 21), 424, 30, 21, WARNING, f"{LIVE} && !({air})"))
     if big:
-        lines = {}
+        lines = {"HeartSign": sign_place(1050, 304, 36, 28), "AirSign": sign_place(1230 - width(GAP + "NO AIR", 36), 482, 46, 36)}
         for i, name in enumerate(("Water", "Food")):
             y = 482.0 + i * 62
             lines.update({name + "Icon": {"Left": BIG_LEFT, "Top": y + 3, "Width": 40.0, "Height": 40.0},
                           name + "Label": {"Left": BIG_LEFT + 52.0, "Top": y, "Height": 46.0, "FontSize": 26.0, "Width": 250.0},
-                          name: {"Left": BIG_LEFT + 170.0, "Top": y, "Width": 120.0, "Height": 46.0, "FontSize": 38.0}})
-            label = next(e for e in out if e["Name"] == name + "Label")   # the colour and one sign: no room for the words
-            label["Bindings"].update(js("Text", label["Bindings"]["Text"]["Formula"]["Expression"].replace("  ▲ VERY LOW", " ▲").replace("  ▲ LOW", " ▲")))
-        for i, (name, value) in enumerate((("Air", f"{air} ? 'OK' : '▲ NO AIR'"), ("Outside", None))):
+                          name: {"Left": BIG_LEFT + 170.0, "Top": y, "Width": 120.0, "Height": 46.0, "FontSize": 38.0},
+                          name + "Sign": sign_place(BIG_LEFT + 52 + width(name.upper() + " ", 26), y, 46, 26)})
+            del next(e for e in out if e["Name"] == name + "Label")["Bindings"]["Text"]   # the colour and the sign: no room for the words
+        for i, (name, value) in enumerate((("Air", f"{air} ? 'OK' : '{GAP}NO AIR'"), ("Outside", None))):
             y = 482.0 + i * 62
             lines.update({name + "Label": {"Top": y, "Height": 46.0, "FontSize": 26.0, "Width": 150.0},
                           name: {"Top": y, "Height": 46.0, "FontSize": 36.0}})
@@ -1320,6 +1449,9 @@ def main():
         raise SystemExit("The tunnel videos are missing: run  python tools/render_tunnel.py  first.")
     screens = [screen("FULL", lambda: ship_screen() + views(), suit_screen, navigation, key_buttons),
                screen("LARGE", lambda: big_centre() + big_views(), lambda: suit_screen(big=True), big_navigation, big_buttons)]
+    small = [e["Name"] for e in screens[1]["Items"] if 0 < e.get("FontSize", 99) < SMALLEST_LARGE and e["Name"] != "Footer"]
+    if small:
+        raise SystemExit(f"Too small to read on a phone, the Large size starts at {SMALLEST_LARGE}: {', '.join(small)}")
     data = {"Version": 2, "Id": str(uuid.uuid5(NS, "dashboard")), "BaseHeight": 720, "BaseWidth": 1280,
             "BackgroundColor": BG, "Screens": screens, "SnapToGrid": True, "HideLabels": True, "ShowForeground": True,
             "ForegroundOpacity": 50.0, "ShowBackground": True, "BackgroundOpacity": 50.0,
