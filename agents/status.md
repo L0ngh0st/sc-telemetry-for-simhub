@@ -129,7 +129,8 @@ the flights recorded with 1.0 or later, and the profiles already imported. How w
 
 The setup guide on Start here ([#7](../../../issues/7)) comes after 1.0: 0.9.0 proves what exists, and a new guide would be one more thing to prove.
 
-Version 0.9.0 is the one that gets proven. After it, fixes only until 1.0.
+Version 0.9.0 is the one that gets proven. After it, one small version, 0.10.0, with two additions (decided by the author, 2026-12-31): the profiles installed from our
+page ([#91](../../../issues/91)), and the lowest pitch a player can feel ([#90](../../../issues/90)), which only testers with real shakers can prove. Then fixes only until 1.0.
 
 ## Next
 
