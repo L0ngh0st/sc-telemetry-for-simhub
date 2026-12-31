@@ -26,6 +26,7 @@ the dashboard, the ambient lights, and your shaker profiles (bass shakers or spe
 - **For your own effects:** `SCTelemetry.BoostKick` runs once when the boost starts. ([#79](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/79))
 - **In German, Spanish and Italian, Start here says that no native speaker has checked the translation yet,** with a link to tell us what reads wrong.
   ([#80](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/80))
+- **The tutorial helps when your shakers fall silent:** one test tells you if it is an effect, the amplifier or the USB sound card (section 5).
 
 ### Fixed
 
