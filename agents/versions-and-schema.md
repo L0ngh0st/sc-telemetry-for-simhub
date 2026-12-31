@@ -69,7 +69,7 @@ By hand: `python tools/check_sdk.py`. A red run means the check itself failed, f
 
 ## Gaps in what the game sends
 
-Last read on 2026-12-29: SDK sc-5.0.5, same schema and licence as sc-5.0.4. Its fixes are in their own client. One is a wait between attempts that never grew;
+Last read on 2026-12-31: SDK sc-5.0.5, same schema and licence as sc-5.0.4. Its fixes are in their own client. One is a wait between attempts that never grew;
 ours grows to 10 s.
 
 Reported by other developers in the SDK's issues, not checked by us except where it says so:
@@ -78,7 +78,8 @@ Reported by other developers in the SDK's issues, not checked by us except where
 |---|---|---|
 | All of `vehicle.*` in ground vehicles (Ursa, Greycat MXC) | Never sent, though the player is seated ([21](https://github.com/cig-oss/starcitizen-sdk/issues/21)). Hover bikes do send it | The HUD, the lights and the shakers have nothing of the vehicle to show there |
 | `hydrogen_fuel` | 0 with the engines off, though the tank is full ([25](https://github.com/cig-oss/starcitizen-sdk/issues/25)) | The HUD's H2 gauge can read empty on a parked ship. Never build a low fuel alarm on it without testing the engines |
-| Quantum `destination` | Not set for some stations ([33](https://github.com/cig-oss/starcitizen-sdk/issues/33)) | The HUD shows `--` |
+| Quantum `destination` | Not set for some stations ([33](https://github.com/cig-oss/starcitizen-sdk/issues/33)). Another player sees it only for points on the way, such as MIC-L3 | The HUD shows `--` |
+| `annunciators.cool` | Always off on an F8C, even with both coolers running. The light in the game's cockpit is wrong too ([47](https://github.com/cig-oss/starcitizen-sdk/issues/47)) | The HUD says COOL OFF, as the cockpit does |
 | `power.weapons` | Stays on when the whole ship is switched off ([16](https://github.com/cig-oss/starcitizen-sdk/issues/16)) | Do not use it alone to say that the ship is on |
 | `flight.state.transformation`, and `vtol` on some ships | Never sent ([20](https://github.com/cig-oss/starcitizen-sdk/issues/20)) | No effect for either yet |
 | `radar_altitude` with no ground below | The largest number there is ([24](https://github.com/cig-oss/starcitizen-sdk/issues/24)) | Seen in our recording too, and handled |

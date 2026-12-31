@@ -1,4 +1,4 @@
-// "What's new" on the Start here tab: what each major release (0.7.0, 0.8.0) added, newest first. No fix releases (0.3.1). The latest one
+// "What's new" on the Start here tab: what each major release (0.8.0, 0.9.0) added, newest first. No fix releases (0.3.1). The latest one
 // also says what changed and what is fixed, so players know what to test. Its predecessors keep their additions only: the
 // rest is in their notes on GitHub, one click away.
 // Add an entry for every major release: tools/check_words.py fails while 'For' is not the one the plugin belongs to.
@@ -14,14 +14,14 @@ namespace StarCitizenTelemetry
 
     static class News
     {
-        public const string For = "0.8.0";
+        public const string For = "0.9.0";
 
         public static string PatchNotes(string version) { return "https://github.com/L0ngh0st/sc-telemetry-for-simhub/releases/tag/v" + version; }
 
         /// What an update asks of the player.
         public static string ToDo()
         {
-            return T("Replace the bridge as well as the plugin, and import every profile again, from the new zip. Turn your amplifier down first: the best shaker effects now start on.");
+            return T("Replace the bridge as well as the plugin. Then import again, from the new zip: the dashboard, the ambient lights and your shaker profile. Turn your amplifier down first: the boost now starts on.");
         }
 
         /// What works differently in the latest major release: testers look at these too.
@@ -29,10 +29,9 @@ namespace StarCitizenTelemetry
         {
             return new[]
             {
-                T("The best shaker effects start on, at low gain. Before, all of them started off."),
-                T("On the shakers, after a first report from a real rig: a stronger landing gear, a single kick at quantum arrival, and a G-load that starts earlier."),
-                T("The \"pedal motors\" profile is now called \"motor shakers\". Import it, choose your motors again, then delete the old one."),
-                T("The demo has ten stages: low hull and destruction are now one."),
+                T("On the bass shakers: the boost is a kick, the quantum launch is shorter and sharper, and the G-load is softer while the ship is slow."),
+                T("The HUD has one warning sign, a triangle with an exclamation mark. Its arrows now only mean up and down."),
+                T("The HUD is easier to read: a wider shield ring, bigger small texts on LARGE, and a lighter grey where there is no data."),
             };
         }
 
@@ -40,9 +39,10 @@ namespace StarCitizenTelemetry
         {
             return new[]
             {
-                T("The quantum cooldown plays in the game. Before, it only worked in the demo."),
-                T("During the quantum cooldown, the light and the HUD's tunnel fade out. In the game they grew instead."),
-                T("Shield drop is silent during a quantum jump."),
+                T("The quantum charge plays in the game, on the shakers and the ambient lights. Before, it only worked in the demo."),
+                T("The landing gear rumbles until its last kick, without a silence. Going down, that kick comes earlier, from the second time on."),
+                T("Live status says when SimHub is set to another game."),
+                T("The tabs of this page work with the keyboard."),
             };
         }
 
@@ -51,6 +51,14 @@ namespace StarCitizenTelemetry
             return new[]
             {
                 (For, new[]
+                {
+                    T("The HUD shows how much is left on a weak shield side, on the shield ring itself."),
+                    T("Quantum cruise on the bass shakers: a steady rumble during the travel. It starts off."),
+                    T("In the tutorial, Make an effect your own: change an effect that is too strong or too late, or build one."),
+                    T("A test flight on GitHub, step by step, to help prove the effects in the real game."),
+                    T("A property for your own effects: BoostKick runs once when the boost starts."),
+                }),
+                ("0.8.0", new[]
                 {
                     T("Replay a recorded flight, on the Demo tab: the HUD, the lights and the shakers react as they did in the game. Loop one effect while you tune it."),
                     T("Live status says what is wrong and what to do, for example when the game is not running or the passphrase was refused."),

@@ -81,7 +81,7 @@ What the RSI terms ask of this repo (read the file itself before relying on this
 - No game artwork or logos. This includes images in the README. The ship drawings are our own, made by hand.
 - Telemetry stays on the player's own computer, or its connected devices, "unless the documentation expressly permits a specific transfer" (section 5).
   **So we do not ask players for recordings,** in any text, issue or message (the author, 2026-12-29). Developers asked CIG about sharing by choice
-  ([issue 12](https://github.com/cig-oss/starcitizen-sdk/issues/12)), without an answer yet: read it again before each release. Until then, ask a tester
+  ([issue 12](https://github.com/cig-oss/starcitizen-sdk/issues/12)), without an answer yet (read on 2026-12-31): read it again before each release. Until then, ask a tester
   what they saw and felt, and test with our own flights.
 
 ## Do not copy GPL code into this repo
