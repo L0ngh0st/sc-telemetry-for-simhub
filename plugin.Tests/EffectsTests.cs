@@ -425,6 +425,39 @@ namespace StarCitizenTelemetry.Tests
             Assert.Equal(0.0, e.JumpCooldown);
         }
 
+        static Dictionary<string, object> Boost(bool on)
+        {
+            return F("{\"vehicle\":{\"state\":{\"flight\":{\"instruments\":{\"boost\":{\"engaged\":" + (on ? "true" : "false") + "}}}}}}");
+        }
+
+        [Fact]
+        public void The_boost_kicks_once_as_it_starts()
+        {
+            var e = new Effects();
+            e.Update(Boost(false), 1.0);
+            Assert.Equal(0.0, e.BoostKick(1.0));
+            e.Update(Boost(true), 1.05);
+            Assert.True(e.BoostKick(1.1) > 0);
+            for (double t = 1.1; t < 3.0; t += 0.05) e.Update(Boost(true), t);
+            Assert.Equal(0.0, e.BoostKick(1.4));   // held: no second kick
+            e.Update(Boost(false), 3.0);
+            e.Update(Boost(true), 3.05);
+            Assert.True(e.BoostKick(3.1) > 0);
+        }
+
+        [Fact]
+        public void A_boost_that_stutters_or_was_already_on_gives_no_kick()
+        {
+            var e = new Effects();
+            e.Update(Boost(true), 1.0);
+            Assert.Equal(0.0, e.BoostKick(1.05));
+            e.Update(Boost(false), 1.1);
+            e.Update(Boost(true), 1.15);
+            e.Update(Boost(false), 1.2);
+            e.Update(Boost(true), 1.45);
+            Assert.Equal(0.0, e.BoostKick(1.45));  // still the kick of 1.15, over by now
+        }
+
         static Dictionary<string, object> Gear(string state) { return Flight(state, 0, 0); }
 
         [Fact]

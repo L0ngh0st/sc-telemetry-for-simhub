@@ -179,8 +179,8 @@ namespace StarCitizenTelemetry
                 "New: nobody has tried it on a real matrix yet."));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, Light strip and light matrix"), "light-strip-and-light-matrix"));
             AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - default"),
-                T("Eighteen effects in four groups: Movements, Fights feedback, Ship alerts, Quantum travel. " +
-                "Nine start on: the two hits, the missile warning, the G-force, the landing gear, the three of the quantum jump, and the end of the ship. All are at low gain. The levels are not yet checked against live flight data. " +
+                T("Nineteen effects in four groups: Movements, Fights feedback, Ship alerts, Quantum travel. " +
+                "Ten start on: the two hits, the missile warning, the G-force, the boost, the landing gear, the three of the quantum jump, and the end of the ship. All are at low gain. The levels are not yet checked against live flight data. " +
                 "They play only while {0} is the game chosen in SimHub.", GamePacket.GameTitle) + " " +
                 T("Gunfire, Stick shaker and Manoeuvre resistance play in the demo only, for now: in our test flights, the game did " +
                 "not send the data they need."));
@@ -1034,7 +1034,8 @@ namespace StarCitizenTelemetry
                 "that started it. HitHull says the hit reached the hull; HitSide says front, back, left or right. " +
                 "GStrain estimates blackout (up to 1) and redout (down to -1) from the G-force, and moves slowly.") + " " +
                 T("JumpCharge goes from 0 to 1 while the quantum drive charges, then to 0 when it is ready; JumpArrival runs once when the travel ends (1.2 s); JumpCooldown falls from 1 to 0 over the drive's cooldown. " +
-                "GearKick runs once when the landing gear starts to move and once when it locks (0.18 s); GearMoving is 1 in between."));
+                "GearKick runs once when the landing gear starts to move and once when it locks (0.18 s); GearMoving is 1 in between.") + " " +
+                T("BoostKick runs once when the boost starts (0.25 s)."));
             AddFeatureRow(featureRows, T("On foot or in the ship"),
                 T("SCTelemetry.Stance: seated, foot, eva (a spacewalk), or empty. StanceChange runs once from 0 to 1 (1.5 s) when it changes. " +
                 "SCTelemetry.View: ship, landing, quantum, combat, systems, or empty out of a ship. ViewChange runs once from 0 to 1 (1.2 s) when it changes, ViewFrom says what it was. " +

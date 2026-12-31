@@ -221,9 +221,9 @@ namespace StarCitizenTelemetry
                 Name = "Flight moves",
                 Hud = "the G-force curve rises above the zero line, then falls below it.",
                 Strip = "a teal bar grows from the middle, one way, then the other.",
-                ShakerEffects = new[] { "Manoeuvre resistance", "G-load" },
-                ShakerNote = "both swing back and forth",
-                Expected = "stick resistance 0.1 to 0.9, G-load -1.7 to 3.7",
+                ShakerEffects = new[] { "Manoeuvre resistance", "G-load", "Boost push" },
+                ShakerNote = "both swing back and forth. At 4 s the boost starts with a kick, then pushes softly",
+                Expected = "stick resistance 0.1 to 0.9, G-load -1.7 to 3.7, boost on from 4 to 6 s",
                 Seconds = 8.0,
                 Fill = (f, before) =>
                 {
@@ -232,6 +232,9 @@ namespace StarCitizenTelemetry
                     f.Speed = 250 - 40 * swing;
                     f.ResX = 0.5 + 0.4 * swing;
                     f.GForce = 1.0 + 2.7 * swing;
+                    // As recorded in the game: on at once, and the push grows in half a second.
+                    f.BoostOn = f.U >= 4.0 && f.U < 6.0;
+                    f.BoostOut = f.BoostOn ? Math.Min(1.0, (f.U - 4.0) * 1.8) : 0.0;
                 }
             },
             new DemoStage
@@ -266,37 +269,36 @@ namespace StarCitizenTelemetry
                 Name = "Quantum jump",
                 Hud = "the ring fills (Align, 6 s), one white flash, then the centre counts down (Travel, 8 s).",
                 Lights = "teal fades in, a slow teal wave while travelling, then teal fades out (Cool down, 6 s).",
-                ShakerEffects = new[] { "Quantum charging", "Quantum launch", "Quantum arrival", "Boost push", "Stick shaker" },
+                ShakerEffects = new[] { "Quantum charging", "Quantum launch", "Quantum cruise", "Quantum arrival", "Stick shaker" },
                 ShakerNote = "the charge grows, half a second of silence, a kick at the launch, a kick at the arrival",
-                Expected = "Align 0 to 6 s: spool 0 to 1, boost 0.5. Travel 6 to 14 s: boost 1.0, eta counting down from 8. Cool down 14 to 20 s: spool 0 to 1.",
+                Expected = "Align 0 to 6 s: spool 0 to 1. Travel 6 to 14 s: eta counting down from 8. Cool down 14 to 20 s: spool 0 to 1.",
                 Seconds = AlignSeconds + TravelSeconds + CoolSeconds,
                 Fill = (f, before) =>
                 {
                     f.Speed = 300;
-                    f.BoostOn = true;
                     f.Navigation = true;
                     if (f.U < AlignSeconds)
                     {
                         f.QState = "ALIGNING"; f.Phase = "Align";
                         // Full half a second before the jump: the charge falls silent, then the launch.
-                        f.Spool = Math.Min(1.0, f.U / (AlignSeconds - 0.5)); f.Calib = f.Spool; f.BoostOut = 0.5;
+                        f.Spool = Math.Min(1.0, f.U / (AlignSeconds - 0.5)); f.Calib = f.Spool;
                     }
                     else if (f.U < AlignSeconds + TravelSeconds)
                     {
                         f.QState = "TRAVELING"; f.Phase = "Travel";
-                        f.Spool = 1.0; f.Calib = 1.0; f.BoostOut = 1.0;
+                        f.Spool = 1.0; f.Calib = 1.0;
                         f.Eta = AlignSeconds + TravelSeconds - f.U; f.Remain = f.Eta * 20000.0;
                     }
                     else if (f.U < AlignSeconds + TravelSeconds + ReadySeconds)
                     {
                         // The game does this: ready for a moment, and only then cooling down.
                         f.QState = "IDLE"; f.Phase = "Cool down";
-                        f.Spool = 1.0; f.Calib = 1.0; f.BoostOut = 0.2;
+                        f.Spool = 1.0; f.Calib = 1.0;
                     }
                     else
                     {
                         f.QState = "COOLDOWN"; f.Phase = "Cool down";
-                        f.Spool = Math.Min(1.0, (f.U - AlignSeconds - TravelSeconds - ReadySeconds) / (CoolSeconds - ReadySeconds)); f.BoostOut = 0.2;
+                        f.Spool = Math.Min(1.0, (f.U - AlignSeconds - TravelSeconds - ReadySeconds) / (CoolSeconds - ReadySeconds));
                     }
                     f.Shaker = f.Spool > 0.8 ? 0.3 : 0;
                 }

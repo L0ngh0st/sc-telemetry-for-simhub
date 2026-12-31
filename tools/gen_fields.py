@@ -67,6 +67,7 @@ OWN = [
     ("JumpCooldown", "number", "1 falling to 0 over the whole cooldown of the quantum drive after a travel; 0 otherwise"),
     ("GearKick", "number", "0 to 1 over 0.18 seconds when the landing gear starts to move, and again when it locks; 0 otherwise"),
     ("GearMoving", "number", "1 while the landing gear moves, until the last kick; 0 otherwise"),
+    ("BoostKick", "number", "0 to 1 over 0.25 seconds when the boost starts; 0 otherwise"),
     ("Stance", "text", "Where the player is: `seated`, `foot`, `eva` (a spacewalk), or empty when the game does not say"),
     ("StanceChange", "number", "0 to 1 over 1.5 seconds when the player goes from one to another; 0 otherwise"),
     ("View", "text", "what the HUD shows beside the ship: `ship`, `landing`, `quantum`, `combat`, `systems`, or empty out of a ship"),

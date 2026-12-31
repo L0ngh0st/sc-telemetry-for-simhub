@@ -62,8 +62,8 @@ namespace StarCitizenTelemetry.Tests
 
         /// Fails when an effect was changed back to an earlier one without running tools/gen_old_profiles.py.
         [Theory]
-        [InlineData("shakeit.siprofile", 18)]
-        [InlineData("speakers.siprofile", 18)]
+        [InlineData("shakeit.siprofile", 19)]
+        [InlineData("speakers.siprofile", 19)]
         [InlineData("motors.siprofile", 3)]
         [InlineData("lights.ledsprofile", 6)]
         [InlineData("strip.ledsprofile", 1)]
@@ -84,7 +84,7 @@ namespace StarCitizenTelemetry.Tests
         {
             string[] best = resource == "motors.siprofile" ? new[] { "G-load", "Quantum charging", "Quantum cooldown" } : new[]
             {
-                "Dead", "G-load", "Hull hit", "Landing gear", "Missile warning", "Quantum arrival", "Quantum charging", "Quantum launch", "Shield hit"
+                "Boost push", "Dead", "G-load", "Hull hit", "Landing gear", "Missile warning", "Quantum arrival", "Quantum charging", "Quantum launch", "Shield hit"
             };
             using (var stream = typeof(OldProfilesTests).Assembly.GetManifestResourceStream(resource))
             using (var reader = new StreamReader(stream))
@@ -92,7 +92,8 @@ namespace StarCitizenTelemetry.Tests
                 JObject profile = JObject.Parse(reader.ReadToEnd());
                 JToken[] effects = profile["EffectsContainers"].SelectMany(group => group["EffectsContainers"]).ToArray();
                 Assert.Equal(best, effects.Where(e => (bool)e["IsEnabled"]).Select(e => ((string)e["Description"]).Split(',')[0]).OrderBy(n => n, System.StringComparer.Ordinal));
-                Assert.All(effects, e => Assert.Equal(gain, (double)e["Gain"]));
+                // The two big moments of a quantum travel stand out a little.
+                Assert.All(effects, e => Assert.Equal(((string)e["Description"]).StartsWith("Quantum launch") || ((string)e["Description"]).StartsWith("Quantum arrival") ? 30 : gain, (double)e["Gain"]));
                 Assert.Equal(id, (string)profile["ProfileId"]);
             }
         }

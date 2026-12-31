@@ -57,7 +57,10 @@ namespace StarCitizenTelemetry.Tests
             Track[] tracks = timeline.Finish();
             Stretch launch = Of(tracks, Timeline.Shakers, "Quantum launch").Stretches.Single(), arrival = Of(tracks, Timeline.Shakers, "Quantum arrival").Stretches.Single();
             Assert.Equal(2.0, launch.From, 2);
-            Assert.InRange(launch.To, 2.9, 3.1);
+            Assert.InRange(launch.To, 2.65, 2.8);
+            Stretch cruise = Of(tracks, Timeline.Shakers, "Quantum cruise").Stretches.Single();   // between the two, whatever the speed
+            Assert.InRange(cruise.From, 2.95, 3.1);
+            Assert.Equal(10.0, cruise.To, 1);
             Assert.Equal(10.0, arrival.From, 2);
             Assert.InRange(arrival.To, 10.9, 11.1);
             Stretch light = Of(tracks, Timeline.Lights, "Quantum").Stretches.Single();

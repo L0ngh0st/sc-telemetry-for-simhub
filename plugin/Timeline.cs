@@ -113,6 +113,7 @@ namespace StarCitizenTelemetry
         static double GLoad(Feed f)
         {
             double g = f.Number(Instruments + "g_meter.current");
+            // The profile plays it softer in a slow ship: when it plays is the same.
             return g > 1.5 ? (g - 1.5) / 6.5 : g < -0.5 ? (-0.5 - g) / 3.5 : 0.0;
         }
 
@@ -202,9 +203,10 @@ namespace StarCitizenTelemetry
             const double pull = 1.5 + Felt * 6.5, push = -0.5 - Felt * 3.5;
             return new[]
             {
-                Shaker("Speed rumble", speed, f => f.Number(Instruments + "speed") / 300.0).Above(Felt * 300),
+                // Under 50 m/s, the profile gives 0.8% for each m/s: that is where it is first felt.
+                Shaker("Speed rumble", speed, f => f.Number(Instruments + "speed") / 125.0).Above(Felt * 125),
                 Shaker("G-load", g, GLoad).Above(pull).Below(push),
-                Shaker("Boost push", boost, f => f.Number(Instruments + "boost.output")).Above(Felt * 100),
+                Shaker("Boost push", boost, f => f.BoostKick > 0 ? 1.0 : f.Number(Instruments + "boost.output") * 0.35).When(() => T("Plays as the boost starts, and softly while it lasts.")),
                 Shaker("Manoeuvre resistance", resistance, f => f.Number("force_feedback.angular.x.resistance")).Above(Felt * 100),
                 Shaker("Landing gear", gear, f => If(f.GearKick > 0 || f.GearMoving)).When(() => T("Plays when the landing gear starts to move, while it moves, and when it locks.")),
                 Shaker("Gunfire", gunfire, f => f.Number("force_feedback.gunfire")).Above(Felt * 100),
@@ -218,7 +220,8 @@ namespace StarCitizenTelemetry
                 Shaker("Downed", downed, f => f.Number("derived.downed")).When(() => T("Plays when you are downed.")),
                 Shaker("Dead", hull, f => If(f.Explosion > 0)).When(dies),
                 Shaker("Quantum charging", spool, f => f.JumpCharge).When(charges),
-                Shaker("Quantum launch", travel, f => If(f.Jump > 0)).When(() => T("Plays as the quantum travel starts.")),
+                Shaker("Quantum launch", travel, f => If(f.Jump > 0 && f.Jump < 0.7)).When(() => T("Plays as the quantum travel starts.")),
+                Shaker("Quantum cruise", travel, f => If(f.Jump == 0 && f.Text("vehicle.state.quantum_travel.state").EndsWith("_TRAVELING", StringComparison.Ordinal))).When(() => T("Plays during the quantum travel, after the launch.")),
                 Shaker("Quantum arrival", travel, f => If(f.JumpArrival > 0 && f.JumpArrival < 0.83)).When(() => T("Plays as the quantum travel ends.")),
                 Motor("G-load", g, GLoad).Above(pull).Below(push),
                 Motor("Quantum charging", spool, f => f.JumpCharge).When(charges),

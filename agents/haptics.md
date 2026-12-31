@@ -75,9 +75,11 @@ sits; the tutorial suggests a place. The motor profile was first called "pedal m
 
 | Effect | Against the rules | State |
 |---|---|---|
+| Boost push | Followed the game's value, which takes half a second to rise: the G-load again, and nothing sharp (rules 1 and 5) | A kick from the plugin, then a soft push. It says "boost is on", so it ships on. Not felt yet |
+| Quantum cruise | Constant, so it says little (rule 2) | Asked for by a tester, against the silence between launch and arrival. Ships off |
 | Launch, arrival, landing gear | Follow them: short, each with its own shape | Felt by a tester on bass shakers (2026-12-29): the launch is good. The arrival was a slow push, now a kick; the gear rumble was too low to feel, now 40 Hz. The new settings are not felt yet |
 | Motor shakers | Had the launch, the arrival, the landing gear and the hits: short knocks, a poor fit for a motor (rule 6) | Done: only G-load, quantum charging and cooldown |
-| G-load | Was full at 5 G, flat above, though a recorded flight reached 6 (rule 3) | Done: from 1.5 to 8 G. It began at 2 until a tester found the ship less alive |
+| G-load | Was full at 5 G, flat above, though a recorded flight reached 6 (rule 3) | Done: from 1.5 to 8 G. It began at 2 until a tester found the ship less alive. From a standstill, 20% throttle showed about 8 G on their Zeus Mk II, a rumble far too strong: under 150 m/s it is now softer, down to 30% at a standstill. Not felt yet |
 | Hull hit and Shield hit | Had the same shape, so hard to tell apart (rule 5) | Done: one dry knock for the shield; for the hull, a knock dying into a low rumble within a second, scrap leaving the ship |
 
 ## How much G to expect

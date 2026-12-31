@@ -109,6 +109,8 @@ namespace StarCitizenTelemetry
         public double GearKick { get { lock (gate) return effects.GearKick(Now); } }
         /// The landing gear is moving, until its last kick. False without data.
         public bool GearMoving { get { lock (gate) return Live && effects.GearMoving(Now); } }
+        /// 0 to 1 over 0.25 seconds as the boost starts. 0 the rest of the time.
+        public double BoostKick { get { lock (gate) return effects.BoostKick(Now); } }
         /// 0 to 1 over 1.2 seconds for each impact. 0 when there is none.
         public double Hit { get { lock (gate) return effects.Hit(Now); } }
         /// 0 to 1 as too much G darkens the pilot's sight, 0 to -1 as negative G reddens it. 0 without data.
