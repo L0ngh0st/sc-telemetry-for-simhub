@@ -48,7 +48,7 @@ Part of every release, before it and after it. A question left open costs a test
 | Place | Who waits for us | Whom we wait for |
 |---|---|---|
 | Our GitHub: issues and pull requests, open and recently closed | Testers, translators | The same people: what we asked them |
-| Our Spectrum thread, the replies under each reply too | Players | Players |
+| [Our Spectrum thread](https://robertsspaceindustries.com/spectrum/community/SC/forum/50172/thread/wip-sc-telemetry-unofficial-plugin-for-simhub), the replies under each reply too | Players | Players |
 | [The game's SDK](https://github.com/cig-oss/starcitizen-sdk/issues) on GitHub, and Ask The Devs on Spectrum | | CIG: our own questions, and those of others on the same subject |
 | [SimHub's GitHub](https://github.com/SHWotever/SimHub/issues?q=star+citizen) | Players who look for Star Citizen there | SimHub's author |
 
