@@ -65,6 +65,7 @@ The demo is also a flight of the Recorded flight page, for tuning (`Recording.Sa
 
 | Stage | Drives |
 |---|---|
+| 2 Flight moves | G-load from -1.7 to 3.7, twice. Boost from 4 to 6 s, growing in half a second as recorded in the game: `BoostKick` runs once |
 | 4 Quantum jump | Align 0 to 6 s, Travel 6 to 14 s, Cool down 14 to 20 s |
 | 5 Enemy alert | `missile_warning_active` on |
 | 3 High G | G-load to 8.5 for 3 s, then to -4.5 for 3 s: `GStrain` runs to 1, then to -1, and is back at 0 |
