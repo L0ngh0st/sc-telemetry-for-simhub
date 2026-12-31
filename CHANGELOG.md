@@ -19,6 +19,7 @@ import that profile again from the new zip.
 
 **To update:** exit SimHub from the tray, and replace both `SCTelemetryUnofficial.dll` and `SC-Telemetry-Bridge.exe`. Then import again from the new zip:
 the dashboard, the ambient lights, and your shaker profiles (bass shakers or speaker preview, motor shakers). The light strip and the light matrix are the same as in 0.8.0.
+SimHub asks whether to overwrite the old ones: click **Yes**.
 **Turn your amplifier down first:** the boost now starts on.
 
 **Worth trying again:** the [test flight](docs/TEST_FLIGHT.md), one part or all of it. Most of all a quantum jump from its very start, a landing, a boost and a fight.

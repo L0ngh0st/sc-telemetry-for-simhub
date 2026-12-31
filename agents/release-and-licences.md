@@ -93,4 +93,7 @@ Only the copyright owner can give the extra permission above. Code copied from a
 Take them in English. When the HUD, the page or the bridge window changes, retake its pictures: the tutorial inside
 SimHub shows them too, in every language. A button named in the tutorial must read as in SimHub (its `Languages` folder).
 
+Capture SimHub's own window (`PrintWindow`), never a part of the screen: another program's window can lie on top without a
+screenshot tool showing it. It happened on 2026-12-31, and looking at the pictures before the commit caught it.
+
 Check every image before committing. The Ambient lights page shows the user's light names and Hue bridge id.
