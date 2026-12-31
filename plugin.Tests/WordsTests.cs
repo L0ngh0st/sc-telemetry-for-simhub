@@ -40,6 +40,22 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
+        public void Only_a_language_no_native_speaker_has_read_says_so()
+        {
+            foreach (string code in new[] { "de", "es", "it" })
+            {
+                Words.Use(code);
+                Assert.True(Words.Unchecked, code);
+                Assert.NotEqual("No native speaker has checked this translation yet.", Words.T("No native speaker has checked this translation yet."));
+            }
+            foreach (string code in new[] { "fr", "en" })
+            {
+                Words.Use(code);
+                Assert.False(Words.Unchecked, code);
+            }
+        }
+
+        [Fact]
         public void Every_language_can_be_read_named_and_filled_in()
         {
             Assert.True(Words.Codes.Length > 1);

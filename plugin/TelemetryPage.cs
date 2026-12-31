@@ -143,6 +143,11 @@ namespace StarCitizenTelemetry
             var page = new StackPanel { Margin = new Thickness(16) };
             page.Children.Add(importAgain = new ContentControl { Focusable = false });
             importAgainNames = null;
+            if (Unchecked)
+            {
+                page.Children.Add(Body(T("No native speaker has checked this translation yet.")));
+                page.Children.Add(Link(T("Something reads wrong? Tell us on GitHub"), "https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/new/choose"));
+            }
             page.Children.Add(WhatsNew());
             var steps = new StackPanel();
             steps.Children.Add(new TextBlock { Text = T("Get started"), FontWeight = FontWeights.Bold, FontSize = 15, Foreground = Brushes.White });
