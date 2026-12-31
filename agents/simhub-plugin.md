@@ -31,6 +31,8 @@
 | `Switches.cs` | Reads, never writes, the profile SimHub has loaded for the shakers, the motors and the lights, and which effects are on. SimHub's own classes, not a promise to plugins: what cannot be read gives null and the page says nothing. A light effect is known by the first line of its script: keep `// SC Telemetry - <name>` |
 | `Installer.cs` | Puts our profiles into SimHub on a click, through SimHub's own classes: see [Install the profiles](#install-the-profiles) |
 | `InstallRow.cs` | The button under a ready-made profile on Start here, and what it says before and after the click |
+| `PitchTest.cs` | The lowest pitch a player can feel: the choices, and the timing of the test. No SimHub: tested in `plugin.Tests` |
+| `PitchRow.cs` | The list and the test under the bass shaker profile. It names what would keep the test silent (game, profile, mute, data) and offers no button until then |
 | `ProfileFile.cs` | The profiles built into the plugin: their text, their id, the name of the player's earlier copy. No SimHub: tested in `plugin.Tests` |
 | `OldProfiles.cs`, `OldProfiles.g.cs` | Which loaded profiles come from an earlier release. An effect is old only when it is, to the letter, one that a release shipped and that changed since: so a player's own change is never called old, and no version mark is needed in the files. The first motor profile ("pedal motors") is found too, by its G-load, which had the bass shakers' formula. The list is written by `tools/gen_old_profiles.py` from the git tags. No SimHub: tested in `plugin.Tests` |
 | `TrackBar.cs` | The bar of one effect on the Recorded flight page, and the cursor; `CurveBar`, the value behind an effect with its limits |

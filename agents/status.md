@@ -29,6 +29,7 @@ The four recorded flights: a Pisces in flight, a Hull B firing, and a Zeus Mk II
 | Bass shakers: Quantum charging | Yes | Not yet | On speakers. Not felt in the game |
 | Bass shakers: the ten other effects | Yes | Speed rumble only | With the demo, on speakers |
 | Bass shakers: Gunfire, Stick shaker, Manoeuvre resistance | Yes | Not sent by the game yet | With the demo, on speakers |
+| Bass shakers: the test of your lowest pitch | Not yet | Not yet | Not yet |
 | Motor shakers: all three effects | Yes | All but the charge | Not yet |
 | Replay of a recorded flight | Yes | Yes | In SimHub |
 | Live status: what is wrong, and what to do | Yes | Not yet | Not yet |

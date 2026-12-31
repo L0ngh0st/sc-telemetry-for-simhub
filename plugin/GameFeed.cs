@@ -1,6 +1,6 @@
 // Makes SimHub see Star Citizen as a running game. SimHub plays bass shaker effects only while a game runs.
 //   GameDefinition  adds Star Citizen to SimHub's list of games, with SimHub's own definition file
-//   GameFeed        while frames arrive, tells SimHub that the game runs
+//   GameFeed        while frames arrive, or while the test of the lowest pitch plays, tells SimHub that the game runs
 // The frames may come from the bridge or from the demo: this file does not tell them apart.
 // Everything stays on this computer and goes to SimHub only. Nothing is sent to Star Citizen.
 using System;
@@ -72,14 +72,16 @@ namespace StarCitizenTelemetry
         const int PeriodMs = 15;
 
         readonly Feed feed;
+        readonly PitchTest pitch;
         readonly Stopwatch session = new Stopwatch();
         readonly ulong emitter = NewId();
         readonly LoopbackSender sender;
         ulong sessionId, counter;
 
-        public GameFeed(Feed feed)
+        public GameFeed(Feed feed, PitchTest pitch)
         {
             this.feed = feed;
+            this.pitch = pitch;
             sender = new LoopbackSender(GamePacket.Port, PeriodMs, Next);
         }
 
@@ -88,7 +90,8 @@ namespace StarCitizenTelemetry
         /// The packet for this tick: the game runs while frames arrive. Once it has said the game stopped, nothing.
         byte[] Next()
         {
-            if (!feed.Connected)
+            bool connected = feed.Connected;
+            if (!connected && !pitch.Running)
                 return session.IsRunning ? Stopped() : null;
             if (!session.IsRunning)
             {
@@ -96,7 +99,7 @@ namespace StarCitizenTelemetry
                 session.Start();
             }
             // The game reports metres per second.
-            return Packet(true, feed.Number("vehicle.state.flight.instruments.speed") * 3.6);
+            return Packet(true, connected ? feed.Number("vehicle.state.flight.instruments.speed") * 3.6 : 0);
         }
 
         byte[] Packet(bool running, double kmh)

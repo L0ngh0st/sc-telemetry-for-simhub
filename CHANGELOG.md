@@ -12,6 +12,10 @@ import that profile again from the new zip.
 - **Install and update the profiles from our page.** On Start here, the HUD, the ambient lights, the bass shakers, the speaker preview and the motor shakers each have
   a button: no file to look for. When you update, your earlier profile stays in SimHub under another name. The light strip and the light matrix are still imported by hand.
   ([#91](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/91))
+- **Find the lowest pitch your shakers can make you feel.** Some give nothing under 40 Hz, so some effects were lost. A short test on Start here finds your limit, and
+  every bass shaker effect then stays above it. Update the bass shaker profile first. Nothing changes until you choose. Not tried on a real rig yet.
+  ([#90](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/90))
+- **For your own effects:** `SCTelemetry.ShakerLowestPitch`, the pitch you chose, in hertz.
 
 ## 0.9.0 (not published yet, pre-release)
 

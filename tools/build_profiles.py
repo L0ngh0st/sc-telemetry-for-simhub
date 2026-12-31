@@ -88,7 +88,7 @@ EFFECTS = [
 # (Hit warning), last too long (Downed), or need data that the game does not send yet (Gunfire, Stick shaker, Manoeuvre resistance).
 # The three motor effects are all on. Changed here: change the tutorial's list too.
 ON = {"Boost push", "Hull hit", "Shield hit", "Missile warning", "G-load", "Landing gear", "Quantum charging", "Quantum launch", "Quantum arrival", "Dead",
-      "Quantum cooldown"}
+      "Quantum cooldown", "Lowest pitch test"}
 
 GROUPS = ["Movements", "Fights feedback", "Ship alerts", "Quantum travel"]
 
@@ -99,6 +99,12 @@ PITCH = {"Quantum charging": "25 + 30 * [SCTelemetry.JumpCharge]", "Quantum laun
 
 # The speaker preview plays the same effects this many times higher: 25 to 55 Hz becomes 125 to 275, which small speakers can play.
 SPEAKER_PITCH = 5
+
+# Some shakers give nothing under a certain pitch. The player says which on Start here (plugin/PitchTest.cs), 25 when they said nothing, and every
+# shaker effect moves up by the same number of hertz. 25 is the lowest pitch above: it must stay the same as PitchTest.Lowest.
+LOWEST = " + [SCTelemetry.ShakerLowestPitch] - 25"
+# The effect that plays the test. Silent but for the test. No speaker or motor has it.
+PITCH_TEST = "Lowest pitch test"
 
 # Motors: (group, name, formula). No place in the names: a flight rig has no fixed spot for a motor, and the player picks the motor in
 # SimHub. A motor is slow, so it gets only what rises and falls: the drive and the G-force. Short knocks are left to the shakers.
@@ -155,8 +161,8 @@ def tone(name, times=1):
 
 def container(group, name, expr):
     """An effect of the bass shaker profile."""
-    pitch = PITCH.get(name, "")
-    return effect(f"container:{group}:{name}", f"{name}, centre", expr, GAIN.get(name, LOW_GAIN), tone(name), pitch if isinstance(pitch, str) else "")
+    pitch = "[SCTelemetry.ShakerTestPitch]" if name == PITCH_TEST else f"{PITCH.get(name, 44)}{LOWEST}"
+    return effect(f"container:{group}:{name}", f"{name}, centre", expr, GAIN.get(name, LOW_GAIN), tone(name), pitch)
 
 
 def speaker(group, name, expr):
@@ -222,6 +228,7 @@ def build(name, output_mode, groups):
 
 def main():
     shakers = [group_container(group, [container(*entry) for entry in EFFECTS if entry[0] == group]) for group in GROUPS]
+    shakers.append(group_container("Setup", [container("Setup", PITCH_TEST, "[SCTelemetry.ShakerTest] * 100")]))
     # The other two profiles' groups have ids of their own, apart from the shakers' groups of the same name.
     speakers = [{**group_container(group, [speaker(*entry) for entry in EFFECTS if entry[0] == group]),
                  "ContainerId": str(uuid.uuid5(NS, f"speaker-group:{group}"))} for group in GROUPS]
@@ -230,7 +237,7 @@ def main():
     # SimHub's "Import profile" takes a .siprofile, which is one profile object at the root
     # (the shape of SimHub's own "Export profile" file, checked 2026-12-19).
     IMPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
-    for out, profile, count in ((IMPORT_OUT, build(PROFILE_NAME, 1, shakers), len(EFFECTS)),
+    for out, profile, count in ((IMPORT_OUT, build(PROFILE_NAME, 1, shakers), len(EFFECTS) + 1),
                                 (SPEAKERS_OUT, build(SPEAKERS_NAME, 1, speakers), len(EFFECTS)),
                                 (MOTORS_OUT, build(MOTORS_NAME, 0, motors), len(MOTORS))):
         out.write_text(json.dumps(profile, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")

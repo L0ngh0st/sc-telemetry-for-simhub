@@ -13,7 +13,9 @@ namespace StarCitizenTelemetry.Tests
         {
             using (var stream = typeof(TimelineTests).Assembly.GetManifestResourceStream(resource))
             using (var reader = new StreamReader(stream))
-                return JObject.Parse(reader.ReadToEnd())["EffectsContainers"].SelectMany(group => group["EffectsContainers"])
+                return JObject.Parse(reader.ReadToEnd())["EffectsContainers"]
+                    .Where(group => (string)group["Description"] != "Setup")   // the test of the lowest pitch: no flight plays it
+                    .SelectMany(group => group["EffectsContainers"])
                     .Select(effect => ((string)effect["Description"]).Split(',')[0]).OrderBy(name => name).ToArray();
         }
 

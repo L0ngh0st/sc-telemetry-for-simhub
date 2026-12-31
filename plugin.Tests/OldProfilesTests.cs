@@ -62,7 +62,7 @@ namespace StarCitizenTelemetry.Tests
 
         /// Fails when an effect was changed back to an earlier one without running tools/gen_old_profiles.py.
         [Theory]
-        [InlineData("shakeit.siprofile", 19)]
+        [InlineData("shakeit.siprofile", 20)]
         [InlineData("speakers.siprofile", 19)]
         [InlineData("motors.siprofile", 3)]
         [InlineData("lights.ledsprofile", 6)]
@@ -86,6 +86,8 @@ namespace StarCitizenTelemetry.Tests
             {
                 "Boost push", "Dead", "G-load", "Hull hit", "Landing gear", "Missile warning", "Quantum arrival", "Quantum charging", "Quantum launch", "Shield hit"
             };
+            // Silent but for the test the player starts.
+            if (resource == "shakeit.siprofile") best = best.Concat(new[] { "Lowest pitch test" }).OrderBy(n => n, System.StringComparer.Ordinal).ToArray();
             using (var stream = typeof(OldProfilesTests).Assembly.GetManifestResourceStream(resource))
             using (var reader = new StreamReader(stream))
             {

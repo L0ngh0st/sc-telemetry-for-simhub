@@ -55,7 +55,7 @@ SimHub plugin (GameFeed)  --UDP, SimHub's external-game format, 127.0.0.1:61711-
   built into the DLL, to `%LOCALAPPDATA%\SimHub\ExternalSims\Definitions\StarCitizen`; SimHub lists it without a restart.
   Another plugin may add its own Star Citizen entry. SimHub keeps the entry that is selected; coming from another game, it takes the one used last. Profiles belong
   to one entry, so our shaker and light profiles do not load with the other (tested with a stand-in entry and program on 2026-12-29, SimHub 9.13.15, no telemetry).
-  `GameFeed` sends about 64 packets a second while `Connected`, whoever feeds the plugin (bridge or demo), then one
+  `GameFeed` sends about 64 packets a second while `Connected`, and during the test of the lowest pitch, whoever feeds the plugin (bridge or demo), then one
   "stopped" packet. SimHub still reports the game as running for about 10 s after that. The definition holds speed only:
   the game sends no attitude or turn rates, so nothing is invented for motion.
 - **Profiles**: plain SimHub files. They only read properties, so they work the same from demo or game.

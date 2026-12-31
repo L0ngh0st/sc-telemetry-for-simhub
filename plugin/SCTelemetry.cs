@@ -38,6 +38,7 @@ namespace StarCitizenTelemetry
         LanguageSettings languageSettings = new LanguageSettings();
         NewsSettings newsSettings = new NewsSettings();
         BridgeSettings bridgeSettings = new BridgeSettings();
+        ShakerSettings shakerSettings = new ShakerSettings();
         BridgeLauncher bridge;
         GameFeed gameFeed;
         DemoSender demo;
@@ -69,6 +70,22 @@ namespace StarCitizenTelemetry
         {
             get { return hudSettings.AutoViews; }
             set { hudSettings.AutoViews = value; if (feed != null) feed.AutoViews = value; this.SaveCommonSettings("Hud", hudSettings); }
+        }
+
+        /// The lowest pitch the player can feel, in hertz. The bass shaker profile follows it. Setting it saves it.
+        internal int LowestPitch
+        {
+            get { return PitchTest.Within(shakerSettings.LowestPitch); }
+            set { shakerSettings.LowestPitch = PitchTest.Within(value); this.SaveCommonSettings("Shakers", shakerSettings); }
+        }
+
+        /// The test that finds it. It ends by itself.
+        internal PitchTest Pitch { get; } = NewPitchTest();
+
+        static PitchTest NewPitchTest()
+        {
+            System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+            return new PitchTest(() => watch.Elapsed.TotalSeconds);
         }
 
         /// Feed of the current Init/End cycle (null between End and Init). Read by the left-menu page.
@@ -171,6 +188,7 @@ namespace StarCitizenTelemetry
             hudSettings = this.ReadCommonSettings("Hud", () => new HudSettings()) ?? new HudSettings();
             languageSettings = this.ReadCommonSettings("Language", () => new LanguageSettings()) ?? new LanguageSettings();
             bridgeSettings = this.ReadCommonSettings("Bridge", () => new BridgeSettings()) ?? new BridgeSettings();
+            shakerSettings = this.ReadCommonSettings("Shakers", () => new ShakerSettings()) ?? new ShakerSettings();
             feed = new Feed();
             System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
             BridgeNews news = bridgeNews = new BridgeNews(() => watch.Elapsed.TotalSeconds);
@@ -178,7 +196,7 @@ namespace StarCitizenTelemetry
             // The bridge's reports about itself are not flight data: the feed never sees them.
             receiver = new Receiver(FeedPort, packet => { if (!news.Take(packet)) frames.Accept(packet); });
             GameDefinition.Install();
-            gameFeed = new GameFeed(feed);
+            gameFeed = new GameFeed(feed, Pitch);
             bool firstRun = false;
             BridgeMark mark = this.ReadCommonSettings("BridgeMark", () => { firstRun = true; return new BridgeMark(); }) ?? new BridgeMark();
             newsSettings = this.ReadCommonSettings("News", () => new NewsSettings()) ?? new NewsSettings();
@@ -204,6 +222,9 @@ namespace StarCitizenTelemetry
             this.AttachDelegate("GearKick", () => f.GearKick);
             this.AttachDelegate("GearMoving", () => f.GearMoving ? 1 : 0);
             this.AttachDelegate("BoostKick", () => f.BoostKick);
+            this.AttachDelegate("ShakerLowestPitch", () => LowestPitch);
+            this.AttachDelegate("ShakerTest", () => Pitch.Level);
+            this.AttachDelegate("ShakerTestPitch", () => Pitch.Pitch);
             this.AttachDelegate("Hit", () => f.Hit);
             this.AttachDelegate("HitHull", () => f.HitHull ? 1 : 0);
             this.AttachDelegate("HitSide", () => f.HitSide);
@@ -264,6 +285,7 @@ namespace StarCitizenTelemetry
         {
             StopDemo();
             StopReplay();
+            Pitch.Stop();
             bridge?.StopIfOurs();
             gameFeed?.Dispose();
             gameFeed = null;

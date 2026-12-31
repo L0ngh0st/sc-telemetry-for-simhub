@@ -293,6 +293,16 @@ SimHub remembers one profile per game: choose the game first, then load the prof
 
 ![The effects as they come: the best ones on, the others off](images/shakeit-effects.jpg)
 
+**Find the lowest pitch you can feel** — context: SC Telemetry page, tab **Start here**, under the bass shaker profile.
+
+Some shakers give nothing under a certain pitch: a tester felt nothing below 40 Hz. The effects then play, and you feel only some of them.
+
+1. Turn your amplifier down. Close the game, and stop the demo.
+2. Click **Find it with a test**, then **Start the test**. The pitch goes down step by step, with two buzzes at each step.
+3. Click **I feel nothing** as soon as a step gives nothing.
+
+Every bass shaker effect then moves up by the same amount, so the deepest one plays at the lowest pitch you felt. You can also choose the pitch from the list. A higher pitch is heard more: go no higher than you need.
+
 **Gunfire**, **Stick shaker** and **Manoeuvre resistance** play in the demo only, for now: in our test flights, the game did
 not send the data they need.
 
@@ -359,7 +369,7 @@ Our effects are a starting point. Your shakers, your seat and your ship are not 
 | What you feel | What to change |
 |---|---|
 | Too strong, or too weak | The slider of the effect |
-| You hear it more than you feel it, or the reverse | **Base effect frequency (Hz)**: lower is deeper. Many shakers give little under 40 Hz |
+| You hear it more than you feel it, or the reverse | Untick **Forced Frequencies**, then change **Base effect frequency (Hz)**: lower is deeper. This effect then no longer follows your lowest pitch |
 | Nothing while the value is low | **Gamma Factor**: higher lifts the weak part of the curve |
 | It comes too early | **Delay (ms)**: 1000 is one second later |
 | It comes too late | Its formula: see the landing gear below |
@@ -494,7 +504,7 @@ Not supported yet. The plugin drives no motion output, and no motion platform pr
 
 ## Property reference
 
-The plugin publishes 224 properties: 196 from the game and the bridge (157 numbers, 39 text), and 28 of its own.
+The plugin publishes 227 properties: 196 from the game and the bridge (157 numbers, 39 text), and 31 of its own.
 Twelve of the numbers are values the bridge computes.
 The **Build your own** tab lists them under **All the properties**, with the values each can take and what SimHub reads now.
 The full list is in [PROPERTIES.md](PROPERTIES.md), one row per property, with:

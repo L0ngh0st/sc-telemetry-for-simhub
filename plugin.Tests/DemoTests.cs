@@ -37,6 +37,7 @@ namespace StarCitizenTelemetry.Tests
                 json = reader.ReadToEnd();
             // The groups hold the effects: one level of containers inside another.
             var inProfile = JObject.Parse(json)["EffectsContainers"]
+                .Where(group => (string)group["Description"] != "Setup")   // the test of the lowest pitch: no flight plays it
                 .SelectMany(group => group["EffectsContainers"])
                 .Select(effect => ((string)effect["Description"]).Replace(", centre", ""));   // the shaker's place
             var onCards = Enumerable.Range(0, DemoStages.StageCount).SelectMany(i => DemoStages.Stage(i).ShakerEffects).Distinct();
