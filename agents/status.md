@@ -117,10 +117,15 @@ A recorded flight helps to set limits and to tune; the demo proves nothing here.
 
 | Group | What is in it | In 1.0 |
 |---|---|---|
-| **Proven** | The HUD: flight, landing, quantum jump, combat, on foot, spacewalk, low air, blackout. Ambient lights: all six effects. Bass shakers: the nine effects that ship on. Live status | Every row must say "In the game" |
+| **Proven** | The HUD: flight, landing, quantum jump, combat, on foot, spacewalk, low air, blackout. Ambient lights: all six effects. Bass shakers: the ten effects that ship on. Live status | Every row must say "In the game" |
 | **Shipped, marked "not proven yet"** | Light strip, light matrix, motor shakers, the shaker effects that ship off, the HUD on a tablet or a phone, the contract line | Does not hold 1.0 back: it needs a device or a moment that nobody has reported yet |
 | **Waits for the game** | Gunfire, Stick shaker, Manoeuvre resistance | The game does not send their data. The page says so |
 | **After 1.0** | Motion platforms ([#10](../../../issues/10)), field candidates in `docs/design/MOTION_SOURCES.md` | 1.1 |
+
+**What will not break in 1.x** (decided by the author, 2026-12-31; the players' words are in the [README](../README.md#what-will-not-break-after-10)): the property names,
+the flights recorded with 1.0 or later, and the profiles already imported. How we keep it: [versions](versions-and-schema.md#keeping-the-promise-of-1x).
+
+The setup guide on Start here ([#7](../../../issues/7)) comes after 1.0: 0.9.0 proves what exists, and a new guide would be one more thing to prove.
 
 Version 0.9.0 is the one that gets proven. After it, fixes only until 1.0.
 
