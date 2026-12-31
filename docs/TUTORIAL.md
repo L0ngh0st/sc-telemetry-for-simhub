@@ -140,7 +140,8 @@ counts down to arrival.
 
 ![The quantum jump](images/hud-quantum.jpg)
 
-**Warnings.** A missile shows amber brackets that pulse slowly. A hit lights the side it came from. Below 40% hull the
+**Warnings.** A triangle with an exclamation mark means a warning. A missile shows amber brackets that pulse slowly. When a side of your shield is under 25%,
+its number appears on that side of the ring. A hit lights the side it came from. Below 40% hull the
 whole HUD turns red, a little more with each loss. At 0% the ship explodes.
 
 ![Missile, hit, hull failing, destroyed](images/hud-warnings.jpg)

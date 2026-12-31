@@ -27,6 +27,7 @@ namespace StarCitizenTelemetry
             "4d284528a7f52c0e",
             "5a8424886f2c292f",
             "858980ceb589069d",
+            "ae9a7b713f71bae6",
             "b46ca78d4725704e",
             "b682ad5d4296d6bc",
             "f5b253e70fe285e1",
