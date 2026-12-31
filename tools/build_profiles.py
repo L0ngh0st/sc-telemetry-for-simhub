@@ -23,6 +23,8 @@ SPEAKERS_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-speakers.si
 MOTORS_OUT = ROOT / "profiles" / "shakeit" / "ShakeIt-SC-Telemetry-motor-shakers.siprofile"
 NS = uuid.UUID("6f1c2a52-7d3e-4b8a-9c41-0a5e2d7b9e10")
 LOW_GAIN = 20.0  # low preset; the spec says every effect starts at low gain
+# The two big moments of a travel stand out a little (the author, 2026-12-31). A tester set 50 and 40 on their own rig: too much for an unknown amplifier.
+GAIN = {"Quantum launch": 30.0, "Quantum arrival": 30.0}
 MOTOR_GAIN = 40.0  # still low, but a motor given too little does not turn at all. A guess until felt
 
 # (group, name, NCalc expression over SCTelemetry.* properties, spec row)
@@ -32,7 +34,15 @@ MOTOR_GAIN = 40.0  # still low, but a motor given too little does not turn at al
 # is gone; in a push it starts at -0.5 and is full at -4: the limits of plugin/Effects.cs (DarkFull, RedFull). Full any sooner, it goes
 # flat and hides the rest: half the ships can push harder than 8 G, see agents/haptics.md.
 G = "[SCTelemetry.vehicle.state.flight.instruments.g_meter.current]"
-G_FELT = f"if({G} > 8 || {G} < -4, 100, if({G} > 1.5, ({G} - 1.5) / 6.5 * 100, if({G} < -0.5, (-0.5 - {G}) / 3.5 * 100, 0)))"
+G_FULL = f"if({G} > 8 || {G} < -4, 100, if({G} > 1.5, ({G} - 1.5) / 6.5 * 100, if({G} < -0.5, (-0.5 - {G}) / 3.5 * 100, 0)))"
+
+# From a standstill, a little throttle already shows a G as strong as a hard turn: a short, far too strong rumble (a tester, 2026-12-29). So
+# the slow ship is felt less: 30% at a standstill, all of it from 150 m/s, where the real turns are. Both numbers are guesses, until felt.
+SPEED = "[SCTelemetry.vehicle.state.flight.instruments.speed]"
+G_FELT = f"({G_FULL}) * if({SPEED} < 150, 0.3 + 0.7 * {SPEED} / 150, 1)"
+
+# Speed, quicker at the start: 16% at 20 m/s and 40% at 50, then slowly up to full at 300. In a straight line, 20 m/s was too weak to feel.
+SPEED_FELT = f"if({SPEED} < 50, {SPEED} * 0.8, if({SPEED} < 300, 40 + ({SPEED} - 50) * 0.24, 100))"
 
 # An impact, from the plugin's Hit (0 to 1 in 1.2 s). The shield holds: one dry knock, a quarter of a second. The hull is torn: the
 # same knock, dying into a low rumble that is gone within one second, as scrap leaves the ship.
@@ -43,9 +53,10 @@ HULL_HIT = (f"if([SCTelemetry.Hit] > 0 && [SCTelemetry.HitHull] > 0, if({KNOCK},
             f"if([SCTelemetry.Hit] < 0.83, (0.83 - [SCTelemetry.Hit]) / 0.63 * 50, 0)), 0)")
 
 EFFECTS = [
-    ("Movements", "Speed rumble", "[SCTelemetry.vehicle.state.flight.instruments.speed] / 300 * 100 * [SCTelemetry.Connected]"),
+    ("Movements", "Speed rumble", SPEED_FELT + " * [SCTelemetry.Connected]"),
     ("Movements", "G-load", G_FELT + " * [SCTelemetry.Connected]"),
-    ("Movements", "Boost push", "[SCTelemetry.vehicle.state.flight.instruments.boost.output] * 100 * [SCTelemetry.Connected]"),
+    # A kick as the boost starts, then a soft push while it lasts. The game's own value takes half a second to rise: alone, it said nothing sharp.
+    ("Movements", "Boost push", "if([SCTelemetry.BoostKick] > 0, 100, [SCTelemetry.vehicle.state.flight.instruments.boost.output] * 35) * [SCTelemetry.Connected]"),
     ("Movements", "Manoeuvre resistance", "[SCTelemetry.force_feedback.angular.x.resistance] * 100"),
     ("Fights feedback", "Gunfire", "[SCTelemetry.force_feedback.gunfire] * 100"),
     ("Fights feedback", "Stick shaker", "[SCTelemetry.force_feedback.stick_shaker] * 100"),
@@ -65,22 +76,24 @@ EFFECTS = [
     ("Movements", "Landing gear", "if([SCTelemetry.GearKick] > 0, 100, [SCTelemetry.GearMoving] * 38)"),
     # How close to ready, gone, slowing down. The silence between charging and launch says "ready".
     ("Quantum travel", "Quantum charging", "[SCTelemetry.JumpCharge] * 100"),
-    ("Quantum travel", "Quantum launch", "if([SCTelemetry.Jump] > 0, (1 - [SCTelemetry.Jump]) * 100, 0)"),
+    ("Quantum travel", "Quantum launch", "if([SCTelemetry.Jump] > 0 && [SCTelemetry.Jump] < 0.7, if([SCTelemetry.Jump] < 0.2, 100, (0.7 - [SCTelemetry.Jump]) / 0.5 * 100), 0)"),
+    # Between the launch and the arrival: steady, whatever the ship's speed, which stays at what it was at the launch.
+    ("Quantum travel", "Quantum cruise", "if([SCTelemetry.vehicle.state.quantum_travel.state] = 'QUANTUM_TRAVEL_STATE_TRAVELING' && [SCTelemetry.Jump] == 0, 40, 0) * [SCTelemetry.Connected]"),
     # The launch again, one second, at a higher pitch: the travel ends abruptly, so a slow push came after it (a tester, 2026-12-29).
     ("Quantum travel", "Quantum arrival", "if([SCTelemetry.JumpArrival] > 0 && [SCTelemetry.JumpArrival] < 0.83, (1 - [SCTelemetry.JumpArrival] / 0.83) * 100, 0)"),
 ]
 
 # The effects that ship on, chosen by the author on 2026-12-29: one good feedback for each case. Nothing plays before the player has set up
-# an output. The others are off: they shake without a break (Speed rumble, Hull low pulse, Shield drop), repeat one that is on
-# (Hit warning, Boost push), last too long (Downed), or need data that the game does not send yet (Gunfire, Stick shaker, Manoeuvre resistance).
+# an output. The others are off: they shake without a break (Speed rumble, Quantum cruise, Hull low pulse, Shield drop), repeat one that is on
+# (Hit warning), last too long (Downed), or need data that the game does not send yet (Gunfire, Stick shaker, Manoeuvre resistance).
 # The three motor effects are all on. Changed here: change the tutorial's list too.
-ON = {"Hull hit", "Shield hit", "Missile warning", "G-load", "Landing gear", "Quantum charging", "Quantum launch", "Quantum arrival", "Dead",
+ON = {"Boost push", "Hull hit", "Shield hit", "Missile warning", "G-load", "Landing gear", "Quantum charging", "Quantum launch", "Quantum arrival", "Dead",
       "Quantum cooldown"}
 
 GROUPS = ["Movements", "Fights feedback", "Ship alerts", "Quantum travel"]
 
 # The pitch of an effect in hertz: a number, or a formula when it moves. The others keep SimHub's 44.
-PITCH = {"Quantum charging": "25 + 30 * [SCTelemetry.JumpCharge]", "Quantum launch": 30,
+PITCH = {"Quantum charging": "25 + 30 * [SCTelemetry.JumpCharge]", "Quantum launch": 40, "Quantum cruise": 40,
          "Landing gear": 40,   # some shakers stay silent below 40 Hz
          "Hull hit": f"if({KNOCK}, 45, 25)", "Shield hit": 50}
 
@@ -143,13 +156,13 @@ def tone(name, times=1):
 def container(group, name, expr):
     """An effect of the bass shaker profile."""
     pitch = PITCH.get(name, "")
-    return effect(f"container:{group}:{name}", f"{name}, centre", expr, LOW_GAIN, tone(name), pitch if isinstance(pitch, str) else "")
+    return effect(f"container:{group}:{name}", f"{name}, centre", expr, GAIN.get(name, LOW_GAIN), tone(name), pitch if isinstance(pitch, str) else "")
 
 
 def speaker(group, name, expr):
     """The same effect for ordinary speakers: same strength over time, higher pitch."""
     pitch = PITCH.get(name, "")
-    return effect(f"speaker:{group}:{name}", f"{name}, speakers", expr, LOW_GAIN, tone(name, SPEAKER_PITCH),
+    return effect(f"speaker:{group}:{name}", f"{name}, speakers", expr, GAIN.get(name, LOW_GAIN), tone(name, SPEAKER_PITCH),
                   f"({pitch}) * {SPEAKER_PITCH}" if pitch and isinstance(pitch, str) else "")
 
 

@@ -24,7 +24,7 @@
           "Gain": 20.0,
           "Description": "Speed rumble, speakers",
           "FrontLeftFormula": {
-            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.speed] / 300 * 100 * [SCTelemetry.Connected]"
+            "Expression": "if([SCTelemetry.vehicle.state.flight.instruments.speed] < 50, [SCTelemetry.vehicle.state.flight.instruments.speed] * 0.8, if([SCTelemetry.vehicle.state.flight.instruments.speed] < 300, 40 + ([SCTelemetry.vehicle.state.flight.instruments.speed] - 50) * 0.24, 100)) * [SCTelemetry.Connected]"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -75,7 +75,7 @@
           "Gain": 20.0,
           "Description": "G-load, speakers",
           "FrontLeftFormula": {
-            "Expression": "if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 8 || [SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -4, 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 1.5, ([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] - 1.5) / 6.5 * 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -0.5, (-0.5 - [SCTelemetry.vehicle.state.flight.instruments.g_meter.current]) / 3.5 * 100, 0))) * [SCTelemetry.Connected]"
+            "Expression": "(if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 8 || [SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -4, 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 1.5, ([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] - 1.5) / 6.5 * 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -0.5, (-0.5 - [SCTelemetry.vehicle.state.flight.instruments.g_meter.current]) / 3.5 * 100, 0)))) * if([SCTelemetry.vehicle.state.flight.instruments.speed] < 150, 0.3 + 0.7 * [SCTelemetry.vehicle.state.flight.instruments.speed] / 150, 1) * [SCTelemetry.Connected]"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -122,11 +122,11 @@
         },
         {
           "ContainerType": "CustomEffectContainer",
-          "IsEnabled": false,
+          "IsEnabled": true,
           "Gain": 20.0,
           "Description": "Boost push, speakers",
           "FrontLeftFormula": {
-            "Expression": "[SCTelemetry.vehicle.state.flight.instruments.boost.output] * 100 * [SCTelemetry.Connected]"
+            "Expression": "if([SCTelemetry.BoostKick] > 0, 100, [SCTelemetry.vehicle.state.flight.instruments.boost.output] * 35) * [SCTelemetry.Connected]"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -870,10 +870,10 @@
         {
           "ContainerType": "CustomEffectContainer",
           "IsEnabled": true,
-          "Gain": 20.0,
+          "Gain": 30.0,
           "Description": "Quantum launch, speakers",
           "FrontLeftFormula": {
-            "Expression": "if([SCTelemetry.Jump] > 0, (1 - [SCTelemetry.Jump]) * 100, 0)"
+            "Expression": "if([SCTelemetry.Jump] > 0 && [SCTelemetry.Jump] < 0.7, if([SCTelemetry.Jump] < 0.2, 100, (0.7 - [SCTelemetry.Jump]) / 0.5 * 100), 0)"
           },
           "FrontRightFormula": {
             "Expression": ""
@@ -914,14 +914,65 @@
             "UseWhiteNoise": false,
             "FrequencyBasedOnPreFilter": false,
             "UsePrehemptiveMode": false,
-            "Frequency": 150,
+            "Frequency": 200,
+            "OutputType": "ToneOutput"
+          }
+        },
+        {
+          "ContainerType": "CustomEffectContainer",
+          "IsEnabled": false,
+          "Gain": 20.0,
+          "Description": "Quantum cruise, speakers",
+          "FrontLeftFormula": {
+            "Expression": "if([SCTelemetry.vehicle.state.quantum_travel.state] = 'QUANTUM_TRAVEL_STATE_TRAVELING' && [SCTelemetry.Jump] == 0, 40, 0) * [SCTelemetry.Connected]"
+          },
+          "FrontRightFormula": {
+            "Expression": ""
+          },
+          "RearLeftFormula": {
+            "Expression": ""
+          },
+          "RearRightFormula": {
+            "Expression": ""
+          },
+          "ForceFrequencies": false,
+          "FrontLeftFrequencyFormula": {
+            "Expression": ""
+          },
+          "FrontRightFrequencyFormula": {
+            "Expression": ""
+          },
+          "RearLeftFrequencyFormula": {
+            "Expression": ""
+          },
+          "RearRightFrequencyFormula": {
+            "Expression": ""
+          },
+          "AlwaysExecute": false,
+          "ContainerId": "343437ce-812a-5230-9bd9-1e46f00a6936",
+          "AggregationMode": "Mono",
+          "Filter": {
+            "GammaValue": 1.0,
+            "InputGain": 100.0,
+            "MinimumForce": 0,
+            "Threshold": 0,
+            "FilterType": "GammaFilter"
+          },
+          "Output": {
+            "UseHighFrequency": false,
+            "HighFrequency": 50,
+            "WhiteNoise": 10,
+            "UseWhiteNoise": false,
+            "FrequencyBasedOnPreFilter": false,
+            "UsePrehemptiveMode": false,
+            "Frequency": 200,
             "OutputType": "ToneOutput"
           }
         },
         {
           "ContainerType": "CustomEffectContainer",
           "IsEnabled": true,
-          "Gain": 20.0,
+          "Gain": 30.0,
           "Description": "Quantum arrival, speakers",
           "FrontLeftFormula": {
             "Expression": "if([SCTelemetry.JumpArrival] > 0 && [SCTelemetry.JumpArrival] < 0.83, (1 - [SCTelemetry.JumpArrival] / 0.83) * 100, 0)"

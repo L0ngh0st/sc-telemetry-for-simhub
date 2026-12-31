@@ -33,8 +33,8 @@ You need none of this hardware to start: the HUD runs in a window on your own sc
 | A second screen, a tablet or a phone | The HUD: hull, shields, quantum, warnings, the ship you fly | [HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash) |
 | Philips Hue, Govee or other lights SimHub supports | Ambient lights: red on a hit, amber on a missile, teal through a jump | [Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile) |
 | An LED strip or a light matrix, such as a flag box, that SimHub drives | A G-force gauge on the strip; missile, hit, hull, air and shield warnings on the matrix. New: nobody has tried them on real hardware yet | [Light strip](profiles/light-strip/SC-Telemetry-light-strip.ledsprofile), [light matrix 8x8](profiles/light-matrix/SC-Telemetry-light-matrix-8x8.ledsprofile) |
-| Bass shakers on your seat or desk, with an amplifier | 18 effects: movement, combat, ship alerts and quantum travel. [Choose Star Citizen as SimHub's game](docs/TUTORIAL.md#5-bass-shakers-shakeit) to feel them | [Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile) |
-| No shakers, but speakers or headphones | A preview: the same 18 effects at a pitch you can hear | [Speaker preview](profiles/shakeit/ShakeIt-SC-Telemetry-speakers.siprofile) |
+| Bass shakers on your seat or desk, with an amplifier | 19 effects: movement, combat, ship alerts and quantum travel. [Choose Star Citizen as SimHub's game](docs/TUTORIAL.md#5-bass-shakers-shakeit) to feel them | [Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile) |
+| No shakers, but speakers or headphones | A preview: the same 19 effects at a pitch you can hear | [Speaker preview](profiles/shakeit/ShakeIt-SC-Telemetry-speakers.siprofile) |
 | Motor shakers, the small vibration motors you fix to your rig or controls | Three slow effects: G-force, quantum charging, quantum cooldown | [Motor shakers](profiles/shakeit/ShakeIt-SC-Telemetry-motor-shakers.siprofile) |
 | A motion platform | Not supported yet | |
 
@@ -119,7 +119,7 @@ what to do when something stays amber, and ends with a [troubleshooting table](d
 
 ## Build your own
 
-The plugin publishes 223 values, named `SCTelemetry.<path>`: 196 from the game and the bridge, and 27 of its own,
+The plugin publishes 224 values, named `SCTelemetry.<path>`: 196 from the game and the bridge, and 28 of its own,
 to use in your own dashboards and effects. The
 [property list](docs/PROPERTIES.md) has them all, and the plugin's **Build your own** tab explains
 the main families, then lists every property in groups, with its type, its values and what SimHub reads now.

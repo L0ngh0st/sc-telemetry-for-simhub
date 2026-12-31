@@ -24,10 +24,10 @@ The four recorded flights: a Pisces in flight, a Hull B firing, and a Zeus Mk II
 | Ambient lights: all six effects | Yes | The quantum light only | With the demo and a recorded flight |
 | Light strip: the G-force gauge | Yes | Yes | With the demo, in SimHub's preview |
 | Light matrix: all six warnings | Yes | Not yet | With the demo, in SimHub's preview |
-| Bass shakers: G-load and Boost push | Yes | Yes | In the game, on real shakers |
+| Bass shakers: G-load and Boost push | Yes | Yes | In the game, on real shakers, with the earlier settings |
 | Bass shakers: Landing gear, Quantum launch, Quantum arrival | Yes | Yes | In the game, on real shakers, with the earlier settings |
 | Bass shakers: Quantum charging | Yes | Not yet | On speakers. Not felt in the game |
-| Bass shakers: the nine other effects | Yes | Speed rumble only | With the demo, on speakers |
+| Bass shakers: the ten other effects | Yes | Speed rumble only | With the demo, on speakers |
 | Bass shakers: Gunfire, Stick shaker, Manoeuvre resistance | Yes | Not sent by the game yet | With the demo, on speakers |
 | Motor shakers: all three effects | Yes | All but the charge | Not yet |
 | Replay of a recorded flight | Yes | Yes | In SimHub |

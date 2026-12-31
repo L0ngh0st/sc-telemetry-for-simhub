@@ -24,7 +24,7 @@
           "Gain": 40.0,
           "Description": "G-load, motor",
           "FrontLeftFormula": {
-            "Expression": "if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 8 || [SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -4, 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 1.5, ([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] - 1.5) / 6.5 * 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -0.5, (-0.5 - [SCTelemetry.vehicle.state.flight.instruments.g_meter.current]) / 3.5 * 100, 0))) * [SCTelemetry.Connected]"
+            "Expression": "(if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 8 || [SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -4, 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 1.5, ([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] - 1.5) / 6.5 * 100, if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] < -0.5, (-0.5 - [SCTelemetry.vehicle.state.flight.instruments.g_meter.current]) / 3.5 * 100, 0)))) * if([SCTelemetry.vehicle.state.flight.instruments.speed] < 150, 0.3 + 0.7 * [SCTelemetry.vehicle.state.flight.instruments.speed] / 150, 1) * [SCTelemetry.Connected]"
           },
           "FrontRightFormula": {
             "Expression": ""

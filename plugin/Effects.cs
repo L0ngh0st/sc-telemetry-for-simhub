@@ -21,6 +21,8 @@ namespace StarCitizenTelemetry
         // The game says "locked" this long after the gear is felt to stop, up and down: one tester, on a Zeus Mk II.
         const double GearEarlyUp = 0.4, GearEarlyDown = 1.4;
         const double GearLeast = 0.6;         // an early kick never comes sooner than this after the start: it would run into the first one
+        const double BoostKickSeconds = 0.25; // the kick as the boost starts
+        const double BoostGap = 0.5;          // a boost that stutters, with its reserve empty, kicks twice a second at most
         const double ExplosionSeconds = 4.0;  // length of the explosion effect
         const double HitSeconds = 1.2;        // length of the impact effect
         const double HitGap = 0.5;            // steady fire restarts the effect twice a second at most, never a strobe
@@ -57,6 +59,8 @@ namespace StarCitizenTelemetry
         double jumpCharge, jumpCooldown;
         double lastSpool, spoolRoseAt = -1.0; // spoolRoseAt under 0: the spool is not filling
         double gearKickAt = -1.0, gearMovedAt = -1.0;
+        double boostKickAt = -1.0;
+        bool wasBoosting;
         string lastGear = "";
         bool gearMoves;
         // How long each ship's gear takes, down and up, once seen from start to end. The game does not send it.
@@ -80,6 +84,7 @@ namespace StarCitizenTelemetry
             WatchHit(frame, now);
             WatchJump(frame, now);
             WatchGear(frame, now);
+            WatchBoost(frame, now);
             WatchStrain(frame, now);
             WatchStance(frame, now);
             WatchView(frame, now);
@@ -107,6 +112,8 @@ namespace StarCitizenTelemetry
         public double GearKick(double now) { return Progress(gearKickAt, GearKickSeconds, now); }
         /// The landing gear is moving, until its last kick.
         public bool GearMoving(double now) { return gearMovedAt >= 0 && now - gearMovedAt < GearMoveSeconds; }
+        /// 0 to 1 over 0.25 seconds as the boost starts. 0 the rest of the time.
+        public double BoostKick(double now) { return Progress(boostKickAt, BoostKickSeconds, now); }
         /// 0 to 1 over 1.2 seconds for each impact. 0 when there is none.
         public double Hit(double now) { return Progress(hitAt, HitSeconds, now); }
         /// The last impact reached the hull, not only the shield.
@@ -310,6 +317,15 @@ namespace StarCitizenTelemetry
             if (!moving) gearMovedAt = -1.0;
             gearMoves = moving;
             lastGear = gear;
+        }
+
+        /// Starts the kick when the boost comes on. The game says so at once, while the push itself takes half a second to grow (recorded 2026-12-26).
+        /// A boost found running when the feed begins gives no kick.
+        void WatchBoost(Dictionary<string, object> flat, double now)
+        {
+            bool boosting = Frame.Flag(flat, "vehicle.state.flight.instruments.boost.engaged");
+            if (boosting && !wasBoosting && Followed(now) && (boostKickAt < 0 || now - boostKickAt >= BoostGap)) boostKickAt = now;
+            wasBoosting = boosting;
         }
 
         /// Starts the impact effect when shield or hull drops, or when the ship's hit light comes on.

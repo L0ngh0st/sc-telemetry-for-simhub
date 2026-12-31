@@ -12,6 +12,10 @@ import that profile again from the new zip.
 - **The HUD shows how much is left on a weak shield side,** on the shield ring itself, once that side is under 25%. Import the dashboard again.
   ([#9](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/9))
 
+- **A steady rumble during the quantum travel,** for the bass shakers. It ships off, because it shakes without a break: switch on **Quantum cruise** if the
+  silence between the launch and the arrival bothers you. ([#79](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/79))
+- **For your own effects:** `SCTelemetry.BoostKick` runs once when the boost starts. ([#79](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/79))
+
 ### Fixed
 
 - **Live status says when SimHub is set to another game.** Before, it said "Everything works" although our shaker and light profiles were not loaded.
@@ -22,6 +26,12 @@ import that profile again from the new zip.
 
 ### Changed
 
+- **Better tuned bass shakers,** from the report of a player on a real rig. Import the bass shaker profile again (or the speaker preview), and the motor shaker profile. **Turn
+  your amplifier down first.** ([#79](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/79))
+  - **Boost** is a kick, then a soft push while it lasts. It now starts switched on.
+  - **Quantum launch** is a shorter, sharper kick, at a pitch more shakers can play. The launch and the arrival are a little stronger than the rest.
+  - **G-load** is softer while the ship is slow: a little throttle from a standstill no longer hits like a hard turn. On the motor shakers too.
+  - **Speed rumble** is easier to feel at low speed. It still starts switched off.
 - **One warning sign on the HUD:** a triangle with an exclamation mark, for a missile, a low hull, low air, a blackout, a weak shield and your health. The plain
   arrows now only mean up and down. A weak shield no longer counts on its colour alone, which red-green colour-blind players could not see on a Drake.
   ([#9](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/9))

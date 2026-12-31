@@ -34,7 +34,6 @@ namespace StarCitizenTelemetry
         static Cell NoCharge() { return new Cell(Proof.Part, T("All but the charge")); }
         static Cell RumbleOnly() { return new Cell(Proof.Part, T("Speed rumble only")); }
         static Cell QuantumOnly() { return new Cell(Proof.Part, T("The quantum light only")); }
-        static Cell OnShakers() { return new Cell(Proof.Yes, T("In the game, on real shakers")); }
         static Cell OldShakers() { return new Cell(Proof.Part, T("In the game, on real shakers, with the earlier settings")); }
         static Cell ChargeUnfelt() { return new Cell(Proof.Part, T("On speakers. Not felt in the game")); }
         static Cell InPreview() { return new Cell(Proof.Part, T("With the demo, in SimHub's preview")); }
@@ -60,10 +59,10 @@ namespace StarCitizenTelemetry
                 new Row(T("Ambient lights: all six effects"), Yes(), QuantumOnly(), LightsReplay()),
                 new Row(T("Light strip: the G-force gauge"), Yes(), Yes(), InPreview()),
                 new Row(T("Light matrix: all six warnings"), Yes(), NotYet(), InPreview()),
-                new Row(T("Bass shakers: G-load and Boost push"), Yes(), Yes(), OnShakers()),
+                new Row(T("Bass shakers: G-load and Boost push"), Yes(), Yes(), OldShakers()),
                 new Row(T("Bass shakers: Landing gear, Quantum launch, Quantum arrival"), Yes(), Yes(), OldShakers()),
                 new Row(T("Bass shakers: Quantum charging"), Yes(), NotYet(), ChargeUnfelt()),
-                new Row(T("Bass shakers: the nine other effects"), Yes(), RumbleOnly(), OnSpeakers()),
+                new Row(T("Bass shakers: the ten other effects"), Yes(), RumbleOnly(), OnSpeakers()),
                 new Row(T("Bass shakers: Gunfire, Stick shaker, Manoeuvre resistance"), Yes(), NotSent(), OnSpeakers()),
                 new Row(T("Motor shakers: all three effects"), Yes(), NoCharge(), NotYet()),
                 new Row(T("Replay of a recorded flight"), Yes(), Yes(), InSimHub()),

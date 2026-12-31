@@ -251,11 +251,11 @@ Two profiles for lights on an Arduino board, or on a device that SimHub supports
 
 ## 5. Bass shakers (ShakeIt)
 
-The profile holds eighteen effects in four groups: Movements, Fights feedback, Ship alerts, Quantum travel.
-Nine start on, one or more for each moment that matters, all at low gain. The levels are not yet checked against live flight data.
+The profile holds nineteen effects in four groups: Movements, Fights feedback, Ship alerts, Quantum travel.
+Ten start on, one or more for each moment that matters, all at low gain. The levels are not yet checked against live flight data.
 
-- **On at first:** Hull hit, Shield hit, Missile warning, G-load, Landing gear, Quantum charging, Quantum launch, Quantum arrival, Dead.
-- **Off at first:** Speed rumble, Hull low pulse and Shield drop shake without a break. Hit warning and Boost push repeat what another effect says. Downed lasts long. Gunfire, Stick shaker and Manoeuvre resistance wait for the game's data.
+- **On at first:** Hull hit, Shield hit, Missile warning, G-load, Boost push, Landing gear, Quantum charging, Quantum launch, Quantum arrival, Dead.
+- **Off at first:** Speed rumble, Quantum cruise, Hull low pulse and Shield drop shake without a break. Hit warning repeats what another effect says. Downed lasts long. Gunfire, Stick shaker and Manoeuvre resistance wait for the game's data.
 
 **Choose the game** — context: SimHub main window, **Home**.
 
@@ -475,7 +475,7 @@ Not supported yet. The plugin drives no motion output, and no motion platform pr
 
 ## Property reference
 
-The plugin publishes 223 properties: 196 from the game and the bridge (157 numbers, 39 text), and 27 of its own.
+The plugin publishes 224 properties: 196 from the game and the bridge (157 numbers, 39 text), and 28 of its own.
 Twelve of the numbers are values the bridge computes.
 The **Build your own** tab lists them under **All the properties**, with the values each can take and what SimHub reads now.
 The full list is in [PROPERTIES.md](PROPERTIES.md), one row per property, with:
@@ -496,6 +496,8 @@ ship (`origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc`) or `defaul
 Two more follow a quantum travel: `SCTelemetry.JumpCharge` goes from 0 to 1 while the drive charges, and back to 0 once it is ready. `SCTelemetry.JumpArrival` runs once from 0 to 1 in 1.2 seconds when the travel ends. After the travel, `SCTelemetry.JumpCooldown` falls from 1 to 0 over the drive's cooldown. It follows the drive as the game fills it again.
 
 The landing gear has two: `SCTelemetry.GearKick` runs from 0 to 1 in 0.18 seconds when the gear starts to move, and again when it locks. The plugin learns how long your ship's gear takes, so from the second time the last kick comes as the gear stops, a little before the game says so. `SCTelemetry.GearMoving` is 1 in between.
+
+The boost has one: `SCTelemetry.BoostKick` runs from 0 to 1 in 0.25 seconds when the boost starts.
 
 Groups, for orientation:
 

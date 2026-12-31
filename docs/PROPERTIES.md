@@ -234,6 +234,7 @@ Computed by the plugin itself, for effects that last longer than one frame.
 | `SCTelemetry.JumpCooldown` | number | 1 falling to 0 over the whole cooldown of the quantum drive after a travel; 0 otherwise |
 | `SCTelemetry.GearKick` | number | 0 to 1 over 0.18 seconds when the landing gear starts to move, and again when it locks; 0 otherwise |
 | `SCTelemetry.GearMoving` | number | 1 while the landing gear moves, until the last kick; 0 otherwise |
+| `SCTelemetry.BoostKick` | number | 0 to 1 over 0.25 seconds when the boost starts; 0 otherwise |
 | `SCTelemetry.Stance` | text | Where the player is: `seated`, `foot`, `eva` (a spacewalk), or empty when the game does not say |
 | `SCTelemetry.StanceChange` | number | 0 to 1 over 1.5 seconds when the player goes from one to another; 0 otherwise |
 | `SCTelemetry.View` | text | what the HUD shows beside the ship: `ship`, `landing`, `quantum`, `combat`, `systems`, or empty out of a ship |
