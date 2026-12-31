@@ -130,6 +130,7 @@ namespace StarCitizenTelemetry
                 if (wasRunning) p.Dispose();
                 else
                 {
+                    started?.Dispose();   // an earlier one, ended since
                     started = p;
                     Note(p);
                 }

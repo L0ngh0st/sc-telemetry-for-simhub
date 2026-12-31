@@ -23,6 +23,7 @@
  "Cancel": "Annulla",
  "Saved passphrase removed.": "Passphrase salvata rimossa.",
  "There was no saved passphrase.": "Non c'era nessuna passphrase salvata.",
+ "Windows could not remove the saved passphrase. Delete it in Credential Manager.": "Windows non è riuscito a rimuovere la passphrase salvata. Eliminala in Gestione credenziali.",
  "Passphrase": "Passphrase",
  "Game": "Gioco",
  "Telemetry": "Telemetria",

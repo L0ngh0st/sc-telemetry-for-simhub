@@ -540,6 +540,13 @@ class WindowLogicTests(unittest.TestCase):
             self.assertEqual(json.load(f), {"close": "tray"})
         self.assertEqual(bridge_app.load_settings(path)["close"], "tray")
 
+    def test_a_damaged_settings_file_gives_the_defaults(self):
+        path = os.path.join(tempfile.mkdtemp(), "bridge-settings.json")
+        for text in ("", "{", "[]", "null", '"tray"', "3"):
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            self.assertEqual(bridge_app.load_settings(path), {"close": "ask"}, text)
+
 
 class LanguageTests(unittest.TestCase):
     """The window's language: which one, and its texts."""
@@ -733,6 +740,16 @@ class BridgeSessionTests(unittest.TestCase):
         session = bridge_session.BridgeSession(FakeStore(None), {}, lambda *a, **k: 0)
         self.assertTrue(session.begin())
         self.assertIsNone(session.worker)
+
+    def test_a_saved_passphrase_that_cannot_be_read_asks(self):
+        for problem in (OSError("refused"), UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")):
+            def broken(problem=problem):
+                raise problem
+            store = FakeStore("good")
+            store.read = broken
+            session = bridge_session.BridgeSession(store, {}, lambda *a, **k: 0)
+            self.assertTrue(session.begin())
+            self.assertIsNone(session.worker)
 
     def test_a_typed_passphrase_is_saved_then_used(self):
         used = []

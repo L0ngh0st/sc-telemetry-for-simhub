@@ -23,6 +23,7 @@
  "Cancel": "Annuler",
  "Saved passphrase removed.": "Phrase secrète enregistrée supprimée.",
  "There was no saved passphrase.": "Aucune phrase secrète n'était enregistrée.",
+ "Windows could not remove the saved passphrase. Delete it in Credential Manager.": "Windows n'a pas pu supprimer la phrase secrète enregistrée. Supprimez-la dans le Gestionnaire d'identification.",
  "Passphrase": "Phrase secrète",
  "Game": "Jeu",
  "Telemetry": "Télémétrie",

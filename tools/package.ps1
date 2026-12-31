@@ -41,6 +41,9 @@ Get-ChildItem "$stage/profiles/dashboard" -Exclude '*.simhubdash' | Remove-Item 
 # The bridge as one program for players, and its Python sources for anyone who prefers them.
 Copy-Item "$root/dist/bridge/SC-Telemetry-Bridge.exe", "$root/dist/bridge/THIRD-PARTY-NOTICES.txt" $stage
 Copy-Item "$root/bridge/*" "$stage/bridge" -Recurse -Exclude '__pycache__', 'test_bridge.py', '*.ico'
+# The languages of its window: the sources look for them beside the bridge folder (bridge_words.py). The .exe carries its own.
+New-Item -ItemType Directory "$stage/lang" -Force | Out-Null
+Copy-Item "$root/lang/bridge" "$stage/lang" -Recurse
 Get-ChildItem $stage -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
 
 $zip = "$root/dist/$name.zip"

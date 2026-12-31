@@ -60,6 +60,9 @@ def load_settings(path=None):
             data = json.load(f)
     except (OSError, ValueError):
         data = {}
+    # Valid JSON, but not a list of settings: a damaged file must not keep the window from opening.
+    if not isinstance(data, dict):
+        data = {}
     if data.get("close") not in (CLOSE_ASK, CLOSE_TRAY, CLOSE_STOP):
         data["close"] = CLOSE_ASK
     return data
@@ -542,7 +545,12 @@ def main(argv=None):
     if "--forget" in argv:
         root.withdraw()
         from tkinter import messagebox
-        removed = passphrase_store.delete()
+        try:
+            removed = passphrase_store.delete()
+        except OSError:
+            # Never silent: the player would believe it is gone.
+            messagebox.showerror(TITLE, T("Windows could not remove the saved passphrase. Delete it in Credential Manager."))
+            return 1
         messagebox.showinfo(TITLE, T("Saved passphrase removed.") if removed else T("There was no saved passphrase."))
         return 0
     if already_running():
