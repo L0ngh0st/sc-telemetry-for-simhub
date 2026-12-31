@@ -10,6 +10,10 @@ import that profile again from the new zip.
 ### Fixed
 
 - **Live status says when SimHub is set to another game.** Before, it said "Everything works" although our shaker and light profiles were not loaded.
+- **The quantum charge plays in the game,** on the shakers and the ambient lights. The game says "idle" while the drive spools up, and the plugin waited for "aligning".
+  For the lights, import the ambient light profile again. ([#79](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/79))
+- **The landing gear feels like one movement:** the rumble lasts until the last kick, without a silence in between. Going down, that kick comes one second
+  earlier, from the second time on. ([#79](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/79))
 
 ### Changed
 

@@ -5,6 +5,7 @@ namespace StarCitizenTelemetry
     {
         static readonly string[] Effects =
         {
+            "227aa664adab6bb9",
             "2bc13e0b54e9bae4",
             "6e7c277781cd15de",
             "74039dc601cd7d5f",

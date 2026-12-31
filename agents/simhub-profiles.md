@@ -132,8 +132,10 @@ What deserves an effect, and on which device: [haptics](haptics.md).
   IDLE for 0.3 s between the travel and the cooldown, and `spool_ratio` goes from 0 to 1 while it cools down (recorded on 2026-12-29): the effects show 1 - spool.
   The demo once did the opposite, and hid that nothing played in the game. The demo must copy a recording, never an idea of the game.
 - **The ids of the ShakeIt profiles come from their first names,** which ended with "(all effects off)": `ID_SUFFIX` keeps them, so SimHub offers to replace the old copy.
-- **Short, so effects do not cover each other.** The landing gear kicks, rumbles for 2.5 seconds at most, and kicks as it locks, however
-  slow the gear is. The last kick follows the game's state the first time; then the plugin knows the ship's gear time, and kicks 0.4 s before.
+- **Short, but never cut in two.** The landing gear kicks, rumbles, and kicks as it locks. The rumble once stopped after 2.5 seconds to leave room for
+  the other effects: a tester took the silence for the end, and the last kick for something else (2026-12-29). It now lasts until that kick.
+  The last kick follows the game's state the first time; then the plugin knows the ship's gear time, and kicks before it: 0.4 s going up, 1.4 s
+  going down. Both come from one tester, on a Zeus Mk II.
 - **No pitch under 40 Hz for what must be felt:** a tester's shakers stop there. Still lower: the launch (30), the start of the charge and the end of a hull hit (25).
 - Timing lives in `plugin/Effects.cs`, where tests reach it. The formula in the profile stays one line.
 - Formulas are NCalc: `[SCTelemetry.path] * 100`. The result is a percentage.

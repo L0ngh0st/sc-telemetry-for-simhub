@@ -136,6 +136,7 @@ namespace StarCitizenTelemetry
             // The spool goes from 0 to 1 in both: the light grows with the charge, and fades with the cooldown.
             double spool = f.Number("vehicle.state.quantum_travel.spool_ratio");
             return (state.EndsWith("_ALIGNING", StringComparison.Ordinal) && spool > Felt)
+                || (state.EndsWith("_IDLE", StringComparison.Ordinal) && f.JumpCharge > Felt)
                 || (state.EndsWith("_COOLDOWN", StringComparison.Ordinal) && 1.0 - spool > Felt);
         }
 

@@ -354,6 +354,40 @@ namespace StarCitizenTelemetry.Tests
             Assert.Equal(0.0, e.JumpCharge);
         }
 
+        /// What a tester read in the game on 2026-12-29: the state stays IDLE while the spool goes from 0 to 1.
+        [Fact]
+        public void The_charge_grows_while_the_game_still_says_idle()
+        {
+            var e = new Effects();
+            double t = 1;
+            e.Update(Drive("IDLE", 0, 0), t);
+            Assert.Equal(0.0, e.JumpCharge);
+            for (int i = 1; i < 100; i++)
+            {
+                e.Update(Drive("IDLE", i / 100.0, 0), t += 0.05);
+                Assert.InRange(e.JumpCharge, i / 100.0 - 0.001, i / 100.0 + 0.001);
+            }
+            e.Update(Drive("IDLE", 1, 0), t += 0.05);
+            Assert.Equal(0.0, e.JumpCharge);   // ready
+        }
+
+        [Fact]
+        public void A_spool_that_stands_still_or_falls_is_not_a_charge()
+        {
+            var e = new Effects();
+            e.Update(Drive("IDLE", 0.6, 0), 1.0);
+            Assert.Equal(0.0, e.JumpCharge);   // the feed begins here: nobody saw it rise
+            e.Update(Drive("IDLE", 0.7, 0), 1.05);
+            Assert.True(e.JumpCharge > 0);
+            e.Update(Drive("IDLE", 0.7, 0), 1.3);
+            Assert.True(e.JumpCharge > 0);     // a short pause between two steps
+            e.Update(Drive("IDLE", 0.7, 0), 1.7);
+            Assert.Equal(0.0, e.JumpCharge);
+            e.Update(Drive("IDLE", 0.8, 0), 1.75);
+            e.Update(Drive("IDLE", 0.4, 0), 1.8);
+            Assert.Equal(0.0, e.JumpCharge);
+        }
+
         [Theory]
         [InlineData("COOLDOWN", 0.05, true)]
         [InlineData("IDLE", 0.05, true)]
@@ -411,18 +445,18 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
-        public void A_slow_gear_stops_rumbling_after_two_and_a_half_seconds_and_still_kicks_when_it_locks()
+        public void A_slow_gear_rumbles_until_it_locks()
         {
             var e = new Effects();
             e.Update(Gear("RETRACTED"), 1.0);
             for (double t = 1.05; t < 9.0; t += 0.05)
             {
                 e.Update(Gear("DEPLOYING"), t);
-                if (t < 3.5) Assert.True(e.GearMoving(t));
-                if (t > 3.6) Assert.False(e.GearMoving(t));
+                Assert.True(e.GearMoving(t));
             }
             e.Update(Gear("DEPLOYED"), 9.0);
             Assert.True(e.GearKick(9.1) > 0);
+            Assert.False(e.GearMoving(9.1));
         }
 
         static Dictionary<string, object> ShipGear(string ship, string state)
@@ -455,9 +489,10 @@ namespace StarCitizenTelemetry.Tests
             double t = 1;
             Assert.InRange(LastKick(e, ref t, "ZEUS", "RETRACTED", "DEPLOYING", "DEPLOYED", 4.67), 4.6, 4.8);
             Assert.InRange(LastKick(e, ref t, "ZEUS", "DEPLOYED", "RETRACTING", "RETRACTED", 4.67), 4.6, 4.8);   // the other way is learned apart
-            Assert.InRange(LastKick(e, ref t, "ZEUS", "RETRACTED", "DEPLOYING", "DEPLOYED", 4.67), 4.2, 4.4);
+            Assert.InRange(LastKick(e, ref t, "ZEUS", "RETRACTED", "DEPLOYING", "DEPLOYED", 4.67), 3.2, 3.4);
             Assert.InRange(LastKick(e, ref t, "HULL", "RETRACTED", "DEPLOYING", "DEPLOYED", 7), 6.9, 7.1);       // another ship
-            Assert.InRange(LastKick(e, ref t, "ZEUS", "RETRACTED", "DEPLOYING", "DEPLOYED", 4.67), 4.2, 4.4);
+            Assert.InRange(LastKick(e, ref t, "ZEUS", "RETRACTED", "DEPLOYING", "DEPLOYED", 4.67), 3.2, 3.4);
+            Assert.InRange(LastKick(e, ref t, "ZEUS", "DEPLOYED", "RETRACTING", "RETRACTED", 4.67), 4.2, 4.4);   // up, a smaller lead
             // Too quick for an early kick.
             LastKick(e, ref t, "DART", "RETRACTED", "DEPLOYING", "DEPLOYED", 0.8);
             Assert.InRange(LastKick(e, ref t, "DART", "RETRACTED", "DEPLOYING", "DEPLOYED", 0.8), 0.75, 0.9);
