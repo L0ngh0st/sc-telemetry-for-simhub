@@ -126,6 +126,16 @@ the main families, then lists every property in groups, with its type, its value
 
 ![The Build your own tab, with all the properties and their values](docs/images/page-features.jpg)
 
+## What will not break after 1.0
+
+We are not at 1.0 yet, so a new version can still change things, and the changelog says so. From 1.0, and until a version 2.0:
+
+- **Your own dashboards and effects keep working.** No `SCTelemetry.*` name disappears or changes its meaning. If one must go in 2.0, a version before it warns you.
+- **Your recorded flights keep playing,** when they were recorded with 1.0 or later. Older ones will probably play too, but we do not promise it.
+- **The profiles you imported keep working** when you update the plugin. You import a newer one only if you want what is new in it, and the changelog says when there is something.
+
+One limit: the values come from the game. If the game stops sending one, its name stays, but it reads 0 or empty.
+
 ## Privacy
 
 Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. A recording is saved in your Documents folder, for you to [replay in SimHub](docs/TUTORIAL.md#record-a-flight-and-replay-it), on the **Recorded flight** page of the **Demo** tab. It leaves out your in-game name, server, aUEC balance, crime stat, location, quantum destination, tracked contract and the game's clock. The passphrase is never logged. The bridge presents it to whatever program listens on the game's telemetry port (127.0.0.1:2942), as the game's own service expects; it cannot check that this program is the game. It is saved only in Windows Credential Manager, encrypted for your Windows account; **Change passphrase** replaces it, and `SC-Telemetry-Bridge.exe --forget` removes it. The window's own settings file, `%APPDATA%\SC Telemetry for SimHub\bridge-settings.json`, holds only the close choice and the language. Questions about privacy: [Issues](../../issues).

@@ -29,6 +29,19 @@ When several apply, the biggest wins. Before breaking a name, publish the new on
 and say so in the changelog. This is [Semantic Versioning](https://semver.org/). Before 1.0 it allows any change at any time;
 principle 1 holds all the same.
 
+## Keeping the promise of 1.x
+
+From 1.0 to 2.0, three things of the player's must survive an update. What it asks of us:
+
+| What | The rule | On the day of 1.0 |
+|---|---|---|
+| Property names | None removed, renamed, retyped or given another unit or meaning. To replace one: the new name beside the old, a warning in the changelog, the old one gone in 2.0 at the earliest | Keep the list of names of 1.0, with a test that fails when one is missing |
+| Recorded flights | A file of 1.0 or later plays in every 1.x. Fields may be added to a line; `t`, `frame` and the names inside stay | Keep a small file made from the demo, never a player's flight, with a test that plays it |
+| Imported profiles | A profile of 1.0 works with the plugin of every 1.x. So a formula or a script may lean only on published names, and those stay | Nothing more: the test of the names covers it |
+
+A value that the game stops sending keeps its name and reads 0 or empty. That is not a break of ours, but it goes in the changelog.
+A new profile is an offer: the changelog says what it brings, never that the old one stopped.
+
 ## How a schema change is noticed
 
 `.github/workflows/sdk-watch.yml` runs `tools/check_sdk.py` once a day. It compares the newest SDK release with our copy and
