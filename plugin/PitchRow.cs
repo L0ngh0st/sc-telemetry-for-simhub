@@ -35,7 +35,12 @@ namespace StarCitizenTelemetry
             AutomationProperties.SetName(pick, T("Lowest pitch you can feel"));
             foreach (int pitch in PitchTest.Choices) pick.Items.Add(pitch == PitchTest.Lowest ? T("{0} Hz: the effects as they come", pitch) : pitch + " Hz");
             Select();
-            pick.SelectionChanged += (s, e) => { if (pick.SelectedIndex >= 0) plugin.LowestPitch = PitchTest.Choices[pick.SelectedIndex]; };
+            pick.SelectionChanged += (s, e) =>
+            {
+                if (pick.SelectedIndex >= 0) plugin.LowestPitch = PitchTest.Choices[pick.SelectedIndex];
+                // What an earlier test said is no longer true. Look() draws the row again.
+                result = shown = null;
+            };
             Children.Add(pick);
             Children.Add(below);
         }
