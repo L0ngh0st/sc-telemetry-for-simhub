@@ -5,7 +5,7 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
-## 1.1.0 (planned, not before 1.0)
+## 0.10.0 (planned, after 0.9.0, pre-release)
 
 ### Added
 
