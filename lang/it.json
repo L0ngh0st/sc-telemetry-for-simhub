@@ -511,5 +511,7 @@
  "Plays as the shield goes down, but not in navigation mode, where the ship switches it off.": "Si attiva mentre lo scudo cala, ma non in modalità navigazione, in cui la nave lo spegne.",
  "Test with a real flight": "Provare con un volo vero",
  "Click Record in the bridge window and fly. Then play the flight back, in Demo, Recorded flight: every value moves again as it did in the game. Loop start and Loop end repeat one part of it while you work on your dashboard or your effect.": "Fai clic su Registra nella finestra del bridge e vola. Poi riproduci il volo in Demo, Volo registrato: ogni valore si muove di nuovo come nel gioco. Inizio ripetizione e Fine ripetizione ne ripetono una parte mentre lavori alla tua dashboard o al tuo effetto.",
- "Step by step: Tutorial, Record a flight and replay it": "Passo dopo passo: Tutorial, Registrare un volo e riprodurlo"
+ "Step by step: Tutorial, Record a flight and replay it": "Passo dopo passo: Tutorial, Registrare un volo e riprodurlo",
+ "No native speaker has checked this translation yet.": "Nessun madrelingua ha ancora controllato questa traduzione.",
+ "Something reads wrong? Tell us on GitHub": "Qualcosa suona male? Diccelo su GitHub"
 }

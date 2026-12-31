@@ -36,6 +36,15 @@ namespace StarCitizenTelemetry
                 .Select(name => name.Substring(Folder.Length, name.Length - Folder.Length - Ending.Length))
                 .OrderBy(code => code, StringComparer.Ordinal)).ToArray();
 
+        /// The languages a native speaker has read. For any other, a new one too, the page says that nobody has yet.
+        static readonly string[] ReadByNative = { English, "fr" };
+
+        /// The code of the language shown now.
+        static volatile string shown = English;
+
+        /// Whether to tell the player that no native speaker has checked the language shown now.
+        public static bool Unchecked { get { return !ReadByNative.Contains(shown); } }
+
         /// A language's own name for itself: Deutsch, Español.
         public static string NameOf(string code)
         {
@@ -53,6 +62,7 @@ namespace StarCitizenTelemetry
         /// Changes the language of every text asked for from now on.
         public static void Use(string code)
         {
+            shown = code;
             current = code == English ? new Dictionary<string, string>() : Read(code);
         }
 

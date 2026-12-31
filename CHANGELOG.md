@@ -15,6 +15,8 @@ import that profile again from the new zip.
 - **A steady rumble during the quantum travel,** for the bass shakers. It ships off, because it shakes without a break: switch on **Quantum cruise** if the
   silence between the launch and the arrival bothers you. ([#79](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/79))
 - **For your own effects:** `SCTelemetry.BoostKick` runs once when the boost starts. ([#79](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/79))
+- **In German, Spanish and Italian, Start here says that no native speaker has checked the translation yet,** with a link to tell us what reads wrong.
+  ([#80](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/80))
 
 ### Fixed
 

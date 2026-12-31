@@ -511,5 +511,7 @@
  "Plays as the shield goes down, but not in navigation mode, where the ship switches it off.": "Se joue quand le bouclier baisse, mais pas en mode navigation, où le vaisseau le coupe.",
  "Test with a real flight": "Tester avec un vrai vol",
  "Click Record in the bridge window and fly. Then play the flight back, in Demo, Recorded flight: every value moves again as it did in the game. Loop start and Loop end repeat one part of it while you work on your dashboard or your effect.": "Cliquez sur Enregistrer un vol dans la fenêtre de la passerelle, et volez. Rejouez ensuite le vol dans Démo, Vol enregistré : chaque valeur bouge de nouveau comme dans le jeu. Début de boucle et Fin de boucle en répètent une partie pendant que vous travaillez sur votre tableau de bord ou votre effet.",
- "Step by step: Tutorial, Record a flight and replay it": "Pas à pas : Tutoriel, Enregistrer un vol et le rejouer"
+ "Step by step: Tutorial, Record a flight and replay it": "Pas à pas : Tutoriel, Enregistrer un vol et le rejouer",
+ "No native speaker has checked this translation yet.": "Aucune personne de langue maternelle n'a encore relu cette traduction.",
+ "Something reads wrong? Tell us on GitHub": "Une phrase sonne faux ? Dites-le-nous sur GitHub"
 }
