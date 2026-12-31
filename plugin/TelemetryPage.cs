@@ -265,7 +265,7 @@ namespace StarCitizenTelemetry
             card.Children.Add(new TextBlock
             {
                 Text = T("SimHub still has them from an earlier version: updating the plugin does not update them. Import the new files from the download. " +
-                    "They come with their own switches and sliders, so note yours first."),
+                    "They come with their own switches and sliders, so note yours first. SimHub asks whether to overwrite: click Yes."),
                 FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, Margin = new Thickness(0, 4, 0, 4)
             });
             var links = new TextBlock { FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap };
