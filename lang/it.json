@@ -525,10 +525,10 @@
  "Cancel": "Annulla",
  "Done.": "Fatto.",
  "Done. Your earlier profile is now called \"{0}\".": "Fatto. Il tuo profilo precedente ora si chiama \"{0}\".",
- "SimHub uses it once {0} is the chosen game.": "SimHub lo usa appena {0} è il gioco scelto.",
  "SimHub did not take it: {0}. Import the file by hand, as the tutorial shows.": "SimHub non lo ha accettato: {0}. Importa il file a mano, come mostra il tutorial.",
  "2. Install a ready-made profile with its button below, then run the demo again to see or feel it.": "2. Installa un profilo già pronto con il suo pulsante qui sotto, poi avvia di nuovo la demo per vederlo o sentirlo.",
  "No button under a profile? Its file is in the profiles folder of the download.": "Nessun pulsante sotto un profilo? Il suo file è nella cartella profiles del download.",
  "Update these profiles": "Aggiorna questi profili",
- "SimHub still has them from an earlier version: updating the plugin does not update them. Click Update under each one below, in Ready-made profiles. The light strip and the light matrix have no button: import their new files from the download.": "SimHub li ha ancora da una versione precedente: aggiornare il plugin non li aggiorna. Fai clic su Aggiorna sotto ognuno, più in basso, in Profili già pronti. La striscia LED e la matrice LED non hanno pulsante: importa i loro file nuovi dal download."
+ "SimHub still has them from an earlier version: updating the plugin does not update them. Click Update under each one below, in Ready-made profiles. The light strip and the light matrix have no button: import their new files from the download.": "SimHub li ha ancora da una versione precedente: aggiornare il plugin non li aggiorna. Fai clic su Aggiorna sotto ognuno, più in basso, in Profili già pronti. La striscia LED e la matrice LED non hanno pulsante: importa i loro file nuovi dal download.",
+ "To install it here, first choose {0} on SimHub's Home page.": "Per installarlo qui, scegli prima {0} nella pagina Home di SimHub."
 }

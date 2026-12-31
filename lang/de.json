@@ -525,10 +525,10 @@
  "Cancel": "Abbrechen",
  "Done.": "Fertig.",
  "Done. Your earlier profile is now called \"{0}\".": "Fertig. Dein früheres Profil heißt jetzt „{0}“.",
- "SimHub uses it once {0} is the chosen game.": "SimHub benutzt es, sobald {0} das gewählte Spiel ist.",
  "SimHub did not take it: {0}. Import the file by hand, as the tutorial shows.": "SimHub hat es nicht angenommen: {0}. Importiere die Datei von Hand, wie in der Anleitung gezeigt.",
  "2. Install a ready-made profile with its button below, then run the demo again to see or feel it.": "2. Installiere ein fertiges Profil mit seiner Schaltfläche unten und starte die Demo noch einmal, um es zu sehen oder zu spüren.",
  "No button under a profile? Its file is in the profiles folder of the download.": "Keine Schaltfläche unter einem Profil? Die Datei liegt im Ordner profiles des Downloads.",
  "Update these profiles": "Aktualisiere diese Profile",
- "SimHub still has them from an earlier version: updating the plugin does not update them. Click Update under each one below, in Ready-made profiles. The light strip and the light matrix have no button: import their new files from the download.": "SimHub hat sie noch aus einer früheren Version: Ein Update des Plugins aktualisiert sie nicht. Klicke unten bei Fertige Profile unter jedem auf Aktualisieren. Die LED-Leiste und die LED-Matrix haben keine Schaltfläche: Importiere ihre neuen Dateien aus dem Download."
+ "SimHub still has them from an earlier version: updating the plugin does not update them. Click Update under each one below, in Ready-made profiles. The light strip and the light matrix have no button: import their new files from the download.": "SimHub hat sie noch aus einer früheren Version: Ein Update des Plugins aktualisiert sie nicht. Klicke unten bei Fertige Profile unter jedem auf Aktualisieren. Die LED-Leiste und die LED-Matrix haben keine Schaltfläche: Importiere ihre neuen Dateien aus dem Download.",
+ "To install it here, first choose {0} on SimHub's Home page.": "Um es hier zu installieren, wähle zuerst {0} auf der Startseite von SimHub."
 }

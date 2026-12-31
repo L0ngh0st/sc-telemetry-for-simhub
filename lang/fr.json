@@ -525,10 +525,10 @@
  "Cancel": "Annuler",
  "Done.": "Terminé.",
  "Done. Your earlier profile is now called \"{0}\".": "Terminé. Votre profil précédent s'appelle maintenant « {0} ».",
- "SimHub uses it once {0} is the chosen game.": "SimHub l'utilise dès que {0} est le jeu choisi.",
  "SimHub did not take it: {0}. Import the file by hand, as the tutorial shows.": "SimHub ne l'a pas accepté : {0}. Importez le fichier à la main, comme le montre le tutoriel.",
  "2. Install a ready-made profile with its button below, then run the demo again to see or feel it.": "2. Installez un profil prêt à l'emploi avec son bouton ci-dessous, puis relancez la démo pour le voir ou le ressentir.",
  "No button under a profile? Its file is in the profiles folder of the download.": "Pas de bouton sous un profil ? Son fichier est dans le dossier profiles du téléchargement.",
  "Update these profiles": "Mettez ces profils à jour",
- "SimHub still has them from an earlier version: updating the plugin does not update them. Click Update under each one below, in Ready-made profiles. The light strip and the light matrix have no button: import their new files from the download.": "SimHub les a encore d'une version précédente : mettre à jour le plugin ne les met pas à jour. Cliquez sur Mettre à jour sous chacun d'eux, plus bas, dans Profils prêts à l'emploi. La bande LED et la matrice LED n'ont pas de bouton : importez leurs nouveaux fichiers du téléchargement."
+ "SimHub still has them from an earlier version: updating the plugin does not update them. Click Update under each one below, in Ready-made profiles. The light strip and the light matrix have no button: import their new files from the download.": "SimHub les a encore d'une version précédente : mettre à jour le plugin ne les met pas à jour. Cliquez sur Mettre à jour sous chacun d'eux, plus bas, dans Profils prêts à l'emploi. La bande LED et la matrice LED n'ont pas de bouton : importez leurs nouveaux fichiers du téléchargement.",
+ "To install it here, first choose {0} on SimHub's Home page.": "Pour l'installer ici, choisissez d'abord {0} sur la page d'accueil de SimHub."
 }

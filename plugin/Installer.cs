@@ -142,12 +142,10 @@ namespace StarCitizenTelemetry
             }
             try
             {
-                // SimHub loads the profile used last for a game: the new one takes the place of the earlier one, not of a third.
-                fresh.LastLoaded = earlier == null ? DateTime.Now : earlier.LastLoaded.AddSeconds(1);
                 settings.AddProfile(fresh, false);
                 TProfile added = settings.FindProfile(id, false);
                 if (added == null) throw new InvalidOperationException("SimHub did not take " + file);
-                // With another game chosen, loading ours would change the profile of that game.
+                // With another game chosen, loading ours would change the profile of that game: the page offers no first install then.
                 if (loaded || (earlier == null && GameDefinition.IsSelected(pm.GameName))) settings.CurrentProfile = added;
             }
             catch (Exception)

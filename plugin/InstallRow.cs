@@ -14,6 +14,7 @@ namespace StarCitizenTelemetry
         readonly PluginManager pm;
         readonly Ready what;
         Installer.State? shown;
+        bool shownChosen;
         /// The player is reading the question, or the answer to their click: the row does not change under their eyes.
         bool asking;
         string result;
@@ -30,15 +31,20 @@ namespace StarCitizenTelemetry
         {
             if (asking) return;
             Installer.State now = Installer.Read(pm, what);
-            if (now == shown) return;
+            bool chosen = GameDefinition.IsSelected(pm?.GameName);
+            if (now == shown && chosen == shownChosen) return;
             shown = now;
-            Show(now);
+            shownChosen = chosen;
+            Show(now, chosen);
         }
 
-        void Show(Installer.State now)
+        void Show(Installer.State now, bool chosen)
         {
             Children.Clear();
             if (now == Installer.State.Installed) Children.Add(Line("\u2713 " + T("In SimHub"), PageStyle.AccentLight));
+            // SimHub remembers one profile per game. Added while another game is chosen, ours would not be the one it loads for Star Citizen.
+            else if (now == Installer.State.Missing && what != Ready.Hud && !chosen)
+                Children.Add(Line(T("To install it here, first choose {0} on SimHub's Home page.", GamePacket.GameTitle), PageStyle.Amber));
             else if (now != Installer.State.Unknown)
             {
                 Button button = TelemetryPage.SmallButton(now == Installer.State.Old ? T("Update") : T("Install"), PageStyle.Accent);
@@ -79,7 +85,6 @@ namespace StarCitizenTelemetry
                 {
                     string kept = Installer.Install(pm, what);
                     result = kept == null ? T("Done.") : T("Done. Your earlier profile is now called \"{0}\".", kept);
-                    if (!GameDefinition.IsSelected(pm.GameName)) result += " " + T("SimHub uses it once {0} is the chosen game.", GamePacket.GameTitle);
                 }
             }
             catch (Exception problem)

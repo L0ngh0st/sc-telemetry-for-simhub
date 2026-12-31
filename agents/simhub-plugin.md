@@ -45,8 +45,10 @@ General rule: change the player's settings only on a click, say it before, lose 
 - The files are embedded in the DLL, which grows from 3 to 15 MB, nearly all of it the HUD. Nothing is downloaded.
 - Shakers, motors and lights: every one of SimHub's settings is an `IProfileSettings<TProfile>`, with `FindProfile`, `AddProfile` and `CurrentProfile`. The file is read
   before anything changes. An earlier copy with our id gets a new id and the name `<name> (earlier)`, and stays.
-- SimHub loads the profile used last for the chosen game (`LastLoaded`). Load ours at once only when Star Citizen is the chosen game or when it replaces the loaded one:
-  otherwise the profile of another game would change.
+- SimHub remembers by itself which profile was used last for each game, by its id. Leave its `LastLoaded` alone. Load ours at once only when Star Citizen is the chosen game or when it replaces the loaded one:
+  otherwise the profile of another game would change. So the page offers no first install while another game is chosen: SimHub would not load ours for
+  Star Citizen afterwards (seen on 2026-12-31).
+- SimHub keeps a replaced HUD as a zip in its `DashTemplates` folder.
 - The HUD: SimHub's own `ImportDashWindow`, with our file. SimHub asks what to do with an older one.
 - The strip and the matrix have no button: they can hang on many devices, each with settings of its own.
 - A `ShakeItProfile` cannot be made outside a running SimHub (its constructor needs the plugin manager), so no unit test covers `Installer.cs`: try it in SimHub.
