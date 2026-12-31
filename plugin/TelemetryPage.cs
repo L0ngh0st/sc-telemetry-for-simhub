@@ -143,6 +143,7 @@ namespace StarCitizenTelemetry
             var page = new StackPanel { Margin = new Thickness(16) };
             page.Children.Add(importAgain = new ContentControl { Focusable = false });
             importAgainNames = null;
+            installRows.Clear();
             if (Unchecked)
             {
                 page.Children.Add(Body(T("No native speaker has checked this translation yet.")));
@@ -155,7 +156,7 @@ namespace StarCitizenTelemetry
             string[] lines =
             {
                 T("1. Try it without the game: open the Demo tab and press Start demo. Each stage card shows what should happen."),
-                T("2. Import a ready-made profile (listed below), then run the demo again to see or feel it."),
+                T("2. Install a ready-made profile with its button below, then run the demo again to see or feel it."),
                 T("3. For live data, in Star Citizen: Options > Comms, FOIP, VR & Head Tracking > Game Telemetry = Yes. Copy the " +
                     "Game Telemetry Passphrase shown there."),
                 T("4. The bridge ({0}, in the SimHub folder) starts with SimHub, in the tray. The first time, " +
@@ -175,6 +176,7 @@ namespace StarCitizenTelemetry
                 "it travels, teal fades out as it cools down. Explosion: one white flash, then a fireball that dies to dark, when you die " +
                 "or the hull reaches zero. G-force: the lights darken in a hard pull and turn deep red in a hard push, an estimate, " +
                 "since the game does not send blackout or redout. Low air: a slow amber wave, then red, when your oxygen runs low out of the ship. Your lights keep their ambient colour the rest of the time."));
+            profileRows.Children.Add(Row(Ready.Lights));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 4. Ambient lights"), "4-ambient-lights"));
             AddFeatureRow(profileRows, T("Light strip: SC Telemetry - light strip"),
                 T("The G-force on a row of lights: zero in the middle, G+ one way, G- the other. Teal, then amber, then red. New: nobody has tried it on a real strip yet."));
@@ -189,20 +191,24 @@ namespace StarCitizenTelemetry
                 "They play only while {0} is the game chosen in SimHub.", GamePacket.GameTitle) + " " +
                 T("Gunfire, Stick shaker and Manoeuvre resistance play in the demo only, for now: in our test flights, the game did " +
                 "not send the data they need."));
+            profileRows.Children.Add(Row(Ready.Shakers));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
             AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - speaker preview"),
                 T("No shakers? The same effects at a higher pitch, for ordinary speakers or headphones. Turn your volume down first."));
+            profileRows.Children.Add(Row(Ready.Speakers));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
             AddFeatureRow(profileRows, T("ShakeIt Motors: SC Telemetry - motor shakers"),
                 T("For motor shakers, the small vibration motors you fix to your rig or controls: three slow signals that rise and fall. " +
                 "One hums as the quantum drive charges, and silence means ready. One fades out as the drive cools down. One grows with the G-force. " +
                 "All three start on, at low gain: choose the motor each one drives."));
+            profileRows.Children.Add(Row(Ready.Motors));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
             AddFeatureRow(profileRows, T("Dashboard: SC Telemetry"),
                 T("One HUD that follows your flight: flight, landing, quantum, combat. It draws the ship you fly (88 models) in its maker's colour, " +
                 "warns of missiles, shows which side was hit, and turns red as the hull fails. " +
                 "On foot or on a spacewalk (EVA), a spaceman takes the ship's place, with your oxygen, health and heartbeat. " +
                 "Open it in SimHub, on a second screen or on a phone."));
+            profileRows.Children.Add(Row(Ready.Hud));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 3. HUD"), "3-hud-dash-studio"));
             // The dashboard's one setting sits under the dashboard it changes.
             profileRows.Children.Add(new TextBlock
@@ -225,7 +231,7 @@ namespace StarCitizenTelemetry
             });
             profileRows.Children.Add(ViewPicker());
             page.Children.Add(Card(profileRows));
-            page.Children.Add(Body(T("The profile files are in the profiles folder of the download.")));
+            page.Children.Add(Body(T("No button under a profile? Its file is in the profiles folder of the download.")));
 
             page.Children.Add(Heading(T("Motion platforms")));
             page.Children.Add(Body(
@@ -239,12 +245,23 @@ namespace StarCitizenTelemetry
         string importAgainNames;
         DateTime importAgainRead;
 
+        /// The buttons that install a profile, one under each that has one.
+        readonly System.Collections.Generic.List<InstallRow> installRows = new System.Collections.Generic.List<InstallRow>();
+
+        InstallRow Row(Ready what)
+        {
+            var row = new InstallRow(pm, what);
+            installRows.Add(row);
+            return row;
+        }
+
         /// Looks every three seconds while Start here is open: the player imports a profile, comes back and sees its line go.
         void ShowImportAgain()
         {
             if (!importAgain.IsVisible && importAgainNames != null) return;
             if (importAgainNames != null && (DateTime.UtcNow - importAgainRead).TotalSeconds < 3) return;
             importAgainRead = DateTime.UtcNow;
+            foreach (InstallRow row in installRows) row.Look();
             var found = new System.Collections.Generic.List<(string Name, string Anchor)>();
             if (OldProfiles.HasOldDashboard(AppDomain.CurrentDomain.BaseDirectory)) found.Add((T("HUD"), "3-hud-dash-studio"));
             string[] outputs = { Timeline.Lights, Timeline.Strip, Timeline.Matrix, Timeline.Shakers, Timeline.Motors };
@@ -261,11 +278,11 @@ namespace StarCitizenTelemetry
         FrameworkElement ImportAgain(System.Collections.Generic.List<(string Name, string Anchor)> found)
         {
             var card = new StackPanel();
-            card.Children.Add(new TextBlock { Text = T("Import these profiles again"), FontWeight = FontWeights.Bold, FontSize = 15, Foreground = PageStyle.Amber });
+            card.Children.Add(new TextBlock { Text = T("Update these profiles"), FontWeight = FontWeights.Bold, FontSize = 15, Foreground = PageStyle.Amber });
             card.Children.Add(new TextBlock
             {
-                Text = T("SimHub still has them from an earlier version: updating the plugin does not update them. Import the new files from the download. " +
-                    "They come with their own switches and sliders, so note yours first."),
+                Text = T("SimHub still has them from an earlier version: updating the plugin does not update them. Click Update under each one below, in Ready-made profiles. " +
+                    "The light strip and the light matrix have no button: import their new files from the download."),
                 FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, Margin = new Thickness(0, 4, 0, 4)
             });
             var links = new TextBlock { FontSize = 14, LineHeight = PageStyle.TextLine, TextWrapping = TextWrapping.Wrap };

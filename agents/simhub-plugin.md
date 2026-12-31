@@ -29,11 +29,27 @@
 | `Replay.cs` | A recorded flight: the file, one frame at a time (`Recording`), and its clock (`ReplaySender`). No SimHub: tested in `plugin.Tests` |
 | `Timeline.cs` | What a recorded flight plays, and when: one `Track` per effect of the shaker, motor, light, strip and matrix profiles, worked out before the replay starts. Its rules repeat the profiles' formulas: change both. No SimHub: tested in `plugin.Tests` |
 | `Switches.cs` | Reads, never writes, the profile SimHub has loaded for the shakers, the motors and the lights, and which effects are on. SimHub's own classes, not a promise to plugins: what cannot be read gives null and the page says nothing. A light effect is known by the first line of its script: keep `// SC Telemetry - <name>` |
+| `Installer.cs` | Puts our profiles into SimHub on a click, through SimHub's own classes: see [Install the profiles](#install-the-profiles) |
+| `InstallRow.cs` | The button under a ready-made profile on Start here, and what it says before and after the click |
+| `ProfileFile.cs` | The profiles built into the plugin: their text, their id, the name of the player's earlier copy. No SimHub: tested in `plugin.Tests` |
 | `OldProfiles.cs`, `OldProfiles.g.cs` | Which loaded profiles come from an earlier release. An effect is old only when it is, to the letter, one that a release shipped and that changed since: so a player's own change is never called old, and no version mark is needed in the files. The first motor profile ("pedal motors") is found too, by its G-load, which had the bass shakers' formula. The list is written by `tools/gen_old_profiles.py` from the git tags. No SimHub: tested in `plugin.Tests` |
 | `TrackBar.cs` | The bar of one effect on the Recorded flight page, and the cursor; `CurveBar`, the value behind an effect with its limits |
 | `Curve.cs` | One value over a whole flight, in 1000 slices at most: the lowest and the highest of each. No SimHub: tested |
 | `FlightView.cs` | The Recorded flight page once a flight is read: the time and loop for the player strip, the effects, one tab per output, and under them the panel that says why the chosen one is silent. The panel stays under the list, and in sight: choose first, then read the result. A list of all outputs pushed it off the screen |
 | `Fields.g.cs` | Generated property list |
+
+## Install the profiles
+
+General rule: change the player's settings only on a click, say it before, lose nothing, and keep the way by hand open.
+
+- The files are embedded in the DLL, which grows from 3 to 15 MB, nearly all of it the HUD. Nothing is downloaded.
+- Shakers, motors and lights: every one of SimHub's settings is an `IProfileSettings<TProfile>`, with `FindProfile`, `AddProfile` and `CurrentProfile`. The file is read
+  before anything changes. An earlier copy with our id gets a new id and the name `<name> (earlier)`, and stays.
+- SimHub loads the profile used last for the chosen game (`LastLoaded`). Load ours at once only when Star Citizen is the chosen game or when it replaces the loaded one:
+  otherwise the profile of another game would change.
+- The HUD: SimHub's own `ImportDashWindow`, with our file. SimHub asks what to do with an older one.
+- The strip and the matrix have no button: they can hang on many devices, each with settings of its own.
+- A `ShakeItProfile` cannot be made outside a running SimHub (its constructor needs the plugin manager), so no unit test covers `Installer.cs`: try it in SimHub.
 
 ## Build
 
