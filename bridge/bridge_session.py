@@ -144,7 +144,8 @@ class BridgeSession:
             return False
         try:
             saved = self.store.read()
-        except OSError:
+        except (OSError, ValueError):
+            # Not readable, or changed by another program into something that is no text: ask for it again.
             saved = None
         if not saved:
             return True

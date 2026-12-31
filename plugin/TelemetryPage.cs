@@ -430,18 +430,9 @@ namespace StarCitizenTelemetry
                     BorderThickness = new Thickness(0, 0, 0, 3),
                     Background = Brushes.Transparent,   // without a background, only the letters take the click
                     Padding = new Thickness(14, 6, 14, 6),
-                    Cursor = System.Windows.Input.Cursors.Hand,
-                    Focusable = true,
                     Child = title
                 };
-                System.Windows.Automation.AutomationProperties.SetName(titles[i], names[i]);
-                titles[i].MouseLeftButtonUp += (s, e) => select(index);
-                titles[i].KeyDown += (s, e) =>
-                {
-                    if (e.Key != System.Windows.Input.Key.Enter && e.Key != System.Windows.Input.Key.Space) return;
-                    e.Handled = true;
-                    select(index);
-                };
+                OnPress(titles[i], names[i], () => select(index));
                 bar.Children.Add(titles[i]);
                 tab.Children.Add(pages[i]);
             }
@@ -997,16 +988,16 @@ namespace StarCitizenTelemetry
             foreach (Border pill in pills)
             {
                 bar.Children.Add(pill);
-                pill.MouseLeftButtonUp += (s, e) =>
+                OnPress(pill, ((TextBlock)pill.Child).Text, () =>
                 {
                     for (int i = 0; i < pills.Length; i++)
                     {
-                        pages[i].Visibility = pills[i] == s ? Visibility.Visible : Visibility.Collapsed;
-                        pills[i].Background = pills[i] == s ? PageStyle.Accent : PageStyle.Idle;
+                        pages[i].Visibility = pills[i] == pill ? Visibility.Visible : Visibility.Collapsed;
+                        pills[i].Background = pills[i] == pill ? PageStyle.Accent : PageStyle.Idle;
                         ((TextBlock)pills[i].Child).Foreground = PageStyle.TextOn(pills[i].Background);
                     }
                     Refresh();
-                };
+                });
             }
             var page = new StackPanel { Margin = new Thickness(16) };
             page.Children.Add(Heading(T("Build your own")));
@@ -1118,7 +1109,7 @@ namespace StarCitizenTelemetry
             {
                 int index = i;
                 pills[i] = Pill(tabs[i].Name);
-                pills[i].MouseLeftButtonUp += (s, e) => select(index);
+                OnPress(pills[i], tabs[i].Name, () => select(index));
                 bar.Children.Add(pills[i]);
                 scrolls[i] = new ScrollViewer
                 {
@@ -1246,6 +1237,21 @@ namespace StarCitizenTelemetry
             UpdateStageCards(-1);
         }
 
+        /// Makes a tab title or a pill work with the mouse and with the keyboard: Tab reaches it, Enter or Space presses it.
+        static void OnPress(Border part, string name, Action press)
+        {
+            part.Cursor = System.Windows.Input.Cursors.Hand;
+            part.Focusable = true;
+            System.Windows.Automation.AutomationProperties.SetName(part, name);
+            part.MouseLeftButtonUp += (s, e) => press();
+            part.KeyDown += (s, e) =>
+            {
+                if (e.Key != System.Windows.Input.Key.Enter && e.Key != System.Windows.Input.Key.Space) return;
+                e.Handled = true;
+                press();
+            };
+        }
+
         static Border Pill(string text)
         {
             return new Border
@@ -1253,7 +1259,6 @@ namespace StarCitizenTelemetry
                 CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(16, 6, 16, 6),
                 Margin = new Thickness(0, 0, 8, 0),
-                Cursor = System.Windows.Input.Cursors.Hand,
                 Background = PageStyle.Idle,
                 Child = new TextBlock { Text = text, Foreground = Brushes.White, FontSize = 13 }
             };
@@ -1450,6 +1455,9 @@ namespace StarCitizenTelemetry
             return ((int)seconds / 60) + ":" + ((int)seconds % 60).ToString("00", CultureInfo.InvariantCulture);
         }
 
+        /// Whether the game reports a ship. Without one, every ship value reads 0.
+        static bool InShip(Feed feed) { return feed.Text("vehicle.state.name").Length > 0; }
+
         void ShowTiles(Feed feed, Diagnosis now)
         {
             bool connected = feed != null && feed.Connected;
@@ -1462,7 +1470,7 @@ namespace StarCitizenTelemetry
             tilePps.Text = rate;
             // Out of the ship, every ship value reads 0: a dash, not a ship at 0 %. Also a dash when nothing arrives: the feed keeps the
             // last values, and those of a demo, a replay or a closed game would read as the ship of now.
-            bool levels = connected && feed.Text("vehicle.state.name").Length > 0;
+            bool levels = connected && InShip(feed);
             tileHull.Text = levels ? Percent(feed.Number("derived.hull_ratio")) : "-";
             tileShield.Text = levels ? Percent(feed.Number("derived.shield_level")) : "-";
             headerStatus.Text = demoArrives ? T("Demo running, stage {0} of {1}", Demo.Stage + 1, DemoStages.StageCount)
@@ -1495,10 +1503,11 @@ namespace StarCitizenTelemetry
                 liveSections[1].Text = liveSections[2].Text = T("No data yet.");
                 return;
             }
+            bool ship = InShip(feed);   // out of it, a dash, as on the tiles
             liveSections[1].Text = Table(
-                T("Hull"), Percent(feed.Number("derived.hull_ratio")),
+                T("Hull"), ship ? Percent(feed.Number("derived.hull_ratio")) : "-",
                 T("Hull low"), YesNo(feed.Number("derived.hull_low")),
-                T("Shield"), Percent(feed.Number("derived.shield_level")),
+                T("Shield"), ship ? Percent(feed.Number("derived.shield_level")) : "-",
                 T("Shield hit"), YesNo(feed.Number("derived.hit_shield")),
                 T("Hull hit"), YesNo(feed.Number("derived.hit_hull")),
                 T("Downed"), YesNo(feed.Number("derived.downed")));

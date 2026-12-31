@@ -23,6 +23,9 @@ import that profile again from the new zip.
   For the lights, import the ambient light profile again. ([#79](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/79))
 - **The landing gear feels like one movement:** the rumble lasts until the last kick, without a silence in between. Going down, that kick comes one second
   earlier, from the second time on. ([#79](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/79))
+- **The tabs of our page in SimHub work with the keyboard:** Tab reaches them, Enter or Space opens them.
+- **Live status shows a dash for hull and shield when you are out of the ship.** The "Hull and shields" panel said 0 %, although the tiles above it were right.
+- **A damaged settings file no longer stops the bridge window from opening.** The bridge started from its Python files speaks your language too.
 
 ### Changed
 

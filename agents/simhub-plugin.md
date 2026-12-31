@@ -54,6 +54,7 @@
   by itself when more than 30 frames a second reach the port (live data too) or after 10 minutes (`DemoSender.StopReason`).
 - Live status shows a value only while data arrives (`Connected`). The feed keeps the last one, which is right for the properties, but on the page it
   read as the ship of now: 100 % hull under "Star Citizen is not running".
+- What a mouse can press, the keyboard can too: tab titles and pills go through `OnPress` (`TelemetryPage.cs`), never a mouse event alone.
 - Status text above the cards stays on **one line**. Detail goes on the stage card, after `NOW:`.
 
 ## The demo
