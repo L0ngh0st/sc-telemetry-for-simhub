@@ -232,8 +232,8 @@ namespace StarCitizenTelemetry
         static void AddCode(TextBlock block, string code)
         {
             block.Inlines.Add(new Run(code) { FontFamily = new FontFamily("Consolas"), Background = PageStyle.Panel, Foreground = PageStyle.AccentLight });
-            // Commands are there to be pasted somewhere else.
-            if (!code.StartsWith("python ", StringComparison.Ordinal) && !code.StartsWith("$env:", StringComparison.Ordinal)) return;
+            // Commands and formulas are there to be pasted somewhere else.
+            if (!new[] { "python ", "$env:", "if(" }.Any(start => code.StartsWith(start, StringComparison.Ordinal))) return;
             var copy = new Hyperlink(new Run(T("Copy"))) { Foreground = PageStyle.AccentLight };
             copy.Click += (s, e) =>
             {

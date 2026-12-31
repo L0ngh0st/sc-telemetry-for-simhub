@@ -137,6 +137,8 @@ What deserves an effect, and on which device: [haptics](haptics.md).
   The last kick follows the game's state the first time; then the plugin knows the ship's gear time, and kicks before it: 0.4 s going up, 1.4 s
   going down. Both come from one tester, on a Zeus Mk II.
 - **No pitch under 40 Hz for what must be felt:** a tester's shakers stop there. Still lower: the launch (30), the start of the charge and the end of a hull hit (25).
+- **SimHub's `changed(ms, value)` remembers only what it has seen,** so it must run all the time: inside an `if` that is seldom true, the first change is missed
+  (seen in SimHub, 2026-12-30). Multiply by `if(test, 1, 0)` instead, as the landing gear formula of the tutorial does.
 - Timing lives in `plugin/Effects.cs`, where tests reach it. The formula in the profile stays one line.
 - Formulas are NCalc: `[SCTelemetry.path] * 100`. The result is a percentage.
 - Motors and shakers share the file format. `OutputMode` is 0 for motors and 1 for shakers; a motor's output is `VibrationOutput`, with
