@@ -20,7 +20,7 @@ using SimHub.Plugins;
 namespace StarCitizenTelemetry
 {
     [PluginDescription("UNOFFICIAL community plugin, not made or endorsed by RSI or Cloud Imperium Games. Publishes every field of the game's telemetry service as a SimHub property (SCTelemetry.*)")]
-    [PluginAuthor("JeremieK")]
+    [PluginAuthor("Longhost")]
     [PluginName("SC Telemetry (unofficial)")]
     public class SCTelemetry : IPlugin, IDataPlugin, IWPFSettingsV2
     {
