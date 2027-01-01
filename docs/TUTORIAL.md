@@ -101,6 +101,8 @@ A ship HUD for a second screen, a tablet or a phone.
 
 ![The HUD in flight, in an RSI Constellation](images/hud-main.jpg)
 
+**Shorter:** on the **Start here** tab, click **Install** under this profile. Then skip the import steps below.
+
 **Import the HUD** — context: SimHub main window, **Dash Studio**, tab **Dashboards**.
 
 1. Click **Import dashboard** and choose `SC-Telemetry-dashboard.simhubdash`.
@@ -179,6 +181,8 @@ warning or an explosion always shows over it.
 The low air limits are ours too: the game sends the oxygen level, not a warning. Not yet checked with the live game.
 
 Coming from version 0.3.1 or older? Import the profile again to get effects 5 and 6.
+
+**Shorter:** on the **Start here** tab, click **Install** under this profile. Then skip the import steps below.
 
 **Import the profile** — context: SimHub main window, **Ambient lights**, tab **Bluetooth/Hue/Govee lights**.
 
@@ -270,6 +274,8 @@ list of games the first time it starts, and tells SimHub that it runs while data
 
 SimHub remembers one profile per game: choose the game first, then load the profile.
 
+**Shorter:** on the **Start here** tab, click **Install** under this profile. Then skip the import steps below.
+
 **Import the profile** — context: SimHub main window, **ShakeIt Bass Shakers**, tab **Effects Profile**.
 
 1. Turn your amplifier down: some effects are on as soon as you load the profile.
@@ -324,6 +330,8 @@ Motor shakers are small vibration motors you fix to your rig or controls, driven
 - **G-load**: silent in normal flight, from 1.5 G it grows with the force, up to 8 G.
 
 **Where to fix them?** We suggest the two quantum effects on the throttle, and **G-load** on the stick or the seat. A single motor can play all three, and the motors of racing pedals work too.
+
+**Shorter:** on the **Start here** tab, click **Install** under this profile. Then skip the import steps below.
 
 1. Click **Profiles manager**, then **Import profile**.
 2. Choose `ShakeIt-SC-Telemetry-motor-shakers.siprofile`, select **SC Telemetry - motor shakers** and click **Load**.

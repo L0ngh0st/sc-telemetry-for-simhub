@@ -5,6 +5,14 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
+## 0.10.0 (planned, after 0.9.0, pre-release)
+
+### Added
+
+- **Install and update the profiles from our page.** On Start here, the HUD, the ambient lights, the bass shakers, the speaker preview and the motor shakers each have
+  a button: no file to look for. When you update, your earlier profile stays in SimHub under another name. The light strip and the light matrix are still imported by hand.
+  ([#91](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/91))
+
 ## 0.9.0 (2027-01-01, pre-release)
 
 **The version to prove in the game.** The shakers are retuned from a first real rig, the HUD is easier to read, and a test flight shows what still needs your eyes and hands.

@@ -47,6 +47,23 @@ namespace StarCitizenTelemetry
         /// The loaded profile holds an effect of an earlier release that changed since: it should be imported again.
         public bool Old { get { return effects.Any(effect => OldProfiles.IsOldEffect(effect.Code)); } }
 
+        /// The same for a profile that is not loaded, by itself.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static bool IsOld(SimHub.Plugins.DataPlugins.ShakeItV3.Settings.ShakeItProfile profile)
+        {
+            var read = new Switches();
+            read.AddShakers(profile.EffectsContainers, true, 100);
+            return read.Old;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static bool IsOld(SimHub.Plugins.DataPlugins.RGBDriver.Settings.Profile profile)
+        {
+            var read = new Switches();
+            read.AddLights(profile.LedContainers, true);
+            return read.Old;
+        }
+
         /// Its strength from 0 to 100, the highest when the profile holds it more than once. Null when it is not on, or has none.
         public double? Gain(Track track)
         {

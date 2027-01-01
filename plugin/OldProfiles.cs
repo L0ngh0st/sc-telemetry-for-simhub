@@ -21,7 +21,7 @@ namespace StarCitizenTelemetry
         {
             try
             {
-                var file = new FileInfo(Path.Combine(simHubFolder, "DashTemplates", "SC Telemetry", "SC Telemetry.djson"));
+                FileInfo file = DashboardFile(simHubFolder);
                 if (!file.Exists) return false;
                 // Two megabytes: read again only when it changed.
                 if (file.LastWriteTimeUtc != seen)
@@ -32,6 +32,18 @@ namespace StarCitizenTelemetry
                 return seenOld;
             }
             catch (Exception) { return false; }
+        }
+
+        /// SimHub's folder holds our dashboard, of any version.
+        public static bool HasDashboard(string simHubFolder)
+        {
+            try { return DashboardFile(simHubFolder).Exists; }
+            catch (Exception) { return false; }
+        }
+
+        static FileInfo DashboardFile(string simHubFolder)
+        {
+            return new FileInfo(Path.Combine(simHubFolder, "DashTemplates", "SC Telemetry", "SC Telemetry.djson"));
         }
 
         static DateTime seen;

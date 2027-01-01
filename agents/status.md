@@ -65,6 +65,7 @@ The four recorded flights: a Pisces in flight, a Hull B firing, and a Zeus Mk II
 | One HUD with changing columns, in two sizes | Rules and keys checked by tests; every view of both sizes drawn outside SimHub. The author runs it in SimHub with the demo and says it works | 2026-12-26. The limits (150 m, 150 m/s, 15 s of combat) are guesses. The author saw a landing and a quantum jump in the live game (2026-12-28). Not yet: the actions on a real stick button, a phone, a live fight |
 | Blackout and redout on the HUD, slower demo (119 s, one explosion) | Checked by tests, and drawn outside SimHub | 2026-12-26. Installed; the author has not reported on it yet. The G limits are guesses |
 | The page and tutorial in German, Spanish, French, Italian | Every text of the tutorial is translated, checked by drawing all 14 sections; every text of the page too | 2026-12-26. The French page seen in SimHub by the author. The language list changing the page, Auto, and the tutorial tab are not checked in SimHub. **No native reader has checked German, Spanish or Italian** |
+| Install and Update buttons for the profiles | Clicked in SimHub 9.13.15 with a test build: update of the ambient lights, bass shakers and motor shakers with the earlier copy kept, first install of the speaker preview, HUD imported and updated from 0.8.0, cancel, restart, another game chosen | 2026-12-31, shaker outputs muted. Not checked: another SimHub version, a first install of the lights or the motors, the page in the other languages |
 | 0.9.0 as a player gets it: the release files over 0.8.0 | In SimHub 9.13.15: the plugin starts, the bridge starts with it, Start here names the old profiles, SimHub overwrites them on Yes, and the card goes. The whole demo watched on the HUD, at 1280 x 720 and at a phone's size in a browser, on FULL and on LARGE | 2026-12-31, with the demo. Not checked: a real phone, the lights and the shakers by eye and hand, the game |
 | The bridge window in German, Spanish, French, Italian | Every state and the closing question drawn in the four languages: no cut text | 2026-12-26: SimHub started the installed bridge in French. Not checked: native readers |
 | What's new on Start here | Drawn outside SimHub; the links of the published releases open | 2026-12-26. Hiding it, its saving, and a first start without it are not checked in SimHub |
@@ -128,7 +129,8 @@ the flights recorded with 1.0 or later, and the profiles already imported. How w
 
 The setup guide on Start here ([#7](../../../issues/7)) comes after 1.0: 0.9.0 proves what exists, and a new guide would be one more thing to prove.
 
-Version 0.9.0 is the one that gets proven. After it, fixes only until 1.0.
+Version 0.9.0 is the one that gets proven. After it, one small version, 0.10.0, with two additions (decided by the author, 2026-12-31): the profiles installed from our
+page ([#91](../../../issues/91)), and the lowest pitch a player can feel ([#90](../../../issues/90)), which only testers with real shakers can prove. Then fixes only until 1.0.
 
 ## Next
 
