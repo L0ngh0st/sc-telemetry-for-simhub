@@ -84,6 +84,7 @@ One file, `docs/TUTORIAL.md`, for GitHub and for SimHub. What is live in SimHub 
 
 - **One page, one job.** A sentence that says what you get, the steps, a paragraph that starts with **Check it.** (it names the stage to play, or the page to open), then the details in folds
   (`<details><summary>`). A reader who follows the steps never has to read past a limit or an exception. What belongs to another page's job moves there: replaying a flight left the demo's page.
+- **Follow your own check in SimHub before it ships.** "Open All the properties: the values move" read well and showed nothing: its groups start closed.
 - **A problem is a fold whose title is what the player sees,** the frequent ones first. A fold's title is plain text: no bold, no code. Several values with an explanation each make a table, not a paragraph.
 - **Groups and sections.** `##` is a group of the menu, `###` a section. `<!-- Not shown in SimHub -->` under a group keeps it for GitHub: how to install the plugin helps nobody who
   reads it in the plugin.

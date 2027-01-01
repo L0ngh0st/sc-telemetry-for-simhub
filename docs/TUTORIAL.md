@@ -805,7 +805,7 @@ Every value you can use in an effect or a dashboard of your own.
 1. Open **All the properties**. Each value has its name, what it can be, and what SimHub reads now.
 2. Where SimHub asks for a property, search for its name. Ours start with `SCTelemetry`.
 
-**Check it.** Play **4. Quantum jump**, then open **All the properties**: the values under **Now** move.
+**Check it.** Play **4. Quantum jump**, then open **All the properties** and click its first group: the values under **Now** move.
 
 <details><summary>Ready-made values for your effects</summary>
 

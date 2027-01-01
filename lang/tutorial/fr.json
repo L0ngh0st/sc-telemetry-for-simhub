@@ -358,7 +358,7 @@
  "Every value you can use in an effect or a dashboard of your own.": "Toutes les valeurs à utiliser dans un effet ou un dashboard à vous.",
  "Open **All the properties**. Each value has its name, what it can be, and what SimHub reads now.": "Ouvrez **Toutes les propriétés**. Chaque valeur a son nom, ce qu'elle peut être, et ce que SimHub lit en ce moment.",
  "Where SimHub asks for a property, search for its name. Ours start with `SCTelemetry`.": "Là où SimHub demande une propriété, cherchez son nom. Les nôtres commencent par `SCTelemetry`.",
- "**Check it.** Play **4. Quantum jump**, then open **All the properties**: the values under **Now** move.": "**Vérifiez.** Jouez **4. Saut quantique**, puis ouvrez **Toutes les propriétés** : les valeurs sous **Maintenant** bougent.",
+ "**Check it.** Play **4. Quantum jump**, then open **All the properties** and click its first group: the values under **Now** move.": "**Vérifiez.** Jouez **4. Saut quantique**, puis ouvrez **Toutes les propriétés** et cliquez sur son premier groupe : les valeurs sous **Maintenant** bougent.",
  "Ready-made values for your effects": "Des valeurs toutes prêtes pour vos effets",
  "Property": "Propriété",
  "What it does": "Ce qu'elle fait",
