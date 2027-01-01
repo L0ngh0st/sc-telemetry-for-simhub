@@ -1,6 +1,6 @@
 # Status
 
-What is proven, and how. Update the row when you test something. As of 2026-12-31, version 0.9.0, not published yet.
+What is proven, and how. Update the row when you test something. As of 2027-01-01, version 0.9.0.
 
 ## Tested features
 

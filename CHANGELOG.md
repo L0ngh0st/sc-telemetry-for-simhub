@@ -13,7 +13,7 @@ import that profile again from the new zip.
   a button: no file to look for. When you update, your earlier profile stays in SimHub under another name. The light strip and the light matrix are still imported by hand.
   ([#91](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/91))
 
-## 0.9.0 (not published yet, pre-release)
+## 0.9.0 (2027-01-01, pre-release)
 
 **The version to prove in the game.** The shakers are retuned from a first real rig, the HUD is easier to read, and a test flight shows what still needs your eyes and hands.
 
