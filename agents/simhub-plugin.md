@@ -16,7 +16,8 @@
 | `StarCitizen.simdef` | SimHub's definition of the game. Any change can change its signatures: run `powershell -File tools/simdef_signatures.ps1`, then update `GamePacket.cs` |
 | `Frame.cs` | Frame reader (`Frame`). Reads JSON with the Newtonsoft.Json that SimHub ships. Tested in `plugin.Tests` |
 | `PageStyle.cs` | The two pages' shared greys (`Soft`, `Muted`, `Panel`), frozen brushes, and `OpenInBrowser`, which never lets an error close SimHub |
-| `TutorialPage.cs` | The Tutorial tab: shows `docs/TUTORIAL.md`, built into the DLL with its pictures. Edit the Markdown, then rebuild. The header of the file lists the Markdown it understands |
+| `TutorialPage.cs` | The Tutorial tab: shows `docs/TUTORIAL.md`, built into the DLL with its pictures. Edit the Markdown, then rebuild. The header of the file lists the Markdown it understands, and what comes to life in it ([the tutorial](#the-tutorial)) |
+| `Sections.cs` | The sections of the tutorial the pages link to. A test checks that each exists |
 | `Words.cs`, `../lang/*.json` | The page's languages. Every text on the page goes through `T("English sentence")`, and the file of a language gives the translation of that sentence. Missing or changed English shows in English. A new file is a new language, and Start here says that no native speaker has checked it, until its code is in `ReadByNative`. Run `python tools/check_words.py fr` for what is left to do. The tutorial's texts are in `../lang/tutorial/*.json`, one per title, paragraph, list item, caption or table cell of `docs/TUTORIAL.md`: change the English and that one text shows in English until it is translated again. The bridge window has its own files, `../lang/bridge/*.json`; the tutorial must name its buttons in the same words, and `check_words.py` fails when it does not. SimHub properties and the HUD stay in English |
 | `News.cs` | What's new on Start here: the latest major release with its additions, changes and fixes, the earlier ones with their additions only, no fix release (0.3.1). Add an entry for a new major release: `tools/check_words.py` fails until it is about the plugin's major release |
 | `PropertyPage.cs` | All the properties, on Build your own: groups that fold, type, values, and SimHub's own reading. The game's values come from `Fields.g.cs` (`tools/gen_fields.py`, `VALUES`); a property of the plugin itself is added by hand in `Own` and in `OWN` (`tools/gen_fields.py`, for `docs/PROPERTIES.md`), and `tools/check_paths.py` fails until it is |
@@ -76,6 +77,26 @@ General rule: change the player's settings only on a click, say it before, lose 
   read as the ship of now: 100 % hull under "Star Citizen is not running".
 - What a mouse can press, the keyboard can too: tab titles and pills go through `OnPress` (`TelemetryPage.cs`), never a mouse event alone.
 - Status text above the cards stays on **one line**. Detail goes on the stage card, after `NOW:`.
+
+## The tutorial
+
+One file, `docs/TUTORIAL.md`, for GitHub and for SimHub. What is live in SimHub is plain bold text on GitHub, so neither needs a copy.
+
+- **One page, one job.** A sentence that says what you get, the steps, a paragraph that starts with **Check it.** (it names the stage to play, or the page to open), then the details in folds
+  (`<details><summary>`). A reader who follows the steps never has to read past a limit or an exception. What belongs to another page's job moves there: replaying a flight left the demo's page.
+- **Follow your own check in SimHub before it ships.** "Open All the properties: the values move" read well and showed nothing: its groups start closed.
+- **A problem is a fold whose title is what the player sees,** the frequent ones first. A fold's title is plain text: no bold, no code. Several values with an explanation each make a table, not a paragraph.
+- **Groups and sections.** `##` is a group of the menu, `###` a section. `<!-- Not shown in SimHub -->` under a group keeps it for GitHub: how to install the plugin helps nobody who
+  reads it in the plugin.
+- **Names are links.** In bold, a page of ours, a page of SimHub or a stage (`**3. High G**`) opens or plays. The translation must use the name as it is in `lang/*.json`: `TutorialTests` checks it.
+- **The menu of SimHub** opens with `PluginManager.ShowPluginUI<T>()`, public in SimHub 9.13 but in no documentation. It takes the plugin behind the page, found by its type's name, so we need none of
+  their DLLs; a page whose plugin is missing stays plain text. **Home** is not a plugin: nothing opens it.
+- **SimHub's styles reach every control we add.** A plain `Expander` becomes a teal bar in capitals that cuts a long title: a fold has its own template (`FoldLook`). Only a try in SimHub
+  shows this.
+- **The small window** is owned by SimHub's, so it stays in front of it, and hides and comes back with it.
+- **Titles move, links stay.** When a title changes, leave `<a id="old-anchor"></a>` above it: GitHub posts and releases link to it.
+- `tools/check_words.py` cuts the file as `TutorialPage.cs` does. Change both together.
+- **To look at it without SimHub,** draw it with stand-in actions. Click only the bold links: a web link opens the browser, and **Copy** replaces the clipboard.
 
 ## The demo
 

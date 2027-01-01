@@ -25,6 +25,16 @@ namespace StarCitizenTelemetry.Tests
         }
 
         [Fact]
+        public void A_problem_to_act_on_opens_its_section_of_the_tutorial()
+        {
+            Assert.Equal(Sections.Connect, Diagnosis.Of(Quiet(Waiting("refused", game: "stopped"), true)).Section);
+            Situation taken = Quiet(Waiting());
+            taken.PortBlocked = true;
+            Assert.Equal(Sections.Troubleshooting, Diagnosis.Of(taken).Section);
+            Assert.Null(Diagnosis.Of(Quiet(Waiting())).Section);
+        }
+
+        [Fact]
         public void The_four_problems_of_issue_8_have_their_own_message()
         {
             Says("Star Citizen is not running", Level.Waits, Quiet(Waiting()));

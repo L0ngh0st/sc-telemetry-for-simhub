@@ -33,7 +33,7 @@ You need none of this hardware to start: the HUD runs in a window on your own sc
 | A second screen, a tablet or a phone | The HUD: hull, shields, quantum, warnings, the ship you fly | [HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash) |
 | Philips Hue, Govee or other lights SimHub supports | Ambient lights: red on a hit, amber on a missile, teal through a jump | [Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile) |
 | An LED strip or a light matrix, such as a flag box, that SimHub drives | A G-force gauge on the strip; missile, hit, hull, air and shield warnings on the matrix. New: nobody has tried them on real hardware yet | [Light strip](profiles/light-strip/SC-Telemetry-light-strip.ledsprofile), [light matrix 8x8](profiles/light-matrix/SC-Telemetry-light-matrix-8x8.ledsprofile) |
-| Bass shakers on your seat or desk, with an amplifier | 19 effects: movement, combat, ship alerts and quantum travel. [Choose Star Citizen as SimHub's game](docs/TUTORIAL.md#5-bass-shakers-shakeit) to feel them | [Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile) |
+| Bass shakers on your seat or desk, with an amplifier | 19 effects: movement, combat, ship alerts and quantum travel. [Choose Star Citizen as SimHub's game](docs/TUTORIAL.md#bass-shakers) to feel them | [Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile) |
 | No shakers, but speakers or headphones | A preview: the same 19 effects at a pitch you can hear | [Speaker preview](profiles/shakeit/ShakeIt-SC-Telemetry-speakers.siprofile) |
 | Motor shakers, the small vibration motors you fix to your rig or controls | Three slow effects: G-force, quantum charging, quantum cooldown | [Motor shakers](profiles/shakeit/ShakeIt-SC-Telemetry-motor-shakers.siprofile) |
 | A motion platform | Not supported yet | |
@@ -66,6 +66,10 @@ Then connect the game when you are ready.
 The plugin's page has five tabs: **Start here** lists the steps and profiles, **Tutorial** is the [full guide](docs/TUTORIAL.md)
 with pictures, **Demo** plays sample data, **Live status** checks the connection, **Build your own** lists the values for your own profiles.
 
+The tutorial also opens in a small window that stays in front of SimHub, so you can follow it while you click.
+
+![The Tutorial tab, at the bass shakers](docs/images/page-tutorial.jpg)
+
 ## 2. Try the demo
 
 On the plugin's **Demo** tab, click **Start demo**, or **Try this stage** to repeat one situation. Each card says what the HUD, the lights and
@@ -80,13 +84,13 @@ Open a profile's file below, then click **Download raw file** (the arrow at the 
 
 | Profile | Import it in SimHub | Step by step |
 |---|---|---|
-| **[HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash)** | Dash Studio › Dashboards › **Import dashboard** | [Tutorial 3](docs/TUTORIAL.md#3-hud-dash-studio) |
-| **[Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile)** | Ambient lights › Color effects › **Import profile** | [Tutorial 4](docs/TUTORIAL.md#4-ambient-lights) |
+| **[HUD](profiles/dashboard/SC-Telemetry-dashboard.simhubdash)** | Dash Studio › Dashboards › **Import dashboard** | [HUD on a screen](docs/TUTORIAL.md#hud-on-a-screen) |
+| **[Ambient lights](profiles/ambient-lights/SC-Telemetry-ambient-warnings.ledsprofile)** | Ambient lights › Color effects › **Import profile** | [Ambient lights](docs/TUTORIAL.md#ambient-lights) |
 | **[Light strip](profiles/light-strip/SC-Telemetry-light-strip.ledsprofile)**, new, not tried on a real strip yet | Where SimHub edits the effects of your strip › **Import profile** | Set your number of lights in the effect's first lines |
 | **[Light matrix, 8x8](profiles/light-matrix/SC-Telemetry-light-matrix-8x8.ledsprofile)**, new, not tried on a real matrix yet | Arduino › RGB Matrix › Profiles manager › **Import profile** | One switch for each warning. **Shield down** starts off. Speed and brightness are in each effect's first lines |
-| **[Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile)** | ShakeIt Bass Shakers › Profiles manager › **Import profile** | [Tutorial 5](docs/TUTORIAL.md#5-bass-shakers-shakeit) |
-| **[Speaker preview](profiles/shakeit/ShakeIt-SC-Telemetry-speakers.siprofile)** | ShakeIt Bass Shakers › Profiles manager › **Import profile** | [Tutorial 5](docs/TUTORIAL.md#5-bass-shakers-shakeit) |
-| **[Motor shakers](profiles/shakeit/ShakeIt-SC-Telemetry-motor-shakers.siprofile)** | ShakeIt Motors › Profiles manager › **Import profile** | [Tutorial 5](docs/TUTORIAL.md#5-bass-shakers-shakeit) |
+| **[Bass shakers](profiles/shakeit/ShakeIt-SC-Telemetry-default.siprofile)** | ShakeIt Bass Shakers › Profiles manager › **Import profile** | [Bass shakers](docs/TUTORIAL.md#bass-shakers) |
+| **[Speaker preview](profiles/shakeit/ShakeIt-SC-Telemetry-speakers.siprofile)** | ShakeIt Bass Shakers › Profiles manager › **Import profile** | [Bass shakers](docs/TUTORIAL.md#bass-shakers) |
+| **[Motor shakers](profiles/shakeit/ShakeIt-SC-Telemetry-motor-shakers.siprofile)** | ShakeIt Motors › Profiles manager › **Import profile** | [Motor shakers](docs/TUTORIAL.md#motor-shakers) |
 
 The same files are in the zip, under `profiles`. The best shaker effects and the three motor effects start **on**, at low gain: turn your amplifier down first.
 For the bass shakers and the motors, also choose **Star Citizen (SC Telemetry, unofficial)** on SimHub's Home page, with **Change active game**:
@@ -114,8 +118,8 @@ Leave the seat, and a spaceman takes the ship's place (demo stage 10; confirmed 
 The first time, Windows may say **Windows protected your PC**, because the bridge is new and not signed by a company.
 Click **More info**, then **Run anyway**.
 
-The [tutorial](docs/TUTORIAL.md#6-connect-the-game-live-data) explains the bridge window, the tray, **Record** and
-what to do when something stays amber, and ends with a [troubleshooting table](docs/TUTORIAL.md#troubleshooting).
+The [tutorial](docs/TUTORIAL.md#connect-the-game) explains the bridge window, the tray, **Record** and
+what to do when something stays amber, and has a [troubleshooting page](docs/TUTORIAL.md#troubleshooting).
 
 ## Build your own
 
@@ -138,7 +142,7 @@ One limit: the values come from the game. If the game stops sending one, its nam
 
 ## Privacy
 
-Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. A recording is saved in your Documents folder, for you to [replay in SimHub](docs/TUTORIAL.md#record-a-flight-and-replay-it), on the **Recorded flight** page of the **Demo** tab. It leaves out your in-game name, server, aUEC balance, crime stat, location, quantum destination, tracked contract and the game's clock. The passphrase is never logged. The bridge presents it to whatever program listens on the game's telemetry port (127.0.0.1:2942), as the game's own service expects; it cannot check that this program is the game. It is saved only in Windows Credential Manager, encrypted for your Windows account; **Change passphrase** replaces it, and `SC-Telemetry-Bridge.exe --forget` removes it. The window's own settings file, `%APPDATA%\SC Telemetry for SimHub\bridge-settings.json`, holds only the close choice and the language. Questions about privacy: [Issues](../../issues).
+Telemetry stays on your computer, between the game, the bridge and SimHub. Nothing is sent back to the game. A recording is saved in your Documents folder, for you to [replay in SimHub](docs/TUTORIAL.md#record-and-replay), on the **Recorded flight** page of the **Demo** tab. It leaves out your in-game name, server, aUEC balance, crime stat, location, quantum destination, tracked contract and the game's clock. The passphrase is never logged. The bridge presents it to whatever program listens on the game's telemetry port (127.0.0.1:2942), as the game's own service expects; it cannot check that this program is the game. It is saved only in Windows Credential Manager, encrypted for your Windows account; **Change passphrase** replaces it, and `SC-Telemetry-Bridge.exe --forget` removes it. The window's own settings file, `%APPDATA%\SC Telemetry for SimHub\bridge-settings.json`, holds only the close choice and the language. Questions about privacy: [Issues](../../issues).
 
 ## What is in this repo
 

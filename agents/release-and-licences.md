@@ -95,5 +95,9 @@ SimHub shows them too, in every language. A button named in the tutorial must re
 
 Capture SimHub's own window (`PrintWindow`), never a part of the screen: another program's window can lie on top without a
 screenshot tool showing it. It happened on 2026-12-31, and looking at the pictures before the commit caught it.
+An open list and the tutorial's small window are windows of their own: print each one, and lay it at its place on SimHub's.
+
+Pictures taken before a release show the number in the title. Take them with a build made outside the repo whose only change is the number of the
+release they are for, and say so in the pull request. Retake a picture if its page changes again before that release.
 
 Check every image before committing. The Ambient lights page shows the user's light names and Hue bridge id.

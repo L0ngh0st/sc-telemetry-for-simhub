@@ -126,7 +126,7 @@ namespace StarCitizenTelemetry
             nothing.Click += (s, e) =>
             {
                 int? lowest = plugin.Pitch.Missed();
-                if (lowest == null) { result = T("Nothing at {0} Hz either, so nothing was changed. Look at the amplifier and at the sound output: Tutorial, 5. Bass shakers.", PitchTest.Highest); Again(); }
+                if (lowest == null) { result = T("Nothing at {0} Hz either, so nothing was changed. Look at the amplifier and at the sound output: Tutorial, Silent shakers.", PitchTest.Highest); Again(); }
                 else Found(lowest.Value, T("Your lowest pitch is now {0} Hz. Every effect plays at that pitch or above.", lowest.Value));
             };
             Button stop = TelemetryPage.SmallButton(T("Stop the test"), PageStyle.Idle);

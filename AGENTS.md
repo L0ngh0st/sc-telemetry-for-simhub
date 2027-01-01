@@ -47,6 +47,7 @@ The repo is public: no personal details or preferences in these pages.
 | Plugin code | One file, one job. What needs no SimHub stays testable without it | [plugin](agents/simhub-plugin.md) |
 | Texts and languages | Every text goes through `T("English sentence")`; the HUD and the properties stay in English | [plugin](agents/simhub-plugin.md) |
 | The page in SimHub | WPF in code, one line of status, detail on the cards | [plugin](agents/simhub-plugin.md#the-page) |
+| The tutorial | One file for GitHub and SimHub. One page, one job; names in bold are links; old anchors stay | [plugin](agents/simhub-plugin.md#the-tutorial) |
 | The demo | One record per stage. It is not proof of live data | [plugin](agents/simhub-plugin.md#the-demo) |
 | Installing a build | Ask, close SimHub, back up, copy, compare | [plugin](agents/simhub-plugin.md#install-a-build) |
 | HUD | One screen that follows the moment, themes by formula, both page sizes from the same rules | [profiles](agents/simhub-profiles.md#dashboard) |

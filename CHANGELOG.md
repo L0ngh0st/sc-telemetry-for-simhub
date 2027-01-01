@@ -15,7 +15,15 @@ import that profile again from the new zip.
 - **Find the lowest pitch your shakers can make you feel.** Some give nothing under 40 Hz, so some effects were lost. A short test on Start here finds your limit, and
   every bass shaker effect then stays above it. Update the bass shaker profile first. Nothing changes until you choose. Not tried on a real rig yet.
   ([#90](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/90))
+- **A tutorial to follow while you click.** It opens in a small window that stays in front of SimHub. Names are links: **Start here** or **Demo** opens that page of ours,
+  **Dash Studio**, **Ambient lights**, **ShakeIt Bass Shakers**, **ShakeIt Motors** or **Arduino** opens that page of SimHub, and a stage such as **3. High G** plays.
 - **For your own effects:** `SCTelemetry.ShakerLowestPitch`, the pitch you chose, in hertz.
+
+### Changed
+
+- **The tutorial has a new menu,** in four groups, and a page for each kind of hardware. Every page has short steps, a check at the end, and the details in lines that open.
+  Silent shakers and motor shakers have their own page, **Update** has all its steps, and **Not yet proven in the game** gathers what still needs a player.
+- **Live status links to the steps** of the tutorial when something needs you.
 
 ## 0.9.0 (2027-01-01, pre-release)
 

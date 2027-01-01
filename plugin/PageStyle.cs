@@ -16,6 +16,8 @@ namespace StarCitizenTelemetry
         public static readonly Brush Muted = Solid(0x9A, 0xA0, 0xA8);
         /// The exact values a demo stage sends, under its card: quieter than Muted.
         public static readonly Brush Quiet = Solid(0x8E, 0x95, 0x9E);
+        /// The background of a window of our own. SimHub paints its own behind the page.
+        public static readonly Brush Page = Solid(0x1E, 0x1F, 0x22);
         /// The background of a card or panel.
         public static readonly Brush Panel = Solid(0x26, 0x28, 0x2C);
         /// Thin rules: the frame of a picture, the lines of a table.
