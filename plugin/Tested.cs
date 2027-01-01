@@ -64,6 +64,7 @@ namespace StarCitizenTelemetry
                 new Row(T("Bass shakers: Quantum charging"), Yes(), NotYet(), ChargeUnfelt()),
                 new Row(T("Bass shakers: the ten other effects"), Yes(), RumbleOnly(), OnSpeakers()),
                 new Row(T("Bass shakers: Gunfire, Stick shaker, Manoeuvre resistance"), Yes(), NotSent(), OnSpeakers()),
+                new Row(T("Bass shakers: the test of your lowest pitch"), NotYet(), NotYet(), NotYet()),
                 new Row(T("Motor shakers: all three effects"), Yes(), NoCharge(), NotYet()),
                 new Row(T("Replay of a recorded flight"), Yes(), Yes(), InSimHub()),
                 new Row(T("Live status: what is wrong, and what to do"), Yes(), NotYet(), NotYet()),

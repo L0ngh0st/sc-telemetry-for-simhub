@@ -45,7 +45,15 @@ namespace StarCitizenTelemetry
         }
 
         /// The loaded profile holds an effect of an earlier release that changed since: it should be imported again.
-        public bool Old { get { return effects.Any(effect => OldProfiles.IsOldEffect(effect.Code)); } }
+        public bool Old { get { return beforePitch || effects.Any(effect => OldProfiles.IsOldEffect(effect.Code)); } }
+
+        /// Our bass shaker profile, from before its effects followed the player's lowest pitch. Their strength did not change, so their formulas do not tell.
+        bool beforePitch;
+
+        /// The loaded profile can play the test of the lowest pitch: it holds that effect, switched on.
+        public bool CanTestPitch { get { return effects.Any(effect => effect.On && IsPitchTest(effect)); } }
+
+        static bool IsPitchTest(Effect effect) { return (effect.Code ?? "").Contains("SCTelemetry.ShakerTest]"); }
 
         /// The same for a profile that is not loaded, by itself.
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -53,7 +61,15 @@ namespace StarCitizenTelemetry
         {
             var read = new Switches();
             read.AddShakers(profile.EffectsContainers, true, 100);
+            read.LookForPitch(profile);
             return read.Old;
+        }
+
+        /// By the profile's id: a copy that the player made has another, and is theirs.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        void LookForPitch(SimHub.Plugins.DataPlugins.ShakeItV3.Settings.ShakeItProfile profile)
+        {
+            beforePitch = profile.ProfileId == ProfileFile.Id("shakeit.siprofile") && !effects.Any(IsPitchTest);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -96,6 +112,7 @@ namespace StarCitizenTelemetry
             if (settings?.CurrentProfile == null) return null;
             var read = new Switches { Profile = settings.CurrentProfile.Name, Muted = settings.IsMuted };
             read.AddShakers(settings.CurrentProfile.EffectsContainers, true, settings.CurrentProfile.EffectiveGlobalGain);
+            read.LookForPitch(settings.CurrentProfile);
             return read;
         }
 

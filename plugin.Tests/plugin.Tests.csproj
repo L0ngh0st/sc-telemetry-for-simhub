@@ -25,6 +25,7 @@
     <Compile Include="../plugin/BridgeReport.cs" Link="Plugin/BridgeReport.cs" />
     <Compile Include="../plugin/Diagnosis.cs" Link="Plugin/Diagnosis.cs" />
     <Compile Include="../plugin/ProfileFile.cs" Link="Plugin/ProfileFile.cs" />
+    <Compile Include="../plugin/PitchTest.cs" Link="Plugin/PitchTest.cs" />
     <Compile Include="../plugin/OldProfiles.cs" Link="Plugin/OldProfiles.cs" />
     <Compile Include="../plugin/OldProfiles.g.cs" Link="Plugin/OldProfiles.g.cs" />
     <Compile Include="../plugin/Themes.cs" Link="Plugin/Themes.cs" />

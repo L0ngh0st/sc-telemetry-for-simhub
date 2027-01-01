@@ -235,6 +235,9 @@ Computed by the plugin itself, for effects that last longer than one frame.
 | `SCTelemetry.GearKick` | number | 0 to 1 over 0.18 seconds when the landing gear starts to move, and again when it locks; 0 otherwise |
 | `SCTelemetry.GearMoving` | number | 1 while the landing gear moves, until the last kick; 0 otherwise |
 | `SCTelemetry.BoostKick` | number | 0 to 1 over 0.25 seconds when the boost starts; 0 otherwise |
+| `SCTelemetry.ShakerLowestPitch` | number | The lowest pitch the player can feel, in hertz, as chosen on Start here: 25 to 60. For the pitch formula of your own effects: `44 + [SCTelemetry.ShakerLowestPitch] - 25` |
+| `SCTelemetry.ShakerTest` | number | 1 during each buzz of the test of the lowest pitch, 0 otherwise |
+| `SCTelemetry.ShakerTestPitch` | number | The pitch of that test now, in hertz |
 | `SCTelemetry.Stance` | text | Where the player is: `seated`, `foot`, `eva` (a spacewalk), or empty when the game does not say |
 | `SCTelemetry.StanceChange` | number | 0 to 1 over 1.5 seconds when the player goes from one to another; 0 otherwise |
 | `SCTelemetry.View` | text | what the HUD shows beside the ship: `ship`, `landing`, `quantum`, `combat`, `systems`, or empty out of a ship |

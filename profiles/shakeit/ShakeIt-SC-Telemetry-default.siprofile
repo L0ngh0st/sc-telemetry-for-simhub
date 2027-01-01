@@ -35,9 +35,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "44 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -86,9 +86,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "44 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -137,9 +137,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "44 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -188,9 +188,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "44 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -239,9 +239,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "40 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -301,9 +301,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "44 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -352,9 +352,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "44 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -405,7 +405,7 @@
           },
           "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": "if([SCTelemetry.Hit] < 0.2, 45, 25)"
+            "Expression": "if([SCTelemetry.Hit] < 0.2, 45, 25) + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -454,9 +454,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "50 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -516,9 +516,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "44 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -567,9 +567,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "44 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -618,9 +618,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "44 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -669,9 +669,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "44 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -720,9 +720,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "44 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -771,9 +771,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "44 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -835,7 +835,7 @@
           },
           "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": "25 + 30 * [SCTelemetry.JumpCharge]"
+            "Expression": "25 + 30 * [SCTelemetry.JumpCharge] + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -884,9 +884,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "40 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -935,9 +935,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "40 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -986,9 +986,9 @@
           "RearRightFormula": {
             "Expression": ""
           },
-          "ForceFrequencies": false,
+          "ForceFrequencies": true,
           "FrontLeftFrequencyFormula": {
-            "Expression": ""
+            "Expression": "44 + [SCTelemetry.ShakerLowestPitch] - 25"
           },
           "FrontRightFrequencyFormula": {
             "Expression": ""
@@ -1022,6 +1022,68 @@
         }
       ],
       "ContainerId": "f59967eb-e477-5e1f-a7d5-3dd990dc9199",
+      "Filter": null,
+      "Output": null
+    },
+    {
+      "ContainerType": "GroupContainer",
+      "IsEnabled": true,
+      "Gain": 100.0,
+      "Description": "Setup",
+      "EffectsContainers": [
+        {
+          "ContainerType": "CustomEffectContainer",
+          "IsEnabled": true,
+          "Gain": 20.0,
+          "Description": "Lowest pitch test, centre",
+          "FrontLeftFormula": {
+            "Expression": "[SCTelemetry.ShakerTest] * 100"
+          },
+          "FrontRightFormula": {
+            "Expression": ""
+          },
+          "RearLeftFormula": {
+            "Expression": ""
+          },
+          "RearRightFormula": {
+            "Expression": ""
+          },
+          "ForceFrequencies": true,
+          "FrontLeftFrequencyFormula": {
+            "Expression": "[SCTelemetry.ShakerTestPitch]"
+          },
+          "FrontRightFrequencyFormula": {
+            "Expression": ""
+          },
+          "RearLeftFrequencyFormula": {
+            "Expression": ""
+          },
+          "RearRightFrequencyFormula": {
+            "Expression": ""
+          },
+          "AlwaysExecute": false,
+          "ContainerId": "5afd99f1-92f1-5276-9f4b-ef5243154060",
+          "AggregationMode": "Mono",
+          "Filter": {
+            "GammaValue": 1.0,
+            "InputGain": 100.0,
+            "MinimumForce": 0,
+            "Threshold": 0,
+            "FilterType": "GammaFilter"
+          },
+          "Output": {
+            "UseHighFrequency": false,
+            "HighFrequency": 50,
+            "WhiteNoise": 10,
+            "UseWhiteNoise": false,
+            "FrequencyBasedOnPreFilter": false,
+            "UsePrehemptiveMode": false,
+            "Frequency": 44,
+            "OutputType": "ToneOutput"
+          }
+        }
+      ],
+      "ContainerId": "91c9cee7-097b-5b2d-929a-f904e5edd513",
       "Filter": null,
       "Output": null
     }

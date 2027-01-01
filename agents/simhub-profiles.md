@@ -148,6 +148,15 @@ What deserves an effect, and on which device: [haptics](haptics.md).
   The last kick follows the game's state the first time; then the plugin knows the ship's gear time, and kicks before it: 0.4 s going up, 1.4 s
   going down. Both come from one tester, on a Zeus Mk II.
 - **No pitch under 40 Hz for what must be felt:** a tester's shakers stop there. Still lower: the start of the charge and the end of a hull hit (25).
+- **Hardware differs, so ask the player and move everything by the same step.** Every bass shaker effect has a pitch formula that ends with
+  `+ [SCTelemetry.ShakerLowestPitch] - 25`. 25 is our lowest pitch, and the value until the player chooses: then nothing moves. A shift keeps the differences in hertz.
+  Whether the effects stay easy to tell apart when they all move up is not known yet: it needs a real rig. The speaker preview and the motors do not follow it.
+- **The test of the lowest pitch is an effect of the profile** (group Setup), because only SimHub knows the output of the shakers. `plugin/PitchTest.cs` has the timing.
+  SimHub plays nothing unless a game runs, so `GameFeed` says that one does during the test.
+- **What SimHub does with a pitch formula** (seen in 9.13.15 on 2026-12-31, by reading the pitch it worked out): `33` gives 33, and `40 + [value] * 7` follows the value at once.
+  Empty, `null` or an unknown property gives -1; what it then plays is not known, so never count on the slider there. A formula plays only with **Forced Frequencies** ticked, and SimHub
+  says that this bypasses the frequency below it. Unticked, the player's own number counts again: the tutorial says so.
+- **A profile whose strengths did not change is not seen as old:** only those formulas are compared. `Switches.LookForPitch` finds the shaker profile from before the pitch, by its id.
 - **SimHub's `changed(ms, value)` remembers only what it has seen,** so it must run all the time: inside an `if` that is seldom true, the first change is missed
   (seen in SimHub, 2026-12-30). Multiply by `if(test, 1, 0)` instead, as the landing gear formula of the tutorial does.
 - **A kick needs a moment, not a level.** The boost's own value climbs for half a second (recorded 2026-12-26), so an effect that follows it swells. `BoostKick` starts

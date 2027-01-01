@@ -193,6 +193,8 @@ namespace StarCitizenTelemetry
                 "not send the data they need."));
             profileRows.Children.Add(Row(Ready.Shakers));
             profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
+            // The one setting of the shakers sits under the profile that follows it.
+            profileRows.Children.Add(pitchRow = new PitchRow(plugin, pm));
             AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - speaker preview"),
                 T("No shakers? The same effects at a higher pitch, for ordinary speakers or headphones. Turn your volume down first."));
             profileRows.Children.Add(Row(Ready.Speakers));
@@ -247,6 +249,9 @@ namespace StarCitizenTelemetry
 
         /// The buttons that install a profile, one under each that has one.
         readonly System.Collections.Generic.List<InstallRow> installRows = new System.Collections.Generic.List<InstallRow>();
+
+        /// The lowest pitch the player can feel.
+        PitchRow pitchRow;
 
         InstallRow Row(Ready what)
         {
@@ -1386,6 +1391,7 @@ namespace StarCitizenTelemetry
                 ShowTiles(feed, ShowState(feed));
                 ShowDetails(feed);
                 ShowImportAgain();
+                if (pitchRow.IsVisible || plugin.Pitch.Over) pitchRow.Look();
                 properties.Refresh();
             }
             catch (Exception problem)
