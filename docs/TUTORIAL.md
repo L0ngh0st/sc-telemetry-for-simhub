@@ -304,6 +304,17 @@ A second profile plays the same effects at a higher pitch, for ordinary speakers
 
 It also helps to find a fault: an effect you hear on the speakers but do not feel on the shakers points to the amplifier or the wiring. This profile is not made for shakers: load **SC Telemetry - default** before you go back to them.
 
+**When your shakers fall silent** — context: SimHub main window, **ShakeIt Bass Shakers**, tab **Sound Output**.
+
+Turn your amplifier down, then click **Test now** on the output of your shakers. What you feel tells you where to look:
+
+| What happens | Where to look |
+|---|---|
+| The test shakes, our effects do not | The cable and the amplifier are fine. Look at the game chosen on SimHub's Home page, at the profile that is loaded, and at the switch and the slider of the effect |
+| The test does not shake either | The amplifier is on and turned up a little, its cables hold, and the output is the sound card of your shakers, not your headphones |
+| They stop after a quiet moment, and miss the first effect that follows | Some amplifiers go on standby when they hear nothing. Look for an automatic standby in the manual of yours, and switch it off |
+| They stop in the middle of a flight, and the test brings them back | The sound output got stuck. Update SimHub first: its version 9.13.3 reworked this part. If it comes back with a USB sound card, follow [SimHub's USB guide](https://github.com/SHWotever/SimHub/wiki/USB-Issues-Troubleshooting): cables, ports, then the power saving of Windows |
+
 **Motor shakers** — context: SimHub main window, **ShakeIt Motors**, tab **Effects Profile**.
 
 Motor shakers are small vibration motors you fix to your rig or controls, driven by an Arduino board or by a device SimHub supports. The profile holds three effects. Each tells you one thing:

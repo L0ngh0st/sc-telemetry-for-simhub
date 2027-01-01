@@ -28,12 +28,16 @@ body:
         **New in 0.8.0:** does Live status say what is wrong when the game is closed, or when Game Telemetry is off? On shakers: do you
         feel the landing gear, the quantum charge and the arrival, and is any effect that starts on too strong? On a light strip or a light
         matrix: which device is it, how many lights has it, and does each warning read at a glance?
+        **New in 0.9.0:** in a real quantum jump, do the shakers or the lights show the drive charging, from its start? Does the last kick of
+        the landing gear come as the gear locks, up and down? Is the boost a clear kick, and the G-force right at low speed? In a fight, can
+        you read the number on a weak shield side? The test flight takes you through it: docs/TEST_FLIGHT.md.
   - type: dropdown
     id: version
     attributes:
       label: Plugin version
       description: Shown at the top of the plugin's page in SimHub. For another version, say which in "Anything else".
       options:
+        - "0.9.0"
         - "0.8.0"
         - "0.7.0"
         - "0.6.0"

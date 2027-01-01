@@ -5,7 +5,17 @@ What changed in each version, in plain words. The newest version is at the top.
 Profiles do not update when the plugin does. When a version changes a profile, it says so here:
 import that profile again from the new zip.
 
-## Next version (unreleased)
+## 0.9.0 (2027-01-01, pre-release)
+
+**The version to prove in the game.** The shakers are retuned from a first real rig, the HUD is easier to read, and a test flight shows what still needs your eyes and hands.
+
+**To update:** exit SimHub from the tray, and replace both `SCTelemetryUnofficial.dll` and `SC-Telemetry-Bridge.exe`. Then import again from the new zip:
+the dashboard, the ambient lights, and your shaker profiles (bass shakers or speaker preview, motor shakers). The light strip and the light matrix are the same as in 0.8.0.
+SimHub asks whether to overwrite the old ones: click **Yes**.
+**Turn your amplifier down first:** the boost now starts on.
+
+**Worth trying again:** the [test flight](docs/TEST_FLIGHT.md), one part or all of it. Most of all a quantum jump from its very start, a landing, a boost and a fight.
+"It all worked" is a useful answer too.
 
 ### Added
 
@@ -17,6 +27,7 @@ import that profile again from the new zip.
 - **For your own effects:** `SCTelemetry.BoostKick` runs once when the boost starts. ([#79](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/79))
 - **In German, Spanish and Italian, Start here says that no native speaker has checked the translation yet,** with a link to tell us what reads wrong.
   ([#80](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/80))
+- **The tutorial helps when your shakers fall silent:** one test tells you if it is an effect, the amplifier or the USB sound card (section 5).
 
 ### Fixed
 

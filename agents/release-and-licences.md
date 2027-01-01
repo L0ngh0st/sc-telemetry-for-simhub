@@ -48,7 +48,7 @@ Part of every release, before it and after it. A question left open costs a test
 | Place | Who waits for us | Whom we wait for |
 |---|---|---|
 | Our GitHub: issues and pull requests, open and recently closed | Testers, translators | The same people: what we asked them |
-| Our Spectrum thread, the replies under each reply too | Players | Players |
+| [Our Spectrum thread](https://robertsspaceindustries.com/spectrum/community/SC/forum/50172/thread/wip-sc-telemetry-unofficial-plugin-for-simhub), the replies under each reply too | Players | Players |
 | [The game's SDK](https://github.com/cig-oss/starcitizen-sdk/issues) on GitHub, and Ask The Devs on Spectrum | | CIG: our own questions, and those of others on the same subject |
 | [SimHub's GitHub](https://github.com/SHWotever/SimHub/issues?q=star+citizen) | Players who look for Star Citizen there | SimHub's author |
 
@@ -81,7 +81,7 @@ What the RSI terms ask of this repo (read the file itself before relying on this
 - No game artwork or logos. This includes images in the README. The ship drawings are our own, made by hand.
 - Telemetry stays on the player's own computer, or its connected devices, "unless the documentation expressly permits a specific transfer" (section 5).
   **So we do not ask players for recordings,** in any text, issue or message (the author, 2026-12-29). Developers asked CIG about sharing by choice
-  ([issue 12](https://github.com/cig-oss/starcitizen-sdk/issues/12)), without an answer yet: read it again before each release. Until then, ask a tester
+  ([issue 12](https://github.com/cig-oss/starcitizen-sdk/issues/12)), without an answer yet (read on 2027-01-01): read it again before each release. Until then, ask a tester
   what they saw and felt, and test with our own flights.
 
 ## Do not copy GPL code into this repo
@@ -92,5 +92,8 @@ Only the copyright owner can give the extra permission above. Code copied from a
 
 Take them in English. When the HUD, the page or the bridge window changes, retake its pictures: the tutorial inside
 SimHub shows them too, in every language. A button named in the tutorial must read as in SimHub (its `Languages` folder).
+
+Capture SimHub's own window (`PrintWindow`), never a part of the screen: another program's window can lie on top without a
+screenshot tool showing it. It happened on 2026-12-31, and looking at the pictures before the commit caught it.
 
 Check every image before committing. The Ambient lights page shows the user's light names and Hue bridge id.
