@@ -263,11 +263,43 @@ namespace StarCitizenTelemetry
             }
         }
 
+        /// The look of a fold: an arrow and its title, which wraps. SimHub's own Expander style is a teal bar in capitals that cuts
+        /// a long title. HeaderSite is the name WPF looks for, so a screen reader still hears a line that opens and closes.
+        static readonly ControlTemplate FoldLook = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(@"
+<ControlTemplate TargetType='Expander' xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>
+  <StackPanel>
+    <ToggleButton x:Name='HeaderSite' Style='{x:Null}' Cursor='Hand' Foreground='{TemplateBinding Foreground}' FontSize='{TemplateBinding FontSize}'
+                  AutomationProperties.Name='{Binding Header, RelativeSource={RelativeSource TemplatedParent}}'
+                  Content='{Binding Header, RelativeSource={RelativeSource TemplatedParent}}'
+                  IsChecked='{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}'>
+      <ToggleButton.Template>
+        <ControlTemplate TargetType='ToggleButton'>
+          <DockPanel Background='Transparent'>
+            <Path x:Name='Arrow' DockPanel.Dock='Left' Data='M 0 0 L 5 5 L 0 10' Stroke='#4FD3C7' StrokeThickness='2' Width='10' Height='10'
+                  Margin='4,9,12,0' VerticalAlignment='Top' RenderTransformOrigin='0.25,0.5' />
+            <TextBlock x:Name='Title' Text='{Binding Content, RelativeSource={RelativeSource TemplatedParent}}' TextWrapping='Wrap' Margin='0,4,4,4' />
+          </DockPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property='IsChecked' Value='True'>
+              <Setter TargetName='Arrow' Property='RenderTransform'><Setter.Value><RotateTransform Angle='90' /></Setter.Value></Setter>
+            </Trigger>
+            <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='Title' Property='TextDecorations' Value='Underline' /></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </ToggleButton.Template>
+    </ToggleButton>
+    <ContentPresenter x:Name='ExpandSite' Visibility='Collapsed' />
+  </StackPanel>
+  <ControlTemplate.Triggers>
+    <Trigger Property='IsExpanded' Value='True'><Setter TargetName='ExpandSite' Property='Visibility' Value='Visible' /></Trigger>
+  </ControlTemplate.Triggers>
+</ControlTemplate>");
+
         /// A line that opens. What is inside, pictures too, is only made once somebody opens it.
         UIElement FoldBlock(string title, List<string> lines)
         {
             var inside = new StackPanel { Margin = new Thickness(26, 6, 0, 10) };
-            var fold = new Expander { Header = T(title), FontSize = TextSize, Foreground = Brushes.White, Margin = new Thickness(0, 4, 0, 0), Content = inside };
+            var fold = new Expander { Header = T(title), Style = null, Template = FoldLook, FontSize = TextSize, Foreground = Brushes.White, Margin = new Thickness(0, 4, 0, 0), Content = inside };
             fold.Expanded += (s, e) =>
             {
                 if (inside.Children.Count > 0) return;

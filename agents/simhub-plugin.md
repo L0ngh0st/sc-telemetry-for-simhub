@@ -89,6 +89,8 @@ One file, `docs/TUTORIAL.md`, for GitHub and for SimHub. What is live in SimHub 
 - **Names are links.** In bold, a page of ours, a page of SimHub or a stage (`**3. High G**`) opens or plays. The translation must use the name as it is in `lang/*.json`: `TutorialTests` checks it.
 - **The menu of SimHub** opens with `PluginManager.ShowPluginUI<T>()`, public in SimHub 9.13 but in no documentation. It takes the plugin behind the page, found by its type's name, so we need none of
   their DLLs; a page whose plugin is missing stays plain text. **Home** is not a plugin: nothing opens it.
+- **SimHub's styles reach every control we add.** A plain `Expander` becomes a teal bar in capitals that cuts a long title: a fold has its own template (`FoldLook`). Only a try in SimHub
+  shows this.
 - **The small window** is owned by SimHub's, so it stays in front of it, and hides and comes back with it.
 - **Titles move, links stay.** When a title changes, leave `<a id="old-anchor"></a>` above it: GitHub posts and releases link to it.
 - `tools/check_words.py` cuts the file as `TutorialPage.cs` does. Change both together.
