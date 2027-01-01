@@ -66,6 +66,10 @@ Then connect the game when you are ready.
 The plugin's page has five tabs: **Start here** lists the steps and profiles, **Tutorial** is the [full guide](docs/TUTORIAL.md)
 with pictures, **Demo** plays sample data, **Live status** checks the connection, **Build your own** lists the values for your own profiles.
 
+The tutorial also opens in a small window that stays in front of SimHub, so you can follow it while you click.
+
+![The Tutorial tab, at the bass shakers](docs/images/page-tutorial.jpg)
+
 ## 2. Try the demo
 
 On the plugin's **Demo** tab, click **Start demo**, or **Try this stage** to repeat one situation. Each card says what the HUD, the lights and

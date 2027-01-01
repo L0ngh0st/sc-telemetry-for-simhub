@@ -23,7 +23,7 @@
   <!-- The Tutorial tab shows this file and its pictures, so the plugin and the repo share one tutorial. -->
   <ItemGroup>
     <EmbeddedResource Include="../docs/TUTORIAL.md" LogicalName="TUTORIAL.md" />
-    <EmbeddedResource Include="../docs/images/*.jpg;../docs/images/*.png" Exclude="../docs/images/page-features.jpg" LogicalName="images/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../docs/images/*.jpg;../docs/images/*.png" Exclude="../docs/images/page-features.jpg;../docs/images/page-tutorial.jpg" LogicalName="images/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- The page in other languages (Words.cs). WithCulture: or the build would move them to a DLL of their own. -->
