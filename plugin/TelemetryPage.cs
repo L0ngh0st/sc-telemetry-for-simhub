@@ -5,6 +5,7 @@
 // game. It drives no motion output and sends nothing to the game. Below it, a recorded flight can be played the same way (Replay.cs).
 using SimHub.Plugins;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -37,7 +38,9 @@ namespace StarCitizenTelemetry
         TextBlock banner, replayBanner, sampleBanner;
         TextBlock headerStatus;
         /// The first card of Live status: what is wrong, and what to do.
-        TextBlock stateMark, stateTitle, stateAdvice;
+        TextBlock stateMark, stateTitle, stateAdvice, stateHelp;
+        /// The section of the tutorial about what Live status says now, or null.
+        string stateSection;
         Border stateCard;
         TextBlock tileConn, tilePps, tileHull, tileShield;
         TextBlock bridgeStatus, bridgeMessage;
@@ -80,7 +83,7 @@ namespace StarCitizenTelemetry
             Use(Pick(plugin.LanguageChoice, simHubLanguage));
             // One sub-tab per job, built in the order players see them. The Tutorial tab builds itself.
             FrameworkElement start = StartTab(), demoTab = DemoTab(), live = LiveTab(), own = BuildYourOwnTab();
-            var tutorial = new TutorialPage();
+            var tutorial = new TutorialPage(TutorialActions(), false);
             var layout = new DockPanel();
             layout.Children.Add(TitleRow());
             AddTabs(layout, tutorial,
@@ -90,7 +93,120 @@ namespace StarCitizenTelemetry
                 (T("\u25C9  Live status"), live),
                 (T("\u2692  Build your own"), own));
             Content = layout;
+            // In the new language, at the same section.
+            if (tutorialWindow != null) FillTutorialWindow(((TutorialPage)tutorialWindow.Content).Current);
         }
+
+        /// The tutorial in a small window of its own, or null. It stays in front of SimHub, whose pages its steps are about.
+        Window tutorialWindow;
+
+        TutorialActions TutorialActions()
+        {
+            return new TutorialActions
+            {
+                Play = stage =>
+                {
+                    if (Demo != null && Demo.Hold == stage) { StopDemo(); return; }
+                    demoPick.SelectedIndex = stage + 1;
+                    if (Demo == null) StartDemo();
+                },
+                Playing = () =>
+                {
+                    // The page stands still while SimHub shows another one.
+                    if (!IsVisible) ShowDemo(plugin.CurrentFeed);
+                    return Demo == null ? -1 : Demo.Hold;
+                },
+                Status = () => demoStatus.Text,
+                Open = (place, section) => OpenPlace(place, section),
+                Has = place => !SimHubPages.ContainsKey(place) || SimHubPage(place) != null,
+                PopOut = PopOutTutorial
+            };
+        }
+
+        void PopOutTutorial(string section)
+        {
+            if (tutorialWindow == null)
+            {
+                Window simHub = Window.GetWindow(this);
+                tutorialWindow = new Window
+                {
+                    Owner = simHub,
+                    Width = 520, Height = 760, MinWidth = 360, MinHeight = 320,
+                    ShowInTaskbar = false,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                    Background = PageStyle.Page, Foreground = Brushes.White
+                };
+                // SimHub's close button only hides SimHub: the small window goes and comes back with it.
+                DependencyPropertyChangedEventHandler follow = (s, e) => { if (tutorialWindow != null) tutorialWindow.Visibility = simHub.Visibility; };
+                if (simHub != null) simHub.IsVisibleChanged += follow;
+                tutorialWindow.Closed += (s, e) =>
+                {
+                    if (simHub != null) simHub.IsVisibleChanged -= follow;
+                    tutorialWindow = null;
+                };
+                FillTutorialWindow(section);
+                tutorialWindow.Show();
+            }
+            else ((TutorialPage)tutorialWindow.Content).OpenAnchor(section);
+            tutorialWindow.Activate();
+        }
+
+        void FillTutorialWindow(string section)
+        {
+            var tutorial = new TutorialPage(TutorialActions(), true);
+            tutorialWindow.Title = T("SC Telemetry (unofficial): tutorial");
+            tutorialWindow.Content = tutorial;
+            tutorial.OpenAnchor(section);
+        }
+
+        /// The buttons that install a profile, by the section of the tutorial about it.
+        readonly Dictionary<string, FrameworkElement> installPlaces = new Dictionary<string, FrameworkElement>();
+
+        /// Opens a page or sub-page named in the tutorial. From the section of a profile, Start here opens at its button.
+        void OpenPlace(Place place, string section)
+        {
+            if (SimHubPages.ContainsKey(place))
+            {
+                OpenInSimHub(SimHubPage(place));
+                return;
+            }
+            // From the small window SimHub may show another page.
+            if (!IsVisible) OpenInSimHub(plugin);
+            selectTab(place == Place.Start ? 0 : place == Place.Demo || place == Place.Recorded ? 2 : place == Place.Live ? 3 : 4);
+            if (place == Place.Demo || place == Place.Recorded) ((Action<int>)demoPages.Tag)(place == Place.Demo ? 0 : 1);
+            if (place == Place.Own || place == Place.Properties || place == Place.Tested) selectOwn(place == Place.Own ? 0 : place == Place.Properties ? 1 : 2);
+            if (place == Place.Start && installPlaces.TryGetValue(section, out FrameworkElement row))
+                Dispatcher.BeginInvoke(new Action(() => row.BringIntoView(new Rect(0, -120, 1, 300))), DispatcherPriority.Loaded);
+        }
+
+        /// SimHub's own pages, by the plugin of SimHub behind each. Home is not a plugin, so nothing opens it.
+        static readonly Dictionary<Place, string> SimHubPages = new Dictionary<Place, string>
+        {
+            { Place.DashStudio, "SimHub.Plugins.OutputPlugins.GraphicalDash.GraphicalDashPlugin" },
+            { Place.AmbientLights, "SimHub.Plugins.SimuLight.SimuLightPlugin" },
+            { Place.BassShakers, "SimHub.Plugins.DataPlugins.ShakeItV3.ShakeITBSV3Plugin" },
+            { Place.Motors, "SimHub.Plugins.DataPlugins.ShakeItV3.ShakeITMotorsV3Plugin" },
+            { Place.Arduino, "SimHub.Plugins.OutputPlugins.Dash.SerialDashPlugin" }
+        };
+
+        /// The plugin of SimHub behind a page, or null when the player switched it off or SimHub renamed it.
+        object SimHubPage(Place place)
+        {
+            return pm?.GetPlugins<IPlugin>().FirstOrDefault(one => one.GetType().FullName == SimHubPages[place]);
+        }
+
+        /// SimHub's own call to show the page of a plugin. By type at run time, so the plugin needs none of their DLLs.
+        void OpenInSimHub(object target)
+        {
+            if (target == null || pm == null) return;
+            try { typeof(PluginManager).GetMethod("ShowPluginUI").MakeGenericMethod(target.GetType()).Invoke(pm, null); }
+            catch (Exception problem) { SimHub.Logging.Current.Error("SC Telemetry: could not open a page of SimHub", problem); }
+        }
+
+        /// Shows one of the page's tabs; one of the pages of Build your own.
+        Action<int> selectTab, selectOwn;
+        /// The pages of the Demo tab, with the action that shows one in its Tag.
+        StackPanel demoPages;
 
         /// One line of the language list. ToString is what a screen reader says.
         sealed class LanguageItem
@@ -144,6 +260,7 @@ namespace StarCitizenTelemetry
             page.Children.Add(importAgain = new ContentControl { Focusable = false });
             importAgainNames = null;
             installRows.Clear();
+            installPlaces.Clear();
             if (Unchecked)
             {
                 page.Children.Add(Body(T("No native speaker has checked this translation yet.")));
@@ -177,14 +294,14 @@ namespace StarCitizenTelemetry
                 "or the hull reaches zero. G-force: the lights darken in a hard pull and turn deep red in a hard push, an estimate, " +
                 "since the game does not send blackout or redout. Low air: a slow amber wave, then red, when your oxygen runs low out of the ship. Your lights keep their ambient colour the rest of the time."));
             profileRows.Children.Add(Row(Ready.Lights));
-            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 4. Ambient lights"), "4-ambient-lights"));
+            profileRows.Children.Add(TutorialLink(T("Step by step, in the tutorial"), Sections.Lights));
             AddFeatureRow(profileRows, T("Light strip: SC Telemetry - light strip"),
                 T("The G-force on a row of lights: zero in the middle, G+ one way, G- the other. Teal, then amber, then red. New: nobody has tried it on a real strip yet."));
-            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, Light strip and light matrix"), "light-strip-and-light-matrix"));
+            profileRows.Children.Add(TutorialLink(T("Step by step, in the tutorial"), Sections.StripAndMatrix));
             AddFeatureRow(profileRows, T("Light matrix: SC Telemetry - light matrix 8x8"),
                 T("Six warnings on 8 by 8 lights, such as a flag box: missile, low air, hit on the hull, hull low, hit on the shield, and shield down, which starts off. " +
                 "New: nobody has tried it on a real matrix yet."));
-            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, Light strip and light matrix"), "light-strip-and-light-matrix"));
+            profileRows.Children.Add(TutorialLink(T("Step by step, in the tutorial"), Sections.StripAndMatrix));
             AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - default"),
                 T("Nineteen effects in four groups: Movements, Fights feedback, Ship alerts, Quantum travel. " +
                 "Ten start on: the two hits, the missile warning, the G-force, the boost, the landing gear, the three of the quantum jump, and the end of the ship. All are at low gain. The levels are not yet checked against live flight data. " +
@@ -192,26 +309,26 @@ namespace StarCitizenTelemetry
                 T("Gunfire, Stick shaker and Manoeuvre resistance play in the demo only, for now: in our test flights, the game did " +
                 "not send the data they need."));
             profileRows.Children.Add(Row(Ready.Shakers));
-            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
+            profileRows.Children.Add(TutorialLink(T("Step by step, in the tutorial"), Sections.Shakers));
             // The one setting of the shakers sits under the profile that follows it.
             profileRows.Children.Add(pitchRow = new PitchRow(plugin, pm));
             AddFeatureRow(profileRows, T("ShakeIt Bass Shakers: SC Telemetry - speaker preview"),
                 T("No shakers? The same effects at a higher pitch, for ordinary speakers or headphones. Turn your volume down first."));
             profileRows.Children.Add(Row(Ready.Speakers));
-            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
+            profileRows.Children.Add(TutorialLink(T("Step by step, in the tutorial"), Sections.Shakers));
             AddFeatureRow(profileRows, T("ShakeIt Motors: SC Telemetry - motor shakers"),
                 T("For motor shakers, the small vibration motors you fix to your rig or controls: three slow signals that rise and fall. " +
                 "One hums as the quantum drive charges, and silence means ready. One fades out as the drive cools down. One grows with the G-force. " +
                 "All three start on, at low gain: choose the motor each one drives."));
             profileRows.Children.Add(Row(Ready.Motors));
-            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 5. Bass shakers"), "5-bass-shakers-shakeit"));
+            profileRows.Children.Add(TutorialLink(T("Step by step, in the tutorial"), Sections.Motors));
             AddFeatureRow(profileRows, T("Dashboard: SC Telemetry"),
                 T("One HUD that follows your flight: flight, landing, quantum, combat. It draws the ship you fly (88 models) in its maker's colour, " +
                 "warns of missiles, shows which side was hit, and turns red as the hull fails. " +
                 "On foot or on a spacewalk (EVA), a spaceman takes the ship's place, with your oxygen, health and heartbeat. " +
                 "Open it in SimHub, on a second screen or on a phone."));
             profileRows.Children.Add(Row(Ready.Hud));
-            profileRows.Children.Add(TutorialLink(T("How to import it: Tutorial, 3. HUD"), "3-hud-dash-studio"));
+            profileRows.Children.Add(TutorialLink(T("Step by step, in the tutorial"), Sections.Hud));
             // The dashboard's one setting sits under the dashboard it changes.
             profileRows.Children.Add(new TextBlock
             {
@@ -256,6 +373,8 @@ namespace StarCitizenTelemetry
         InstallRow Row(Ready what)
         {
             var row = new InstallRow(pm, what);
+            installPlaces[what == Ready.Hud ? Sections.Hud : what == Ready.Lights ? Sections.Lights : what == Ready.Motors ? Sections.Motors :
+                what == Ready.Shakers ? Sections.Shakers : ""] = row;
             installRows.Add(row);
             return row;
         }
@@ -268,10 +387,10 @@ namespace StarCitizenTelemetry
             importAgainRead = DateTime.UtcNow;
             foreach (InstallRow row in installRows) row.Look();
             var found = new System.Collections.Generic.List<(string Name, string Anchor)>();
-            if (OldProfiles.HasOldDashboard(AppDomain.CurrentDomain.BaseDirectory)) found.Add((T("HUD"), "3-hud-dash-studio"));
+            if (OldProfiles.HasOldDashboard(AppDomain.CurrentDomain.BaseDirectory)) found.Add((T("HUD"), Sections.Hud));
             string[] outputs = { Timeline.Lights, Timeline.Strip, Timeline.Matrix, Timeline.Shakers, Timeline.Motors };
             string[] names = { T("Lights"), T("Light strip"), T("Light matrix"), T("Bass shakers"), T("Motor shakers") };
-            string[] anchors = { "4-ambient-lights", "light-strip-and-light-matrix", "light-strip-and-light-matrix", "5-bass-shakers-shakeit", "5-bass-shakers-shakeit" };
+            string[] anchors = { Sections.Lights, Sections.StripAndMatrix, Sections.StripAndMatrix, Sections.Shakers, Sections.Shakers };
             for (int i = 0; i < outputs.Length; i++)
                 if (Switches.Read(pm, outputs[i])?.Old == true) found.Add((names[i], anchors[i]));
             string now = string.Join(",", found.Select(one => one.Name));
@@ -419,7 +538,7 @@ namespace StarCitizenTelemetry
         StackPanel DemoTab()
         {
             // SimHub can build this page again while a flight plays: open where it is.
-            return Tabs(new[] { T("Sample flight"), T("Recorded flight") }, new UIElement[] { SampleFlight(), RecordedFlight() }, Replay != null ? 1 : 0, new Thickness(16, 12, 16, 0));
+            return demoPages = Tabs(new[] { T("Sample flight"), T("Recorded flight") }, new UIElement[] { SampleFlight(), RecordedFlight() }, Replay != null ? 1 : 0, new Thickness(16, 12, 16, 0));
         }
 
         /// Pages under a row of titles, one shown at a time. Underlined, not pills: the pills above are the page's own tabs.
@@ -464,6 +583,7 @@ namespace StarCitizenTelemetry
                 tab.Children.Add(pages[i]);
             }
             select(first);
+            tab.Tag = select;
             return tab;
         }
 
@@ -606,11 +726,11 @@ namespace StarCitizenTelemetry
 
             var setUp = new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = PageStyle.Muted, Margin = new Thickness(2, 2, 0, 0) };
             setUp.Inlines.Add(new Run(T("Nothing moves or lights up? Set up:") + "  "));
-            setUp.Inlines.Add(ToTutorial(T("HUD"), "3-hud-dash-studio"));
+            setUp.Inlines.Add(ToTutorial(T("HUD"), Sections.Hud));
             setUp.Inlines.Add(new Run("   "));
-            setUp.Inlines.Add(ToTutorial(T("Lights"), "4-ambient-lights"));
+            setUp.Inlines.Add(ToTutorial(T("Lights"), Sections.Lights));
             setUp.Inlines.Add(new Run("   "));
-            setUp.Inlines.Add(ToTutorial(T("Shakers"), "5-bass-shakers-shakeit"));
+            setUp.Inlines.Add(ToTutorial(T("Shakers"), Sections.Shakers));
             page.Children.Add(setUp);
             flight = null;
             SayReplay("");
@@ -723,10 +843,10 @@ namespace StarCitizenTelemetry
         {
             var stack = new StackPanel();
             stack.Children.Add(new TextBlock { Text = T("Before you watch"), FontWeight = FontWeights.Bold, FontSize = 14, Foreground = Brushes.White });
-            stack.Children.Add(ReadyLine(T("HUD"), T("start it in Dash Studio and place it beside SimHub."), T("Tutorial, 3"), "3-hud-dash-studio"));
+            stack.Children.Add(ReadyLine(T("HUD"), T("start it in Dash Studio and place it beside SimHub."), T("Step by step"), Sections.Hud));
             stack.Children.Add(ReadyLine(T("Lights"), T("on the Ambient lights page, click Force enable. Without a game, SimHub keeps them off."),
-                T("Tutorial, 4"), "4-ambient-lights"));
-            stack.Children.Add(ReadyLine(T("Shakers"), T("turn your amplifier down, load our profile, and choose {0} as SimHub's game.", GamePacket.GameTitle), T("Tutorial, 5"), "5-bass-shakers-shakeit"));
+                T("Step by step"), Sections.Lights));
+            stack.Children.Add(ReadyLine(T("Shakers"), T("turn your amplifier down, load our profile, and choose {0} as SimHub's game.", GamePacket.GameTitle), T("Step by step"), Sections.Shakers));
             var card = Card(stack);
             card.Margin = new Thickness(0, 2, 0, 10);
             return card;
@@ -906,6 +1026,10 @@ namespace StarCitizenTelemetry
             var words = new StackPanel();
             words.Children.Add(stateTitle);
             words.Children.Add(stateAdvice);
+            words.Children.Add(stateHelp = new TextBlock { FontSize = 13, Margin = new Thickness(0, 4, 0, 0) });
+            var help = new Hyperlink(new Run(T("Step by step, in the tutorial"))) { Foreground = PageStyle.AccentLight };
+            help.Click += (s, e) => openTutorial(stateSection);
+            stateHelp.Inlines.Add(help);
             var row = new DockPanel();
             DockPanel.SetDock(stateMark, Dock.Left);
             row.Children.Add(stateMark);
@@ -924,6 +1048,8 @@ namespace StarCitizenTelemetry
             stateMark.Foreground = stateCard.BorderBrush = colour;
             stateTitle.Text = now.Title;
             stateAdvice.Text = now.Advice;
+            stateSection = now.Section;
+            stateHelp.Visibility = now.Section == null ? Visibility.Collapsed : Visibility.Visible;
             return now;
         }
 
@@ -1012,26 +1138,27 @@ namespace StarCitizenTelemetry
             Border[] pills = { Pill(T("The main families")), Pill(T("All the properties")), Pill(T("Tested features")) };
             UIElement[] pages = { families, properties, new TestedPage { Visibility = Visibility.Collapsed } };
             var bar = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
-            foreach (Border pill in pills)
+            Action<int> select = chosen =>
             {
-                bar.Children.Add(pill);
-                OnPress(pill, ((TextBlock)pill.Child).Text, () =>
+                for (int i = 0; i < pills.Length; i++)
                 {
-                    for (int i = 0; i < pills.Length; i++)
-                    {
-                        pages[i].Visibility = pills[i] == pill ? Visibility.Visible : Visibility.Collapsed;
-                        pills[i].Background = pills[i] == pill ? PageStyle.Accent : PageStyle.Idle;
-                        ((TextBlock)pills[i].Child).Foreground = PageStyle.TextOn(pills[i].Background);
-                    }
-                    Refresh();
-                });
+                    pages[i].Visibility = i == chosen ? Visibility.Visible : Visibility.Collapsed;
+                    pills[i].Background = i == chosen ? PageStyle.Accent : PageStyle.Idle;
+                    ((TextBlock)pills[i].Child).Foreground = PageStyle.TextOn(pills[i].Background);
+                }
+            };
+            for (int i = 0; i < pills.Length; i++)
+            {
+                int index = i;
+                bar.Children.Add(pills[i]);
+                OnPress(pills[i], ((TextBlock)pills[i].Child).Text, () => { select(index); Refresh(); });
             }
+            select(0);
+            selectOwn = select;
             var page = new StackPanel { Margin = new Thickness(16) };
             page.Children.Add(Heading(T("Build your own")));
             page.Children.Add(bar);
             foreach (UIElement part in pages) page.Children.Add(part);
-            pills[0].Background = PageStyle.Accent;
-            ((TextBlock)pills[0].Child).Foreground = PageStyle.TextOn(pills[0].Background);
             return page;
         }
 
@@ -1069,7 +1196,9 @@ namespace StarCitizenTelemetry
             AddFeatureRow(featureRows, T("Test with a real flight"),
                 T("Click Record in the bridge window and fly. Then play the flight back, in Demo, Recorded flight: every value moves again as it did in the game. " +
                 "Loop start and Loop end repeat one part of it while you work on your dashboard or your effect."));
-            featureRows.Children.Add(TutorialLink(T("Step by step: Tutorial, Record a flight and replay it"), "record-a-flight-and-replay-it"));
+            featureRows.Children.Add(TutorialLink(T("Step by step: Record and replay"), Sections.Record));
+            featureRows.Children.Add(TutorialLink(T("Step by step: Make an effect your own"), Sections.OwnEffect));
+            featureRows.Children.Add(TutorialLink(T("Step by step: Your own dashboard"), Sections.OwnDashboard));
             page.Children.Add(Card(featureRows));
             page.Children.Add(Body(
                 T("Test without the game: the Demo tab moves all of these values. Every name, with its type and its values, is under All the properties, above.")));
@@ -1149,6 +1278,7 @@ namespace StarCitizenTelemetry
                 body.Children.Add(scrolls[i]);
             }
             select(0);
+            selectTab = select;
             openTutorial = anchor =>
             {
                 select(Array.FindIndex(tabs, tab => tab.View == tutorial));

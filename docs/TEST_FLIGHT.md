@@ -8,10 +8,10 @@ You do not need every device. A screen with the HUD is enough: lights and shaker
 **Before you start** — context: SimHub, then the game.
 
 1. On SimHub's Home page, choose **Star Citizen (SC Telemetry, unofficial)**.
-2. In the game, check that **Game Telemetry** is **Yes** ([how](TUTORIAL.md#6-connect-the-game-live-data)).
+2. In the game, check that **Game Telemetry** is **Yes** ([how](TUTORIAL.md#connect-the-game)).
 3. Shakers: start with your amplifier low.
 
-To replay a part later and tune your effects, click **Record** in the bridge window first ([how](TUTORIAL.md#record-a-flight-and-replay-it)).
+To replay a part later and tune your effects, click **Record** in the bridge window first ([how](TUTORIAL.md#record-and-replay)).
 The file stays on your computer: there is nothing to send.
 
 ## 1. Before the flight: Live status

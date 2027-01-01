@@ -63,14 +63,22 @@ def tutorial():
     item, picture = re.compile(r"^(\s*)(\d+\.|-) (.*)$"), re.compile(r"^!\[(.*)\]\((.*)\)$")
     lines = (ROOT / "docs" / "TUTORIAL.md").read_text(encoding="utf-8").split("\n")
     lines = [line if item.match(line) else line.strip() for line in lines]
-    texts, i = {"Introduction": None}, 0
+    texts, i, group = {}, 0, None
     while i < len(lines):
         line = lines[i]
         i += 1
         if line.startswith("## "):
-            texts[line[3:]] = None
-        elif not line or line.startswith(("# ", "<img")):
+            # A group for GitHub only says so on its first line.
+            hidden = next(text for text in lines[i:] if text) == "<!-- Not shown in SimHub -->"
+            group = None if hidden else line[3:]
+            if group:
+                texts[group] = None
+        elif group is None or not line or line == "</details>" or line.startswith("<a id"):
             continue
+        elif line.startswith("### "):
+            texts[line[4:]] = None
+        elif line.startswith("<details><summary>"):
+            texts[line[len("<details><summary>"):-len("</summary>")]] = None
         elif picture.match(line):
             texts[picture.match(line)[1]] = None
         elif line.startswith("|"):
@@ -82,8 +90,7 @@ def tutorial():
             while i < len(lines) and lines[i] and lines[i][0] != "|" and not item.match(lines[i]) and not picture.match(lines[i]):
                 text += " " + lines[i].strip()
                 i += 1
-            if not text.startswith("**On this page:**"):
-                texts[text] = None
+            texts[text] = None
     # A cell with only a number, a code or a link to a name is the same in every language.
     return [text for text in texts if re.search(r"[A-Za-z]", re.sub(r"`[^`]*`", "", text))]
 
