@@ -21,7 +21,7 @@ import that profile again from the new zip.
 
 ### Changed
 
-- **The tutorial has a new menu,** in four groups, and a page for each kind of hardware: short steps, a check at the end, and the details in lines that open.
+- **The tutorial has a new menu,** in four groups, and a page for each kind of hardware. Every page has short steps, a check at the end, and the details in lines that open.
   Silent shakers and motor shakers have their own page, **Update** has all its steps, and **Not yet proven in the game** gathers what still needs a player.
 - **Live status links to the steps** of the tutorial when something needs you.
 

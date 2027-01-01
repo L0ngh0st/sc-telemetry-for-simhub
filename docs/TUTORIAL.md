@@ -71,67 +71,76 @@ of the zip you installed.
 
 ### Try the demo
 
-Each output needs one step before the demo can move it: start the HUD ([HUD on a screen](#hud-on-a-screen)), click
-**Force enable** for the lights ([Ambient lights](#ambient-lights)), and load the shaker profile, with Star Citizen as
-SimHub's game ([Bass shakers](#bass-shakers)). The Demo tab lists them under **Before you watch**.
+See the HUD, the lights and the shakers react, without the game.
 
-**Run the demo** — context: SC Telemetry page, Demo section, **Sample flight**.
+1. Close the game: its live data would stop the demo.
+2. On **Demo**, click **Start demo**.
+3. Watch the cards. The one that plays is outlined, and says what should react.
+4. To repeat one stage, click **Try this stage** on its card.
 
-1. Click **Start demo**. The button changes to **Stop demo**.
-2. Read the line under the button:
-   - `Demo running: sample data is reaching SimHub` means the plugin works.
-   - `Demo failed: no sample data arrived` means another program may use port 61710. Stop the demo, close that
-     program, then start the demo again, or check the SimHub log.
-3. Watch the cards. The sequence has ten stages and lasts 118 seconds: flying first, then a fight, then a walk outside. The running stage is outlined and
-   marked NOW. Each card says what the HUD, the lights and the bass shakers should do, or *nothing here*. A line lights up
-   while the demo drives it. To repeat one stage, click **Try this stage**, at the bottom right of its card.
-4. Use the demo with the game closed. Live game data arrives on the same port, so the demo stops by itself when it
-   does. Click **Stop demo** to end it.
+**Check it.** Play **4. Quantum jump**: the page says that sample data is reaching SimHub.
+
+<details><summary>Nothing moves or lights up</summary>
+
+Each output needs one step before the demo can move it: start the HUD ([HUD on a screen](#hud-on-a-screen)), click **Force enable** for the lights ([Ambient lights](#ambient-lights)), and load the shaker profile, with Star Citizen as SimHub's game ([Bass shakers](#bass-shakers)). The Demo tab lists them under **Before you watch**.
+
+</details>
+
+<details><summary>The demo failed</summary>
+
+`Demo failed: no sample data arrived` means another program may use port 61710. Stop the demo, close that program, then start the demo again, or check the SimHub log.
+
+</details>
+
+<details><summary>What the demo plays, and when it stops</summary>
+
+Ten stages, 118 seconds in all: flying first, then a fight, then a walk outside. A line on a card lights up while the demo drives it.
 
 ![The demo, holding the quantum jump](images/page-demo.jpg)
 
-The demo keeps running when you go to another SimHub page, so you can tune a light or a shaker effect while it plays.
-It stops by itself after 10 minutes, or when live game data arrives.
+The demo keeps running when you go to another SimHub page, so you can tune a light or a shaker effect while it plays. It stops by itself after 10 minutes, or when live game data arrives.
 
-**Replay a recorded flight** — context: SC Telemetry page, Demo section, **Recorded flight**.
-
-1. Click **Choose a flight...** and pick a `flight-<date>-<time>.jsonl.gz` file, a flight you saved with **Record** ([Connect the game](#connect-the-game)). To tune without a recording, click **Sample flight**: the demo, with one line per effect.
-2. Watch the HUD, the lights and the shakers: they react as they did in the game.
-3. Follow the cursor on the page. Each output has its tab, with a dot while one of its effects plays. Each effect that plays in this flight has its own line, with a bar where it plays. The others are folded under the lines.
-   A pale bar, with **off** beside the name, is an effect that is switched off in SimHub.
-4. The flight plays once. **Stop** pauses it, and **Play** goes on from the cursor. To play from another moment, click on a bar, or drag along it: the flight goes on from half a second before.
-5. To know why an effect plays or stays silent, click on its line, or on its name among the folded ones. The panel under the list says when it plays and what the flight and SimHub each do about it, and draws the value behind it with its limit as a dashed line.
-6. To feel a moment again while you tune it, click **Loop this effect**, or set your own part with **Loop start** and **Loop end**. **Stop looping** ends it.
-
-A replay shows no contract and no quantum destination, because a recording leaves them out. A pause longer than three seconds is shortened. Like the demo, a replay stops when live game data arrives.
+</details>
 
 <a id="6-connect-the-game-live-data"></a>
 
 ### Connect the game
 
-**Start the bridge** — context: SimHub, with `SC-Telemetry-Bridge.exe` copied next to it (in the SimHub folder).
+See and feel your own flight, with live data from the game.
 
-1. Open Star Citizen and turn on **Game Telemetry** (see What you need).
+1. In Star Citizen, open Options > Comms, FOIP, VR & Head Tracking, and set **Game Telemetry** to **Yes**.
 2. Copy the passphrase from **Game Telemetry Passphrase** in the game options.
-3. Start SimHub. It starts the bridge: the window opens the first time, because it needs the passphrase.
-   The bridge somewhere else? Double-click **`SC-Telemetry-Bridge.exe`**, or point the plugin to it (below).
-   The first time, Windows may say **Windows protected your PC**: click **More info**, then **Run anyway**.
-4. The first time only, paste the passphrase in the window and click **Save and connect**. It stays hidden.
-   The bridge saves it in Windows Credential Manager. From then on it starts quietly in the tray with SimHub,
-   and stops when SimHub closes.
-5. Check the four lines. All teal means it works:
+3. Start SimHub. The first time, a window opens: the bridge, the small program that reads the game. Paste the passphrase there and click **Save and connect**.
+4. In the game, sit in a ship.
 
-   | Line | Teal | Amber or red |
-   |---|---|---|
-   | Passphrase | Accepted by the game | Not set, or refused: paste the current one |
-   | Game | Connected | Waiting for the game |
-   | Telemetry | Frames per second and your ship | No data: in a menu or loading |
-   | SimHub | Sending to port 61710 | Not listening: is SimHub running? |
+**Check it.** Open **Live status**: its first card says **Everything works**. If not, it names the problem and what to do.
 
-   Amber Game: is the game running, with Game Telemetry on? Amber SimHub: is SimHub running, with the plugin?
+<details><summary>The bridge window does not open</summary>
 
-6. Open the **Live status** tab. Its first card says **Everything works** once you are in a session. If something is missing,
-   it names the problem and what to do.
+SimHub starts the bridge when `SC-Telemetry-Bridge.exe` is in the SimHub folder. Is it somewhere else? Double-click it, or show the plugin where it is, on **Live status**.
+
+The first time, Windows may say **Windows protected your PC**: click **More info**, then **Run anyway**.
+
+</details>
+
+<details><summary>What the four lines of the window say</summary>
+
+Check the four lines. All teal means it works:
+
+| Line | Teal | Amber or red |
+|---|---|---|
+| Passphrase | Accepted by the game | Not set, or refused: paste the current one |
+| Game | Connected | Waiting for the game |
+| Telemetry | Frames per second and your ship | No data: in a menu or loading |
+| SimHub | Sending to port 61710 | Not listening: is SimHub running? |
+
+Amber Game: is the game running, with Game Telemetry on? Amber SimHub: is SimHub running, with the plugin?
+
+![The bridge window](images/bridge-window.png)
+
+</details>
+
+<details><summary>Start, hide or stop the bridge</summary>
 
 The **Bridge** card on the **Live status** tab:
 
@@ -141,26 +150,21 @@ The **Bridge** card on the **Live status** tab:
 
 SimHub stops only a bridge it started. One you started yourself keeps running when SimHub closes.
 
-![The bridge window](images/bridge-window.png)
-
 ![The Live status tab](images/page-live-status.jpg)
 
-**Closing the window** asks whether to stop the bridge or keep it running in the tray, next to the clock.
-Tick **Remember my choice**, or change it under **Closing the window**. In the tray, click the icon to open the
-window, or right-click it and choose **Stop the bridge**. **Show log** opens a live log of what the bridge does;
-it never shows the passphrase.
-
-**Record** saves your flight to `Documents\SC Telemetry recordings`, one `flight-<date>-<time>.jsonl.gz` file per
-recording, until you click **Stop recording**. Replay it in SimHub, on the **Recorded flight** page of the **Demo** tab, to tune your effects without the game.
-A recording leaves out your in-game name, the server you played on, your aUEC balance, crime stat, location, quantum destination,
-tracked contract and the game's clock. It keeps your ship, its systems and what happened to it.
-
-If the game refuses the passphrase (`UNAUTHENTICATED`), usually because **Regenerate** was clicked in the
-options, the bridge forgets the saved one, opens its window and asks for the new one. **Change passphrase**
-replaces it at any time. To remove it, run `SC-Telemetry-Bridge.exe --forget`, or delete **SC Telemetry for SimHub/game telemetry passphrase**
-in Windows' **Credential Manager**, under **Windows Credentials**.
+**Closing the window** asks whether to stop the bridge or keep it running in the tray, next to the clock. Tick **Remember my choice**, or change it under **Closing the window**. In the tray, click the icon to open the window, or right-click it and choose **Stop the bridge**. **Show log** opens a live log of what the bridge does; it never shows the passphrase.
 
 Developers can run the bridge from source instead of the `.exe`: see the `bridge` folder of the repo.
+
+</details>
+
+<details><summary>The passphrase: refused, changed or removed</summary>
+
+You paste it only once: the bridge saves it in Windows Credential Manager. The window hides it, and the log never shows it.
+
+If the game refuses the passphrase (`UNAUTHENTICATED`), usually because **Regenerate** was clicked in the options, the bridge forgets the saved one, opens its window and asks for the new one. **Change passphrase** replaces it at any time. To remove it, run `SC-Telemetry-Bridge.exe --forget`, or delete **SC Telemetry for SimHub/game telemetry passphrase** in Windows' **Credential Manager**, under **Windows Credentials**.
+
+</details>
 
 ### Update
 
@@ -549,35 +553,62 @@ Keep to about three effects on one shaker or motor: more of them blur together.
 
 Fly once, then replay the flight as often as you like, without the game. Every value moves again as it did in the game, so you can tune an effect, or test a dashboard of your own, at your desk.
 
-**Record the flight** — context: the bridge window, while you play. To open it: SC Telemetry page, **Live status**, **Open the bridge window**.
+1. On **Live status**, click **Open the bridge window**.
+2. Click **Record** a little before the moment you want: for a quantum jump, before the drive charges.
+3. Fly, then click **Stop recording**.
+4. Close the game. On **Recorded flight**, click **Choose a flight...** and pick your file.
 
-1. Click **Record** a little before the moment you want: for a quantum jump, before the drive charges.
-2. Fly, then click **Stop recording**.
+**Check it.** On **Recorded flight**, the cursor moves, and the HUD, the lights and the shakers react as they did in the game.
 
-**Tune one of our effects** — context: SC Telemetry page, **Demo**, **Recorded flight**, with the game closed.
+<details><summary>No flight yet?</summary>
 
-1. Click **Choose a flight...** and pick your file.
-2. Click the line of the effect, then **Loop this effect**.
-3. Go to the effect in SimHub, for example in **ShakeIt Bass Shakers**. The flight goes on playing: move the slider, and feel the change the next time round.
+On **Recorded flight**, click **Sample flight**: it is the demo, with one line per effect.
 
-**Test something you built** — context: the same page.
+</details>
+
+<details><summary>Tune one of our effects</summary>
+
+1. Click the line of the effect, then **Loop this effect**.
+2. Go to the effect in SimHub, for example in **ShakeIt Bass Shakers**. The flight goes on playing: move the slider, and feel the change the next time round.
+
+</details>
+
+<details><summary>Test something you built</summary>
 
 1. Your own effect or dashboard has no line on this page. Choose a part of the flight instead: move the cursor and click **Loop start**, then further on **Loop end**.
 2. Open your dashboard or your effect in SimHub. Its values repeat with that part while you work on it.
 
-No flight yet? **Sample flight** does the same with the demo. The contract and the quantum destination stay empty in a replay.
+</details>
+
+<details><summary>What the page shows</summary>
+
+- Follow the cursor on the page. Each output has its tab, with a dot while one of its effects plays. Each effect that plays in this flight has its own line, with a bar where it plays. The others are folded under the lines. A pale bar, with **off** beside the name, is an effect that is switched off in SimHub.
+- The flight plays once. **Stop** pauses it, and **Play** goes on from the cursor. To play from another moment, click on a bar, or drag along it: the flight goes on from half a second before.
+- To know why an effect plays or stays silent, click on its line, or on its name among the folded ones. The panel under the list says when it plays and what the flight and SimHub each do about it, and draws the value behind it with its limit as a dashed line.
+- To feel a moment again while you tune it, click **Loop this effect**, or set your own part with **Loop start** and **Loop end**. **Stop looping** ends it.
+
+</details>
+
+<details><summary>What a recording keeps, and what it leaves out</summary>
+
+**Record** saves your flight to `Documents\SC Telemetry recordings`, one `flight-<date>-<time>.jsonl.gz` file per recording, until you click **Stop recording**. Replay it in SimHub, on the **Recorded flight** page of the **Demo** tab, to tune your effects without the game. A recording leaves out your in-game name, the server you played on, your aUEC balance, crime stat, location, quantum destination, tracked contract and the game's clock. It keeps your ship, its systems and what happened to it.
+
+A replay shows no contract and no quantum destination, because a recording leaves them out. A pause longer than three seconds is shortened. Like the demo, a replay stops when live game data arrives.
+
+</details>
 
 ### Make an effect your own
 
 Our effects are a starting point. Your shakers, your seat and your ship are not ours, so change what does not feel right. No need to know any code for the first steps.
 
-**Work on a copy** — context: SimHub main window, **ShakeIt Bass Shakers**, tab **Effects Profile**.
+1. In SimHub, open **ShakeIt Bass Shakers**, tab **Effects Profile**.
+2. Click **Clone profile**. Our profile stays as it was, and you can go back to it at any time.
+3. Click the arrow on the left of a group, then the arrow of an effect. Its settings open below it.
+4. Change one thing at a time, and try it with the demo or a recorded flight.
 
-1. Click **Clone profile**. Our profile stays as it was, and you can go back to it at any time.
-2. Click the arrow on the left of a group, then the arrow of an effect. Its settings open below it.
-3. Change one thing at a time, and try it with the demo or a recorded flight.
+**Check it.** Play the stage of the effect you changed, such as **3. High G** for the G-load.
 
-![The settings of an effect: its formula on the left, its pitch on the right](images/shakeit-effect-settings.jpg)
+<details><summary>Too strong, too weak, too early: what to change</summary>
 
 | What you feel | What to change |
 |---|---|
@@ -587,13 +618,21 @@ Our effects are a starting point. Your shakers, your seat and your ship are not 
 | It comes too early | **Delay (ms)**: 1000 is one second later |
 | It comes too late | Its formula: see the landing gear below |
 
+![The settings of an effect: its formula on the left, its pitch on the right](images/shakeit-effect-settings.jpg)
+
+</details>
+
+<details><summary>Understand a formula</summary>
+
 **Understand a formula.** A formula gives SimHub a strength from 0 (silent) to 100 (full), many times a second. Names in square brackets are values from the game or from this plugin. This one is full above 5 G and silent the rest of the time:
 
 `if([SCTelemetry.vehicle.state.flight.instruments.g_meter.current] > 5, 100, 0)`
 
 Read it as: *if* this value is above 5, *then* 100, *else* 0.
 
-**Build your own effect** — context: the same tab, on your copy of the profile.
+</details>
+
+<details><summary>Build your own effect</summary>
 
 1. Move the mouse over the title of an effect close to your idea, and click the **Clone effect** icon.
 2. Open the copy, and click **EDIT** next to the formula under **Front left**.
@@ -602,6 +641,10 @@ Read it as: *if* this value is above 5, *then* 100, *else* 0.
 5. On the Demo tab of the SC Telemetry page, click **Try this stage** on **3. High G**.
 
 The **Build your own** tab of the SC Telemetry page lists every value, with what it can be. Keep an effect short and about one thing: a shaker that never rests tells you nothing.
+
+</details>
+
+<details><summary>The last kick of the landing gear is out of step</summary>
 
 **Example: the last kick of the landing gear is out of step with your ship.** The game does not send how long a gear takes, so our timing is an estimate. This formula lets you set it yourself, for lowering and for raising:
 
@@ -615,11 +658,15 @@ The **Build your own** tab of the SC Telemetry page lists every value, with what
 
 The numbers fit one ship. For another one, clone the effect and switch on the copy you need. This formula was checked in SimHub with made-up data, not yet in the game.
 
-**Go further**, with the official SimHub documentation:
+</details>
+
+<details><summary>Go further, with SimHub's documentation</summary>
 
 - [The settings of an effect](https://github.com/SHWotever/SimHub/wiki/ShakeIt-V3-Effects-configuration): strength, frequency and response filters.
 - [First steps with formulas](https://github.com/SHWotever/SimHub/wiki/NCalc-scripting---Introduction): SimHub calls their language NCalc.
 - [SimHub's own functions](https://github.com/SHWotever/SimHub/wiki/NCalc-scripting#additional-ncalc-functions), such as `changed`, used in the landing gear formula.
+
+</details>
 
 Proud of the result? [Share your effects](https://github.com/L0ngh0st/sc-telemetry-for-simhub/issues/new?template=share-your-effects.yml): the ones we keep can join the plugin, with your name.
 
@@ -627,34 +674,110 @@ Proud of the result? [Share your effects](https://github.com/L0ngh0st/sc-telemet
 
 ### Your own dashboard
 
-**Show hull ratio on a dashboard** — context: SimHub Dash Studio (menu names differ by version).
+Show a value of your ship on a dashboard you build.
 
-1. Open a dashboard, or create one.
+1. In SimHub, open **Dash Studio**, then a dashboard, or create one.
 2. Add a gauge or text element.
 3. Bind it to the property `SCTelemetry.vehicle.state.health` (0.00 to 1.00) or `SCTelemetry.derived.hull_ratio`.
-4. Save, then check the value moves while the demo or the game runs.
+4. Save.
+
+**Check it.** Play **6. Hit taken**: the hull falls to 0.8.
+
+<details><summary>Add a warning light</summary>
 
 Use `SCTelemetry.derived.hull_low` (1 when hull is below the bridge's threshold) for a warning light.
+
+</details>
+
+<details><summary>Find another value</summary>
+
+[All the properties](#all-the-properties) lists them, with what each can be.
+
+</details>
 
 ## Look up
 
 ### Troubleshooting
 
-| Symptom | Check |
-|---|---|
-| Tab missing | DLL in the SimHub folder; SimHub log line `SC Telemetry <version>: starting` |
-| `listening` line missing | Port 61710 in use by another program |
-| Live status says **Bridge: Not found** | Copy `SC-Telemetry-Bridge.exe` into the SimHub folder, or use **Choose where it is…** |
-| The HUD says NO SIGNAL | Start the demo and stay on its page, or start the bridge |
-| The HUD shows the wrong ship | Its name is not in the list yet: open an issue with the value of `SCTelemetry.vehicle.state.class_name` |
-| Connected stays `no` | The first card of the **Live status** tab names the problem and what to do |
-| Bridge says the passphrase was refused | Copied wrongly, or regenerated in the game. Paste the current one in the bridge window |
-| Lights stay off in the demo | Click **Force enable** on the Ambient lights page. Step by step: [Ambient lights](#ambient-lights) |
-| Shakers stay silent | **Live status › Connection › Bass shakers** says **Ready**. If not, choose the game on SimHub's Home page ([Bass shakers](#bass-shakers)). Then check the effect is on, and that **Sound Output** has an active output. Step by step: [Silent shakers](#silent-shakers) |
-| You use another Star Citizen plugin for SimHub too | Choose **Star Citizen (SC Telemetry, unofficial)** once on SimHub's Home page ([Bass shakers](#bass-shakers)). SimHub then keeps it, because it goes back to the Star Citizen entry you used last. With the other entry, this plugin's shaker and light profiles do not load |
-| Star Citizen is not in SimHub's list of games | Look for `could not add Star Citizen` in the SimHub log. To add it by hand, copy `StarCitizen.simdef` and `StarCitizen.png` from the zip to `%LOCALAPPDATA%\SimHub\ExternalSims\Definitions\StarCitizen` |
-| Star Citizen is chosen but SimHub never says *Running* | Another program may use port 61711 |
-| Values stay at 0 | You are not in a vehicle (vehicle fields are only sent in a ship) |
+Start with **Live status**: its first card names most problems, and what to do. If that is not enough, open the line that fits.
+
+<details><summary>Shakers stay silent</summary>
+
+**Live status › Connection › Bass shakers** says **Ready**. If not, choose the game on SimHub's Home page ([Bass shakers](#bass-shakers)). Then check the effect is on, and that **Sound Output** has an active output. Step by step: [Silent shakers](#silent-shakers)
+
+</details>
+
+<details><summary>Lights stay off in the demo</summary>
+
+Click **Force enable** on the Ambient lights page. Step by step: [Ambient lights](#ambient-lights)
+
+</details>
+
+<details><summary>The HUD says NO SIGNAL</summary>
+
+Start the demo and stay on its page, or start the bridge
+
+</details>
+
+<details><summary>The HUD shows the wrong ship</summary>
+
+Its name is not in the list yet: open an issue with the value of `SCTelemetry.vehicle.state.class_name`
+
+</details>
+
+<details><summary>Values stay at 0</summary>
+
+You are not in a vehicle (vehicle fields are only sent in a ship)
+
+</details>
+
+<details><summary>Connected stays no</summary>
+
+The first card of the **Live status** tab names the problem and what to do
+
+</details>
+
+<details><summary>Live status says Bridge: Not found</summary>
+
+Copy `SC-Telemetry-Bridge.exe` into the SimHub folder, or use **Choose where it is…**
+
+</details>
+
+<details><summary>Bridge says the passphrase was refused</summary>
+
+Copied wrongly, or regenerated in the game. Paste the current one in the bridge window
+
+</details>
+
+<details><summary>Star Citizen is not in SimHub's list of games</summary>
+
+Look for `could not add Star Citizen` in the SimHub log. To add it by hand, copy `StarCitizen.simdef` and `StarCitizen.png` from the zip to `%LOCALAPPDATA%\SimHub\ExternalSims\Definitions\StarCitizen`
+
+</details>
+
+<details><summary>Star Citizen is chosen but SimHub never says Running</summary>
+
+Another program may use port 61711
+
+</details>
+
+<details><summary>You use another Star Citizen plugin for SimHub too</summary>
+
+Choose **Star Citizen (SC Telemetry, unofficial)** once on SimHub's Home page ([Bass shakers](#bass-shakers)). SimHub then keeps it, because it goes back to the Star Citizen entry you used last. With the other entry, this plugin's shaker and light profiles do not load
+
+</details>
+
+<details><summary>Tab missing</summary>
+
+DLL in the SimHub folder; SimHub log line `SC Telemetry <version>: starting`
+
+</details>
+
+<details><summary>listening line missing</summary>
+
+Port 61710 in use by another program
+
+</details>
 
 <a id="8-motion-platforms"></a>
 
@@ -677,31 +800,38 @@ These work in the demo, and nobody has confirmed them in the live game yet. **Te
 
 ### All the properties
 
-The plugin publishes 227 properties: 196 from the game and the bridge (157 numbers, 39 text), and 31 of its own.
-Twelve of the numbers are values the bridge computes.
-The **Build your own** tab lists them under **All the properties**, with the values each can take and what SimHub reads now.
-The full list is in [PROPERTIES.md](PROPERTIES.md), one row per property, with:
+Every value you can use in an effect or a dashboard of your own.
 
-- the **output** property you bind in SimHub (`SCTelemetry.<path>`),
-- its **type** (number, where booleans are 1 or 0, or text),
-- the **input** field in the telemetry schema it comes from.
+1. Open **All the properties**. Each value has its name, what it can be, and what SimHub reads now.
+2. Where SimHub asks for a property, search for its name. Ours start with `SCTelemetry`.
 
-The plugin adds a few of its own: `SCTelemetry.Connected` (1 while data arrives) and `SCTelemetry.Explosion`, which runs
-once from 0 to 1 in four seconds when the pilot dies or the hull reaches zero. `SCTelemetry.Hit` runs once
-from 0 to 1 in 1.2 seconds for each impact, with `SCTelemetry.HitHull` (1 when it reached the hull) and `SCTelemetry.HitSide`
-(`front`, `back`, `left`, `right`, or empty when the ship does not tell). `SCTelemetry.Jump` goes from 0 to 1 in one second when a quantum
-jump starts. `SCTelemetry.GStrain` estimates the pilot's sight from the G-force: up to 1 as it goes dark, down to -1 as it goes
-red, 0 in normal flight. `SCTelemetry.Stance` says where you are: `seated`, `foot`, `eva` (a spacewalk), or empty when the game does
-not say; `SCTelemetry.StanceChange` goes from 0 to 1 in 1.5 seconds when it changes. `SCTelemetry.Heartbeat` goes from 0 to 1 through each beat of your heart. `SCTelemetry.Theme` names the maker of your
-ship (`origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc`) or `default`, unless you lock one on the Start here tab.
+**Check it.** Play **4. Quantum jump**, then open **All the properties**: the values under **Now** move.
 
-Two more follow a quantum travel: `SCTelemetry.JumpCharge` goes from 0 to 1 while the drive charges, and back to 0 once it is ready. `SCTelemetry.JumpArrival` runs once from 0 to 1 in 1.2 seconds when the travel ends. After the travel, `SCTelemetry.JumpCooldown` falls from 1 to 0 over the drive's cooldown. It follows the drive as the game fills it again.
+<details><summary>Ready-made values for your effects</summary>
 
-The landing gear has two: `SCTelemetry.GearKick` runs from 0 to 1 in 0.18 seconds when the gear starts to move, and again when it locks. The plugin learns how long your ship's gear takes, so from the second time the last kick comes as the gear stops, a little before the game says so. `SCTelemetry.GearMoving` is 1 in between.
+| Property | What it does |
+|---|---|
+| `SCTelemetry.Connected` | 1 while data arrives |
+| `SCTelemetry.Explosion` | Runs once from 0 to 1 in 4 seconds when the pilot dies or the hull reaches zero |
+| `SCTelemetry.Hit` | Runs once from 0 to 1 in 1.2 seconds for each impact |
+| `SCTelemetry.HitHull` | 1 when the hit reached the hull |
+| `SCTelemetry.HitSide` | `front`, `back`, `left`, `right`, or empty when the ship does not tell |
+| `SCTelemetry.Jump` | Goes from 0 to 1 in one second when a quantum jump starts |
+| `SCTelemetry.JumpCharge` | Goes from 0 to 1 while the drive charges, and back to 0 once it is ready |
+| `SCTelemetry.JumpArrival` | Runs once from 0 to 1 in 1.2 seconds when the travel ends |
+| `SCTelemetry.JumpCooldown` | Falls from 1 to 0 after the travel, while the game fills the drive again |
+| `SCTelemetry.GStrain` | The pilot's sight, estimated from the G-force: up to 1 as it goes dark, down to -1 as it goes red, 0 in normal flight |
+| `SCTelemetry.GearKick` | Runs from 0 to 1 in 0.18 seconds when the landing gear starts to move, and again when it locks. The plugin learns how long your ship's gear takes, so from the second time the last kick comes as the gear stops |
+| `SCTelemetry.GearMoving` | 1 while the landing gear moves |
+| `SCTelemetry.BoostKick` | Runs from 0 to 1 in 0.25 seconds when the boost starts |
+| `SCTelemetry.Stance` | Where you are: `seated`, `foot`, `eva` (a spacewalk), or empty when the game does not say |
+| `SCTelemetry.StanceChange` | Goes from 0 to 1 in 1.5 seconds when that changes |
+| `SCTelemetry.Heartbeat` | Goes from 0 to 1 through each beat of your heart |
+| `SCTelemetry.Theme` | The maker of your ship (`origin`, `rsi`, `aegis`, `anvil`, `drake`, `crusader`, `misc`) or `default`, unless you lock one on **Start here** |
 
-The boost has one: `SCTelemetry.BoostKick` runs from 0 to 1 in 0.25 seconds when the boost starts.
+</details>
 
-Groups, for orientation:
+<details><summary>How the names are grouped</summary>
 
 - `SCTelemetry.header.*`: frame counter and game time.
 - `SCTelemetry.vehicle.state.*`: the ship you fly (health, shields, annunciators, flight, and so on).
@@ -712,4 +842,16 @@ Groups, for orientation:
 
 Repeated values appear as `.count` and `.0` to `.7`, for example `SCTelemetry.vehicle.state.shields.faces.0`.
 
+</details>
+
+<details><summary>How many there are, and the full list</summary>
+
+The plugin publishes 227 properties: 196 from the game and the bridge (157 numbers, 39 text), and 31 of its own. Twelve of the numbers are values the bridge computes. The **Build your own** tab lists them under **All the properties**, with the values each can take and what SimHub reads now. The full list is in [PROPERTIES.md](PROPERTIES.md), one row per property, with:
+
+- the **output** property you bind in SimHub (`SCTelemetry.<path>`),
+- its **type** (number, where booleans are 1 or 0, or text),
+- the **input** field in the telemetry schema it comes from.
+
 **Where the values come from:** [Star Citizen telemetry service](https://github.com/cig-oss/starcitizen-sdk/blob/main/docs/telemetry-service.md), in the SDK documentation.
+
+</details>

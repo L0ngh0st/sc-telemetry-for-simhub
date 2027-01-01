@@ -249,6 +249,8 @@ namespace StarCitizenTelemetry
                     yield return TableBlock(rows);
                     continue;
                 }
+                // A text right after a fold stands apart from it: it is not one more line that opens.
+                int above = i > 1 && lines[i - 2] == FoldEnd ? 14 : 4;
                 Match item = ListItem.Match(line);
                 string text = item.Success ? item.Groups[3].Value : line;
                 // A paragraph or list item goes on until an empty line, or until something else starts.
@@ -259,7 +261,7 @@ namespace StarCitizenTelemetry
                     yield return CheckBlock(text);
                     continue;
                 }
-                yield return item.Success ? ItemBlock(item.Groups[2].Value, text, item.Groups[1].Length > 0) : Text(text, new Thickness(0, 4, 0, 8));
+                yield return item.Success ? ItemBlock(item.Groups[2].Value, text, item.Groups[1].Length > 0) : Text(text, new Thickness(0, above, 0, 8));
             }
         }
 
@@ -308,7 +310,7 @@ namespace StarCitizenTelemetry
             return fold;
         }
 
-        /// The end of the steps: a button for each stage the text names, and what should happen.
+        /// The end of the steps: what should happen, and a button for each stage the text names, if any.
         UIElement CheckBlock(string text)
         {
             var stack = new StackPanel();
@@ -323,7 +325,7 @@ namespace StarCitizenTelemetry
                 buttons.Children.Add(play);
                 players.Add(new KeyValuePair<Button, int>(play, stage));
             }
-            stack.Children.Add(buttons);
+            if (buttons.Children.Count > 0) stack.Children.Add(buttons);
             playerLine = new TextBlock { FontSize = 12.5, Foreground = PageStyle.Soft, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0), Visibility = Visibility.Collapsed };
             System.Windows.Automation.AutomationProperties.SetLiveSetting(playerLine, System.Windows.Automation.AutomationLiveSetting.Polite);
             stack.Children.Add(playerLine);

@@ -82,8 +82,9 @@ General rule: change the player's settings only on a click, say it before, lose 
 
 One file, `docs/TUTORIAL.md`, for GitHub and for SimHub. What is live in SimHub is plain bold text on GitHub, so neither needs a copy.
 
-- **One page, one job.** A page about hardware has its steps, then a paragraph that starts with **Check it.** and names the stage to play, then the details in folds
-  (`<details><summary>`). A reader who follows the steps never has to read past a limit or an exception. The other pages still have their long form.
+- **One page, one job.** A sentence that says what you get, the steps, a paragraph that starts with **Check it.** (it names the stage to play, or the page to open), then the details in folds
+  (`<details><summary>`). A reader who follows the steps never has to read past a limit or an exception. What belongs to another page's job moves there: replaying a flight left the demo's page.
+- **A problem is a fold whose title is what the player sees,** the frequent ones first. A fold's title is plain text: no bold, no code. Several values with an explanation each make a table, not a paragraph.
 - **Groups and sections.** `##` is a group of the menu, `###` a section. `<!-- Not shown in SimHub -->` under a group keeps it for GitHub: how to install the plugin helps nobody who
   reads it in the plugin.
 - **Names are links.** In bold, a page of ours, a page of SimHub or a stage (`**3. High G**`) opens or plays. The translation must use the name as it is in `lang/*.json`: `TutorialTests` checks it.

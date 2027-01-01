@@ -119,7 +119,7 @@ The first time, Windows may say **Windows protected your PC**, because the bridg
 Click **More info**, then **Run anyway**.
 
 The [tutorial](docs/TUTORIAL.md#connect-the-game) explains the bridge window, the tray, **Record** and
-what to do when something stays amber, and ends with a [troubleshooting table](docs/TUTORIAL.md#troubleshooting).
+what to do when something stays amber, and has a [troubleshooting page](docs/TUTORIAL.md#troubleshooting).
 
 ## Build your own
 
